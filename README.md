@@ -3,12 +3,12 @@
 
 # design-language
 
-The storybook of the design language of the [phosphor-works](https://github.com/phosphor-works) apps. It shows each
+The storybook of the design language of the [phosphor-works](https://github.com/phosphorworks) apps. It shows each
 token, each component and each shell surface in each of its states, with the real QML, and it contains the design
 guide.
 
 The tokens, the components and the Qt Quick Controls style are in
-[phosphor-components](https://github.com/phosphor-works/phosphor-components), as the `Phosphor.Design` module and
+[phosphor-components](https://github.com/phosphorworks/phosphor-components), as the `Phosphor.Design` module and
 the `Phosphor.Style` module. This repository pins one commit of it and holds no QML that an app links.
 
 | Part | Purpose |
@@ -39,8 +39,8 @@ scheme.
 | `dev` | Also the components that phosphor-libs and phosphor-shell-libs ship, from two pinned commits |
 | `local` | As `dev`, with the three checkouts next to this repository |
 
-The `dev` preset builds nine libraries from [phosphor-libs](https://github.com/phosphor-works/phosphor-libs) and
-[phosphor-shell-libs](https://github.com/phosphor-works/phosphor-shell-libs). It also needs extra-cmake-modules,
+The `dev` preset builds nine libraries from [phosphor-libs](https://github.com/phosphorworks/phosphor-libs) and
+[phosphor-shell-libs](https://github.com/phosphorworks/phosphor-shell-libs). It also needs extra-cmake-modules,
 Wayland and the private headers of Qt.
 
 ## The storybook
