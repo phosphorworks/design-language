@@ -30,18 +30,27 @@
 
 include_guard(GLOBAL)
 
+# The address that serves the phosphor-works repositories. Each pin of one of
+# them names its archive under this address. With -DPHOSPHOR_FORGE=<url>, a
+# build fetches from another address that serves the same archives, such as
+# the organization under a new name. The pin files of the pinned libraries
+# read the same variable. workspace/tools/sync writes the default.
+if(NOT PHOSPHOR_FORGE)
+    set(PHOSPHOR_FORGE "https://github.com/phosphorworks")
+endif()
+
 set(PHOSPHOR_DESIGN_DEPS phosphor-components phosphor-libs phosphor-shell-libs)
 
 set(PHOSPHOR_DESIGN_DEP_phosphor-components_VERSION "db5f13639fb1ad27e80fb0130df52e52f139d57b")
-set(PHOSPHOR_DESIGN_DEP_phosphor-components_URL "https://github.com/phosphorworks/phosphor-components/archive/db5f13639fb1ad27e80fb0130df52e52f139d57b.tar.gz")
+set(PHOSPHOR_DESIGN_DEP_phosphor-components_URL "${PHOSPHOR_FORGE}/phosphor-components/archive/db5f13639fb1ad27e80fb0130df52e52f139d57b.tar.gz")
 set(PHOSPHOR_DESIGN_DEP_phosphor-components_SHA256 "ddcf708ab714cb239abaff872064f7a8cd0212e6a00f7788401d6b70350b31ee")
 
 set(PHOSPHOR_DESIGN_DEP_phosphor-libs_VERSION "f27bc9f04baa21f1ad9cd13dcb35150399f08587")
-set(PHOSPHOR_DESIGN_DEP_phosphor-libs_URL "https://github.com/phosphorworks/phosphor-libs/archive/f27bc9f04baa21f1ad9cd13dcb35150399f08587.tar.gz")
+set(PHOSPHOR_DESIGN_DEP_phosphor-libs_URL "${PHOSPHOR_FORGE}/phosphor-libs/archive/f27bc9f04baa21f1ad9cd13dcb35150399f08587.tar.gz")
 set(PHOSPHOR_DESIGN_DEP_phosphor-libs_SHA256 "1c36ad5707050cf07460d1601bf4ae5d7771cb3d5b72f8e46f2f7b0c1a9d994e")
 
 set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_VERSION "6028d83155be74d53968b2191cb449aa4c62c52d")
-set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_URL "https://github.com/phosphorworks/phosphor-shell-libs/archive/6028d83155be74d53968b2191cb449aa4c62c52d.tar.gz")
+set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_URL "${PHOSPHOR_FORGE}/phosphor-shell-libs/archive/6028d83155be74d53968b2191cb449aa4c62c52d.tar.gz")
 set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_SHA256 "b786cfcdbef9ad66a1de25e139be0e2d02a470f3e32de2538b9142abcdbc4611")
 
 # CPM.cmake, the same release that phosphor-libs pins. Thus the module of phosphor-libs uses this
