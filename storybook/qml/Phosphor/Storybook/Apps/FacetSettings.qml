@@ -8,7 +8,7 @@ import Phosphor.Storybook
 
 // The window of Facet, the one settings app of the Phosphor suite, in the Phosphor design language.
 // It is a mockup: the values are fixed and no control changes a real setting. It shows the
-// navigation tree of phosphor-works/workspace#96 and one page for each kind of page.
+// navigation tree of phosphor-works-archive/workspace#96 and one page for each kind of page.
 //
 // Each app adds its settings as a module. `modules` is the set of modules that the mockup has, so a
 // story shows the window of one desktop. Plasma has "placement" and "plasmazones". The Phosphor
