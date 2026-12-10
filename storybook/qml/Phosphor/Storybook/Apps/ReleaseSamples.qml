@@ -23,7 +23,7 @@ QtObject {
         {
             "version": "3.5.3",
             "date": "2026-10-24",
-            "highlights": ["Fixed: Fixed-size zones can keep their exact pixel size under display scaling with the new \"Fixed sizes count physical pixels\" layout setting in the editor (#1160)", "Fixed: Resizing a centred scrolling column with the mouse puts the edge you dragged where you let go (#1158)", "Fixed: A floating window dragged into the scrolling strip keeps the size it had (#1158)", "Fixed: A window taller than its scrolling tile no longer covers the tile below it (#1156)", "Fixed: An X11 window wider than its scrolling column widens the column, as Wayland windows already did (#1157)", "Fixed: A scrolling column that was once wider peeks past the screen edge again (#1154)"]
+            "highlights": ["Fixed: Fixed-size zones can keep their exact pixel size under display scaling with the new \"Fixed sizes count physical pixels\" layout setting in the editor (#1160)", "Fixed: Resizing a centered scrolling column with the mouse puts the edge you dragged where you let go (#1158)", "Fixed: A floating window dragged into the scrolling strip keeps the size it had (#1158)", "Fixed: A window taller than its scrolling tile no longer covers the tile below it (#1156)", "Fixed: An X11 window wider than its scrolling column widens the column, as Wayland windows already did (#1157)", "Fixed: A scrolling column that was once wider peeks past the screen edge again (#1154)"]
         },
         {
             "version": "3.5.2",
