@@ -8,7 +8,7 @@
 
 It reads Markdown, the strings of the guide pages and stories, and the comments of QML, C++ and CMake files.
 It reports what a rule can decide: a sentence that is too long, a banned mark, a contraction, a word that is not
-permitted. It cannot decide whether a sentence is clear. Read the text after the checker passes.
+permitted, a British spelling. It cannot decide whether a sentence is clear. Read the text after the checker passes.
 
 The exit status is 1 when there is an error. A warning does not change the exit status.
 """
@@ -38,6 +38,10 @@ BANNED = {
     'whilst': 'use "while"',
     'etc': 'name the items',
 }
+# The British spellings of the suite, from british-spelling.txt beside this file, which workspace/tools/sync writes.
+_BRITISH = [line for line in (pathlib.Path(__file__).with_name('british-spelling.txt')).read_text().splitlines()
+            if line and not line.startswith('#')]
+BRITISH_SPELLING = re.compile(r'\b(' + '|'.join(_BRITISH) + r')\b', re.I)
 CONTRACTION = re.compile(r"\b\w+n't\b|\b(?:it|that|there|here|what|who|let)'s\b|\b\w+'(?:re|ve|ll|d)\b", re.I)
 # A form of "be" before a past participle. A warning only: an adjective looks the same ("is installed").
 PASSIVE = re.compile(r'\b(?:is|are|was|were|be|been|being)\s+(?:\w+ly\s+)?(\w+(?:ed|en|own|ilt|ade|ept|ung|ut))\b', re.I)
@@ -78,6 +82,8 @@ def check(text, where, problems):
         for word in set(w.lower().strip('.') for w in words):
             if word in BANNED:
                 problems.append(('error', where, f'"{word}" ({BANNED[word]}): {short}'))
+        for match in BRITISH_SPELLING.finditer(plain):
+            problems.append(('error', where, f'British spelling "{match.group(0)}", use American spelling: {short}'))
         if match := PASSIVE.search(plain):
             problems.append(('warning', where, f'possibly passive ("{match.group(0)}"): {short}'))
 
