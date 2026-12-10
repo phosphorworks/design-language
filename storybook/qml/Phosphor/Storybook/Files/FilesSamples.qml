@@ -3,6 +3,7 @@
 
 pragma Singleton
 import QtQuick
+import Phosphor.Design
 
 // The folders and the tasks that the stories of the file manager show. An entry of a folder is
 // { name, kind, size, date }. `kind` is "up", "folder", "text", "code", "picture", "archive" or
@@ -279,6 +280,83 @@ QtObject {
             "value": 0
         }
     ]
+
+    // A folder of pictures, for the views that show a picture of each file.
+    readonly property var pictures: [
+        {
+            "name": "..",
+            "kind": "up"
+        },
+        {
+            "name": "Seasons",
+            "kind": "folder",
+            "size": "48 items",
+            "date": "2026-11-20 10:00"
+        },
+        {
+            "name": "Shots",
+            "kind": "folder",
+            "size": "112 items",
+            "date": "2026-12-07 14:05"
+        },
+        {
+            "name": "after-hours.jpg",
+            "kind": "picture",
+            "size": "3.2 MB",
+            "date": "2026-10-11 22:40"
+        },
+        {
+            "name": "first-light.jpg",
+            "kind": "picture",
+            "size": "2.8 MB",
+            "date": "2026-10-12 06:12"
+        },
+        {
+            "name": "glacier.jpg",
+            "kind": "picture",
+            "size": "4.1 MB",
+            "date": "2026-09-02 15:30"
+        },
+        {
+            "name": "moss.jpg",
+            "kind": "picture",
+            "size": "2.2 MB",
+            "date": "2026-08-19 11:04"
+        },
+        {
+            "name": "palette.toml",
+            "kind": "code",
+            "size": "2 kB",
+            "date": "2026-11-01 09:00"
+        },
+        {
+            "name": "signal.png",
+            "kind": "picture",
+            "size": "860 kB",
+            "date": "2026-11-28 17:31"
+        },
+        {
+            "name": "tide.jpg",
+            "kind": "picture",
+            "size": "3.6 MB",
+            "date": "2026-07-30 19:48"
+        },
+        {
+            "name": "wallpapers.zip",
+            "kind": "archive",
+            "size": "18 MB",
+            "date": "2026-12-01 12:00"
+        }
+    ]
+    readonly property var tones: ["cyan", "blue", "purple", "rose", "green", "amber"]
+
+    // One of the two colors of the sample picture of a file. The name selects the colors.
+    function tone(name: string, step: int): color {
+        let sum = 0;
+        for (let i = 0; i < name.length; ++i)
+            sum += name.charCodeAt(i);
+        return Theme[tones[(sum + step * 2) % tones.length]];
+    }
 
     function icon(kind: string): string {
         return kind === "up" ? "arrowUp" : kind === "folder" ? "folder" : kind === "picture" ? "image" : kind === "archive" ? "package" : kind === "code" ? "code" : kind === "music" ? "music" : "file";
