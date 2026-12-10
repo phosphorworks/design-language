@@ -144,7 +144,9 @@ WindowFrame {
                     free: root.leftSide.free ?? "182 GB"
                     freeLevel: root.leftSide.freeLevel ?? 0.64
                     filter: root.leftSide.filter ?? ""
-                    view: root.leftSide.view ?? "list"
+                    view: root.leftSide.view ?? "details"
+                    viewMenu: root.leftSide.viewMenu ?? false
+                    iconSize: root.leftSide.iconSize ?? 0.4
                     showHidden: root.leftSide.showHidden ?? true
                     trail: root.leftSide.trail ?? []
                     preview: root.leftSide.preview ?? ({})
@@ -175,7 +177,9 @@ WindowFrame {
                     free: root.rightSide.free ?? "41 GB"
                     freeLevel: root.rightSide.freeLevel ?? 0.93
                     filter: root.rightSide.filter ?? ""
-                    view: root.rightSide.view ?? "list"
+                    view: root.rightSide.view ?? "details"
+                    viewMenu: root.rightSide.viewMenu ?? false
+                    iconSize: root.rightSide.iconSize ?? 0.4
                     showHidden: root.rightSide.showHidden ?? true
                     trail: root.rightSide.trail ?? []
                     preview: root.rightSide.preview ?? ({})

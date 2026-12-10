@@ -13,9 +13,15 @@ import Phosphor.Design
 // panel. `marked` is the list of the names that an action takes: a marked row has a check and the
 // accent color. A hidden file is dim.
 //
-// `view` is "list", or "columns" for folders in columns. The view "preview" shows the file below
-// the cursor of the other panel. The view "busy" is a folder that loads, and "error" is a place
-// that does not answer.
+// `view` is how the panel shows a folder. Each panel has its own view. "details" is a list with
+// the size and the date. "list" has only the names, in more than one column. "icons" has an icon
+// for each file, and "thumbnails" has a picture of its content. "columns" has one folder in each
+// column. The button at the right of the path opens the list of views, and `viewMenu` shows it.
+// `iconSize` is the size of an icon or of a picture, from 0 to 1.
+//
+// Three more values are states of the panel and not views of a folder. "preview" shows the file
+// below the cursor of the other panel. "busy" is a folder that loads, and "error" is a place that
+// does not answer.
 Rectangle {
     id: root
 
@@ -30,7 +36,9 @@ Rectangle {
     property string free
     property real freeLevel: -1
     property string filter
-    property string view: "list"
+    property string view: "details"
+    property bool viewMenu: false
+    property real iconSize: 0.4
     property bool showHidden: true
     property string sortKey: "name"
     // For "columns": the folders from left to right, each { items, current }.
@@ -44,6 +52,10 @@ Rectangle {
 
     readonly property var shown: entries.filter(entry => (showHidden || entry.hidden !== true) && (filter === "" || entry.kind === "up" || entry.name.toLowerCase().includes(filter.toLowerCase())))
     readonly property bool wide: width >= 470
+    readonly property var views: [["details", "viewDetails", "Details"], ["list", "viewList", "List"], ["icons", "viewIcons", "Icons"], ["thumbnails", "viewThumbnails", "Thumbnails"], ["columns", "equalize", "Columns"]]
+    // The view is a view of a folder, and not a state of the panel.
+    readonly property bool folder: views.some(entry => entry[0] === view)
+    readonly property bool flat: folder && view !== "columns"
     readonly property int count: shown.filter(entry => entry.kind !== "up").length
     readonly property Item placeItem: place
 
@@ -136,10 +148,12 @@ Rectangle {
             Row {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                visible: root.filter === "" && root.freeLevel >= 0 && root.wide
+                visible: root.filter === ""
                 spacing: Metrics.space8
 
                 Meter {
+                    visible: root.freeLevel >= 0 && root.wide
+
                     anchors.verticalCenter: parent.verticalCenter
                     width: 56
                     value: root.freeLevel
@@ -148,10 +162,23 @@ Rectangle {
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
+                    visible: root.freeLevel >= 0 && root.wide
                     text: root.free
                     color: Theme.muted
                     font.family: Metrics.fontMono
                     font.pixelSize: Metrics.textLabel
+                }
+
+                // The view of the panel. The icon is the view that the panel has now.
+                IconButton {
+                    id: viewButton
+
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: root.folder
+                    iconName: (root.views.find(entry => entry[0] === root.view) ?? root.views[0])[1]
+                    text: "View of the panel"
+                    color: root.viewMenu ? Theme.accent : hovered || down ? Theme.text : Theme.muted
+                    onClicked: root.viewMenu = !root.viewMenu
                 }
             }
 
@@ -178,8 +205,8 @@ Rectangle {
         anchors.topMargin: Metrics.space4
         x: Metrics.space8
         width: parent.width - 2 * Metrics.space8
-        height: root.view === "list" ? Metrics.space20 : 0
-        visible: root.view === "list"
+        height: root.view === "details" ? Metrics.space20 : 0
+        visible: root.view === "details"
 
         Row {
             x: Metrics.space8 + Metrics.iconSmall + Metrics.space8
@@ -236,7 +263,7 @@ Rectangle {
         // The list of the folder.
         Loader {
             anchors.fill: parent
-            active: root.view === "list" && root.shown.length > 0
+            active: root.view === "details" && root.shown.length > 0
 
             sourceComponent: Column {
                 Repeater {
@@ -311,6 +338,200 @@ Rectangle {
                             text: row.modelData.date ?? ""
                             color: Theme.muted
                             font.family: Metrics.fontMono
+                            font.pixelSize: Metrics.textLabel
+                        }
+                    }
+                }
+            }
+        }
+
+        // Only the names, in columns from top to bottom. The view has more files in the same space.
+        Loader {
+            anchors.fill: parent
+            active: root.view === "list" && root.shown.length > 0
+
+            sourceComponent: Grid {
+                id: names
+
+                readonly property real cell: Math.floor(body.width / Math.max(1, Math.floor(body.width / 190)))
+
+                flow: Grid.TopToBottom
+                rows: Math.max(1, Math.floor(body.height / (Metrics.controlHeight - Metrics.space2)))
+
+                Repeater {
+                    model: root.shown
+
+                    Rectangle {
+                        id: name
+
+                        required property int index
+                        required property var modelData
+                        readonly property bool current: index === root.cursor
+                        readonly property bool mark: root.marked.includes(modelData.name)
+
+                        width: names.cell
+                        height: Metrics.controlHeight - Metrics.space2
+                        radius: Metrics.radiusInner
+                        color: current && root.active ? Theme.selected : "transparent"
+                        border.width: current && !root.active ? Metrics.lineWidth : 0
+                        border.color: Theme.line
+                        opacity: modelData.hidden === true ? 0.5 : 1
+
+                        TapHandler {
+                            gesturePolicy: TapHandler.WithinBounds
+                            onTapped: root.picked(name.index)
+                        }
+
+                        Icon {
+                            id: nameIcon
+
+                            x: Metrics.space8
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: name.mark ? "check" : FilesSamples.icon(name.modelData.kind)
+                            size: Metrics.iconSmall
+                            color: name.mark ? Theme.accent : name.modelData.kind === "folder" ? Theme.text : Theme.muted
+                        }
+
+                        Text {
+                            anchors.left: nameIcon.right
+                            anchors.leftMargin: Metrics.space8
+                            anchors.right: parent.right
+                            anchors.rightMargin: Metrics.space8
+                            anchors.verticalCenter: parent.verticalCenter
+                            elide: Text.ElideMiddle
+                            text: name.modelData.name
+                            color: name.mark ? Theme.accent : Theme.text
+                            font.family: Metrics.fontUi
+                            font.pixelSize: Metrics.textBody
+                            font.weight: name.modelData.kind === "folder" ? Metrics.weightStrong : Metrics.weightBody
+                        }
+                    }
+                }
+            }
+        }
+
+        // Icons and thumbnails: a grid of cells, each with a picture and the name below it. An
+        // icon is the kind of the file. A thumbnail is its content, for a file that has a picture.
+        Loader {
+            anchors.fill: parent
+            active: (root.view === "icons" || root.view === "thumbnails") && root.shown.length > 0
+
+            sourceComponent: Grid {
+                id: tiles
+
+                readonly property bool thumbs: root.view === "thumbnails"
+                readonly property real wanted: thumbs ? 110 + root.iconSize * 140 : 72 + root.iconSize * 60
+                readonly property int perRow: Math.max(1, Math.floor(body.width / wanted))
+                readonly property real cell: Math.floor(body.width / perRow)
+                readonly property real picture: thumbs ? Math.round((cell - 2 * Metrics.space8) * 10 / 16) : Math.round(24 + root.iconSize * 40)
+
+                columns: perRow
+
+                Repeater {
+                    // The entry that goes up is in the path, so a grid does not show it.
+                    model: root.shown.filter(entry => entry.kind !== "up")
+
+                    Rectangle {
+                        id: tile
+
+                        required property var modelData
+                        readonly property bool current: modelData.name === (root.shown[root.cursor] ?? ({})).name
+                        readonly property bool mark: root.marked.includes(modelData.name)
+                        readonly property bool shows: tiles.thumbs && modelData.kind === "picture"
+
+                        width: tiles.cell
+                        height: tiles.picture + Metrics.space8 + Metrics.space6 + label.height + Metrics.space8
+                        radius: Metrics.radiusControl
+                        color: current && root.active ? Theme.selected : "transparent"
+                        border.width: current && !root.active ? Metrics.lineWidth : 0
+                        border.color: Theme.line
+                        opacity: modelData.hidden === true ? 0.5 : 1
+
+                        TapHandler {
+                            gesturePolicy: TapHandler.WithinBounds
+                            onTapped: root.picked(root.shown.indexOf(tile.modelData))
+                        }
+
+                        Item {
+                            id: face
+
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: Metrics.space8
+                            width: tiles.thumbs ? parent.width - 2 * Metrics.space8 : tiles.picture
+                            height: tiles.picture
+
+                            // The content of a picture.
+                            Rectangle {
+                                anchors.fill: parent
+                                visible: tile.shows
+                                radius: Metrics.radiusInner
+                                border.width: Metrics.lineWidth
+                                border.color: Theme.line
+
+                                gradient: Gradient {
+                                    GradientStop {
+                                        position: 0
+                                        color: Theme.tint(FilesSamples.tone(tile.modelData.name, 0), 0.7)
+                                    }
+
+                                    GradientStop {
+                                        position: 1
+                                        color: Theme.tint(FilesSamples.tone(tile.modelData.name, 1), 0.35)
+                                    }
+                                }
+                            }
+
+                            // A file with no picture has its icon on a plate in the thumbnails, so
+                            // that the cells stay in line.
+                            Rectangle {
+                                anchors.fill: parent
+                                visible: tiles.thumbs && !tile.shows
+                                radius: Metrics.radiusInner
+                                color: Theme.field
+                            }
+
+                            Icon {
+                                anchors.centerIn: parent
+                                visible: !tile.shows
+                                name: FilesSamples.icon(tile.modelData.kind)
+                                size: tiles.thumbs ? Metrics.iconLarge + 6 : tiles.picture
+                                color: tile.modelData.kind === "folder" ? Theme.text : Theme.muted
+                            }
+
+                            // The mark of a marked file, at the corner of its picture.
+                            Rectangle {
+                                anchors.right: parent.right
+                                anchors.rightMargin: tiles.thumbs ? Metrics.space4 : -Metrics.space6
+                                y: tiles.thumbs ? Metrics.space4 : -Metrics.space4
+                                visible: tile.mark
+                                width: Metrics.space16 + 2
+                                height: width
+                                radius: width / 2
+                                color: Theme.accent
+
+                                Icon {
+                                    anchors.centerIn: parent
+                                    name: "check"
+                                    size: Metrics.space12
+                                    color: Theme.ink
+                                }
+                            }
+                        }
+
+                        Text {
+                            id: label
+
+                            anchors.top: face.bottom
+                            anchors.topMargin: Metrics.space6
+                            x: Metrics.space6
+                            width: parent.width - 2 * Metrics.space6
+                            horizontalAlignment: Text.AlignHCenter
+                            wrapMode: Text.WrapAnywhere
+                            maximumLineCount: 2
+                            elide: Text.ElideRight
+                            text: tile.modelData.name
+                            color: tile.mark ? Theme.accent : Theme.text
+                            font.family: Metrics.fontUi
                             font.pixelSize: Metrics.textLabel
                         }
                     }
@@ -488,7 +709,7 @@ Rectangle {
 
         Loader {
             anchors.fill: parent
-            active: root.view === "list" && root.shown.length === 0
+            active: root.flat && root.shown.length === 0
 
             sourceComponent: EmptyState {
                 iconName: root.filter !== "" ? "search" : "folder"
@@ -531,11 +752,97 @@ Rectangle {
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            visible: root.view === "list"
+            visible: root.flat
             text: root.marked.length > 0 ? root.marked.length + " of " + root.count + " marked" : root.count + " items"
             color: root.marked.length > 0 ? Theme.accent : Theme.muted
             font.family: Metrics.fontUi
             font.pixelSize: Metrics.textLabel
+        }
+    }
+
+    // The list of views. It opens from the button of the view. The current view has the check, and
+    // each view has its key. The size is for the views that have a picture.
+    Loader {
+        anchors.right: parent.right
+        anchors.rightMargin: Metrics.space8
+        y: head.y + head.height + Metrics.space4
+        active: root.viewMenu && root.folder
+
+        sourceComponent: Rectangle {
+            width: 250
+            height: menu.height + 2 * Metrics.space6
+            radius: Metrics.radiusCard
+            color: Theme.surface
+            border.width: Metrics.lineWidth
+            border.color: Theme.line
+
+            TapHandler {
+                gesturePolicy: TapHandler.WithinBounds
+            }
+
+            Column {
+                id: menu
+
+                x: Metrics.space6
+                y: Metrics.space6
+                width: parent.width - 2 * Metrics.space6
+
+                Repeater {
+                    model: root.views
+
+                    ListRow {
+                        required property int index
+                        required property var modelData
+
+                        width: parent.width
+                        icon: modelData[1]
+                        text: modelData[2]
+                        value: "Ctrl+" + (index + 1)
+                        selected: modelData[0] === root.view
+                        onClicked: {
+                            root.view = modelData[0];
+                            root.viewMenu = false;
+                        }
+                    }
+                }
+
+                Loader {
+                    width: parent.width
+                    active: root.view === "icons" || root.view === "thumbnails"
+                    visible: active
+
+                    sourceComponent: Item {
+                        height: Metrics.rowHeight
+
+                        Rectangle {
+                            x: Metrics.space8
+                            width: parent.width - 2 * Metrics.space8
+                            height: Metrics.lineWidth
+                            color: Theme.line
+                        }
+
+                        Text {
+                            x: Metrics.padRow
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "Size"
+                            color: Theme.text
+                            font.family: Metrics.fontUi
+                            font.pixelSize: Metrics.textBody
+                        }
+
+                        Slider {
+                            anchors.right: parent.right
+                            anchors.rightMargin: Metrics.space8
+                            anchors.verticalCenter: parent.verticalCenter
+                            implicitWidth: 130
+                            valueVisible: false
+                            value: root.iconSize
+                            Accessible.name: "Size of the pictures"
+                            onMoved: root.iconSize = value
+                        }
+                    }
+                }
+            }
         }
     }
 }
