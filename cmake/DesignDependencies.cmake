@@ -41,13 +41,13 @@ endif()
 
 set(PHOSPHOR_DESIGN_DEPS phosphor-components phosphor-libs phosphor-shell-libs)
 
-set(PHOSPHOR_DESIGN_DEP_phosphor-components_VERSION "db5f13639fb1ad27e80fb0130df52e52f139d57b")
-set(PHOSPHOR_DESIGN_DEP_phosphor-components_URL "${PHOSPHOR_FORGE}/phosphor-components/archive/db5f13639fb1ad27e80fb0130df52e52f139d57b.tar.gz")
-set(PHOSPHOR_DESIGN_DEP_phosphor-components_SHA256 "ddcf708ab714cb239abaff872064f7a8cd0212e6a00f7788401d6b70350b31ee")
+set(PHOSPHOR_DESIGN_DEP_phosphor-components_VERSION "a593a83069e64cd0e40705d55fe8df787b69e3a8")
+set(PHOSPHOR_DESIGN_DEP_phosphor-components_URL "${PHOSPHOR_FORGE}/phosphor-components/archive/a593a83069e64cd0e40705d55fe8df787b69e3a8.tar.gz")
+set(PHOSPHOR_DESIGN_DEP_phosphor-components_SHA256 "5d3c0ac720e09ed2dfecaba26b45b4c5431feff360f63f5b5f7f8df743eab85c")
 
-set(PHOSPHOR_DESIGN_DEP_phosphor-libs_VERSION "f27bc9f04baa21f1ad9cd13dcb35150399f08587")
-set(PHOSPHOR_DESIGN_DEP_phosphor-libs_URL "${PHOSPHOR_FORGE}/phosphor-libs/archive/f27bc9f04baa21f1ad9cd13dcb35150399f08587.tar.gz")
-set(PHOSPHOR_DESIGN_DEP_phosphor-libs_SHA256 "1c36ad5707050cf07460d1601bf4ae5d7771cb3d5b72f8e46f2f7b0c1a9d994e")
+set(PHOSPHOR_DESIGN_DEP_phosphor-libs_VERSION "692d8f812e92e65fc6b660105ef06c97d41446c1")
+set(PHOSPHOR_DESIGN_DEP_phosphor-libs_URL "${PHOSPHOR_FORGE}/phosphor-libs/archive/692d8f812e92e65fc6b660105ef06c97d41446c1.tar.gz")
+set(PHOSPHOR_DESIGN_DEP_phosphor-libs_SHA256 "c213288f82bafb20f25979382f833400024daa336d568bd4f62b0f88c99d882b")
 
 set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_VERSION "6028d83155be74d53968b2191cb449aa4c62c52d")
 set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_URL "${PHOSPHOR_FORGE}/phosphor-shell-libs/archive/6028d83155be74d53968b2191cb449aa4c62c52d.tar.gz")
