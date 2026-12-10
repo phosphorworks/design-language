@@ -1,0 +1,541 @@
+// SPDX-FileCopyrightText: 2026 Phosphor Works Team
+// SPDX-License-Identifier: LGPL-2.1-or-later
+
+import QtQuick
+import QtQuick.Controls
+import Phosphor.Design
+
+// One of the two panels of the file manager. The two panels are the same: each has its tabs, its
+// path and its list. The edge of the panel with the keyboard has the focus color.
+//
+// The list is dense: a row has the height of a control. `cursor` is the row that the keys act on.
+// It has the plate of a selected item in the panel with the keyboard, and a frame in the other
+// panel. `marked` is the list of the names that an action takes: a marked row has a check and the
+// accent color. A hidden file is dim.
+//
+// `view` is "list", or "columns" for folders in columns. The view "preview" shows the file below
+// the cursor of the other panel. The view "busy" is a folder that loads, and "error" is a place
+// that does not answer.
+Rectangle {
+    id: root
+
+    property var entries: []
+    property int cursor: 0
+    property var marked: []
+    property bool active: false
+    property var path: ["Home"]
+    property string placeIcon: "home"
+    property var tabs: []
+    property int tab: 0
+    property string free
+    property real freeLevel: -1
+    property string filter
+    property string view: "list"
+    property bool showHidden: true
+    property string sortKey: "name"
+    // For "columns": the folders from left to right, each { items, current }.
+    property var trail: []
+    // For "preview": { name, kind, facts } with the facts as pairs of a name and a value.
+    property var preview: ({})
+    property string errorText
+
+    signal picked(int index)
+    signal placesRequested
+
+    readonly property var shown: entries.filter(entry => (showHidden || entry.hidden !== true) && (filter === "" || entry.kind === "up" || entry.name.toLowerCase().includes(filter.toLowerCase())))
+    readonly property bool wide: width >= 470
+    readonly property int count: shown.filter(entry => entry.kind !== "up").length
+    readonly property Item placeItem: place
+
+    radius: Metrics.radiusCard
+    color: Theme.card
+    // The edge is a line, as the edge of the pane of a terminal that takes the keys. The window
+    // has the wide focus edge.
+    border.width: Metrics.lineWidth
+    border.color: active ? Theme.focus : Theme.line
+    clip: true
+
+    TapHandler {
+        gesturePolicy: TapHandler.WithinBounds
+        onTapped: root.picked(-1)
+    }
+
+    Column {
+        id: head
+
+        x: Metrics.space8
+        y: Metrics.space8
+        width: parent.width - 2 * Metrics.space8
+        spacing: Metrics.space6
+
+        // The tabs of the panel. Each panel has its own tabs.
+        Loader {
+            width: parent.width
+            active: root.tabs.length > 0
+            visible: active
+
+            sourceComponent: TabStrip {
+                model: root.tabs.map(name => ({
+                            "text": name
+                        }))
+                current: root.tab
+            }
+        }
+
+        // The place and the path. The place opens the list of places. During a filter, the field
+        // of the filter is in the place of the free space.
+        Item {
+            width: parent.width
+            height: Metrics.controlHeight
+
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Metrics.space2
+
+                IconButton {
+                    id: place
+
+                    anchors.verticalCenter: parent.verticalCenter
+                    iconName: root.placeIcon
+                    text: "Places"
+                    color: Theme.text
+                    onClicked: root.placesRequested()
+                }
+
+                Repeater {
+                    model: root.path
+
+                    Row {
+                        id: step
+
+                        required property int index
+                        required property string modelData
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: Metrics.space2
+
+                        Icon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: "chevronRight"
+                            size: Metrics.iconSmall
+                            color: Theme.muted
+                        }
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: step.modelData
+                            color: step.index === root.path.length - 1 ? Theme.text : Theme.muted
+                            font.family: Metrics.fontUi
+                            font.pixelSize: Metrics.textBody
+                            font.weight: step.index === root.path.length - 1 ? Metrics.weightStrong : Metrics.weightBody
+                        }
+                    }
+                }
+            }
+
+            Row {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.filter === "" && root.freeLevel >= 0 && root.wide
+                spacing: Metrics.space8
+
+                Meter {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 56
+                    value: root.freeLevel
+                    color: root.freeLevel > 0.9 ? Theme.warning : Theme.muted
+                }
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.free
+                    color: Theme.muted
+                    font.family: Metrics.fontMono
+                    font.pixelSize: Metrics.textLabel
+                }
+            }
+
+            Loader {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                active: root.filter !== ""
+
+                sourceComponent: SearchField {
+                    width: 170
+                    text: root.filter
+                    placeholderText: "Filter"
+                    Accessible.name: "Filter of the panel"
+                }
+            }
+        }
+    }
+
+    // The names of the columns. The arrow is on the column that orders the list.
+    Item {
+        id: columns
+
+        anchors.top: head.bottom
+        anchors.topMargin: Metrics.space4
+        x: Metrics.space8
+        width: parent.width - 2 * Metrics.space8
+        height: root.view === "list" ? Metrics.space20 : 0
+        visible: root.view === "list"
+
+        Row {
+            x: Metrics.space8 + Metrics.iconSmall + Metrics.space8
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Metrics.space2
+
+            Text {
+                text: "Name"
+                color: Theme.muted
+                font.family: Metrics.fontUi
+                font.pixelSize: Metrics.textCaption
+            }
+
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.sortKey === "name"
+                name: "chevronUp"
+                size: 10
+                color: Theme.muted
+            }
+        }
+
+        Text {
+            anchors.right: parent.right
+            anchors.rightMargin: (root.wide ? 128 : 0) + Metrics.space8
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Size"
+            color: Theme.muted
+            font.family: Metrics.fontUi
+            font.pixelSize: Metrics.textCaption
+        }
+
+        Text {
+            anchors.right: parent.right
+            anchors.rightMargin: Metrics.space8
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.wide
+            text: "Changed"
+            color: Theme.muted
+            font.family: Metrics.fontUi
+            font.pixelSize: Metrics.textCaption
+        }
+    }
+
+    Item {
+        id: body
+
+        anchors.top: columns.bottom
+        anchors.bottom: foot.top
+        x: Metrics.space8
+        width: parent.width - 2 * Metrics.space8
+        clip: true
+
+        // The list of the folder.
+        Loader {
+            anchors.fill: parent
+            active: root.view === "list" && root.shown.length > 0
+
+            sourceComponent: Column {
+                Repeater {
+                    model: root.shown
+
+                    Rectangle {
+                        id: row
+
+                        required property int index
+                        required property var modelData
+                        readonly property bool current: index === root.cursor
+                        readonly property bool mark: root.marked.includes(modelData.name)
+
+                        width: parent.width
+                        height: Metrics.controlHeight - Metrics.space2
+                        radius: Metrics.radiusInner
+                        color: current && root.active ? Theme.selected : hover.hovered ? Theme.hover : "transparent"
+                        border.width: current && !root.active ? Metrics.lineWidth : 0
+                        border.color: Theme.line
+                        opacity: modelData.hidden === true ? 0.5 : 1
+
+                        HoverHandler {
+                            id: hover
+                        }
+
+                        TapHandler {
+                            gesturePolicy: TapHandler.WithinBounds
+                            onTapped: root.picked(row.index)
+                        }
+
+                        Icon {
+                            id: picture
+
+                            x: Metrics.space8
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: row.mark ? "check" : FilesSamples.icon(row.modelData.kind)
+                            size: Metrics.iconSmall
+                            color: row.mark ? Theme.accent : row.modelData.kind === "folder" ? Theme.text : Theme.muted
+                        }
+
+                        Text {
+                            anchors.left: picture.right
+                            anchors.leftMargin: Metrics.space8
+                            anchors.right: size.left
+                            anchors.rightMargin: Metrics.space8
+                            anchors.verticalCenter: parent.verticalCenter
+                            elide: Text.ElideMiddle
+                            text: row.modelData.name
+                            color: row.mark ? Theme.accent : Theme.text
+                            font.family: Metrics.fontUi
+                            font.pixelSize: Metrics.textBody
+                            font.weight: row.modelData.kind === "folder" ? Metrics.weightStrong : Metrics.weightBody
+                        }
+
+                        Text {
+                            id: size
+
+                            anchors.right: parent.right
+                            anchors.rightMargin: (root.wide ? 128 : 0) + Metrics.space8
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: row.modelData.size ?? ""
+                            color: row.mark ? Theme.accent : Theme.muted
+                            font.family: Metrics.fontMono
+                            font.pixelSize: Metrics.textLabel
+                        }
+
+                        Text {
+                            anchors.right: parent.right
+                            anchors.rightMargin: Metrics.space8
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: root.wide
+                            text: row.modelData.date ?? ""
+                            color: Theme.muted
+                            font.family: Metrics.fontMono
+                            font.pixelSize: Metrics.textLabel
+                        }
+                    }
+                }
+            }
+        }
+
+        // The folders in columns: each column is one folder, and the next column is the folder
+        // that is selected in it.
+        Loader {
+            anchors.fill: parent
+            active: root.view === "columns"
+
+            sourceComponent: Row {
+                Repeater {
+                    model: root.trail
+
+                    Item {
+                        id: column
+
+                        required property int index
+                        required property var modelData
+
+                        width: Math.floor(body.width / root.trail.length)
+                        height: body.height
+
+                        Rectangle {
+                            anchors.right: parent.right
+                            visible: column.index < root.trail.length - 1
+                            width: Metrics.lineWidth
+                            height: parent.height
+                            color: Theme.line
+                        }
+
+                        Column {
+                            width: parent.width - Metrics.space6
+
+                            Repeater {
+                                model: column.modelData.items
+
+                                Rectangle {
+                                    id: cell
+
+                                    required property int index
+                                    required property var modelData
+                                    readonly property bool current: index === column.modelData.current
+                                    readonly property bool last: column.index === root.trail.length - 1
+
+                                    width: parent.width
+                                    height: Metrics.controlHeight - Metrics.space2
+                                    radius: Metrics.radiusInner
+                                    color: current ? (last && root.active ? Theme.selected : Theme.hover) : "transparent"
+
+                                    Icon {
+                                        id: cellIcon
+
+                                        x: Metrics.space8
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        name: FilesSamples.icon(cell.modelData.kind)
+                                        size: Metrics.iconSmall
+                                        color: cell.modelData.kind === "folder" ? Theme.text : Theme.muted
+                                    }
+
+                                    Text {
+                                        anchors.left: cellIcon.right
+                                        anchors.leftMargin: Metrics.space8
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: Metrics.space20
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        elide: Text.ElideMiddle
+                                        text: cell.modelData.name
+                                        color: Theme.text
+                                        font.family: Metrics.fontUi
+                                        font.pixelSize: Metrics.textBody
+                                    }
+
+                                    Icon {
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: Metrics.space4
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        visible: cell.modelData.kind === "folder"
+                                        name: "chevronRight"
+                                        size: Metrics.iconSmall
+                                        color: Theme.muted
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // The file below the cursor of the other panel: its picture, and its facts as pairs of a
+        // name and a value.
+        Loader {
+            anchors.fill: parent
+            active: root.view === "preview"
+
+            sourceComponent: Column {
+                spacing: Metrics.space12
+
+                Rectangle {
+                    width: parent.width
+                    height: Math.round(Math.min(parent.height * 0.6, width * 9 / 16))
+                    radius: Metrics.radiusControl
+                    border.width: Metrics.lineWidth
+                    border.color: Theme.line
+
+                    gradient: Gradient {
+                        GradientStop {
+                            position: 0
+                            color: Theme.tint(Theme.purple, 0.55)
+                        }
+
+                        GradientStop {
+                            position: 1
+                            color: Theme.tint(Theme.cyan, 0.3)
+                        }
+                    }
+
+                    Icon {
+                        anchors.centerIn: parent
+                        visible: root.preview.kind !== "picture"
+                        name: FilesSamples.icon(root.preview.kind ?? "text")
+                        size: Metrics.iconLarge
+                    }
+                }
+
+                Text {
+                    width: parent.width
+                    elide: Text.ElideMiddle
+                    text: root.preview.name ?? ""
+                    color: Theme.text
+                    font.family: Metrics.fontUi
+                    font.pixelSize: Metrics.textHeading
+                    font.weight: Metrics.weightStrong
+                }
+
+                Column {
+                    width: parent.width
+
+                    Repeater {
+                        model: root.preview.facts ?? []
+
+                        Item {
+                            id: fact
+
+                            required property var modelData
+
+                            width: parent.width
+                            height: Metrics.controlHeight - Metrics.space4
+
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: fact.modelData[0]
+                                color: Theme.muted
+                                font.family: Metrics.fontUi
+                                font.pixelSize: Metrics.textBody
+                            }
+
+                            Text {
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: fact.modelData[1]
+                                color: Theme.text
+                                font.family: Metrics.fontMono
+                                font.pixelSize: Metrics.textLabel
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Loader {
+            anchors.fill: parent
+            active: root.view === "list" && root.shown.length === 0
+
+            sourceComponent: EmptyState {
+                iconName: root.filter !== "" ? "search" : "folder"
+                text: root.filter !== "" ? "No match" : "No files"
+            }
+        }
+
+        Loader {
+            anchors.centerIn: parent
+            active: root.view === "busy"
+
+            sourceComponent: Spinner {
+                size: Metrics.iconLarge
+            }
+        }
+
+        Loader {
+            anchors.fill: parent
+            active: root.view === "error"
+
+            sourceComponent: EmptyState {
+                iconName: "wifiOff"
+                text: root.errorText
+
+                Button {
+                    text: "Connect again"
+                }
+            }
+        }
+    }
+
+    // The count of the folder, or the count and the size of the marked items.
+    Item {
+        id: foot
+
+        anchors.bottom: parent.bottom
+        x: Metrics.space8 + Metrics.space8
+        width: parent.width - 2 * x
+        height: Metrics.controlHeight
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.view === "list"
+            text: root.marked.length > 0 ? root.marked.length + " of " + root.count + " marked" : root.count + " items"
+            color: root.marked.length > 0 ? Theme.accent : Theme.muted
+            font.family: Metrics.fontUi
+            font.pixelSize: Metrics.textLabel
+        }
+    }
+}
