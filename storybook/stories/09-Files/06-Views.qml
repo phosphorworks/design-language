@@ -14,7 +14,6 @@ Story {
     readonly property var pictures: ({
             "entries": FilesSamples.pictures,
             "path": ["nlavender", "Pictures", "Wallpapers"],
-            "tabs": ["Wallpapers"],
             "cursor": 5
         })
 
@@ -97,7 +96,7 @@ Story {
 
         FilesWindow {
             implicitWidth: 460
-            implicitHeight: 798
+            implicitHeight: 760
             stacked: true
             leftSide: Object.assign({}, story.pictures, {
                 "view": "icons"
@@ -176,7 +175,6 @@ Story {
                 })
             rightSide: ({
                     "view": "preview",
-                    "tabs": [],
                     "path": ["Projects", "screenshot-bar.png"],
                     "placeIcon": "eye",
                     "freeLevel": -1,

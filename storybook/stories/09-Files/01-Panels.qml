@@ -67,11 +67,8 @@ Story {
 
         FilesWindow {
             implicitWidth: 460
-            implicitHeight: 798
+            implicitHeight: 760
             stacked: true
-            leftSide: ({
-                    "tabs": ["Projects"]
-                })
         }
     }
 }

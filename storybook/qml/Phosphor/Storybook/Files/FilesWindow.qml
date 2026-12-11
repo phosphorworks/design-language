@@ -10,9 +10,22 @@ import Phosphor.Storybook.Apps
 // with the keyboard, and the other panel is the target. The window has no bar of keys. The bottom
 // of each panel tells the state of its folder. The list of commands has each action with its key.
 //
-// The desktop draws the title bar: the icon, the title and the window buttons. The controls of the
-// app are a toolbar of the window below it. Controls in the title bar can come back with the
-// Phosphor compositor (phosphorworks/workspace#6).
+// The desktop draws the title bar: the icon, the title and the window buttons. The row below it
+// is the row of each app of the suite. Here it has the tabs of the two panels, and the controls of
+// the app at its right end. Controls in the title bar can come back with the Phosphor compositor
+// (phosphorworks/workspace#6).
+//
+// Each panel has its own tabs, as in Total Commander and Double Commander. The tabs of a panel
+// are above that panel, so the row has two parts with the gap of the panels between them. A tab
+// has the name of its folder. A chip names the server of a folder that is not on this computer.
+// The chip "locked" is a tab that stays on its folder. A mark shows a task that writes to
+// the folder of the tab. The tabs of the panel with the keyboard are bright, and the tabs of the
+// other panel are dim. In a narrow window, the row has the tabs of the top panel, and the bottom
+// panel has its tabs above its path.
+//
+// A side can give `tabs`, a list of names or of entries of `TabStrip`, and `tab`, the current
+// tab. The current tab takes the name of the folder of its panel. `overlay` "tabdrag" shows a
+// tab of the left panel on its way to the right panel.
 //
 // `side` is the panel with the keyboard, "left" or "right". `leftSide` and `rightSide` change the sample
 // of a panel: each is an object with the properties of FilePanel. `mode` is "panels", or "compare"
@@ -39,10 +52,41 @@ WindowFrame {
     readonly property string _below: (_entries[_panel.cursor ?? (side === "left" ? 2 : 0)] ?? ({})).name ?? ""
     readonly property string _what: _count === 1 ? (_marked[0] ?? _below) : _count + " items"
     readonly property string _target: side === "left" ? "Backup" : "Projects"
+    // The folders that the panels start with.
+    readonly property var _leftPath: ["nlavender", "Projects"]
+    readonly property var _rightPath: ["Backup"]
+    readonly property var _leftTabs: _tabsOf(leftSide, ["Projects", "Downloads"], _leftPath, "left")
+    readonly property var _rightTabs: _tabsOf(rightSide, ["Backup"], _rightPath, "right")
     readonly property bool _dialog: ["copy", "move", "conflict", "delete", "folder", "rename", "connect"].includes(overlay)
 
+    // The tabs of a panel. The current tab has the name of the folder of the panel. A folder of a
+    // server has the name of the server as a chip. The tab of the folder that the first task
+    // writes to has the mark of that task.
+    function _tabsOf(part: var, names: var, path: var, name: string): var {
+        const folder = part.path ?? path;
+        const current = part.tab ?? 0;
+        const task = queue.length > 0 && name !== side ? queue[0] : null;
+        return (part.tabs ?? names).map((entry, index) => {
+            const tab = typeof entry === "string" ? {
+                "text": entry
+            } : Object.assign({}, entry);
+            if (index !== current)
+                return tab;
+            // A panel that shows a file of the other panel keeps the name of its folder.
+            if (part.view !== "preview")
+                tab.text = folder[folder.length - 1];
+            if (part.placeIcon === "network" && folder.length > 1)
+                tab.chip = folder[0];
+            if (task !== null) {
+                tab.status = task.status === "failed" ? "failed" : "working";
+                tab.value = task.value ?? -1;
+            }
+            return tab;
+        });
+    }
+
     implicitWidth: 1180
-    implicitHeight: 698
+    implicitHeight: 660
     icon: "cresset"
     title: "Cresset"
     focused: true
@@ -55,21 +99,66 @@ WindowFrame {
             });
     }
 
-    // The toolbar. The desktop draws the title bar, so the controls of the app are a row of the
-    // window. The row has the queue, the search for files and the list of commands.
-    Rectangle {
-        id: toolbar
+    // The row of the window. The desktop draws the title bar, so the tabs of the two panels and
+    // the controls of the app are in this row.
+    TabRow {
+        id: tabRow
 
-        width: parent.width
-        height: Metrics.controlHeight + Metrics.space8
-        color: Theme.sidebar
+        // The width of one panel. It is the same as the width of a cell of the panels.
+        readonly property real cell: root.stacked ? room : Math.floor((width - 3 * Metrics.space8) / 2)
 
-        Row {
-            anchors.right: parent.right
-            anchors.rightMargin: Metrics.space8
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Metrics.space2
+        Repeater {
+            model: root.stacked ? ["left"] : ["left", "right"]
 
+            TabStrip {
+                required property string modelData
+                required property int index
+
+                x: index * (tabRow.cell + Metrics.space8)
+                anchors.verticalCenter: parent.verticalCenter
+                width: index === 0 ? tabRow.cell : tabRow.room - x
+                // The panel with the keyboard has bright tabs.
+                opacity: root.side === modelData ? 1 : 0.6
+                model: modelData === "left" ? root._leftTabs : root._rightTabs
+                current: (modelData === "left" ? root.leftSide.tab : root.rightSide.tab) ?? 0
+                onPicked: root.side = modelData
+
+                Accessible.name: modelData === "left" ? "Tabs of the left panel" : "Tabs of the right panel"
+            }
+        }
+
+        // A tab on its way to the other panel: the tab, and the line of the place that it gets.
+        // The tab is above the button for a new tab of that panel.
+        Item {
+            x: tabRow.cell + Metrics.space8
+            height: parent.height
+            visible: root.overlay === "tabdrag" && !root.stacked
+
+            Rectangle {
+                x: 220 + Metrics.space2 / 2 - width / 2
+                anchors.verticalCenter: parent.verticalCenter
+                width: Metrics.focusWidth
+                height: Metrics.controlHeight
+                radius: width / 2
+                color: Theme.focus
+            }
+
+            WindowTab {
+                x: 220 + Metrics.space12
+                y: (parent.height - height) / 2 + Metrics.space6
+                width: 150
+                opacity: 0.9
+                current: true
+                closable: false
+                // It is a picture of the tab, not a second tab.
+                enabled: false
+                text: "Downloads"
+
+                Accessible.ignored: true
+            }
+        }
+
+        tools: [
             // The queue. It shows only while a task runs or waits, with the state of the first task.
             Rectangle {
                 id: queueChip
@@ -113,19 +202,17 @@ WindowFrame {
                 TapHandler {
                     onTapped: root.overlay = root.overlay === "queue" ? "" : "queue"
                 }
-            }
-
+            },
             IconButton {
                 iconName: "search"
                 text: "Find files"
-            }
-
+            },
             IconButton {
                 iconName: "commands"
                 text: "Commands"
                 onClicked: root.overlay = root.overlay === "commands" ? "" : "commands"
             }
-        }
+        ]
     }
 
     Item {
@@ -133,7 +220,7 @@ WindowFrame {
 
         anchors.fill: parent
         anchors.margins: Metrics.space8
-        anchors.topMargin: toolbar.height + Metrics.space8
+        anchors.topMargin: tabRow.height + Metrics.space8
 
         // The two panels.
         Loader {
@@ -163,10 +250,8 @@ WindowFrame {
                     entries: root.leftSide.entries ?? FilesSamples.projects
                     cursor: root.leftSide.cursor ?? 2
                     marked: root.leftSide.marked ?? []
-                    path: root.leftSide.path ?? ["nlavender", "Projects"]
+                    path: root.leftSide.path ?? root._leftPath
                     placeIcon: root.leftSide.placeIcon ?? "home"
-                    tabs: root.leftSide.tabs ?? ["Projects", "Downloads"]
-                    tab: root.leftSide.tab ?? 0
                     free: root.leftSide.free ?? "182 GB"
                     freeLevel: root.leftSide.freeLevel ?? 0.64
                     filter: root.leftSide.filter ?? ""
@@ -196,9 +281,10 @@ WindowFrame {
                     entries: root.rightSide.entries ?? FilesSamples.backup
                     cursor: root.rightSide.cursor ?? 0
                     marked: root.rightSide.marked ?? []
-                    path: root.rightSide.path ?? ["phosphor"]
+                    path: root.rightSide.path ?? root._rightPath
                     placeIcon: root.rightSide.placeIcon ?? "disk"
-                    tabs: root.rightSide.tabs ?? ["Backup"]
+                    // The row of the window has the tabs of the top panel only.
+                    tabs: root.stacked ? root._rightTabs : []
                     tab: root.rightSide.tab ?? 0
                     free: root.rightSide.free ?? "41 GB"
                     freeLevel: root.rightSide.freeLevel ?? 0.93
@@ -240,7 +326,7 @@ WindowFrame {
     // The list of places. It opens from the place of the panel.
     Loader {
         x: Metrics.space8 + Metrics.space8 + (root.side === "right" && !root.stacked ? Math.floor((root.width - 2 * Metrics.space8 + Metrics.space8) / 2) : 0)
-        y: toolbar.height + Metrics.space8 + 2 * Metrics.controlHeight + Metrics.space20
+        y: tabRow.height + 2 * Metrics.space8 + Metrics.controlHeight + Metrics.space6
         active: root.overlay === "places"
 
         sourceComponent: Rectangle {
@@ -345,11 +431,11 @@ WindowFrame {
         }
     }
 
-    // The queue of tasks. It opens from its mark in the toolbar.
+    // The queue of tasks. It opens from its mark in the row.
     Loader {
         anchors.right: parent.right
         anchors.rightMargin: Metrics.space8
-        y: toolbar.height + Metrics.space4
+        y: tabRow.height + Metrics.space4
         active: root.overlay === "queue"
 
         sourceComponent: Rectangle {
@@ -487,7 +573,7 @@ WindowFrame {
     // The list of commands, as in each app of the suite.
     Loader {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: toolbar.height + Metrics.space20
+        y: tabRow.height + Metrics.space20
         active: root.overlay === "commands"
 
         sourceComponent: Rectangle {
@@ -626,7 +712,7 @@ WindowFrame {
 
                             TextField {
                                 width: 300
-                                text: "/run/media/backup/phosphor"
+                                text: "/run/media/backup"
                                 font.family: Metrics.fontMono
                                 Accessible.name: "Target folder"
                             }
