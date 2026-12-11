@@ -63,4 +63,50 @@ Story {
             }
         }
     }
+
+    Variant {
+        name: "A question as an item in a pane: the accent is on the action that the user asked for"
+
+        DialogCard {
+            width: 420
+            title: "Close 2 tabs?"
+            text: "cmake and ssh run in them. They stop when the tabs close."
+            acceptText: "Close"
+        }
+    }
+
+    Variant {
+        name: "A program asks: the safe answer is Deny, and a third action is at the left"
+
+        DialogCard {
+            width: 460
+            title: "Let nvim read the clipboard?"
+            text: "nvim in the tab build asks for the text that you copied."
+            defaultAnswer: "reject"
+            rejectText: "Deny"
+            acceptText: "Allow one time"
+            extraText: "Allow always"
+        }
+    }
+
+    Variant {
+        name: "Content below the title, and a control at the left of the buttons"
+
+        DialogCard {
+            width: 460
+            title: "New folder in Projects"
+            acceptText: "Create"
+
+            TextField {
+                width: parent.width
+                text: "screenshots"
+                Accessible.name: "Name of the folder"
+            }
+
+            tools: CheckBox {
+                text: "Open it"
+                checked: true
+            }
+        }
+    }
 }

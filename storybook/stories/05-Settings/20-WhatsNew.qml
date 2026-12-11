@@ -79,10 +79,10 @@ Story {
     Variant {
         name: "In a dialog, for an app that has its own window"
 
-        PzDialog {
+        DialogCard {
             title: "What is new"
             acceptText: "Close"
-            cancelText: ""
+            rejectText: ""
             width: 600
 
             ReleaseNotes {

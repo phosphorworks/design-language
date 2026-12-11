@@ -80,6 +80,105 @@ Story {
     }
 
     Variant {
+        name: "A locked tab stays on its folder, and a tab with no close button cannot close"
+        surface: true
+
+        TabStrip {
+            width: 640
+            current: 1
+            model: [
+                {
+                    "text": "Projects",
+                    "locked": true
+                },
+                {
+                    "text": "Downloads",
+                    "locked": true
+                },
+                {
+                    "text": "Log",
+                    "closable": false
+                }
+            ]
+            onPicked: index => current = index
+        }
+    }
+
+    Variant {
+        name: "The tabs of a panel without the keyboard are dim"
+        surface: true
+
+        TabStrip {
+            width: 640
+            active: false
+            current: 1
+            model: story.tabs
+        }
+    }
+
+    Variant {
+        name: "A dragged tab: the line shows the place that it gets"
+        surface: true
+
+        TabStrip {
+            width: 640
+            current: 0
+            dropIndex: 2
+            model: story.tabs
+        }
+    }
+
+    Variant {
+        name: "Two strips take the tabs of each other: drag a tab to the other strip"
+        surface: true
+
+        Row {
+            id: pair
+
+            property var leftTabs: ["Projects", "Downloads", "Music"].map(name => ({
+                        "text": name
+                    }))
+            property var rightTabs: ["Backup"].map(name => ({
+                        "text": name
+                    }))
+
+            // Moves a tab in one strip, or from one strip to the other.
+            function move(fromLeft: bool, toLeft: bool, from: int, to: int) {
+                const source = (fromLeft ? leftTabs : rightTabs).slice();
+                const entry = source.splice(from, 1)[0];
+                const target = fromLeft === toLeft ? source : (toLeft ? leftTabs : rightTabs).slice();
+                target.splice(to, 0, entry);
+                if (fromLeft)
+                    leftTabs = source;
+                else
+                    rightTabs = source;
+                if (toLeft)
+                    leftTabs = target;
+                else
+                    rightTabs = target;
+            }
+
+            spacing: Metrics.space8
+
+            TabStrip {
+                width: 330
+                group: "story"
+                model: pair.leftTabs
+                onMoved: (from, to) => pair.move(true, true, from, to)
+                onReceived: (source, from, to) => pair.move(false, true, from, to)
+            }
+
+            TabStrip {
+                width: 330
+                group: "story"
+                model: pair.rightTabs
+                onMoved: (from, to) => pair.move(false, false, from, to)
+                onReceived: (source, from, to) => pair.move(true, false, from, to)
+            }
+        }
+    }
+
+    Variant {
         name: "The states of a task: working, a known part, waiting for the user, done, failed"
 
         Row {

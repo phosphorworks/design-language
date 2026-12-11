@@ -4,7 +4,6 @@
 import QtQuick
 import QtQuick.Controls
 import Phosphor.Design
-import Phosphor.Storybook.Apps
 
 // The file manager: two panels that are the same. An action takes the marked files of the panel
 // with the keyboard, and the other panel is the target. The window has no bar of keys. The bottom
@@ -18,14 +17,15 @@ import Phosphor.Storybook.Apps
 // Each panel has its own tabs, as in Total Commander and Double Commander. The tabs of a panel
 // are above that panel, so the row has two parts with the gap of the panels between them. A tab
 // has the name of its folder. A chip names the server of a folder that is not on this computer.
-// The chip "locked" is a tab that stays on its folder. A mark shows a task that writes to
+// The lock is on a tab that stays on its folder. A mark shows a task that writes to
 // the folder of the tab. The tabs of the panel with the keyboard are bright, and the tabs of the
 // other panel are dim. In a narrow window, the row has the tabs of the top panel, and the bottom
 // panel has its tabs above its path.
 //
 // A side can give `tabs`, a list of names or of entries of `TabStrip`, and `tab`, the current
 // tab. The current tab takes the name of the folder of its panel. `overlay` "tabdrag" shows a
-// tab of the left panel on its way to the right panel.
+// tab of the left panel on its way to the right panel. The picture of the tab is below the
+// pointer, and a line shows the place that it gets.
 //
 // `side` is the panel with the keyboard, "left" or "right". `leftSide` and `rightSide` change the sample
 // of a panel: each is an object with the properties of FilePanel. `mode` is "panels", or "compare"
@@ -100,62 +100,35 @@ WindowFrame {
     }
 
     // The row of the window. The desktop draws the title bar, so the tabs of the two panels and
-    // the controls of the app are in this row.
-    TabRow {
+    // the controls of the app are in this row. Each strip is above its panel.
+    WindowRow {
         id: tabRow
 
-        // The width of one panel. It is the same as the width of a cell of the panels.
-        readonly property real cell: root.stacked ? room : Math.floor((width - 3 * Metrics.space8) / 2)
+        width: parent.width
+        // The x of the right panel, in the margin of the panels and after the left panel.
+        split: root.stacked ? -1 : Metrics.space8 + Math.floor((width - 3 * Metrics.space8) / 2) + Metrics.space8
 
-        Repeater {
-            model: root.stacked ? ["left"] : ["left", "right"]
+        TabStrip {
+            // The panel with the keyboard has bright tabs.
+            active: root.side === "left"
+            model: root._leftTabs
+            current: root.leftSide.tab ?? 0
+            onPicked: root.side = "left"
 
-            TabStrip {
-                required property string modelData
-                required property int index
-
-                x: index * (tabRow.cell + Metrics.space8)
-                anchors.verticalCenter: parent.verticalCenter
-                width: index === 0 ? tabRow.cell : tabRow.room - x
-                // The panel with the keyboard has bright tabs.
-                opacity: root.side === modelData ? 1 : 0.6
-                model: modelData === "left" ? root._leftTabs : root._rightTabs
-                current: (modelData === "left" ? root.leftSide.tab : root.rightSide.tab) ?? 0
-                onPicked: root.side = modelData
-
-                Accessible.name: modelData === "left" ? "Tabs of the left panel" : "Tabs of the right panel"
-            }
+            Accessible.name: "Tabs of the left panel"
         }
 
-        // A tab on its way to the other panel: the tab, and the line of the place that it gets.
-        // The tab is above the button for a new tab of that panel.
-        Item {
-            x: tabRow.cell + Metrics.space8
-            height: parent.height
-            visible: root.overlay === "tabdrag" && !root.stacked
+        TabStrip {
+            visible: !root.stacked
+            active: root.side === "right"
+            model: root._rightTabs
+            current: root.rightSide.tab ?? 0
+            // A tab of the left panel on its way to this panel: the line after the first tab. The
+            // state of each story is fixed, so this can be a binding here.
+            dropIndex: root.overlay === "tabdrag" ? 1 : -1
+            onPicked: root.side = "right"
 
-            Rectangle {
-                x: 220 + Metrics.space2 / 2 - width / 2
-                anchors.verticalCenter: parent.verticalCenter
-                width: Metrics.focusWidth
-                height: Metrics.controlHeight
-                radius: width / 2
-                color: Theme.focus
-            }
-
-            WindowTab {
-                x: 220 + Metrics.space12
-                y: (parent.height - height) / 2 + Metrics.space6
-                width: 150
-                opacity: 0.9
-                current: true
-                closable: false
-                // It is a picture of the tab, not a second tab.
-                enabled: false
-                text: "Downloads"
-
-                Accessible.ignored: true
-            }
+            Accessible.name: "Tabs of the right panel"
         }
 
         tools: [
@@ -213,6 +186,23 @@ WindowFrame {
                 onClicked: root.overlay = root.overlay === "commands" ? "" : "commands"
             }
         ]
+    }
+
+    // The picture of the tab below the pointer, during the drag of "tabdrag". TabStrip draws it
+    // while the user drags. A story shows one frame, so this sample draws it.
+    // The first tab of the right panel is 220 wide, the widest tab of TabStrip. The picture is
+    // after it.
+    WindowTab {
+        x: tabRow.split + 220 + Metrics.space12
+        y: (tabRow.height - height) / 2 + Metrics.space6
+        width: 150
+        visible: root.overlay === "tabdrag" && !root.stacked
+        current: true
+        closable: false
+        enabled: false
+        text: "Downloads"
+
+        Accessible.ignored: true
     }
 
     Item {
@@ -475,109 +465,18 @@ WindowFrame {
                 Repeater {
                     model: root.queue
 
-                    Column {
-                        id: task
-
-                        required property int index
+                    TaskRow {
                         required property var modelData
-                        readonly property bool runs: modelData.status === "working"
-                        readonly property bool failed: modelData.status === "failed"
 
                         width: parent.width
-                        spacing: Metrics.space6
-                        opacity: runs || failed ? 1 : 0.6
-
-                        Item {
-                            width: parent.width
-                            height: Metrics.controlHeight
-
-                            Icon {
-                                id: taskIcon
-
-                                anchors.verticalCenter: parent.verticalCenter
-                                name: task.modelData.icon
-                                size: Metrics.iconSmall
-                                color: task.failed ? Theme.danger : Theme.muted
-                            }
-
-                            Text {
-                                anchors.left: taskIcon.right
-                                anchors.leftMargin: Metrics.space8
-                                anchors.right: taskTools.left
-                                anchors.rightMargin: Metrics.space8
-                                anchors.verticalCenter: parent.verticalCenter
-                                elide: Text.ElideMiddle
-                                text: task.modelData.text
-                                color: Theme.text
-                                font.family: Metrics.fontUi
-                                font.pixelSize: Metrics.textBody
-                            }
-
-                            Row {
-                                id: taskTools
-
-                                anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: Metrics.space2
-
-                                Button {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    visible: task.failed
-                                    text: "Try again"
-                                }
-
-                                IconButton {
-                                    visible: task.runs
-                                    iconName: "pause"
-                                    text: "Pause"
-                                }
-
-                                IconButton {
-                                    iconName: "close"
-                                    text: "Stop " + task.modelData.text
-                                }
-                            }
-                        }
-
-                        // The level of the task, the file that it is at, and its speed.
-                        Item {
-                            width: parent.width
-                            height: Metrics.space16
-                            visible: task.runs || task.failed
-
-                            Meter {
-                                id: level
-
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 120
-                                visible: task.runs
-                                value: task.modelData.value ?? 0
-                            }
-
-                            Text {
-                                anchors.left: task.runs ? level.right : parent.left
-                                anchors.leftMargin: task.runs ? Metrics.space8 : 0
-                                anchors.right: rate.left
-                                anchors.rightMargin: Metrics.space8
-                                anchors.verticalCenter: parent.verticalCenter
-                                elide: Text.ElideMiddle
-                                text: task.modelData.detail ?? ""
-                                color: task.failed ? Theme.danger : Theme.muted
-                                font.family: task.failed ? Metrics.fontUi : Metrics.fontMono
-                                font.pixelSize: Metrics.textLabel
-                            }
-
-                            Text {
-                                id: rate
-
-                                anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: task.modelData.rate ?? ""
-                                color: Theme.muted
-                                font.family: Metrics.fontMono
-                                font.pixelSize: Metrics.textLabel
-                            }
-                        }
+                        iconName: modelData.icon
+                        text: modelData.text
+                        status: modelData.status
+                        value: modelData.value ?? -1
+                        detail: modelData.detail ?? ""
+                        rate: modelData.rate ?? ""
+                        pausable: true
+                        actionText: modelData.status === "failed" ? "Try again" : ""
                     }
                 }
             }
@@ -651,65 +550,78 @@ WindowFrame {
                     {
                         "text": "Copy to the other panel",
                         "icon": "copy",
-                        "keys": ["F5"]
+                        "keys": ["F5"],
+                        "group": "Files"
                     },
                     {
                         "text": "Move to the other panel",
                         "icon": "arrowRight",
-                        "keys": ["F6"]
+                        "keys": ["F6"],
+                        "group": "Files"
                     },
                     {
                         "text": "New folder",
                         "icon": "folder",
-                        "keys": ["F7"]
+                        "keys": ["F7"],
+                        "group": "Files"
                     },
                     {
                         "text": "Delete",
                         "icon": "trash",
-                        "keys": ["F8"]
-                    },
-                    {
-                        "text": "View the file",
-                        "icon": "eye",
-                        "keys": ["F3"]
-                    },
-                    {
-                        "text": "Edit the file",
-                        "icon": "edit",
-                        "keys": ["F4"]
+                        "keys": ["F8"],
+                        "group": "Files"
                     },
                     {
                         "text": "Rename the marked files",
                         "icon": "edit",
-                        "keys": ["Ctrl", "M"]
-                    },
-                    {
-                        "text": "Compare the two folders",
-                        "icon": "sync",
-                        "keys": ["Ctrl", "Shift", "C"]
+                        "keys": ["Ctrl", "M"],
+                        "group": "Files"
                     },
                     {
                         "text": "Pack into an archive",
                         "icon": "package",
-                        "keys": ["Alt", "F5"]
+                        "keys": ["Alt", "F5"],
+                        "group": "Files"
+                    },
+                    {
+                        "text": "View the file",
+                        "icon": "eye",
+                        "keys": ["F3"],
+                        "group": "Open"
+                    },
+                    {
+                        "text": "Edit the file",
+                        "icon": "edit",
+                        "keys": ["F4"],
+                        "group": "Open"
+                    },
+                    {
+                        "text": "Compare the two folders",
+                        "icon": "sync",
+                        "keys": ["Ctrl", "Shift", "C"],
+                        "group": "Panels"
                     },
                     {
                         "text": "Show the same folder in the other panel",
                         "icon": "swap",
-                        "keys": ["Ctrl", "U"]
+                        "keys": ["Ctrl", "U"],
+                        "group": "Panels"
                     },
                     {
                         "text": "Folders in columns",
-                        "icon": "equalize"
+                        "icon": "equalize",
+                        "group": "Panels"
                     },
                     {
                         "text": "Show the hidden files",
                         "icon": "eye",
-                        "keys": ["Ctrl", "H"]
+                        "keys": ["Ctrl", "H"],
+                        "group": "Panels"
                     },
                     {
                         "text": "Connect to a server",
-                        "icon": "plug"
+                        "icon": "plug",
+                        "group": "Places"
                     }
                 ]
             }
@@ -733,7 +645,7 @@ WindowFrame {
                 anchors.centerIn: parent
                 active: root.overlay === "copy" || root.overlay === "move"
 
-                sourceComponent: PzDialog {
+                sourceComponent: DialogCard {
                     width: 500
                     title: (root.overlay === "copy" ? "Copy " : "Move ") + root._what
                     acceptText: root.overlay === "copy" ? "Copy" : "Move"
@@ -781,15 +693,12 @@ WindowFrame {
                 anchors.centerIn: parent
                 active: root.overlay === "conflict"
 
-                sourceComponent: PzDialog {
+                sourceComponent: DialogCard {
                     width: 520
                     title: "notes.txt is in Backup"
                     acceptText: "Replace"
-                    cancelText: "Keep the two"
-                    extra: Button {
-                        flat: true
-                        text: "Skip"
-                    }
+                    rejectText: "Keep the two"
+                    extraText: "Skip"
 
                     // The two files, with the facts that are different.
                     Row {
@@ -874,7 +783,7 @@ WindowFrame {
                 anchors.centerIn: parent
                 active: root.overlay === "delete"
 
-                sourceComponent: PzDialog {
+                sourceComponent: DialogCard {
                     width: 420
                     title: root.overlayVariant === "forever" ? "Delete " + root._what + "? This has no undo." : "Move " + root._what + " to the trash?"
                     acceptText: root.overlayVariant === "forever" ? "Delete" : "Move to the trash"
@@ -885,7 +794,7 @@ WindowFrame {
                 anchors.centerIn: parent
                 active: root.overlay === "folder"
 
-                sourceComponent: PzDialog {
+                sourceComponent: DialogCard {
                     width: 420
                     title: "New folder in Projects"
                     acceptText: "Create"
@@ -903,7 +812,7 @@ WindowFrame {
                 anchors.centerIn: parent
                 active: root.overlay === "connect"
 
-                sourceComponent: PzDialog {
+                sourceComponent: DialogCard {
                     width: 500
                     title: "Connect to a server"
                     acceptText: "Connect"

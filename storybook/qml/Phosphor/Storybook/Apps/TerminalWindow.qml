@@ -63,44 +63,53 @@ WindowFrame {
         }
     ]
     readonly property var _links: [[["rose", "❯ "], ["text", "gh pr list"]], [["muted", "#32  "], ["cyan", "github.com/phosphorworks/phosphor-components/pull/32", "A"]], [["muted", "#41  "], ["cyan", "github.com/phosphorworks/phosphor-shell-libs/pull/41", "S"]], [["muted", "docs "], ["cyan", "phosphor-works.org/afterglow", "D"]], [], [["rose", "❯ "]]]
+    // The commands in their groups. The list shows the groups while its field is empty.
     readonly property var commands: [
         {
             "text": "New tab",
             "icon": "tabNew",
-            "keys": ["Ctrl", "Shift", "T"]
+            "keys": ["Ctrl", "Shift", "T"],
+            "group": "Tabs"
+        },
+        {
+            "text": "Change the name of the tab",
+            "icon": "edit",
+            "group": "Tabs"
         },
         {
             "text": "Split to the right",
             "icon": "paneRight",
-            "keys": ["Ctrl", "Shift", "E"]
+            "keys": ["Ctrl", "Shift", "E"],
+            "group": "Panes"
         },
         {
             "text": "Split down",
             "icon": "paneDown",
-            "keys": ["Ctrl", "Shift", "O"]
+            "keys": ["Ctrl", "Shift", "O"],
+            "group": "Panes"
+        },
+        {
+            "text": "Split with the same width",
+            "icon": "equalize",
+            "group": "Panes"
         },
         {
             "text": "Find",
             "icon": "search",
-            "keys": ["Ctrl", "Shift", "F"]
-        },
-        {
-            "text": "Change the name of the tab",
-            "icon": "edit"
+            "keys": ["Ctrl", "Shift", "F"],
+            "group": "Text"
         },
         {
             "text": "Open the settings file",
             "icon": "file",
-            "keys": ["Ctrl", "Shift", ","]
+            "keys": ["Ctrl", "Shift", ","],
+            "group": "Settings"
         },
         {
             "text": "Deploy to staging",
             "icon": "script",
-            "detail": "Script"
-        },
-        {
-            "text": "Split with the same width",
-            "icon": "equalize"
+            "detail": "Script",
+            "group": "Scripts"
         }
     ]
 
@@ -273,42 +282,36 @@ WindowFrame {
                 "text": "report.pdf",
                 "detail": "The file is in Downloads.",
                 "status": "done",
-                "action": "Show in folder",
-                "close": "Close"
+                "action": "Show in folder"
             },
             "failed": {
                 "text": "report.pdf",
                 "detail": "Afterglow did not save the file. The data stopped at 2.1 of 4.2 MiB.",
-                "status": "failed",
-                "close": "Close"
+                "status": "failed"
             },
             "picker": {
                 "icon": "upload",
                 "text": "Files for ssh",
                 "detail": "Choose the files in the file picker.",
-                "status": "waiting",
-                "close": "Cancel"
+                "status": "blocked"
             },
             "saveas": {
                 "icon": "download",
                 "text": "report.pdf",
                 "detail": "Choose the name in the file picker.",
-                "status": "waiting",
-                "close": "Cancel"
+                "status": "blocked"
             },
             "sent": {
                 "icon": "upload",
                 "text": "3 files",
                 "detail": "ssh has the files.",
-                "status": "done",
-                "close": "Close"
+                "status": "done"
             },
             "refused": {
                 "icon": "upload",
                 "text": "3 files",
                 "detail": "Afterglow did not send the files. They are 31 MiB after compression, and the limit is 16 MiB.",
-                "status": "failed",
-                "close": "Close"
+                "status": "failed"
             }
         })[overlayVariant] ?? ({})
 
@@ -319,28 +322,23 @@ WindowFrame {
     // The desktop draws the title bar, so the tabs are a row of the window. The right end of the
     // row has the button for a new tab and the button for the list of commands. That list is the
     // path of the mouse to each other action.
-    TabRow {
+    WindowRow {
         id: stripRow
 
+        width: parent.width
+        addVisible: true
+
         TabStrip {
-            anchors.verticalCenter: parent.verticalCenter
-            width: stripRow.room
             addVisible: false
             model: root._tabs
             current: root.tab
             onPicked: index => root.tabPicked(index)
         }
 
-        tools: [
-            IconButton {
-                iconName: "plus"
-                text: "New tab"
-            },
-            IconButton {
-                iconName: "commands"
-                text: "Commands"
-            }
-        ]
+        tools: IconButton {
+            iconName: "commands"
+            text: "Commands"
+        }
     }
 
     Item {
@@ -463,7 +461,7 @@ WindowFrame {
 
         // The menu of a pane. It has one level. The first entries are for the item below the
         // pointer, and they show only there. Each other action is in the list of commands.
-        TerminalMenu {
+        OpenMenu {
             x: root._menuAt[0]
             y: root._menuAt[1]
             visible: root.overlay === "menu"
@@ -471,7 +469,7 @@ WindowFrame {
         }
 
         // The menu of a tab acts on the tab below the pointer, which is not always the current tab.
-        TerminalMenu {
+        OpenMenu {
             x: 236
             y: Metrics.space4
             visible: root.overlay === "tabmenu"
@@ -523,7 +521,7 @@ WindowFrame {
             }
         }
 
-        PzDialog {
+        DialogCard {
             anchors.horizontalCenter: parent.horizontalCenter
             y: Math.round(parent.height * 0.14)
             visible: ["confirm", "link", "title", "paste", "clipboard"].includes(root.overlay)
@@ -535,71 +533,51 @@ WindowFrame {
                     "paste": "Paste 3 lines?",
                     "clipboard": "Let nvim read the clipboard?"
                 })[root.overlay] ?? ""
+            text: ({
+                    "confirm": "cmake and ssh run in them. They stop when the tabs close.",
+                    "link": "The link opens with the app for mailto.",
+                    "paste": "The program does not expect a paste, so each line runs when it arrives."
+                })[root.overlay] ?? ""
+            // A program asks for the clipboard, so the safe answer is to deny.
+            defaultAnswer: root.overlay === "clipboard" ? "reject" : "accept"
             acceptText: ({
                     "confirm": "Close",
                     "link": "Open",
                     "title": "Save",
                     "paste": "Paste",
-                    "clipboard": "Deny"
+                    "clipboard": "Allow one time"
                 })[root.overlay] ?? ""
-            cancelText: root.overlay === "clipboard" ? "Allow one time" : "Cancel"
+            rejectText: root.overlay === "clipboard" ? "Deny" : "Cancel"
+            extraText: root.overlay === "clipboard" ? "Allow always" : ""
 
-            extra: Button {
-                visible: root.overlay === "clipboard"
-                flat: true
-                text: "Allow always"
+            TextField {
+                width: parent.width
+                visible: root.overlay === "title"
+                text: "build"
+                Accessible.name: "Name of the tab"
             }
 
-            Column {
+            // The text that the paste holds, or the target of the link.
+            Rectangle {
                 width: parent.width
-                spacing: Metrics.space12
+                height: preview.height + 2 * Metrics.space10
+                visible: root.overlay === "paste" || root.overlay === "link"
+                radius: Metrics.radiusControl
+                color: Theme.field
 
                 Text {
-                    width: parent.width
-                    visible: text !== ""
-                    text: ({
-                            "confirm": "cmake and ssh run in them. They stop when the tabs close.",
-                            "link": "The link opens with the app for mailto.",
-                            "paste": "The program does not expect a paste, so each line runs when it arrives."
-                        })[root.overlay] ?? ""
-                    wrapMode: Text.Wrap
-                    color: Theme.muted
-                    font.family: Metrics.fontUi
-                    font.pixelSize: Metrics.textBody
-                    font.weight: Metrics.weightBody
+                    id: preview
+
+                    x: Metrics.space12
+                    y: Metrics.space10
+                    width: parent.width - 2 * Metrics.space12
+                    text: root.overlay === "link" ? "mailto:team@phosphor-works.org" : "cd build\nrm -rf CMakeCache.txt\ncmake .."
+                    wrapMode: Text.WrapAnywhere
+                    color: Theme.text
+                    font.family: Metrics.fontMono
+                    font.pixelSize: Metrics.textLabel
                     lineHeight: Metrics.lineBody
                     lineHeightMode: Text.FixedHeight
-                }
-
-                TextField {
-                    width: parent.width
-                    visible: root.overlay === "title"
-                    text: "build"
-                    Accessible.name: "Name of the tab"
-                }
-
-                // The text that the paste holds, or the target of the link.
-                Rectangle {
-                    width: parent.width
-                    height: preview.height + 2 * Metrics.space10
-                    visible: root.overlay === "paste" || root.overlay === "link"
-                    radius: Metrics.radiusControl
-                    color: Theme.field
-
-                    Text {
-                        id: preview
-
-                        x: Metrics.space12
-                        y: Metrics.space10
-                        width: parent.width - 2 * Metrics.space12
-                        text: root.overlay === "link" ? "mailto:team@phosphor-works.org" : "cd build\nrm -rf CMakeCache.txt\ncmake .."
-                        wrapMode: Text.WrapAnywhere
-                        color: Theme.text
-                        font.family: Metrics.fontMono
-                        font.pixelSize: Metrics.textLabel
-                        lineHeight: Metrics.lineBody
-                        lineHeightMode: Text.FixedHeight
-                    }
                 }
             }
         }
@@ -614,19 +592,19 @@ WindowFrame {
             variant: root.overlayVariant
         }
 
-        TerminalTransferCard {
+        TaskRow {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: Metrics.space12
             visible: root.overlay === "transfer"
-            icon: root._card.icon ?? "download"
+            card: true
+            iconName: root._card.icon ?? "download"
             text: root._card.text ?? ""
             detail: root._card.detail ?? ""
             rate: root._card.rate ?? ""
             status: root._card.status ?? "working"
             value: root._card.value ?? -1
             actionText: root._card.action ?? ""
-            closeText: root._card.close ?? "Stop"
         }
     }
 }

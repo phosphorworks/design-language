@@ -40,7 +40,8 @@ Item {
     Component {
         id: fontDialog
 
-        PzDialog {
+        DialogCard {
+            width: 520
             title: "Font of the zone numbers"
             acceptText: "Select"
 
@@ -124,15 +125,12 @@ Item {
     Component {
         id: windowDialog
 
-        PzDialog {
+        DialogCard {
             width: 460
             title: "Select the app of a window"
             acceptText: "Select"
 
-            extra: Button {
-                flat: true
-                text: "Read the windows again"
-            }
+            extraText: "Read the windows again"
 
             SearchField {
                 width: parent.width
@@ -183,7 +181,7 @@ Item {
     Component {
         id: layoutDialog
 
-        PzDialog {
+        DialogCard {
             width: 560
             title: "New layout"
             acceptText: "Make the layout"
@@ -273,7 +271,7 @@ Item {
     Component {
         id: differencesDialog
 
-        PzDialog {
+        DialogCard {
             width: 560
             title: "Changes that the profile Work makes"
             acceptText: "Use the profile"

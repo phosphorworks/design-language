@@ -4,6 +4,7 @@
 import QtQuick
 import QtQuick.Controls
 import Phosphor.Design
+import Phosphor.Storybook.Apps
 
 // One of the two panels of the file manager. The two panels are the same: each has its tabs, its
 // path and its list. The edge of the panel with the keyboard has the focus color.
@@ -33,8 +34,12 @@ Rectangle {
     property var marked: []
     property bool active: false
     property var path: ["Home"]
-    // The state of the path bar: the properties `text`, `chip`, `mode`, `at`, `items`, `message`,
-    // `limit` and `always` of PathBar.
+    // The state of the path bar. `pathMode` is "edit", "complete" or "error" for the field.
+    // "folders" opens the list of an arrow, and "hidden" the list of the three dots. "menu" opens
+    // the menu of the bar, and "drop" shows files above a part. `pathAt` is the part that "folders" and
+    // "drop" are for. `pathItems` is the list that "folders" and "complete" show, and
+    // `pathMessage` is the cause of "error". `pathAlways` is the setting that always shows the
+    // path as text.
     property string pathText
     property string pathChip
     property string pathMode
@@ -132,10 +137,9 @@ Rectangle {
             width: parent.width
             active: root.tabs.length > 0
             visible: active
-            // The panel with the keyboard has bright tabs.
-            opacity: root.active ? 1 : 0.6
-
             sourceComponent: TabStrip {
+                // The panel with the keyboard has bright tabs.
+                active: root.active
                 model: root.tabs
                 current: root.tab
             }
@@ -150,18 +154,77 @@ Rectangle {
             PathBar {
                 id: bar
 
+                readonly property bool field: ["edit", "complete", "error"].includes(root.pathMode)
+
                 width: parent.width - Metrics.space8 - (root.filter !== "" ? 170 : viewButton.width)
-                path: root.path
+                parts: root.path
                 placeIcon: root.placeIcon
-                text: root.pathText
+                // The path as text. With no `pathText`, the place and the parts give it.
+                text: root.pathText !== "" ? root.pathText : (({
+                            "home": "/home/",
+                            "disk": "/run/media/nlavender/",
+                            "network": "sftp://"
+                        })[root.placeIcon] ?? "/") + root.path.map(entry => entry.text ?? entry).join("/")
                 chip: root.pathChip
-                mode: root.pathMode
-                at: root.pathAt
-                items: root.pathItems
-                message: root.pathMessage
+                // The state of each story is fixed. A change that the bar makes itself is an
+                // interaction of the user, so these can be bindings here.
+                editing: bar.field
+                alwaysText: root.pathAlways
                 limit: root.pathLimit
-                always: root.pathAlways
+                foldersOf: root.pathMode === "folders" ? root.pathAt : -2
+                folders: root.pathMode === "folders" ? root.pathItems : []
+                foldOpen: root.pathMode === "hidden"
+                completions: root.pathMode === "complete" ? root.pathItems.map(name => ({
+                            "text": name,
+                            "icon": "folder"
+                        })) : []
+                completionIndex: root.pathMode === "complete" ? 0 : -1
+                errorText: root.pathMode === "error" ? root.pathMessage : ""
+                dropIndex: root.pathMode === "drop" ? root.pathAt : -1
+                dropText: root.pathMode === "drop" ? "Copy 3 items to " + (root.path[root.pathAt].text ?? root.path[root.pathAt]) : ""
                 onPlacesRequested: root.placesRequested()
+
+                // The menu of the bar, which the app gives.
+                OpenMenu {
+                    x: Math.max(0, parent.width - width - Metrics.space20 * 2)
+                    y: parent.height - Metrics.space4
+                    visible: root.pathMode === "menu"
+                    entries: [
+                        {
+                            "text": "Copy the path",
+                            "icon": "copy"
+                        },
+                        {
+                            "text": "Paste a path and go",
+                            "icon": "paste"
+                        },
+                        {
+                            "text": "Edit the path",
+                            "icon": "edit",
+                            "keys": ["Ctrl", "L"]
+                        },
+                        {
+                            "text": "Show the path as text",
+                            "icon": "text",
+                            "checked": root.pathAlways
+                        },
+                        {
+                            "line": true
+                        },
+                        {
+                            "text": "Open in a new tab",
+                            "icon": "tabNew"
+                        },
+                        {
+                            "text": "Open in the other panel",
+                            "icon": "swap"
+                        },
+                        {
+                            "text": "Open a terminal here",
+                            "icon": "terminal"
+                        }
+                    ]
+                }
             }
 
             Row {

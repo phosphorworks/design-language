@@ -4,7 +4,6 @@
 import QtQuick
 import QtQuick.Controls
 import Phosphor.Design
-import Phosphor.Storybook.Apps
 
 // The layout editor. It covers one screen, and the screen is the canvas: a zone is in the place
 // and has the size that a window gets. Thus the editor has no frame around the canvas. Its bar is
@@ -926,15 +925,12 @@ Rectangle {
                 gesturePolicy: TapHandler.WithinBounds
             }
 
-            PzDialog {
+            DialogCard {
                 anchors.centerIn: parent
                 width: 420
                 title: "Save the changes to " + root.name + "?"
                 acceptText: "Save"
-                extra: Button {
-                    flat: true
-                    text: "Discard"
-                }
+                extraText: "Discard"
 
                 Text {
                     width: parent.width
