@@ -6,5 +6,8 @@ singleton ReleaseSamples 1.0 ReleaseSamples.qml
 FacetSettings 1.0 FacetSettings.qml
 PzDialog 1.0 PzDialog.qml
 SettingsWindow 1.0 SettingsWindow.qml
+TerminalMenu 1.0 TerminalMenu.qml
 TerminalPane 1.0 TerminalPane.qml
+TerminalTransferCard 1.0 TerminalTransferCard.qml
+TerminalTransferDialog 1.0 TerminalTransferDialog.qml
 TerminalWindow 1.0 TerminalWindow.qml

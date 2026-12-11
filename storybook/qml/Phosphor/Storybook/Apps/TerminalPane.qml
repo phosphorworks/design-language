@@ -13,7 +13,9 @@ import Phosphor.Design
 Rectangle {
     id: root
 
-    // Each line is a list of [color name, text]. An empty line is a gap.
+    // Each line is a list of [color name, text]. An empty line is a gap. A third value is the
+    // label of a link for `hints`. A fourth value is "link" for a link below the pointer, or
+    // "selected" for text that the user selected.
     property var lines: []
     property bool active: true
     property string title
@@ -53,7 +55,15 @@ Rectangle {
                         color: Theme[modelData[0]] ?? Theme.text
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textBody
-                        font.underline: root.hints && modelData[2] !== undefined
+                        font.underline: (root.hints && modelData[2] !== undefined) || modelData[3] === "link"
+
+                        // The text that the user selected.
+                        Rectangle {
+                            anchors.fill: parent
+                            z: -1
+                            visible: parent.modelData[3] === "selected"
+                            color: Theme.selected
+                        }
 
                         // The label of a link. The user types its letters to open the link.
                         Keycap {
