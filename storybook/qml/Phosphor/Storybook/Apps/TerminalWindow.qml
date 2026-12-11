@@ -316,44 +316,31 @@ WindowFrame {
     implicitHeight: 384
     icon: "terminal"
     title: "Afterglow"
-    // The desktop draws the title bar, so the tabs are a row of the window.
-    Rectangle {
+    // The desktop draws the title bar, so the tabs are a row of the window. The right end of the
+    // row has the button for a new tab and the button for the list of commands. That list is the
+    // path of the mouse to each other action.
+    TabRow {
         id: stripRow
 
-        width: parent.width
-        height: Metrics.controlHeight + Metrics.space8
-        color: Theme.sidebar
-
         TabStrip {
-            x: Metrics.space8
             anchors.verticalCenter: parent.verticalCenter
-            width: rowTools.x - Metrics.space4 - x
+            width: stripRow.room
             addVisible: false
             model: root._tabs
             current: root.tab
             onPicked: index => root.tabPicked(index)
         }
 
-        // The row has no window buttons. Its right end has the button for a new tab and the
-        // button for the list of commands. That list is the path of the mouse to each other action.
-        Row {
-            id: rowTools
-
-            anchors.right: parent.right
-            anchors.rightMargin: Metrics.space8
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Metrics.space2
-
+        tools: [
             IconButton {
                 iconName: "plus"
                 text: "New tab"
-            }
-
+            },
             IconButton {
                 iconName: "commands"
                 text: "Commands"
             }
-        }
+        ]
     }
 
     Item {

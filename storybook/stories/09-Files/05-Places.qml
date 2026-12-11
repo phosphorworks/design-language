@@ -25,7 +25,6 @@ Story {
             rightSide: ({
                     "placeIcon": "network",
                     "path": ["nas", "share", "phosphor"],
-                    "tabs": ["nas"],
                     "free": "1.2 TB",
                     "freeLevel": 0.38,
                     "cursor": 3
@@ -41,7 +40,6 @@ Story {
                     "placeIcon": "package",
                     "entries": FilesSamples.archive,
                     "path": ["Projects", "release-3.5.tar.zst"],
-                    "tabs": ["release-3.5.tar.zst", "Downloads"],
                     "freeLevel": -1,
                     "cursor": 1
                 })
@@ -56,7 +54,6 @@ Story {
             rightSide: ({
                     "placeIcon": "network",
                     "path": ["nas", "share"],
-                    "tabs": ["nas"],
                     "freeLevel": -1,
                     "view": "busy"
                 })
@@ -71,7 +68,6 @@ Story {
             rightSide: ({
                     "placeIcon": "network",
                     "path": ["build-server"],
-                    "tabs": ["build-server"],
                     "freeLevel": -1,
                     "view": "error",
                     "errorText": "build-server does not answer"

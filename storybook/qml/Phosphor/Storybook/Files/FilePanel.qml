@@ -8,6 +8,9 @@ import Phosphor.Design
 // One of the two panels of the file manager. The two panels are the same: each has its tabs, its
 // path and its list. The edge of the panel with the keyboard has the focus color.
 //
+// The tabs of a panel are in the row of the window, above the panel. `tabs` is for a panel that
+// is not below that row: it puts the tabs above the path. A tab is the entry of a `TabStrip`.
+//
 // The list is dense: a row has the height of a control. `cursor` is the row that the keys act on.
 // It has the plate of a selected item in the panel with the keyboard, and a frame in the other
 // panel. `marked` is the list of the names that an action takes: a marked row has a check and the
@@ -111,16 +114,16 @@ Rectangle {
         width: parent.width - 2 * Metrics.space8
         spacing: Metrics.space6
 
-        // The tabs of the panel. Each panel has its own tabs.
+        // The tabs of a panel that is not below the row of the window.
         Loader {
             width: parent.width
             active: root.tabs.length > 0
             visible: active
+            // The panel with the keyboard has bright tabs.
+            opacity: root.active ? 1 : 0.6
 
             sourceComponent: TabStrip {
-                model: root.tabs.map(name => ({
-                            "text": name
-                        }))
+                model: root.tabs
                 current: root.tab
             }
         }
