@@ -16,7 +16,7 @@ Story {
     }
 
     Variant {
-        name: "Marked files have a check and the accent color. The foot of the panel has their number."
+        name: "Marked files have a check and the accent color. The foot of the panel has their number and their size."
 
         FilesWindow {
             leftSide: ({
@@ -63,7 +63,7 @@ Story {
     }
 
     Variant {
-        name: "A narrow window has the panels one above the other, with no column for the date and with fewer keys"
+        name: "A narrow window has the panels one above the other. The foot has the date of the file below the cursor."
 
         FilesWindow {
             implicitWidth: 460

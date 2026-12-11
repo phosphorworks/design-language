@@ -349,6 +349,7 @@ QtObject {
         }
     ]
     readonly property var tones: ["cyan", "blue", "purple", "rose", "green", "amber"]
+    readonly property var units: ["B", "kB", "MB", "GB", "TB"]
 
     // One of the two colors of the sample picture of a file. The name selects the colors.
     function tone(name: string, step: int): color {
@@ -356,6 +357,38 @@ QtObject {
         for (let i = 0; i < name.length; ++i)
             sum += name.charCodeAt(i);
         return Theme[tones[(sum + step * 2) % tones.length]];
+    }
+
+    // The size of a file as a number of bytes. A folder has a number of items and no size, so the
+    // result is 0.
+    function bytes(text): real {
+        const parts = /^([0-9.]+) (B|kB|MB|GB|TB)$/.exec(text ?? "");
+        return parts === null ? 0 : Number(parts[1]) * Math.pow(1000, units.indexOf(parts[2]));
+    }
+
+    function sizeText(bytes: real): string {
+        let step = 0;
+        let value = bytes;
+        while (value >= 1000 && step < units.length - 1) {
+            value /= 1000;
+            ++step;
+        }
+        return (step === 0 || value >= 100 ? Math.round(value) : Math.round(value * 10) / 10) + " " + units[step];
+    }
+
+    // The folders and the files of a list, with the size of the files: "2 folders, 3 files · 14 MB".
+    function summary(list): string {
+        const folders = list.filter(entry => entry.kind === "folder").length;
+        const files = list.filter(entry => entry.kind !== "folder" && entry.kind !== "up");
+        const parts = [];
+        if (folders > 0)
+            parts.push(folders === 1 ? "1 folder" : folders + " folders");
+        if (files.length > 0)
+            parts.push(files.length === 1 ? "1 file" : files.length + " files");
+        if (parts.length === 0)
+            return "No files";
+        const size = files.reduce((sum, entry) => sum + bytes(entry.size), 0);
+        return parts.join(", ") + (size > 0 ? " · " + sizeText(size) : "");
     }
 
     function icon(kind: string): string {

@@ -6,8 +6,9 @@ import QtQuick.Controls
 import Phosphor.Design
 import Phosphor.Storybook.Apps
 
-// The file manager: two panels that are the same, and a bar of the keys at the bottom. An action
-// takes the marked files of the panel with the keyboard, and the other panel is the target.
+// The file manager: two panels that are the same. An action takes the marked files of the panel
+// with the keyboard, and the other panel is the target. The window has no bar of keys. The bottom
+// of each panel tells the state of its folder. The list of commands has each action with its key.
 //
 // `side` is the panel with the keyboard, "left" or "right". `leftSide` and `rightSide` change the sample
 // of a panel: each is an object with the properties of FilePanel. `mode` is "panels", or "compare"
@@ -35,7 +36,6 @@ WindowFrame {
     readonly property string _what: _count === 1 ? (_marked[0] ?? _below) : _count + " items"
     readonly property string _target: side === "left" ? "Backup" : "Projects"
     readonly property bool _dialog: ["copy", "move", "conflict", "delete", "folder", "rename", "connect"].includes(overlay)
-    readonly property var _keys: mode === "compare" ? [["F3", "View the two files", true], ["F5", "To the right", true], ["F6", "To the left", true], ["F8", "No action", true]] : [["F3", "View", true], ["F4", "Edit", true], ["F5", "Copy", true], ["F6", "Move", true], ["F7", "New folder", true], ["F8", "Delete", true]]
 
     implicitWidth: 1180
     implicitHeight: 660
@@ -113,8 +113,7 @@ WindowFrame {
             id: panels
 
             anchors.top: parent.top
-            anchors.bottom: keys.top
-            anchors.bottomMargin: Metrics.space8
+            anchors.bottom: parent.bottom
             width: parent.width
             active: root.mode === "panels"
 
@@ -198,8 +197,7 @@ WindowFrame {
 
         Loader {
             anchors.top: parent.top
-            anchors.bottom: keys.top
-            anchors.bottomMargin: Metrics.space8
+            anchors.bottom: parent.bottom
             width: parent.width
             active: root.mode === "compare"
 
@@ -208,46 +206,6 @@ WindowFrame {
                 entries: root.overlayVariant === "ready" ? FilesSamples.differences.map(entry => entry.state === "differs" ? Object.assign({}, entry, {
                         "state": "newer"
                     }) : entry) : FilesSamples.differences
-            }
-        }
-
-        // The keys of the actions. Each action has its key and its name, and an action that the
-        // selection cannot take is dim.
-        Row {
-            id: keys
-
-            anchors.bottom: parent.bottom
-            anchors.horizontalCenter: parent.horizontalCenter
-            height: Metrics.controlHeight
-            spacing: Metrics.space20
-
-            // A narrow window has no space for each action. The first two are also on Enter, so
-            // they go, and the list of commands has them.
-            Repeater {
-                model: root.stacked ? root._keys.slice(2) : root._keys
-
-                Row {
-                    id: action
-
-                    required property var modelData
-
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: Metrics.space6
-                    opacity: modelData[2] ? 1 : Theme.disabled
-
-                    Keycap {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: action.modelData[0]
-                    }
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: action.modelData[1]
-                        color: Theme.text
-                        font.family: Metrics.fontUi
-                        font.pixelSize: Metrics.textBody
-                    }
-                }
             }
         }
     }
@@ -543,6 +501,36 @@ WindowFrame {
                         "keys": ["Alt", "F5"]
                     }
                 ] : [
+                    {
+                        "text": "Copy to the other panel",
+                        "icon": "copy",
+                        "keys": ["F5"]
+                    },
+                    {
+                        "text": "Move to the other panel",
+                        "icon": "arrowRight",
+                        "keys": ["F6"]
+                    },
+                    {
+                        "text": "New folder",
+                        "icon": "folder",
+                        "keys": ["F7"]
+                    },
+                    {
+                        "text": "Delete",
+                        "icon": "trash",
+                        "keys": ["F8"]
+                    },
+                    {
+                        "text": "View the file",
+                        "icon": "eye",
+                        "keys": ["F3"]
+                    },
+                    {
+                        "text": "Edit the file",
+                        "icon": "edit",
+                        "keys": ["F4"]
+                    },
                     {
                         "text": "Rename the marked files",
                         "icon": "edit",
