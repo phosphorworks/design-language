@@ -285,7 +285,14 @@ WindowFrame {
             "picker": {
                 "icon": "upload",
                 "text": "Files for ssh",
-                "detail": "Choose the files in the file dialog of the desktop.",
+                "detail": "Choose the files in the file picker.",
+                "status": "waiting",
+                "close": "Cancel"
+            },
+            "saveas": {
+                "icon": "download",
+                "text": "report.pdf",
+                "detail": "Choose the name in the file picker.",
                 "status": "waiting",
                 "close": "Cancel"
             },

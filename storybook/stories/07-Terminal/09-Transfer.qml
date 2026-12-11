@@ -5,6 +5,7 @@ import QtQuick
 import Phosphor.Design
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
+import Phosphor.Storybook.Shell
 
 // A file transfer. A program in a pane sends a file, asks for files, or names paths on this
 // computer. The terminal asks first, with the dialog of the suite. Deny has the accent, so a
@@ -13,9 +14,10 @@ import Phosphor.Storybook.Apps
 // After the answer, a card in the corner of the pane shows the transfer. The card does not hold
 // the pane. It shows the level, then the result. A transfer that did not work gives its cause.
 //
-// The terminal does not draw a file picker. Save as, Choose files and Choose a folder open the
-// file dialog of the desktop, through the desktop portal. The card tells the user that the
-// program waits.
+// The terminal does not draw a file picker. Save as, Choose files and Choose a folder ask the
+// desktop for a file, through `QFileDialog` and the desktop portal. With the Phosphor shell, the
+// shell shows its file picker in a window of its own. With a different desktop, the file dialog of
+// that desktop shows. The card tells the user that the program waits.
 Story {
     id: story
 
@@ -27,6 +29,41 @@ Story {
             "text": "deploy",
             "chip": "ssh",
             "chipTone": "warning"
+        }
+    ]
+
+    readonly property var site: [
+        {
+            "name": "assets",
+            "kind": "folder",
+            "value": "9 items"
+        },
+        {
+            "name": "index.html",
+            "kind": "file",
+            "value": "4 kB"
+        },
+        {
+            "name": "logo.svg",
+            "kind": "picture",
+            "value": "2 kB"
+        },
+        {
+            "name": "style.css",
+            "kind": "file",
+            "value": "11 kB"
+        }
+    ]
+    readonly property var downloads: [
+        {
+            "name": "invoice.pdf",
+            "kind": "file",
+            "value": "1.2 MB"
+        },
+        {
+            "name": "report.pdf",
+            "kind": "file",
+            "value": "3.9 MB"
         }
     ]
 
@@ -77,12 +114,59 @@ Story {
     }
 
     Variant {
-        name: "The file dialog of the desktop is open: the card tells that the program waits"
+        name: "Choose files: the shell shows its file picker, and the card tells that the program waits"
 
-        Sample {
-            implicitHeight: 260
-            overlay: "transfer"
-            overlayVariant: "picker"
+        Item {
+            implicitWidth: 960
+            implicitHeight: 730
+
+            Sample {
+                anchors.fill: parent
+                // The picker has the focus, so the window of the terminal does not.
+                focused: false
+                overlay: "transfer"
+                overlayVariant: "picker"
+            }
+
+            FilePicker {
+                // The picker is a window of the shell above the window of the terminal.
+                x: 40
+                y: 100
+                title: "Files for ssh"
+                path: ["Home", "Documents", "Site"]
+                many: true
+                entries: story.site
+                selected: ["index.html", "style.css", "logo.svg"]
+            }
+        }
+    }
+
+    Variant {
+        name: "Save as: the picker has the name of a file that is in the folder, and the button says Replace"
+
+        Item {
+            implicitWidth: 960
+            implicitHeight: 730
+
+            Sample {
+                anchors.fill: parent
+                // The picker has the focus, so the window of the terminal does not.
+                focused: false
+                overlay: "transfer"
+                overlayVariant: "saveas"
+            }
+
+            FilePicker {
+                // The picker is a window of the shell above the window of the terminal.
+                x: 40
+                y: 100
+                mode: "save"
+                title: "Save the file from ssh"
+                path: ["Home", "Downloads"]
+                place: "downloads"
+                entries: story.downloads
+                name: "report.pdf"
+            }
         }
     }
 
