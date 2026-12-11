@@ -469,7 +469,7 @@ PzSettingsPage {
                         {
                             "kind": "shortcut",
                             "text": "Split to the right",
-                            "keys": "Ctrl+Shift+D"
+                            "keys": "Ctrl+Shift+E"
                         },
                         {
                             "kind": "shortcut",

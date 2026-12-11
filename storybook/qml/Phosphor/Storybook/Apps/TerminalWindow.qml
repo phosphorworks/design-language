@@ -18,8 +18,13 @@ import Phosphor.Design
 //
 // `panes` is "one", "two" or "three", and `pane` is the pane that takes the keys. `overlay` puts
 // one surface on top: "palette", "find", "confirm", "link", "title", "paste", "clipboard",
-// "select", "menu", "tabmenu", "unicode", "hints" or "mode". `overlayVariant` selects a state of
-// that surface.
+// "select", "menu", "tabmenu", "unicode", "hints", "mode", "download", "upload", "write", "read"
+// or "transfer". `overlayVariant` selects a state of that surface.
+//
+// The menu of a pane has one level. Its first entries are for the item below the pointer, and
+// `overlayVariant` names that item: "link", "path", "selection", "output" or "all". "download",
+// "upload", "write" and "read" are the questions before a file transfer. "transfer" is the card
+// that shows a transfer after the answer.
 WindowFrame {
     id: root
 
@@ -67,12 +72,12 @@ WindowFrame {
         {
             "text": "Split to the right",
             "icon": "paneRight",
-            "keys": ["Ctrl", "Shift", "D"]
+            "keys": ["Ctrl", "Shift", "E"]
         },
         {
             "text": "Split down",
             "icon": "paneDown",
-            "keys": ["Ctrl", "Shift", "E"]
+            "keys": ["Ctrl", "Shift", "O"]
         },
         {
             "text": "Find",
@@ -99,6 +104,207 @@ WindowFrame {
         }
     ]
 
+    readonly property bool _asks: ["download", "upload", "write", "read"].includes(overlay)
+    readonly property bool _onLink: overlayVariant === "link" || overlayVariant === "all"
+    readonly property bool _onOutput: overlayVariant === "output" || overlayVariant === "all"
+    readonly property bool _selection: overlayVariant === "selection" || overlayVariant === "all"
+    // The corner of the menu is at the pointer, on the item that the first entries name.
+    readonly property var _menuAt: ({
+            "link": [236, 42],
+            "path": [250, 104],
+            "selection": [252, 162],
+            "output": [150, 128],
+            "all": [236, 42]
+        })[overlayVariant] ?? [150, 60]
+    readonly property var _paneMenu: (_onLink ? [
+            {
+                "text": "Open the link",
+                "icon": "external"
+            },
+            {
+                "text": "Copy the address",
+                "icon": "link"
+            },
+            {
+                "line": true
+            }
+        ] : overlayVariant === "path" ? [
+            {
+                "text": "Open the file",
+                "icon": "file"
+            },
+            {
+                "text": "Copy the path",
+                "icon": "link"
+            },
+            {
+                "line": true
+            }
+        ] : []).concat(_onOutput ? [
+        {
+            "text": "Copy the output",
+            "icon": "copy"
+        },
+        {
+            "text": "Select the output",
+            "icon": "selectAll"
+        },
+        {
+            "text": "Show the output in the pager",
+            "icon": "eye"
+        },
+        {
+            "line": true
+        }
+    ] : []).concat(_selection ? [
+        {
+            "text": "Search the web",
+            "icon": "globe"
+        },
+        {
+            "line": true
+        }
+    ] : []).concat([
+        {
+            "text": "Copy",
+            "icon": "copy",
+            "keys": ["Ctrl", "Shift", "C"],
+            "off": !_selection
+        },
+        {
+            "text": "Paste",
+            "icon": "paste",
+            "keys": ["Ctrl", "Shift", "V"]
+        },
+        {
+            "text": "Find",
+            "icon": "search",
+            "keys": ["Ctrl", "Shift", "F"]
+        },
+        {
+            "line": true
+        },
+        {
+            "text": "Split to the right",
+            "icon": "paneRight",
+            "keys": ["Ctrl", "Shift", "E"]
+        },
+        {
+            "text": "Split down",
+            "icon": "paneDown",
+            "keys": ["Ctrl", "Shift", "O"]
+        },
+        {
+            "text": "Close the pane",
+            "icon": "close",
+            "keys": ["Ctrl", "Shift", "W"]
+        },
+        {
+            "line": true
+        },
+        {
+            "text": "Commands",
+            "icon": "commands",
+            "keys": ["Ctrl", "Shift", "P"]
+        }
+    ])
+    readonly property var _tabMenu: [
+        {
+            "text": "Change the name",
+            "icon": "edit"
+        },
+        {
+            "text": "Change the color",
+            "icon": "drop"
+        },
+        {
+            "text": "Move to a new window",
+            "icon": "detach"
+        },
+        {
+            "line": true
+        },
+        {
+            "text": "Type in all panes",
+            "icon": "broadcast",
+            "checked": true
+        },
+        {
+            "line": true
+        },
+        {
+            "text": "Close",
+            "icon": "close",
+            "keys": ["Ctrl", "Shift", "Q"]
+        },
+        {
+            "text": "Close the other tabs",
+            "icon": "closeOthers"
+        },
+        {
+            "text": "Close the tabs to the right",
+            "icon": "closeRight"
+        }
+    ]
+    // The text of the pane for a menu: a link, a path, a selection and the output of a command.
+    readonly property var _menuLines: [[["rose", "❯ "], ["text", "gh pr view 32"]], [["muted", "url   "], ["cyan", "github.com/phosphor-works/phosphor-components/pull/32", undefined, _onLink ? "link" : undefined]], [], [["rose", "❯ "], ["text", "ctest --preset standalone"]], [["danger", "✗ "], ["muted", "prose  "], ["cyan", "storybook/stories/07-Terminal/06-Menus.qml:12", undefined, overlayVariant === "path" ? "link" : undefined]], [["green", "✓ "], ["muted", "stories-render-dark"]], [["green", "✓ "], ["muted", "stories-render-light"]], [["text", "67% tests passed, "], ["text", "1 tests failed", undefined, _selection ? "selected" : undefined], ["text", " out of 3"]], [], [["rose", "❯ "]]]
+    // The text of the pane for a file transfer: the command that asks for it.
+    readonly property var _transferLines: [[["rose", "❯ "], ["text", "ssh deploy"]], [["cyan", "deploy "], ["rose", "❯ "], ["text", ({
+                        "download": "it2dl report.pdf",
+                        "upload": "it2ul",
+                        "write": "aglow transfer site/ /home/sam/site/",
+                        "read": "aglow transfer --direction=receive ~/.config/afterglow/ ~/notes.txt ."
+                    })[overlay] ?? (_card.icon === "upload" ? "it2ul" : "it2dl report.pdf")]]]
+    readonly property var _shown: overlay === "menu" && overlayVariant !== "" ? _menuLines : _asks || overlay === "transfer" ? _transferLines : lines
+    // The card of a transfer, for each state.
+    readonly property var _card: ({
+            "": {
+                "text": "report.pdf",
+                "detail": "2.1 of 4.2 MiB",
+                "rate": "1.4 MiB/s",
+                "value": 0.5
+            },
+            "unknown": {
+                "text": "report.pdf",
+                "detail": "2.1 MiB",
+                "rate": "1.4 MiB/s"
+            },
+            "done": {
+                "text": "report.pdf",
+                "detail": "The file is in Downloads.",
+                "status": "done",
+                "action": "Show in folder",
+                "close": "Close"
+            },
+            "failed": {
+                "text": "report.pdf",
+                "detail": "Afterglow did not save the file. The data stopped at 2.1 of 4.2 MiB.",
+                "status": "failed",
+                "close": "Close"
+            },
+            "picker": {
+                "icon": "upload",
+                "text": "Files for ssh",
+                "detail": "Choose the files in the file dialog of the desktop.",
+                "status": "waiting",
+                "close": "Cancel"
+            },
+            "sent": {
+                "icon": "upload",
+                "text": "3 files",
+                "detail": "ssh has the files.",
+                "status": "done",
+                "close": "Close"
+            },
+            "refused": {
+                "icon": "upload",
+                "text": "3 files",
+                "detail": "Afterglow did not send the files. They are 31 MiB after compression, and the limit is 16 MiB.",
+                "status": "failed",
+                "close": "Close"
+            }
+        })[overlayVariant] ?? ({})
+
     implicitWidth: 560
     implicitHeight: 340
     icon: "terminal"
@@ -108,6 +314,11 @@ WindowFrame {
             visible: !root._many
             iconName: "plus"
             text: "New tab"
+        },
+        // The path of the mouse to each action that the menus do not have.
+        IconButton {
+            iconName: "commands"
+            text: "Commands"
         }
     ]
 
@@ -117,7 +328,7 @@ WindowFrame {
         x: Metrics.padCard + Metrics.iconSmall + Metrics.iconGap
         y: (root.titleHeight - height) / 2 + root.border.width
         visible: root._many && !root.strip
-        width: root.width - x - 116
+        width: root.width - x - 146
         model: root._tabs
         current: root.tab
         onPicked: index => root.tabPicked(index)
@@ -160,7 +371,7 @@ WindowFrame {
                 y: Math.round(modelData[1] * area.height)
                 width: Math.round(modelData[2] * area.width) - (modelData[0] + modelData[2] < 1 ? 1 : 0)
                 height: Math.round(modelData[3] * area.height) - (modelData[1] + modelData[3] < 1 ? 1 : 0)
-                lines: root.overlay === "hints" ? root._links : index === 0 ? root.lines : root.lines.slice(3)
+                lines: root.overlay === "hints" ? root._links : index !== 0 ? root.lines.slice(3) : root._shown
                 hints: root.overlay === "hints"
                 active: index === root.pane && root.focused
                 title: root.paneTitles && root._boxes.length > 1 ? root._paneNames[index].title : ""
@@ -260,134 +471,27 @@ WindowFrame {
             regex: root.overlayVariant === "regex"
         }
 
-        // The menu of a pane. It has the actions for the text below the pointer. Each other action
-        // is in the list of commands.
-        Surface {
-            x: 150
-            y: 60
-            visible: root.overlay === "menu" || root.overlay === "tabmenu"
-            color: Theme.card
-            padding: Metrics.space4
-            radius: Metrics.radiusControl + Metrics.space4
+        // The menu of a pane. It has one level. The first entries are for the item below the
+        // pointer, and they show only there. Each other action is in the list of commands.
+        TerminalMenu {
+            x: root._menuAt[0]
+            y: root._menuAt[1]
+            visible: root.overlay === "menu"
+            entries: root._paneMenu
+        }
 
-            Column {
-                width: 250
-
-                Repeater {
-                    model: root.overlay === "tabmenu" ? [
-                        {
-                            "text": "Change the name"
-                        },
-                        {
-                            "text": "Move to a new window"
-                        },
-                        {
-                            "line": true
-                        },
-                        {
-                            "text": "Close",
-                            "keys": ["Ctrl", "Shift", "W"]
-                        },
-                        {
-                            "text": "Close the other tabs"
-                        },
-                        {
-                            "text": "Close the tabs to the right",
-                            "off": true
-                        }
-                    ] : (root.overlayVariant === "link" ? [
-                            {
-                                "text": "Open the link"
-                            },
-                            {
-                                "text": "Copy the address"
-                            },
-                            {
-                                "line": true
-                            }
-                        ] : []).concat([
-                        {
-                            "text": "Copy",
-                            "keys": ["Ctrl", "Shift", "C"],
-                            "off": root.overlayVariant !== "selection"
-                        },
-                        {
-                            "text": "Paste",
-                            "keys": ["Ctrl", "Shift", "V"]
-                        },
-                        {
-                            "text": "Find",
-                            "keys": ["Ctrl", "Shift", "F"]
-                        },
-                        {
-                            "line": true
-                        },
-                        {
-                            "text": "Split to the right",
-                            "keys": ["Ctrl", "Shift", "D"]
-                        },
-                        {
-                            "text": "Split down",
-                            "keys": ["Ctrl", "Shift", "E"]
-                        },
-                        {
-                            "text": "Close the pane",
-                            "off": root.panes === "one"
-                        },
-                        {
-                            "line": true
-                        },
-                        {
-                            "text": "Commands",
-                            "keys": ["Ctrl", "Shift", "P"]
-                        }
-                    ])
-
-                    Column {
-                        id: entry
-
-                        required property var modelData
-
-                        width: parent.width
-
-                        MenuSeparator {
-                            width: parent.width
-                            visible: entry.modelData.line === true
-                        }
-
-                        MenuItem {
-                            width: parent.width
-                            visible: entry.modelData.line !== true
-                            enabled: entry.modelData.off !== true
-                            text: entry.modelData.text ?? ""
-
-                            Row {
-                                anchors.right: parent.right
-                                anchors.rightMargin: Metrics.space8
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: Metrics.space4
-                                opacity: parent.enabled ? 1 : Theme.disabled
-
-                                Repeater {
-                                    model: entry.modelData.keys ?? []
-
-                                    Keycap {
-                                        required property string modelData
-
-                                        text: modelData
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+        // The menu of a tab acts on the tab below the pointer, which is not always the current tab.
+        TerminalMenu {
+            x: 236
+            y: Metrics.space4
+            visible: root.overlay === "tabmenu"
+            entries: root._tabMenu
         }
 
         // The shade is below a surface that takes the keys.
         Rectangle {
             anchors.fill: parent
-            visible: ["palette", "select", "confirm", "link", "title", "paste", "clipboard"].includes(root.overlay)
+            visible: ["palette", "select", "confirm", "link", "title", "paste", "clipboard"].includes(root.overlay) || root._asks
             color: Theme.shade
         }
 
@@ -508,6 +612,31 @@ WindowFrame {
                     }
                 }
             }
+        }
+
+        TerminalTransferDialog {
+            anchors.horizontalCenter: parent.horizontalCenter
+            // The command that asks stays in view above the question.
+            y: Metrics.space8 + 2 * (Metrics.lineBody + Metrics.space2) + Metrics.space12
+            visible: root._asks
+            width: Math.min(root.overlay === "write" || root.overlay === "read" ? 520 : 460, parent.width - 2 * Metrics.space16)
+            kind: root._asks ? root.overlay : "download"
+            variant: root.overlayVariant
+        }
+
+        TerminalTransferCard {
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: Metrics.space12
+            visible: root.overlay === "transfer"
+            icon: root._card.icon ?? "download"
+            text: root._card.text ?? ""
+            detail: root._card.detail ?? ""
+            rate: root._card.rate ?? ""
+            status: root._card.status ?? "working"
+            value: root._card.value ?? -1
+            actionText: root._card.action ?? ""
+            closeText: root._card.close ?? "Stop"
         }
     }
 }
