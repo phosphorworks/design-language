@@ -43,4 +43,42 @@ Story {
             enabled: false
         }
     }
+
+    Variant {
+        name: "A value that is not valid: the field keeps the text and tells the cause"
+
+        Item {
+            width: 320
+            height: 90
+
+            TextField {
+                width: 300
+                text: "/home/sam/Projekts"
+                errorText: "/home/sam has no folder Projekts"
+            }
+        }
+    }
+
+    Variant {
+        name: "The values that complete the text. Down moves in the list, and Tab takes a value."
+
+        Item {
+            width: 320
+            height: 170
+
+            TextField {
+                width: 300
+                text: "/home/sam/P"
+                completions: ["Pictures", "Projects", "Public"].map(name => ({
+                            "text": name,
+                            "icon": "folder"
+                        }))
+                completionIndex: 0
+                onCompletionPicked: index => {
+                    text = "/home/sam/" + completions[index].text + "/";
+                    completions = [];
+                }
+            }
+        }
+    }
 }

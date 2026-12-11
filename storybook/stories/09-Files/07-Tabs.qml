@@ -55,7 +55,7 @@ Story {
                     "tabs": ["Projects",
                         {
                             "text": "Downloads",
-                            "chip": "locked"
+                            "locked": true
                         },
                         "Pictures"]
                 })

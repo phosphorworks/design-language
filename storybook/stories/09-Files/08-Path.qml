@@ -190,7 +190,7 @@ Story {
     }
 
     Variant {
-        name: "Files above a part: the part is lit, and the chip tells what a drop does"
+        name: "Files above a part: the part has a tint and an edge, and the chip tells what a drop does"
 
         FilesWindow {
             leftSide: ({

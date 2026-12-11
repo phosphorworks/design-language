@@ -6,26 +6,41 @@ import QtQuick.Controls
 import Phosphor.Design
 
 // The question before a file transfer, as the dialog of the suite. A program in a pane asks for
-// the transfer, so Deny has the accent: a Return that the user types for the shell denies.
+// the transfer, so the safe answer is Deny. Deny has the accent. A Return that the user types
+// for the shell denies.
 //
 // `kind` is "download" (a program sends one file), "upload" (a program asks for files), "write"
 // or "read" (a program names paths on this computer). `variant` selects a state: "clash" and
 // "unknown" for a download, "last" for "write".
-PzDialog {
+DialogCard {
     id: root
 
     property string kind: "download"
     property string variant
 
+    // A line of text below the sentence of the card, in the same style.
+    component Sentence: Text {
+        width: parent.width
+        wrapMode: Text.Wrap
+        color: Theme.muted
+        font.family: Metrics.fontUi
+        font.pixelSize: Metrics.textBody
+        font.weight: Metrics.weightBody
+        lineHeight: Metrics.lineBody
+        lineHeightMode: Text.FixedHeight
+    }
+
     readonly property bool _paths: kind === "write" || kind === "read"
     readonly property var _written: [
         {
             "path": "/home/sam/site/index.html",
-            "replaces": true
+            "chip": "Replaces a file",
+            "chipTone": "warning"
         },
         {
             "path": "/home/sam/site/style.css",
-            "replaces": true
+            "chip": "Replaces a file",
+            "chipTone": "warning"
         },
         {
             "path": "/home/sam/site/assets/logo.svg"
@@ -45,43 +60,25 @@ PzDialog {
         }
     ]
 
-    component Sentence: Text {
-        width: parent.width
-        wrapMode: Text.Wrap
-        color: Theme.muted
-        font.family: Metrics.fontUi
-        font.pixelSize: Metrics.textBody
-        font.weight: Metrics.weightBody
-        lineHeight: Metrics.lineBody
-        lineHeightMode: Text.FixedHeight
-    }
-
     title: ({
             "download": "Save report.pdf?",
             "upload": "Send files to ssh?",
             "write": "Let aglow write 14 files?",
             "read": "Let aglow read 2 paths?"
         })[kind] ?? ""
-    acceptText: "Deny"
-    cancelText: ({
+    text: ({
+            "download": "ssh in the tab deploy sends this file.",
+            "upload": "ssh in the tab deploy asks for files. The files that you choose go to it as typed input.",
+            "write": "aglow in the tab deploy writes these files on this computer.",
+            "read": "aglow in the tab deploy reads these paths on this computer."
+        })[kind] ?? ""
+    defaultAnswer: "reject"
+    rejectText: "Deny"
+    acceptText: ({
             "download": "Save to Downloads",
             "upload": "Choose files"
         })[kind] ?? "Allow"
-
-    extra: Button {
-        visible: !root._paths
-        flat: true
-        text: root.kind === "download" ? "Save as" : "Choose a folder"
-    }
-
-    Sentence {
-        text: ({
-                "download": "ssh in the tab deploy sends this file.",
-                "upload": "ssh in the tab deploy asks for files. The files that you choose go to it as typed input.",
-                "write": "aglow in the tab deploy writes these files on this computer.",
-                "read": "aglow in the tab deploy reads these paths on this computer."
-            })[root.kind] ?? ""
-    }
+    extraText: _paths ? "" : kind === "download" ? "Save as" : "Choose a folder"
 
     // The file of a download: its name and its size.
     Rectangle {
@@ -139,113 +136,12 @@ PzDialog {
     }
 
     // The paths that the program named. The answer applies to these paths only.
-    Rectangle {
+    PathList {
         width: parent.width
-        height: paths.height + 2 * Metrics.space8
         visible: root._paths
-        radius: Metrics.radiusControl
-        color: Theme.field
-
-        Column {
-            id: paths
-
-            x: Metrics.space12
-            y: Metrics.space8
-            width: parent.width - 2 * Metrics.space12
-
-            Repeater {
-                model: root.kind === "write" ? root._written : root._read
-
-                Column {
-                    id: entry
-
-                    required property var modelData
-
-                    width: parent.width
-
-                    Item {
-                        width: parent.width
-                        height: Metrics.controlHeight
-
-                        Icon {
-                            id: pathIcon
-
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: entry.modelData.folder === true ? "folder" : "file"
-                            size: Metrics.iconSmall
-                            color: Theme.muted
-                        }
-
-                        Text {
-                            anchors.left: pathIcon.right
-                            anchors.leftMargin: Metrics.space8
-                            anchors.right: mark.visible ? mark.left : parent.right
-                            anchors.rightMargin: mark.visible ? Metrics.space8 : 0
-                            anchors.verticalCenter: parent.verticalCenter
-                            elide: Text.ElideMiddle
-                            text: entry.modelData.path
-                            color: Theme.text
-                            font.family: Metrics.fontMono
-                            font.pixelSize: Metrics.textLabel
-                        }
-
-                        Chip {
-                            id: mark
-
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: entry.modelData.replaces === true
-                            text: "Replaces a file"
-                            tone: "warning"
-                        }
-                    }
-
-                    // Where a link in the path leads.
-                    Row {
-                        x: Metrics.iconSmall + Metrics.space8
-                        height: Metrics.space20
-                        visible: entry.modelData.target !== undefined
-                        spacing: Metrics.space6
-
-                        Icon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: "arrowRight"
-                            size: Metrics.iconSmall
-                            color: Theme.muted
-                        }
-
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: entry.modelData.target ?? ""
-                            color: Theme.muted
-                            font.family: Metrics.fontMono
-                            font.pixelSize: Metrics.textLabel
-                        }
-                    }
-                }
-            }
-
-            Item {
-                width: parent.width
-                height: Metrics.controlHeight
-                visible: root.kind === "write"
-
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "10 more files"
-                    color: Theme.muted
-                    font.family: Metrics.fontUi
-                    font.pixelSize: Metrics.textLabel
-                }
-
-                Button {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    flat: true
-                    text: "Show all"
-                }
-            }
-        }
+        model: root.kind === "write" ? root._written : root._read
+        more: root.kind === "write" ? 10 : 0
+        moreText: "10 more files"
     }
 
     Sentence {

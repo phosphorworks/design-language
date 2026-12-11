@@ -58,4 +58,43 @@ Story {
             model: []
         }
     }
+
+    Variant {
+        name: "An empty field: the commands are in groups, with the name of each group"
+        surface: true
+
+        Palette {
+            rows: 9
+            model: [
+                {
+                    "text": "New tab",
+                    "icon": "tabNew",
+                    "keys": ["Ctrl", "T"],
+                    "group": "Tabs"
+                },
+                {
+                    "text": "Close the tab",
+                    "icon": "close",
+                    "keys": ["Ctrl", "W"],
+                    "group": "Tabs"
+                },
+                {
+                    "text": "Split to the right",
+                    "icon": "paneRight",
+                    "group": "Panes"
+                },
+                {
+                    "text": "Split down",
+                    "icon": "paneDown",
+                    "group": "Panes"
+                },
+                {
+                    "text": "Find",
+                    "icon": "search",
+                    "keys": ["Ctrl", "F"],
+                    "group": "Text"
+                }
+            ]
+        }
+    }
 }

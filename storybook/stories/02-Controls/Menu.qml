@@ -38,6 +38,45 @@ Story {
     }
 
     Variant {
+        name: "Icons and keys: an action that does not apply, the current entry, a setting that is on, and an entry with no icon"
+        surface: true
+
+        Column {
+            width: 300
+
+            MenuItem {
+                width: parent.width
+                text: "Copy"
+                iconName: "copy"
+                keys: ["Ctrl", "Shift", "C"]
+                enabled: false
+            }
+            MenuItem {
+                width: parent.width
+                text: "Paste"
+                iconName: "paste"
+                keys: ["Ctrl", "Shift", "V"]
+                highlighted: true
+            }
+            MenuItem {
+                width: parent.width
+                text: "Type in all panes"
+                iconName: "broadcast"
+                checkable: true
+                checked: true
+            }
+            MenuSeparator {
+                width: parent.width
+            }
+            MenuItem {
+                width: parent.width
+                text: "Open the settings file"
+                iconSpace: true
+            }
+        }
+    }
+
+    Variant {
         name: "Opens from its button"
 
         Button {

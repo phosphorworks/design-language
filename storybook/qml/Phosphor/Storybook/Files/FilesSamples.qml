@@ -254,8 +254,8 @@ QtObject {
             "right": ""
         }
     ]
-    // The tasks of the queue. `status` is the state of StatusMark, and "waiting" is a task that
-    // did not start.
+    // The tasks of the queue. `status` is the state of TaskRow, and "waiting" is a task that did
+    // not start.
     readonly property var queue: [
         {
             "icon": "copy",

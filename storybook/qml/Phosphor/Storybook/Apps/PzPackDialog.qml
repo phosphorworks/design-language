@@ -7,7 +7,7 @@ import Phosphor.Design
 
 // One pack of the library. The left column tells what the pack is and has its parameters. The
 // right column has the preview. A change in this dialog is a test: the app does not keep it.
-PzDialog {
+DialogCard {
     id: root
 
     property string variant
@@ -15,9 +15,9 @@ PzDialog {
     width: 760
     title: "Glitch"
     acceptText: "Close"
-    cancelText: ""
+    rejectText: ""
 
-    extra: Row {
+    tools: Row {
         spacing: Metrics.space8
 
         ComboBox {
