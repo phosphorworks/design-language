@@ -73,7 +73,6 @@ Story {
         implicitWidth: 760
         implicitHeight: 484
         focused: true
-        strip: true
         tabs: story.tabs
         tab: 1
     }

@@ -15,7 +15,7 @@ Story {
 
         TerminalWindow {
             implicitWidth: 760
-            implicitHeight: 400
+            implicitHeight: 444
             focused: true
             overlay: "confirm"
         }
@@ -26,7 +26,7 @@ Story {
 
         TerminalWindow {
             implicitWidth: 760
-            implicitHeight: 440
+            implicitHeight: 484
             focused: true
             overlay: "paste"
         }
@@ -37,7 +37,7 @@ Story {
 
         TerminalWindow {
             implicitWidth: 760
-            implicitHeight: 400
+            implicitHeight: 444
             focused: true
             overlay: "clipboard"
         }
@@ -48,7 +48,7 @@ Story {
 
         TerminalWindow {
             implicitWidth: 760
-            implicitHeight: 400
+            implicitHeight: 444
             focused: true
             overlay: "link"
         }
@@ -59,7 +59,7 @@ Story {
 
         TerminalWindow {
             implicitWidth: 760
-            implicitHeight: 400
+            implicitHeight: 444
             focused: true
             overlay: "title"
         }

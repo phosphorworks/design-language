@@ -9,12 +9,11 @@ import Phosphor.Design
 // the surfaces that open on top of them. It is a mockup: the text is fixed and no key runs a
 // program.
 //
-// With `strip`, the desktop draws the title bar: a plain bar with the title of the window and the
-// window buttons. The tabs are then a row of the window below that bar, and the row has no window
-// buttons. This is the form of the terminal now, because the suite does not own the frame of a
-// window. Without `strip`, the tabs are in the title bar. That form can come back with the
-// Phosphor compositor (phosphorworks/workspace#6). A tab is a name, or { text, status, value,
-// chip, chipTone }.
+// The desktop draws the title bar: a plain bar with the title of the window and the window
+// buttons. The tabs are a row of the window below that bar, and the row has no window buttons.
+// The suite does not own the frame of a window, so the title bar has no tab and no button of the
+// terminal. Tabs in the title bar can come back with the Phosphor compositor
+// (phosphorworks/workspace#6). A tab is a name, or { text, status, value, chip, chipTone }.
 //
 // A surface that the terminal draws in its window is not glass. The compositor puts no blur
 // behind it, so the text of the terminal would show through it.
@@ -33,7 +32,6 @@ WindowFrame {
 
     property var tabs: ["shell-design", "build", "logs"]
     property int tab: 0
-    property bool strip: false
     property string panes: "one"
     property int pane: 0
     property bool paneTitles: false
@@ -47,7 +45,6 @@ WindowFrame {
     readonly property var _tabs: tabs.map(entry => typeof entry === "string" ? ({
                 "text": entry
             }) : entry)
-    readonly property bool _many: _tabs.length > 1
     readonly property var _boxes: panes === "three" ? [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]] : panes === "two" ? [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]] : [[0, 0, 1, 1]]
     readonly property var _paneNames: [
         {
@@ -65,7 +62,7 @@ WindowFrame {
             "chipTone": "warning"
         }
     ]
-    readonly property var _links: [[["rose", "❯ "], ["text", "gh pr list"]], [["muted", "#32  "], ["cyan", "github.com/phosphor-works/phosphor-components/pull/32", "A"]], [["muted", "#41  "], ["cyan", "github.com/phosphor-works/phosphor-shell-libs/pull/41", "S"]], [["muted", "docs "], ["cyan", "phosphor-works.org/afterglow", "D"]], [], [["rose", "❯ "]]]
+    readonly property var _links: [[["rose", "❯ "], ["text", "gh pr list"]], [["muted", "#32  "], ["cyan", "github.com/phosphorworks/phosphor-components/pull/32", "A"]], [["muted", "#41  "], ["cyan", "github.com/phosphorworks/phosphor-shell-libs/pull/41", "S"]], [["muted", "docs "], ["cyan", "phosphor-works.org/afterglow", "D"]], [], [["rose", "❯ "]]]
     readonly property var commands: [
         {
             "text": "New tab",
@@ -250,7 +247,7 @@ WindowFrame {
         }
     ]
     // The text of the pane for a menu: a link, a path, a selection and the output of a command.
-    readonly property var _menuLines: [[["rose", "❯ "], ["text", "gh pr view 32"]], [["muted", "url   "], ["cyan", "github.com/phosphor-works/phosphor-components/pull/32", undefined, _onLink ? "link" : undefined]], [], [["rose", "❯ "], ["text", "ctest --preset standalone"]], [["danger", "✗ "], ["muted", "prose  "], ["cyan", "storybook/stories/07-Terminal/06-Menus.qml:12", undefined, overlayVariant === "path" ? "link" : undefined]], [["green", "✓ "], ["muted", "stories-render-dark"]], [["green", "✓ "], ["muted", "stories-render-light"]], [["text", "67% tests passed, "], ["text", "1 tests failed", undefined, _selection ? "selected" : undefined], ["text", " out of 3"]], [], [["rose", "❯ "]]]
+    readonly property var _menuLines: [[["rose", "❯ "], ["text", "gh pr view 32"]], [["muted", "url   "], ["cyan", "github.com/phosphorworks/phosphor-components/pull/32", undefined, _onLink ? "link" : undefined]], [], [["rose", "❯ "], ["text", "ctest --preset standalone"]], [["danger", "✗ "], ["muted", "prose  "], ["cyan", "storybook/stories/07-Terminal/06-Menus.qml:12", undefined, overlayVariant === "path" ? "link" : undefined]], [["green", "✓ "], ["muted", "stories-render-dark"]], [["green", "✓ "], ["muted", "stories-render-light"]], [["text", "67% tests passed, "], ["text", "1 tests failed", undefined, _selection ? "selected" : undefined], ["text", " out of 3"]], [], [["rose", "❯ "]]]
     // The text of the pane for a file transfer: the command that asks for it.
     readonly property var _transferLines: [[["rose", "❯ "], ["text", "ssh deploy"]], [["cyan", "deploy "], ["rose", "❯ "], ["text", ({
                         "download": "it2dl report.pdf",
@@ -316,36 +313,15 @@ WindowFrame {
         })[overlayVariant] ?? ({})
 
     implicitWidth: 560
-    implicitHeight: 340
+    implicitHeight: 384
     icon: "terminal"
-    title: strip ? "Afterglow" : _many ? "" : _tabs[0].text
-    tools: [
-        IconButton {
-            visible: !root._many && !root.strip
-            iconName: "plus"
-            text: "New tab"
-        }
-    ]
-
-    // With more than one tab, the tabs replace the title.
-    TabStrip {
-        parent: root
-        x: Metrics.padCard + Metrics.iconSmall + Metrics.iconGap
-        y: (root.titleHeight - height) / 2 + root.border.width
-        visible: root._many && !root.strip
-        width: root.width - x - 116
-        model: root._tabs
-        current: root.tab
-        onPicked: index => root.tabPicked(index)
-    }
-
+    title: "Afterglow"
     // The desktop draws the title bar, so the tabs are a row of the window.
     Rectangle {
         id: stripRow
 
         width: parent.width
-        height: visible ? Metrics.controlHeight + Metrics.space8 : 0
-        visible: root.strip
+        height: Metrics.controlHeight + Metrics.space8
         color: Theme.sidebar
 
         TabStrip {
