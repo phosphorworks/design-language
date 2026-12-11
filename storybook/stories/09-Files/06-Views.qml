@@ -201,7 +201,7 @@ Story {
     }
 
     Variant {
-        name: "The list of commands has each action that has no key in the bar"
+        name: "The list of commands has each action with its key. The window has no bar of keys."
 
         FilesWindow {
             overlay: "commands"

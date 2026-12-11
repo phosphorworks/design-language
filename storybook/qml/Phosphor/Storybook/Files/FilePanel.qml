@@ -58,6 +58,37 @@ Rectangle {
     readonly property bool flat: folder && view !== "columns"
     readonly property int count: shown.filter(entry => entry.kind !== "up").length
     readonly property Item placeItem: place
+    // The place has almost no free space.
+    readonly property bool full: freeLevel > 0.9
+    // The item that the keys act on: the row of the cursor, or the selected item of the last column.
+    readonly property var _item: {
+        if (flat)
+            return shown[cursor] ?? null;
+        const column = view === "columns" ? trail.filter(part => (part.current ?? -1) >= 0).pop() : undefined;
+        return column ? column.items[column.current] ?? null : null;
+    }
+    readonly property var _picked: shown.filter(entry => marked.includes(entry.name))
+    readonly property int _hidden: showHidden ? 0 : entries.filter(entry => entry.hidden === true).length
+    // The rows do not show the size and the date of the item, so the foot shows them.
+    readonly property bool _itemInFoot: marked.length === 0 && _item !== null && _item.kind !== "up" && (view === "columns" || (active && flat && (view !== "details" || !wide)))
+    readonly property string _lead: {
+        if (marked.length > 0)
+            return marked.length + " marked";
+        if (_itemInFoot)
+            return _item.name;
+        if (flat && filter !== "")
+            return count + " of " + entries.filter(entry => entry.kind !== "up").length + " shown";
+        return "";
+    }
+    readonly property string _rest: {
+        if (marked.length > 0)
+            return FilesSamples.summary(_picked);
+        if (_itemInFoot)
+            return [_item.size, _item.date].filter(part => part !== undefined).join(" · ");
+        if (!flat || (filter !== "" && count === 0))
+            return "";
+        return FilesSamples.summary(shown) + (_hidden > 0 ? " · " + _hidden + " hidden" : "");
+    }
 
     radius: Metrics.radiusCard
     color: Theme.card
@@ -95,7 +126,7 @@ Rectangle {
         }
 
         // The place and the path. The place opens the list of places. During a filter, the field
-        // of the filter is in the place of the free space.
+        // of the filter is in the place of the button of the view.
         Item {
             width: parent.width
             height: Metrics.controlHeight
@@ -150,24 +181,6 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.filter === ""
                 spacing: Metrics.space8
-
-                Meter {
-                    visible: root.freeLevel >= 0 && root.wide
-
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 56
-                    value: root.freeLevel
-                    color: root.freeLevel > 0.9 ? Theme.warning : Theme.muted
-                }
-
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: root.freeLevel >= 0 && root.wide
-                    text: root.free
-                    color: Theme.muted
-                    font.family: Metrics.fontMono
-                    font.pixelSize: Metrics.textLabel
-                }
 
                 // The view of the panel. The icon is the view that the panel has now.
                 IconButton {
@@ -741,7 +754,11 @@ Rectangle {
         }
     }
 
-    // The count of the folder, or the count and the size of the marked items.
+    // The state of the folder, where the eye goes after the list. The left part is the answer to
+    // "what does an action take": the marked items with their size. With no marked item, it is
+    // the content of the folder. In a view that has no column for the size or the date, the panel
+    // with the keyboard shows the item below the cursor there. The right part is the free space
+    // of the place, because the other panel is the target of a copy.
     Item {
         id: foot
 
@@ -750,13 +767,64 @@ Rectangle {
         width: parent.width - 2 * x
         height: Metrics.controlHeight
 
+        Rectangle {
+            x: -Metrics.space8
+            width: parent.width + 2 * Metrics.space8
+            height: Metrics.lineWidth
+            visible: root.folder
+            color: Theme.line
+            opacity: 0.6
+        }
+
         Text {
+            id: lead
+
             anchors.verticalCenter: parent.verticalCenter
-            visible: root.flat
-            text: root.marked.length > 0 ? root.marked.length + " of " + root.count + " marked" : root.count + " items"
-            color: root.marked.length > 0 ? Theme.accent : Theme.muted
+            width: Math.min(implicitWidth, space.x - Metrics.space16)
+            elide: Text.ElideMiddle
+            text: root._lead
+            color: root.marked.length > 0 ? Theme.accent : Theme.text
             font.family: Metrics.fontUi
             font.pixelSize: Metrics.textLabel
+            font.weight: Metrics.weightStrong
+        }
+
+        Text {
+            anchors.left: lead.right
+            anchors.leftMargin: lead.text === "" ? 0 : Metrics.space8
+            anchors.right: space.left
+            anchors.rightMargin: Metrics.space16
+            anchors.verticalCenter: parent.verticalCenter
+            elide: Text.ElideRight
+            text: root._rest
+            color: lead.text === "" ? Theme.text : Theme.muted
+            font.family: Metrics.fontUi
+            font.pixelSize: Metrics.textLabel
+        }
+
+        Row {
+            id: space
+
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.freeLevel >= 0 && root.view !== "preview" && root.view !== "error"
+            spacing: Metrics.space8
+
+            Meter {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.wide
+                width: 56
+                value: Math.max(0, root.freeLevel)
+                color: root.full ? Theme.warning : Theme.muted
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.free + " free"
+                color: root.full ? Theme.warning : Theme.muted
+                font.family: Metrics.fontUi
+                font.pixelSize: Metrics.textLabel
+            }
         }
     }
 
