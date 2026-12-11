@@ -97,7 +97,7 @@ Story {
 
         FilesWindow {
             implicitWidth: 460
-            implicitHeight: 760
+            implicitHeight: 798
             stacked: true
             leftSide: Object.assign({}, story.pictures, {
                 "view": "icons"
