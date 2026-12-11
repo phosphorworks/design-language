@@ -9,8 +9,11 @@ import Phosphor.Design
 // the surfaces that open on top of them. It is a mockup: the text is fixed and no key runs a
 // program.
 //
-// The tabs are in the title bar, so the terminal gets the full height. With `strip`, the desktop
-// draws the title bar and the tabs are a row below it. A tab is a name, or { text, status, value,
+// With `strip`, the desktop draws the title bar: a plain bar with the title of the window and the
+// window buttons. The tabs are then a row of the window below that bar, and the row has no window
+// buttons. This is the form of the terminal now, because the suite does not own the frame of a
+// window. Without `strip`, the tabs are in the title bar. That form can come back with the
+// Phosphor compositor (phosphorworks/workspace#6). A tab is a name, or { text, status, value,
 // chip, chipTone }.
 //
 // A surface that the terminal draws in its window is not glass. The compositor puts no blur
@@ -318,14 +321,9 @@ WindowFrame {
     title: strip ? "Afterglow" : _many ? "" : _tabs[0].text
     tools: [
         IconButton {
-            visible: !root._many
+            visible: !root._many && !root.strip
             iconName: "plus"
             text: "New tab"
-        },
-        // The path of the mouse to each action that the menus do not have.
-        IconButton {
-            iconName: "commands"
-            text: "Commands"
         }
     ]
 
@@ -335,7 +333,7 @@ WindowFrame {
         x: Metrics.padCard + Metrics.iconSmall + Metrics.iconGap
         y: (root.titleHeight - height) / 2 + root.border.width
         visible: root._many && !root.strip
-        width: root.width - x - 146
+        width: root.width - x - 116
         model: root._tabs
         current: root.tab
         onPicked: index => root.tabPicked(index)
@@ -347,16 +345,38 @@ WindowFrame {
 
         width: parent.width
         height: visible ? Metrics.controlHeight + Metrics.space8 : 0
-        visible: root.strip && root._many
+        visible: root.strip
         color: Theme.sidebar
 
         TabStrip {
             x: Metrics.space8
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - 2 * Metrics.space8
+            width: rowTools.x - Metrics.space4 - x
+            addVisible: false
             model: root._tabs
             current: root.tab
             onPicked: index => root.tabPicked(index)
+        }
+
+        // The row has no window buttons. Its right end has the button for a new tab and the
+        // button for the list of commands. That list is the path of the mouse to each other action.
+        Row {
+            id: rowTools
+
+            anchors.right: parent.right
+            anchors.rightMargin: Metrics.space8
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Metrics.space2
+
+            IconButton {
+                iconName: "plus"
+                text: "New tab"
+            }
+
+            IconButton {
+                iconName: "commands"
+                text: "Commands"
+            }
         }
     }
 
