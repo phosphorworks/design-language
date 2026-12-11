@@ -26,7 +26,7 @@ Story {
     }
 
     Variant {
-        name: "A task runs: the title bar has its level and the number of tasks"
+        name: "A task runs: the toolbar has its level and the number of tasks"
 
         FilesWindow {
             leftSide: story.marks

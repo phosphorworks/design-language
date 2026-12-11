@@ -10,6 +10,10 @@ import Phosphor.Storybook.Apps
 // with the keyboard, and the other panel is the target. The window has no bar of keys. The bottom
 // of each panel tells the state of its folder. The list of commands has each action with its key.
 //
+// The desktop draws the title bar: the icon, the title and the window buttons. The controls of the
+// app are a toolbar of the window below it. Controls in the title bar can come back with the
+// Phosphor compositor (phosphorworks/workspace#6).
+//
 // `side` is the panel with the keyboard, "left" or "right". `leftSide` and `rightSide` change the sample
 // of a panel: each is an object with the properties of FilePanel. `mode` is "panels", or "compare"
 // for the comparison of the two folders. `overlay` shows one surface above the panels: "copy",
@@ -38,61 +42,10 @@ WindowFrame {
     readonly property bool _dialog: ["copy", "move", "conflict", "delete", "folder", "rename", "connect"].includes(overlay)
 
     implicitWidth: 1180
-    implicitHeight: 660
+    implicitHeight: 698
     icon: "cresset"
     title: "Cresset"
     focused: true
-    tools: [
-        // The queue. It shows only while a task runs or waits, with the state of the first task.
-        Rectangle {
-            id: queueChip
-
-            anchors.verticalCenter: parent.verticalCenter
-            visible: root.queue.length > 0
-            width: queueRow.width + 2 * Metrics.space10
-            height: Metrics.controlHeight
-            radius: height / 2
-            color: root.overlay === "queue" ? Theme.selected : queueHover.hovered ? Theme.hover : "transparent"
-
-            Row {
-                id: queueRow
-
-                anchors.centerIn: parent
-                spacing: Metrics.space6
-
-                StatusMark {
-                    anchors.verticalCenter: parent.verticalCenter
-                    status: (root.queue[0] ?? ({})).status === "failed" ? "failed" : "working"
-                    value: (root.queue[0] ?? ({})).value ?? -1
-                }
-
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: root.queue.length
-                    color: root.overlay === "queue" ? Theme.accent : Theme.text
-                    font.family: Metrics.fontMono
-                    font.pixelSize: Metrics.textLabel
-                }
-            }
-
-            HoverHandler {
-                id: queueHover
-            }
-
-            TapHandler {
-                onTapped: root.overlay = root.overlay === "queue" ? "" : "queue"
-            }
-        },
-        IconButton {
-            iconName: "search"
-            text: "Find files"
-        },
-        IconButton {
-            iconName: "commands"
-            text: "Commands"
-            onClicked: root.overlay = root.overlay === "commands" ? "" : "commands"
-        }
-    ]
     Component.onCompleted: {
         // The logo of the app. The set of the library has the logo of the suite only.
         if (!Icons.has("cresset"))
@@ -102,11 +55,85 @@ WindowFrame {
             });
     }
 
+    // The toolbar. The desktop draws the title bar, so the controls of the app are a row of the
+    // window. The row has the queue, the search for files and the list of commands.
+    Rectangle {
+        id: toolbar
+
+        width: parent.width
+        height: Metrics.controlHeight + Metrics.space8
+        color: Theme.sidebar
+
+        Row {
+            anchors.right: parent.right
+            anchors.rightMargin: Metrics.space8
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Metrics.space2
+
+            // The queue. It shows only while a task runs or waits, with the state of the first task.
+            Rectangle {
+                id: queueChip
+
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.queue.length > 0
+                width: queueRow.width + 2 * Metrics.space10
+                height: Metrics.controlHeight
+                radius: height / 2
+                color: root.overlay === "queue" ? Theme.selected : queueHover.hovered ? Theme.hover : "transparent"
+
+                Accessible.role: Accessible.Button
+                Accessible.name: "Tasks"
+                Accessible.onPressAction: root.overlay = root.overlay === "queue" ? "" : "queue"
+
+                Row {
+                    id: queueRow
+
+                    anchors.centerIn: parent
+                    spacing: Metrics.space6
+
+                    StatusMark {
+                        anchors.verticalCenter: parent.verticalCenter
+                        status: (root.queue[0] ?? ({})).status === "failed" ? "failed" : "working"
+                        value: (root.queue[0] ?? ({})).value ?? -1
+                    }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.queue.length
+                        color: root.overlay === "queue" ? Theme.accent : Theme.text
+                        font.family: Metrics.fontMono
+                        font.pixelSize: Metrics.textLabel
+                    }
+                }
+
+                HoverHandler {
+                    id: queueHover
+                }
+
+                TapHandler {
+                    onTapped: root.overlay = root.overlay === "queue" ? "" : "queue"
+                }
+            }
+
+            IconButton {
+                iconName: "search"
+                text: "Find files"
+            }
+
+            IconButton {
+                iconName: "commands"
+                text: "Commands"
+                onClicked: root.overlay = root.overlay === "commands" ? "" : "commands"
+            }
+        }
+    }
+
     Item {
         id: area
 
         anchors.fill: parent
         anchors.margins: Metrics.space8
+        anchors.topMargin: toolbar.height + Metrics.space8
 
         // The two panels.
         Loader {
@@ -213,7 +240,7 @@ WindowFrame {
     // The list of places. It opens from the place of the panel.
     Loader {
         x: Metrics.space8 + Metrics.space8 + (root.side === "right" && !root.stacked ? Math.floor((root.width - 2 * Metrics.space8 + Metrics.space8) / 2) : 0)
-        y: Metrics.space8 + 2 * Metrics.controlHeight + Metrics.space20
+        y: toolbar.height + Metrics.space8 + 2 * Metrics.controlHeight + Metrics.space20
         active: root.overlay === "places"
 
         sourceComponent: Rectangle {
@@ -318,11 +345,11 @@ WindowFrame {
         }
     }
 
-    // The queue of tasks. It opens from its mark in the title bar.
+    // The queue of tasks. It opens from its mark in the toolbar.
     Loader {
         anchors.right: parent.right
         anchors.rightMargin: Metrics.space8
-        y: Metrics.space4
+        y: toolbar.height + Metrics.space4
         active: root.overlay === "queue"
 
         sourceComponent: Rectangle {
@@ -460,7 +487,7 @@ WindowFrame {
     // The list of commands, as in each app of the suite.
     Loader {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Metrics.space20
+        y: toolbar.height + Metrics.space20
         active: root.overlay === "commands"
 
         sourceComponent: Rectangle {
