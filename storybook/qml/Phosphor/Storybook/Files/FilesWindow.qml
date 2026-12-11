@@ -74,7 +74,7 @@ WindowFrame {
                 return tab;
             // A panel that shows a file of the other panel keeps the name of its folder.
             if (part.view !== "preview")
-                tab.text = folder[folder.length - 1];
+                tab.text = folder[folder.length - 1].text ?? folder[folder.length - 1];
             if (part.placeIcon === "network" && folder.length > 1)
                 tab.chip = folder[0];
             if (task !== null) {
@@ -252,6 +252,13 @@ WindowFrame {
                     marked: root.leftSide.marked ?? []
                     path: root.leftSide.path ?? root._leftPath
                     placeIcon: root.leftSide.placeIcon ?? "home"
+                    pathText: root.leftSide.pathText ?? ""
+                    pathChip: root.leftSide.pathChip ?? ""
+                    pathMode: root.leftSide.pathMode ?? ""
+                    pathAt: root.leftSide.pathAt ?? 0
+                    pathItems: root.leftSide.pathItems ?? []
+                    pathMessage: root.leftSide.pathMessage ?? ""
+                    pathAlways: root.leftSide.pathAlways ?? false
                     free: root.leftSide.free ?? "182 GB"
                     freeLevel: root.leftSide.freeLevel ?? 0.64
                     filter: root.leftSide.filter ?? ""
@@ -283,6 +290,13 @@ WindowFrame {
                     marked: root.rightSide.marked ?? []
                     path: root.rightSide.path ?? root._rightPath
                     placeIcon: root.rightSide.placeIcon ?? "disk"
+                    pathText: root.rightSide.pathText ?? ""
+                    pathChip: root.rightSide.pathChip ?? ""
+                    pathMode: root.rightSide.pathMode ?? ""
+                    pathAt: root.rightSide.pathAt ?? 0
+                    pathItems: root.rightSide.pathItems ?? []
+                    pathMessage: root.rightSide.pathMessage ?? ""
+                    pathAlways: root.rightSide.pathAlways ?? false
                     // The row of the window has the tabs of the top panel only.
                     tabs: root.stacked ? root._rightTabs : []
                     tab: root.rightSide.tab ?? 0
@@ -597,8 +611,28 @@ WindowFrame {
                 height: implicitHeight
                 rows: 7
                 placeholderText: "Command"
-                query: root.overlayVariant === "search" ? "comp" : ""
-                model: root.overlayVariant === "search" ? [
+                query: root.overlayVariant === "search" ? "comp" : root.overlayVariant === "path" ? "path" : ""
+                model: root.overlayVariant === "path" ? [
+                    {
+                        "text": "Edit the path",
+                        "icon": "edit",
+                        "keys": ["Ctrl", "L"]
+                    },
+                    {
+                        "text": "Copy the path",
+                        "icon": "copy"
+                    },
+                    {
+                        "text": "Show the path as text",
+                        "icon": "text",
+                        "detail": "Off",
+                        "keys": ["Ctrl", "Shift", "L"]
+                    },
+                    {
+                        "text": "Paste a path and go",
+                        "icon": "paste"
+                    }
+                ] : root.overlayVariant === "search" ? [
                     {
                         "text": "Compare the two folders",
                         "icon": "sync",

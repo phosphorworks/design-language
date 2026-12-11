@@ -7,7 +7,8 @@ import Phosphor.Design
 
 // A menu of the terminal mockup: the menu of a pane or the menu of a tab. It has one level and no
 // submenu. An entry is { text, icon, keys, off, checked }, or { line: true } for a separator.
-// `off` is an action that does not apply now. `checked` is the state of a setting.
+// `off` is an action that does not apply now. `checked` is the state of a setting. `current` is
+// the entry that the keys are on.
 //
 // The menu is a mockup. `MenuItem` of the style has no slot for an icon of the set or for keys.
 // Thus this file puts them on top of the item.
@@ -47,6 +48,7 @@ Surface {
                     leftPadding: 2 * Metrics.space10 + Metrics.iconSmall
                     text: entry.modelData.text ?? ""
                     checkable: entry.modelData.checked !== undefined
+                    highlighted: entry.modelData.current === true
                     checked: entry.modelData.checked === true
 
                     Icon {

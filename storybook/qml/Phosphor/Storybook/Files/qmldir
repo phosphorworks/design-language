@@ -6,4 +6,5 @@ singleton FilesSamples 1.0 FilesSamples.qml
 CompareView 1.0 CompareView.qml
 FilePanel 1.0 FilePanel.qml
 FilesWindow 1.0 FilesWindow.qml
+PathBar 1.0 PathBar.qml
 RenameTool 1.0 RenameTool.qml

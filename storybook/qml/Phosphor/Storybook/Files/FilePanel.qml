@@ -33,6 +33,16 @@ Rectangle {
     property var marked: []
     property bool active: false
     property var path: ["Home"]
+    // The state of the path bar: the properties `text`, `chip`, `mode`, `at`, `items`, `message`,
+    // `limit` and `always` of PathBar.
+    property string pathText
+    property string pathChip
+    property string pathMode
+    property int pathAt: 0
+    property var pathItems: []
+    property string pathMessage
+    property int pathLimit: wide ? 4 : 2
+    property bool pathAlways: false
     property string placeIcon: "home"
     property var tabs: []
     property int tab: 0
@@ -60,7 +70,7 @@ Rectangle {
     readonly property bool folder: views.some(entry => entry[0] === view)
     readonly property bool flat: folder && view !== "columns"
     readonly property int count: shown.filter(entry => entry.kind !== "up").length
-    readonly property Item placeItem: place
+    readonly property Item placeItem: bar.placeItem
     // The place has almost no free space.
     readonly property bool full: freeLevel > 0.9
     // The item that the keys act on: the row of the cursor, or the selected item of the last column.
@@ -109,6 +119,9 @@ Rectangle {
     Column {
         id: head
 
+        // A list of the path bar opens above the files.
+        z: 1
+
         x: Metrics.space8
         y: Metrics.space8
         width: parent.width - 2 * Metrics.space8
@@ -134,49 +147,21 @@ Rectangle {
             width: parent.width
             height: Metrics.controlHeight
 
-            Row {
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Metrics.space2
+            PathBar {
+                id: bar
 
-                IconButton {
-                    id: place
-
-                    anchors.verticalCenter: parent.verticalCenter
-                    iconName: root.placeIcon
-                    text: "Places"
-                    color: Theme.text
-                    onClicked: root.placesRequested()
-                }
-
-                Repeater {
-                    model: root.path
-
-                    Row {
-                        id: step
-
-                        required property int index
-                        required property string modelData
-
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Metrics.space2
-
-                        Icon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: "chevronRight"
-                            size: Metrics.iconSmall
-                            color: Theme.muted
-                        }
-
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: step.modelData
-                            color: step.index === root.path.length - 1 ? Theme.text : Theme.muted
-                            font.family: Metrics.fontUi
-                            font.pixelSize: Metrics.textBody
-                            font.weight: step.index === root.path.length - 1 ? Metrics.weightStrong : Metrics.weightBody
-                        }
-                    }
-                }
+                width: parent.width - Metrics.space8 - (root.filter !== "" ? 170 : viewButton.width)
+                path: root.path
+                placeIcon: root.placeIcon
+                text: root.pathText
+                chip: root.pathChip
+                mode: root.pathMode
+                at: root.pathAt
+                items: root.pathItems
+                message: root.pathMessage
+                limit: root.pathLimit
+                always: root.pathAlways
+                onPlacesRequested: root.placesRequested()
             }
 
             Row {
