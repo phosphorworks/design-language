@@ -14,7 +14,7 @@ Story {
 
         TerminalWindow {
             implicitWidth: 760
-            implicitHeight: 400
+            implicitHeight: 444
             focused: true
             panes: "two"
         }
@@ -25,7 +25,7 @@ Story {
 
         TerminalWindow {
             implicitWidth: 760
-            implicitHeight: 400
+            implicitHeight: 444
             focused: true
             panes: "three"
             pane: 1

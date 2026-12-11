@@ -15,7 +15,7 @@ Story {
 
         TerminalWindow {
             implicitWidth: 760
-            implicitHeight: 440
+            implicitHeight: 484
             focused: true
             overlay: "palette"
         }
@@ -26,7 +26,7 @@ Story {
 
         TerminalWindow {
             implicitWidth: 760
-            implicitHeight: 440
+            implicitHeight: 484
             focused: true
             overlay: "palette"
             overlayVariant: "search"
@@ -38,7 +38,7 @@ Story {
 
         TerminalWindow {
             implicitWidth: 760
-            implicitHeight: 300
+            implicitHeight: 344
             focused: true
             overlay: "palette"
             overlayVariant: "none"
@@ -50,7 +50,7 @@ Story {
 
         TerminalWindow {
             implicitWidth: 760
-            implicitHeight: 340
+            implicitHeight: 384
             focused: true
             overlay: "select"
         }

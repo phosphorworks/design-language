@@ -8,6 +8,9 @@ import Phosphor.Storybook.Apps
 
 // The tabs of the terminal. A tab shows the state of its task with a mark, and where the session
 // runs with a chip. The tab has no number and no separator.
+//
+// The desktop draws the title bar, so the tabs are a row of the window below it. The right end of
+// the row has the button for a new tab and the button for the list of commands.
 Story {
     id: story
 
@@ -33,25 +36,12 @@ Story {
     ]
 
     Variant {
-        name: "The tabs are in the title bar. The mark is the state of the task in the tab."
+        name: "The tabs are a row of the window, below the title bar of the desktop. The mark is the state of the task in the tab."
 
         TerminalWindow {
             implicitWidth: 760
             focused: true
             tabs: story.tabs
-            onTabPicked: index => tab = index
-        }
-    }
-
-    Variant {
-        name: "The desktop draws the title bar: the tabs are a row of the window"
-
-        TerminalWindow {
-            implicitWidth: 760
-            focused: true
-            strip: true
-            tabs: story.tabs
-            tab: 1
             onTabPicked: index => tab = index
         }
     }
@@ -69,7 +59,7 @@ Story {
     }
 
     Variant {
-        name: "One tab: the name is the title of the window"
+        name: "One tab: the row stays, because it has the two buttons"
 
         TerminalWindow {
             tabs: ["shell-design"]

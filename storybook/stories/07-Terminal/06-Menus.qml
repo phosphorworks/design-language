@@ -28,7 +28,6 @@ Story {
             implicitWidth: 760
             implicitHeight: 484
             focused: true
-            strip: true
             overlay: "menu"
         }
     }
@@ -40,7 +39,6 @@ Story {
             implicitWidth: 760
             implicitHeight: 524
             focused: true
-            strip: true
             overlay: "menu"
             overlayVariant: "link"
         }
@@ -51,9 +49,8 @@ Story {
 
         TerminalWindow {
             implicitWidth: 760
-            implicitHeight: 544
+            implicitHeight: 564
             focused: true
-            strip: true
             overlay: "menu"
             overlayVariant: "path"
         }
@@ -66,7 +63,6 @@ Story {
             implicitWidth: 760
             implicitHeight: 604
             focused: true
-            strip: true
             overlay: "menu"
             overlayVariant: "selection"
         }
@@ -79,7 +75,6 @@ Story {
             implicitWidth: 760
             implicitHeight: 624
             focused: true
-            strip: true
             overlay: "menu"
             overlayVariant: "output"
         }
@@ -92,7 +87,6 @@ Story {
             implicitWidth: 760
             implicitHeight: 664
             focused: true
-            strip: true
             overlay: "menu"
             overlayVariant: "all"
         }
@@ -105,7 +99,6 @@ Story {
             implicitWidth: 760
             implicitHeight: 464
             focused: true
-            strip: true
             overlay: "tabmenu"
         }
     }
@@ -117,20 +110,7 @@ Story {
             implicitWidth: 760
             implicitHeight: 484
             focused: true
-            strip: true
             overlay: "palette"
-        }
-    }
-
-    Variant {
-        name: "One tab: the row stays, because it has the two buttons"
-
-        TerminalWindow {
-            implicitWidth: 760
-            implicitHeight: 344
-            focused: true
-            strip: true
-            tabs: ["shell-design"]
         }
     }
 }
