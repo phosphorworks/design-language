@@ -21,6 +21,7 @@
 #include <QTimer>
 
 #ifdef STORYBOOK_HAVE_PHOSPHOR
+#include <PhosphorPaths/QmlRuntime.h>
 #include <PhosphorTheme/AppearanceStore.h>
 #endif
 
@@ -56,6 +57,12 @@ QString describe(const QList<QQmlError>& errors)
 
 int main(int argc, char* argv[])
 {
+#ifdef STORYBOOK_HAVE_PHOSPHOR
+    // Before the first QML engine: works around a defect of the QML garbage collector in the Qt that
+    // runs, when it has one. A build without the phosphor libraries does not have the function.
+    PhosphorPaths::applyQmlRuntimeFixes();
+#endif
+
     // Qt sends messages to the journal when stderr is not a terminal. That applies to each run from
     // a script or an agent. A QML warning must go to the program that started the storybook. If
     // not, a defective story looks correct.
