@@ -20,8 +20,9 @@ import Phosphor.Design
 //
 // `panes` is "one", "two" or "three", and `pane` is the pane that takes the keys. `overlay` puts
 // one surface on top: "palette", "find", "confirm", "link", "title", "paste", "clipboard",
-// "select", "menu", "tabmenu", "unicode", "hints", "mode", "download", "upload", "write", "read"
-// or "transfer". `overlayVariant` selects a state of that surface.
+// "select", "menu", "tabmenu", "unicode", "hints" or "mode". It also accepts "download",
+// "upload", "write", "read", "transfer", "update" or "whatsnew". `overlayVariant` selects a state
+// of that surface.
 //
 // The menu of a pane has one level. Its first entries are for the item below the pointer, and
 // `overlayVariant` names that item: "link", "path", "selection", "output" or "all". "download",
@@ -35,6 +36,8 @@ WindowFrame {
     property string panes: "one"
     property int pane: 0
     property bool paneTitles: false
+    property bool tabBarVisible: true
+    property bool unseenUpdate: false
     property string overlay
     property string overlayVariant
     // Each line is a list of [color name, text]. An empty line is a gap.
@@ -103,6 +106,12 @@ WindowFrame {
             "text": "Open the settings file",
             "icon": "file",
             "keys": ["Ctrl", "Shift", ","],
+            "group": "Settings"
+        },
+        {
+            "text": "What is new",
+            "icon": "info",
+            "detail": root.unseenUpdate ? "New" : "",
             "group": "Settings"
         },
         {
@@ -325,6 +334,7 @@ WindowFrame {
     WindowRow {
         id: stripRow
 
+        visible: root.tabBarVisible
         width: parent.width
         addVisible: true
 
@@ -344,7 +354,7 @@ WindowFrame {
     Item {
         id: area
 
-        y: stripRow.height
+        y: stripRow.visible ? stripRow.height : 0
         width: parent.width
         height: parent.height - y
 
@@ -479,7 +489,7 @@ WindowFrame {
         // The shade is below a surface that takes the keys.
         Rectangle {
             anchors.fill: parent
-            visible: ["palette", "select", "confirm", "link", "title", "paste", "clipboard"].includes(root.overlay) || root._asks
+            visible: ["palette", "select", "confirm", "link", "title", "paste", "clipboard", "whatsnew"].includes(root.overlay) || root._asks
             color: Theme.shade
         }
 
@@ -500,8 +510,8 @@ WindowFrame {
                 height: implicitHeight
                 rows: 6
                 placeholderText: root.overlay === "select" ? "Session" : "Command"
-                query: root.overlayVariant === "search" ? "split" : root.overlayVariant === "none" ? "zed" : ""
-                current: root.overlayVariant === "search" ? 1 : 0
+                query: root.overlayVariant === "search" ? "split" : root.overlayVariant === "none" ? "zed" : root.overlayVariant === "update" ? "new" : ""
+                current: root.overlayVariant === "search" || root.overlayVariant === "update" ? 1 : 0
                 model: root.overlay === "select" ? [
                     {
                         "text": "prod-db",
@@ -590,6 +600,41 @@ WindowFrame {
             width: Math.min(root.overlay === "write" || root.overlay === "read" ? 520 : 460, parent.width - 2 * Metrics.space16)
             kind: root._asks ? root.overlay : "download"
             variant: root.overlayVariant
+        }
+
+        DialogCard {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: Math.round(parent.height * 0.08)
+            visible: root.overlay === "whatsnew"
+            width: Math.min(600, parent.width - 2 * Metrics.space16)
+            title: "What is new"
+            acceptText: "Close"
+            rejectText: ""
+
+            ReleaseNotes {
+                width: parent.width
+                height: Math.min(340, area.height - 160)
+                releases: ReleaseSamples.unseen(ReleaseSamples.afterglow.map(release => Object.assign({}, release, {
+                        "name": ""
+                    })).concat([
+                    {
+                        "version": "1.6.0",
+                        "date": "2026-10-28",
+                        "highlights": ["New: Choose Color Scheme sets the window chrome palette", "New: Close Tabs to the Left in the tab menu and command palette"]
+                    }
+                ]), 1)
+            }
+        }
+
+        // First start after an update in a standalone app: a quiet toast that does not take keys.
+        Toast {
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: Metrics.space12
+            shown: root.overlay === "update"
+            duration: 0
+            text: "Updated to 1.6.1"
+            actionText: "What is new"
         }
 
         TaskRow {
