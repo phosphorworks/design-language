@@ -28,7 +28,7 @@ endif()
 
 # The build compiles no QML. These tests load each story and fail on a QML error or a warning.
 if(BUILD_TESTING)
-    foreach(scheme dark light)
+    foreach(scheme dark light system)
         add_test(NAME stories-render-${scheme}
                  COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/tests/render_stories.py"
                          "$<TARGET_FILE:phosphor-storybook>" --set scheme=${scheme})

@@ -202,6 +202,10 @@ Rectangle {
                 {
                     "value": "light",
                     "text": "Light"
+                },
+                {
+                    "value": "system",
+                    "text": "System"
                 }
             ]
             value: Session.globals.scheme
@@ -211,6 +215,8 @@ Rectangle {
         SwatchPicker {
             height: Metrics.controlHeight
             topPadding: 2
+            enabled: Session.globals.scheme !== "system"
+            opacity: enabled ? 1 : Theme.disabled
             value: Session.globals.accent
             onPicked: value => Session.setGlobal("accent", value)
         }
