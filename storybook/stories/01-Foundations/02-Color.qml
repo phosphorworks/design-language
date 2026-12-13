@@ -177,8 +177,32 @@ Doc {
             }
         }
     }
+    Heading {
+        text: "System palette"
+    }
     Para {
-        text: "A preset or a wallpaper can replace the palette. It sets Theme.palette with the role names of matugen: background, surface_container_low, surface_container, surface, surface_container_high, surface_container_highest, primary, on_primary, on_surface and on_surface_variant. The roles brand_stop_0 to brand_stop_3 replace the spectrum. A role that the palette does not contain keeps the brand value. The Settings story has the Paper preset and the Ember preset of phosphor-theme."
+        text: "Set Theme.scheme to system to follow the active Qt platform palette through SystemPalette. Theme reads Qt.styleHints.colorScheme for dark mode and falls back to the luminance of the window role. Contrast checks keep text, muted text and ink at 4.5 to 1 or higher, and control marks at 3 to 1 or higher."
+    }
+    Spec {
+        columns: [
+            {
+                "title": "Token",
+                "width": 160,
+                "mono": true
+            },
+            {
+                "title": "SystemPalette source",
+                "width": 520
+            }
+        ]
+        rows: [["desktop", "window darkened slightly in dark mode, or muted slightly in light mode"], ["sidebar", "alternateBase, or a blend of window and base"], ["surface", "window"], ["card", "base"], ["field", "button"], ["track", "mid when near button, else a blend of button and windowText"], ["text", "windowText with contrast check"], ["muted", "placeholderText over surface, or a blend of windowText and surface"], ["accent", "accent, with a fallback to highlight"], ["focus", "accent with contrast check against surface"], ["ink", "highlightedText, or white or black when contrast is below 4.5 to 1"], ["line", "text at 14% opacity"], ["hover", "text at 7% opacity"], ["shade", "scheme default"], ["danger, success, warning", "scheme defaults because QPalette has no status roles"]]
+    }
+    Para {
+        text: "QPalette has no status roles, so danger, success, warning and shade keep the dark or light defaults in system mode. A platform bridge can still supply those colors through Theme.palette."
+    }
+
+    Para {
+        text: "A preset, a wallpaper or a platform bridge can replace any role through Theme.palette. It takes the role names of matugen: background, surface_container_low, surface_container, surface, surface_container_high, surface_container_highest, primary, on_primary, on_surface and on_surface_variant. It also takes focus, danger, success, warning, line, hover and shade, and brand_stop_0 to brand_stop_3 for the spectrum. A role that the palette omits keeps its scheme value. The Settings story has the Paper preset and the Ember preset of phosphor-theme."
     }
     Para {
         text: "The spectrum is the gradient of the four brand colors. The spectrum is the brand and does not show a state. Use it only on the edge of the shell body, in the visualizer of the sound and in the logos."
