@@ -624,7 +624,8 @@ Column {
                         "triggers": triggersControl,
                         "shortcut": shortcutControl,
                         "button": buttonControl,
-                        "curve": curveControl
+                        "curve": curveControl,
+                        "field": fieldControl
                     })[row.modelData.kind]
             }
         }
@@ -663,6 +664,7 @@ Column {
             from: parent.spec.from
             to: parent.spec.to
             value: parent.spec.value
+            suffix: parent.spec.suffix ?? ""
             Accessible.name: parent.spec.text
         }
     }
@@ -756,6 +758,17 @@ Column {
                 text: "Edit"
                 Accessible.name: "Edit the curve"
             }
+        }
+    }
+
+    Component {
+        id: fieldControl
+
+        TextField {
+            width: 260
+            text: parent.spec.value ?? ""
+            placeholderText: parent.spec.placeholder ?? ""
+            Accessible.name: parent.spec.text
         }
     }
 }

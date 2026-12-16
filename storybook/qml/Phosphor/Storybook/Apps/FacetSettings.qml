@@ -65,6 +65,10 @@ WindowFrame {
                 {
                     "text": "Size and position",
                     "module": "phosphor"
+                },
+                {
+                    "text": "Color and HDR",
+                    "module": "phosphor"
                 }
             ]
         },
@@ -208,13 +212,28 @@ WindowFrame {
             "text": "Style",
             "icon": "palette",
             "module": "lambent",
-            "tabs": ["Look", "Presets"]
+            "tabs": ["Look", "Presets",
+                {
+                    "text": "Fonts and icons",
+                    "module": "phosphor"
+                }
+            ]
         },
         {
             "id": "windows",
             "text": "Windows",
             "icon": "window",
-            "module": "placement"
+            "module": "placement",
+            "tabs": ["Look",
+                {
+                    "text": "Title bars",
+                    "module": "phosphor"
+                },
+                {
+                    "text": "Effects",
+                    "module": "phosphor"
+                }
+            ]
         },
         {
             "id": "surfaces",
@@ -304,7 +323,17 @@ WindowFrame {
             "id": "shortcuts",
             "text": "Shortcuts",
             "icon": "key",
-            "module": "placement"
+            "module": "placement",
+            "tabs": ["Actions",
+                {
+                    "text": "Commands",
+                    "module": "phosphor"
+                },
+                {
+                    "text": "Mouse and switches",
+                    "module": "phosphor"
+                }
+            ]
         },
         {
             "id": "keyboard",
@@ -316,6 +345,13 @@ WindowFrame {
             "id": "pointer",
             "text": "Pointer",
             "icon": "mouse",
+            "module": "phosphor",
+            "tabs": ["Mouse", "Touchpad", "Tablet and touch", "Look and focus"]
+        },
+        {
+            "id": "gestures",
+            "text": "Gestures",
+            "icon": "swap",
             "module": "phosphor"
         },
         {
@@ -378,6 +414,26 @@ WindowFrame {
         {
             "heading": true,
             "text": "System"
+        },
+        {
+            "id": "accessibility",
+            "text": "Accessibility",
+            "icon": "eye",
+            "module": "phosphor"
+        },
+        {
+            "id": "session-power",
+            "text": "Session and power",
+            "icon": "power",
+            "module": "phosphor",
+            "tabs": ["Idle and lock", "Startup", "Environment"]
+        },
+        {
+            "id": "compatibility",
+            "text": "Compatibility",
+            "icon": "gpu",
+            "module": "phosphor",
+            "tabs": ["XWayland and GPU", "Plugins", "Configuration"]
         },
         {
             "id": "about",
@@ -541,7 +597,7 @@ WindowFrame {
 
             x: Metrics.pageMargin
             y: heading.y + heading.height + Metrics.space12
-            visible: root.tabs.length > 0
+            visible: root.tabs.length > 1
             currentIndex: Math.max(0, root.tabs.indexOf(root.currentTab))
 
             Repeater {
@@ -581,9 +637,9 @@ WindowFrame {
             width: pageArea.width - 2 * Metrics.pageMargin
             height: pageArea.height - y
             source: root.moduleState !== "" ? "" : ({
-                    "screens": root.currentTab === "Virtual screens" ? "PzVirtualScreensPage.qml" : root.currentTab === "Size and position" ? "FcModulePage.qml" : "PzScreensPage.qml",
+                    "screens": root.currentTab === "Virtual screens" ? "PzVirtualScreensPage.qml" : root.currentTab === "Size and position" ? "FcScreensArrangePage.qml" : root.currentTab === "Color and HDR" ? "FcModulePage.qml" : "PzScreensPage.qml",
                     "wallpaper": "FcWallpaperPage.qml",
-                    "style": "FcStylePage.qml",
+                    "style": root.currentTab === "Fonts and icons" ? "FcModulePage.qml" : "FcStylePage.qml",
                     "bar": "FcBarPage.qml",
                     "dock": "FcDockPage.qml",
                     "notifications": "FcModulePage.qml",
@@ -591,6 +647,10 @@ WindowFrame {
                     "night-light": "FcModulePage.qml",
                     "keyboard": "FcModulePage.qml",
                     "pointer": "FcModulePage.qml",
+                    "gestures": "FcGesturesPage.qml",
+                    "accessibility": "FcModulePage.qml",
+                    "session-power": "FcModulePage.qml",
+                    "compatibility": "FcModulePage.qml",
                     "terminal-font": "FcModulePage.qml",
                     "terminal-colors": "FcModulePage.qml",
                     "terminal-window": "FcModulePage.qml",
@@ -622,11 +682,11 @@ WindowFrame {
                     "tiling-algorithms": "PzGalleryPage.qml",
                     "scrolling-templates": "PzGalleryPage.qml",
                     "animations-motion": "PzCardListPage.qml",
-                    "windows": "PzWindowsPage.qml",
+                    "windows": root.currentTab === "Title bars" ? "FcTitleBarsPage.qml" : root.currentTab === "Effects" ? "FcModulePage.qml" : "PzWindowsPage.qml",
                     "overlays": "PzOverlaysPage.qml",
                     "workspaces": "PzWorkspacesPage.qml",
                     "about": root.notes ? "FcWhatsNewPage.qml" : "PzAboutPage.qml",
-                    "shortcuts": "PzShortcutsPage.qml",
+                    "shortcuts": root.currentTab === "Commands" ? "FcCommandsPage.qml" : root.currentTab === "Mouse and switches" ? "FcModulePage.qml" : "PzShortcutsPage.qml",
                     "priority": "PzPriorityPage.qml",
                     "rules": root.variant === "wizard" ? "PzWizardPage.qml" : "PzRulesPage.qml"
                 })[root.page] ?? ""
