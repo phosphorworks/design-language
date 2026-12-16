@@ -4,8 +4,8 @@
 import QtQuick
 
 // The pages that the modules of Lambent, Afterglow and Phosphor add to Facet. They show where the
-// settings of each app go in the window. The rows of Lambent and Afterglow are from the settings
-// that these apps have. No document lists the settings of Phosphor, so its rows are examples.
+// settings of each app go in the window. The rows follow the settings of each app and the
+// compositor settings in phosphorworks/workspace#119.
 PzSettingsPage {
     readonly property var modulePages: ({
             "notifications": [
@@ -90,56 +90,56 @@ PzSettingsPage {
                     ]
                 }
             ],
-            "screens/Size and position": [
+            "screens/Color and HDR": [
                 {
+                    "text": "High dynamic range",
                     "rows": [
                         {
                             "kind": "combo",
                             "text": "Screen",
-                            "options": ["DP-1, 27 inch", "HDMI-A-1, 24 inch"],
+                            "options": ["DP-1, 27 inch", "HDMI-A-1, 24 inch", "DP-2, 24 inch"],
                             "index": 0
                         },
                         {
-                            "kind": "combo",
-                            "text": "Resolution",
-                            "options": ["2560 x 1440", "1920 x 1080"],
-                            "index": 0
-                        },
-                        {
-                            "kind": "combo",
-                            "text": "Refresh rate",
-                            "options": ["144 Hz", "120 Hz", "60 Hz"],
-                            "index": 0
+                            "kind": "switch",
+                            "text": "HDR output",
+                            "on": true
                         },
                         {
                             "kind": "slider",
-                            "text": "Scale",
-                            "from": 100,
-                            "to": 300,
-                            "value": 125,
-                            "suffix": "%",
-                            "step": 25
+                            "text": "SDR brightness in HDR",
+                            "from": 80,
+                            "to": 600,
+                            "value": 220,
+                            "suffix": "nits",
+                            "step": 10
                         },
                         {
                             "kind": "segmented",
-                            "text": "Rotation",
-                            "options": ["0°", "90°", "180°", "270°"],
-                            "value": "0°"
+                            "text": "Bit depth",
+                            "options": ["Auto", "8 bit", "10 bit"],
+                            "value": "10 bit"
                         }
                     ]
                 },
                 {
-                    "text": "Behavior",
+                    "text": "Color profile",
                     "rows": [
                         {
-                            "kind": "switch",
-                            "text": "Change the refresh rate with the content",
-                            "on": true
+                            "kind": "segmented",
+                            "text": "Color accuracy",
+                            "options": ["Standard", "Wide gamut", "ICC profile"],
+                            "value": "Wide gamut"
                         },
                         {
-                            "kind": "switch",
-                            "text": "Main screen",
-                            "on": true
+                            "kind": "field",
+                            "text": "ICC profile file",
+                            "value": "/usr/share/color/icc/dp1-d65.icc"
+                        },
+                        {
+                            "kind": "button",
+                            "text": "Pick a profile file",
+                            "action": "Browse"
                         }
                     ]
                 }
@@ -154,14 +154,25 @@ PzSettingsPage {
                             "index": 0
                         },
                         {
-                            "kind": "button",
-                            "text": "Other layouts",
-                            "action": "Add"
+                            "kind": "field",
+                            "text": "Variant and options",
+                            "value": "ctrl:nocaps",
+                            "placeholder": "ctrl:nocaps"
                         },
                         {
                             "kind": "shortcut",
                             "text": "Next layout",
                             "keys": "Meta+Space"
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Keep a separate layout for each window",
+                            "on": false
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Num Lock on at start",
+                            "on": true
                         }
                     ]
                 },
@@ -171,26 +182,33 @@ PzSettingsPage {
                         {
                             "kind": "slider",
                             "text": "Time before a key repeats",
-                            "from": 150,
+                            "from": 100,
                             "to": 1000,
-                            "value": 400,
+                            "value": 350,
                             "suffix": "ms",
-                            "step": 10
+                            "step": 25
                         },
                         {
                             "kind": "slider",
                             "text": "Repeats in one second",
                             "from": 10,
-                            "to": 60,
-                            "value": 30
+                            "to": 100,
+                            "value": 35,
+                            "step": 5
                         }
                     ]
                 }
             ],
-            "pointer": [
+            "pointer/Mouse": [
                 {
                     "text": "Mouse",
                     "rows": [
+                        {
+                            "kind": "combo",
+                            "text": "Device",
+                            "options": ["All mice", "Logitech G Pro Wireless"],
+                            "index": 0
+                        },
                         {
                             "kind": "slider",
                             "text": "Speed",
@@ -203,7 +221,98 @@ PzSettingsPage {
                             "kind": "segmented",
                             "text": "Acceleration",
                             "options": ["Adaptive", "Flat"],
-                            "value": "Adaptive"
+                            "value": "Flat"
+                        },
+                        {
+                            "kind": "slider",
+                            "text": "Scroll speed",
+                            "from": 25,
+                            "to": 300,
+                            "value": 100,
+                            "suffix": "%",
+                            "step": 25
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Scroll in the direction of the content",
+                            "on": false
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Left hand",
+                            "on": false
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Press both buttons for middle click",
+                            "on": false
+                        }
+                    ]
+                }
+            ],
+            "pointer/Touchpad": [
+                {
+                    "text": "Touchpad",
+                    "rows": [
+                        {
+                            "kind": "switch",
+                            "text": "Touchpad",
+                            "on": true
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Off while you type",
+                            "on": true
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Off when a mouse connects",
+                            "on": false
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Tap to click",
+                            "on": true
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Tap and drag",
+                            "on": true
+                        },
+                        {
+                            "kind": "segmented",
+                            "text": "Click method",
+                            "options": ["Button areas", "Click fingers"],
+                            "value": "Click fingers"
+                        },
+                        {
+                            "kind": "segmented",
+                            "text": "Scroll method",
+                            "options": ["Two fingers", "Edge"],
+                            "value": "Two fingers"
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Scroll in the direction of the content",
+                            "on": true
+                        }
+                    ]
+                }
+            ],
+            "pointer/Tablet and touch": [
+                {
+                    "text": "Drawing tablet",
+                    "rows": [
+                        {
+                            "kind": "combo",
+                            "text": "Map to screen",
+                            "options": ["DP-1, 27 inch", "HDMI-A-1, 24 inch", "All screens"],
+                            "index": 0
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Keep aspect ratio",
+                            "on": true
                         },
                         {
                             "kind": "switch",
@@ -213,22 +322,519 @@ PzSettingsPage {
                     ]
                 },
                 {
-                    "text": "Touchpad",
+                    "text": "Touchscreen",
+                    "rows": [
+                        {
+                            "kind": "combo",
+                            "text": "Map to screen",
+                            "options": ["Internal screen", "DP-1, 27 inch"],
+                            "index": 0
+                        },
+                        {
+                            "kind": "button",
+                            "text": "Calibration",
+                            "action": "Calibrate"
+                        }
+                    ]
+                }
+            ],
+            "pointer/Look and focus": [
+                {
+                    "text": "Pointer",
+                    "rows": [
+                        {
+                            "kind": "combo",
+                            "text": "Theme",
+                            "options": ["Breeze", "Adwaita", "Bibata Modern"],
+                            "index": 0
+                        },
+                        {
+                            "kind": "spin",
+                            "text": "Size",
+                            "from": 16,
+                            "to": 64,
+                            "value": 24,
+                            "suffix": "px"
+                        },
+                        {
+                            "kind": "slider",
+                            "text": "Hide when idle",
+                            "from": 0,
+                            "to": 15,
+                            "value": 5,
+                            "suffix": "s",
+                            "off": true
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Hide the pointer while you type",
+                            "on": true
+                        }
+                    ]
+                },
+                {
+                    "text": "Focus",
+                    "rows": [
+                        {
+                            "kind": "segmented",
+                            "text": "Focus policy",
+                            "options": ["Click", "Follow pointer", "Sloppy"],
+                            "value": "Follow pointer"
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Move the pointer to the focused window",
+                            "on": false
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Raise on click",
+                            "on": true
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Middle click pastes selection",
+                            "on": true
+                        }
+                    ]
+                }
+            ],
+            "shortcuts/Mouse and switches": [
+                {
+                    "text": "Mouse bindings",
+                    "rows": [
+                        {
+                            "kind": "triggers",
+                            "text": "Drag a window with left click",
+                            "triggers": [["Meta"]]
+                        },
+                        {
+                            "kind": "triggers",
+                            "text": "Resize a window with right click",
+                            "triggers": [["Meta"]]
+                        },
+                        {
+                            "kind": "combo",
+                            "text": "Wheel on workspace",
+                            "options": ["Switch workspace", "Scroll strip", "Off"],
+                            "index": 0
+                        }
+                    ]
+                },
+                {
+                    "text": "Hardware switches",
+                    "rows": [
+                        {
+                            "kind": "combo",
+                            "text": "Laptop lid closes",
+                            "options": ["Lock and suspend", "Disable internal screen", "Nothing"],
+                            "index": 0
+                        },
+                        {
+                            "kind": "combo",
+                            "text": "Laptop lid opens",
+                            "options": ["Enable internal screen", "Nothing"],
+                            "index": 0
+                        },
+                        {
+                            "kind": "combo",
+                            "text": "Tablet mode turns on",
+                            "options": ["Show on-screen keyboard", "Nothing"],
+                            "index": 0
+                        }
+                    ]
+                }
+            ],
+            "style/Fonts and icons": [
+                {
+                    "text": "Fonts",
+                    "rows": [
+                        {
+                            "kind": "combo",
+                            "text": "Interface font",
+                            "options": ["Inter", "Noto Sans", "IBM Plex Sans"],
+                            "index": 0
+                        },
+                        {
+                            "kind": "spin",
+                            "text": "Interface size",
+                            "from": 8,
+                            "to": 18,
+                            "value": 10,
+                            "suffix": "pt"
+                        },
+                        {
+                            "kind": "combo",
+                            "text": "Fixed-width font",
+                            "options": ["JetBrains Mono", "Fira Code", "Iosevka"],
+                            "index": 0
+                        },
+                        {
+                            "kind": "spin",
+                            "text": "Fixed-width size",
+                            "from": 8,
+                            "to": 18,
+                            "value": 10,
+                            "suffix": "pt"
+                        },
+                        {
+                            "kind": "segmented",
+                            "text": "Subpixel rendering",
+                            "options": ["RGB", "BGR", "Grayscale", "Off"],
+                            "value": "RGB"
+                        },
+                        {
+                            "kind": "segmented",
+                            "text": "Hinting",
+                            "options": ["None", "Slight", "Medium", "Full"],
+                            "value": "Slight"
+                        }
+                    ]
+                },
+                {
+                    "text": "Icons and portal",
+                    "rows": [
+                        {
+                            "kind": "combo",
+                            "text": "Icon theme",
+                            "options": ["Breeze Dark", "Papirus Dark", "Adwaita"],
+                            "index": 0
+                        },
+                        {
+                            "kind": "segmented",
+                            "text": "Portal color scheme",
+                            "options": ["Follow dark mode", "Dark", "Light"],
+                            "value": "Follow dark mode"
+                        }
+                    ]
+                }
+            ],
+            "windows/Effects": [
+                {
+                    "text": "Backdrop blur",
                     "rows": [
                         {
                             "kind": "switch",
-                            "text": "Tap to click",
+                            "text": "Blur behind translucent windows",
+                            "on": true
+                        },
+                        {
+                            "kind": "slider",
+                            "text": "Radius",
+                            "from": 0,
+                            "to": 64,
+                            "value": 14,
+                            "suffix": "px"
+                        },
+                        {
+                            "kind": "slider",
+                            "text": "Strength",
+                            "from": 0,
+                            "to": 100,
+                            "value": 85,
+                            "suffix": "%"
+                        },
+                        {
+                            "kind": "slider",
+                            "text": "Noise",
+                            "from": 0,
+                            "to": 25,
+                            "value": 4,
+                            "suffix": "%"
+                        },
+                        {
+                            "kind": "slider",
+                            "text": "Saturation",
+                            "from": 50,
+                            "to": 200,
+                            "value": 110,
+                            "suffix": "%",
+                            "step": 5
+                        }
+                    ]
+                },
+                {
+                    "text": "Placement and drag physics",
+                    "rows": [
+                        {
+                            "kind": "combo",
+                            "text": "New floating window position",
+                            "options": ["Centered", "Minimal overlap", "Under pointer"],
+                            "index": 0
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Wobbly windows",
+                            "on": false
+                        },
+                        {
+                            "kind": "slider",
+                            "text": "Spring stiffness",
+                            "from": 2,
+                            "to": 40,
+                            "value": 15,
+                            "suffix": "%"
+                        }
+                    ]
+                }
+            ],
+            "accessibility": [
+                {
+                    "text": "Screen zoom",
+                    "rows": [
+                        {
+                            "kind": "slider",
+                            "text": "Zoom factor",
+                            "from": 100,
+                            "to": 800,
+                            "value": 100,
+                            "suffix": "%",
+                            "step": 25
+                        },
+                        {
+                            "kind": "slider",
+                            "text": "Zoom step",
+                            "from": 5,
+                            "to": 100,
+                            "value": 25,
+                            "suffix": "%",
+                            "step": 5
+                        },
+                        {
+                            "kind": "segmented",
+                            "text": "Tracking",
+                            "options": ["Centered", "Proportional", "Push"],
+                            "value": "Centered"
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Follow pointer",
+                            "on": true
+                        }
+                    ]
+                },
+                {
+                    "text": "Color and motion",
+                    "rows": [
+                        {
+                            "kind": "switch",
+                            "text": "Reduce motion",
+                            "on": false
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Grayscale",
+                            "on": false
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Invert colors",
+                            "on": false
+                        }
+                    ]
+                }
+            ],
+            "session-power/Idle and lock": [
+                {
+                    "text": "Idle timers",
+                    "rows": [
+                        {
+                            "kind": "slider",
+                            "text": "Lock after idle",
+                            "from": 0,
+                            "to": 30,
+                            "value": 5,
+                            "suffix": "min",
+                            "off": true
+                        },
+                        {
+                            "kind": "slider",
+                            "text": "Turn screens off after idle",
+                            "from": 0,
+                            "to": 60,
+                            "value": 10,
+                            "suffix": "min",
+                            "off": true
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Lock before sleep",
+                            "on": true
+                        },
+                        {
+                            "kind": "field",
+                            "text": "Lock command",
+                            "value": "lambent-lock"
+                        }
+                    ]
+                }
+            ],
+            "session-power/Startup": [
+                {
+                    "text": "Run once at start",
+                    "rows": [
+                        {
+                            "kind": "field",
+                            "text": "Shell",
+                            "value": "lambent"
+                        },
+                        {
+                            "kind": "field",
+                            "text": "Clipboard daemon",
+                            "value": "wl-paste --watch cliphist store"
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Run XDG autostart entries",
+                            "on": true
+                        },
+                        {
+                            "kind": "button",
+                            "text": "Startup commands",
+                            "action": "Add"
+                        }
+                    ]
+                }
+            ],
+            "session-power/Environment": [
+                {
+                    "text": "Session variables",
+                    "rows": [
+                        {
+                            "kind": "field",
+                            "text": "QT_QPA_PLATFORM",
+                            "value": "wayland"
+                        },
+                        {
+                            "kind": "field",
+                            "text": "SDL_VIDEODRIVER",
+                            "value": "wayland"
+                        },
+                        {
+                            "kind": "field",
+                            "text": "XCURSOR_SIZE",
+                            "value": "24"
+                        },
+                        {
+                            "kind": "button",
+                            "text": "Environment variables",
+                            "action": "Add"
+                        }
+                    ]
+                }
+            ],
+            "compatibility/XWayland and GPU": [
+                {
+                    "text": "XWayland",
+                    "rows": [
+                        {
+                            "kind": "switch",
+                            "text": "Rootless XWayland",
+                            "on": true
+                        },
+                        {
+                            "kind": "segmented",
+                            "text": "Scaling mode",
+                            "options": ["App", "Compositor", "Unscaled"],
+                            "value": "App"
+                        }
+                    ]
+                },
+                {
+                    "text": "Graphics and capture",
+                    "rows": [
+                        {
+                            "kind": "combo",
+                            "text": "Primary GPU",
+                            "options": ["Auto", "AMD Radeon RX 9070 XT"],
+                            "index": 0
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Direct scanout in fullscreen",
                             "on": true
                         },
                         {
                             "kind": "switch",
-                            "text": "Scroll in the direction of the content",
+                            "text": "Hardware cursor plane",
                             "on": true
                         },
                         {
                             "kind": "switch",
-                            "text": "Off while you type",
+                            "text": "Variable frame rate when idle",
                             "on": true
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Hide private windows from screen capture",
+                            "on": true
+                        }
+                    ]
+                }
+            ],
+            "compatibility/Plugins": [
+                {
+                    "text": "Luau compositor plugins",
+                    "rows": [
+                        {
+                            "kind": "switch",
+                            "text": "Luau plugins",
+                            "on": true
+                        },
+                        {
+                            "kind": "field",
+                            "text": "Plugin search path",
+                            "value": "~/.config/phosphor/plugins"
+                        },
+                        {
+                            "kind": "slider",
+                            "text": "Execution time limit",
+                            "from": 10,
+                            "to": 1000,
+                            "value": 100,
+                            "suffix": "ms",
+                            "step": 10
+                        },
+                        {
+                            "kind": "slider",
+                            "text": "Memory limit",
+                            "from": 4,
+                            "to": 128,
+                            "value": 16,
+                            "suffix": "MiB",
+                            "step": 4
+                        }
+                    ]
+                }
+            ],
+            "compatibility/Configuration": [
+                {
+                    "text": "Configuration file",
+                    "rows": [
+                        {
+                            "kind": "switch",
+                            "text": "Reload when the file changes",
+                            "on": true
+                        },
+                        {
+                            "kind": "button",
+                            "text": "config.json",
+                            "action": "Validate"
+                        },
+                        {
+                            "kind": "button",
+                            "text": "JSON Schema",
+                            "action": "Export"
+                        },
+                        {
+                            "kind": "button",
+                            "text": "Settings backup",
+                            "action": "Export"
+                        },
+                        {
+                            "kind": "button",
+                            "text": "Settings from a file",
+                            "action": "Import"
                         }
                     ]
                 }
