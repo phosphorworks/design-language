@@ -191,7 +191,7 @@ def texts(path):
 
 
 def default_files():
-    patterns = ['CLAUDE.md', 'README.md', '.claude/skills/dl-*/SKILL.md', '.claude/agents/review/*.md',
+    patterns = ['CLAUDE.md', 'README.md', 'docs/*.md', '.claude/skills/dl-*/SKILL.md', '.claude/agents/review/*.md',
                 'storybook/**/*.qml', 'storybook/*.cpp', 'storybook/*.h',
                 'storybook/tests/*.py', 'CMakeLists.txt', 'storybook/CMakeLists.txt', 'cmake/*.cmake',
                 '.github/ci/*.txt']

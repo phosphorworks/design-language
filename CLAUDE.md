@@ -53,12 +53,13 @@ The repository is not released and installs nothing.
 | Run the tests again | `ctest --preset standalone` |
 | Configure with the pinned phosphor libraries | `cmake --preset dev` |
 | Configure with the checkouts next to this repository | `cmake --preset local` |
-| Build | `systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 cmake --build --preset dev` |
+| Build | `../workspace/tools/run-slot cmake --build --preset dev` |
 | Run | `build/storybook/phosphor-storybook` |
 | List the stories | `build/storybook/phosphor-storybook --list` |
 | Render one story | `build/storybook/phosphor-storybook --story ID --shot shots/ID.png` |
 | Check the text | `python3 .claude/skills/dl-write/check_prose.py` |
 
+- Run `dev` and `local` builds through `../workspace/tools/run-slot` for the slot lock and 20 GB memory cap.
 - The `dl-build` skill gives the details. The `standalone` preset builds in seconds. Its first configure downloads
   the pinned phosphor-components archive into `.cache/cpm`.
 - The `standalone` preset shows the pinned components. To change a component, use the `components` preset. It loads
@@ -88,7 +89,7 @@ The repository is not released and installs nothing.
   `Theme`, `Metrics` and `Motion`. When a token changes in phosphor-components, change its guide page in the pull
   request that moves the pin. Do not type the value of a token into a guide page.
 - **A story uses only tokens.** A story and a reference surface read `Theme`, `Metrics` and `Motion`, as a
-  component does. The rules of the design language are in the CLAUDE.md of phosphor-components.
+  component does. The rules of the design language are in `.claude/rules/design-language.md` of phosphor-components.
 - **A build is not a test.** The build compiles no QML, so a build without errors tells nothing about the QML.
   Render the stories that a change affects, in the two schemes (`dl-verify-render`). A render shows one frame and
   cannot show motion. Tell the user when motion is not verified. Run the tests before you complete a change.
@@ -118,33 +119,13 @@ The repository is not released and installs nothing.
   `Q_SIGNALS`, `QStringLiteral` and `QLatin1String`. A member has the name `m_camelCase`.
 - A comment tells why, not what.
 
-## Skills and agents
-
-The shared skills and reviewers come from the `phosphor-works` plugin. The skills of this repository are in
-`.claude/skills/`.
-
-| Skill | Contents |
-| --- | --- |
-| `dl-build` | The presets, the pins, how to use a checkout or a branch, the memory limit |
-| `dl-add-component` | The files that a component changes: the QML and the two lists in phosphor-components, the story here |
-| `dl-verify-render` | How to render a story without a display, what to render, what a render cannot show |
-| `dl-write` | The checker for the writing rules, and examples |
-
-The reviewers of this repository are in `.claude/agents/review/`. Each reviewer reports findings for one area. A
-reviewer does not build and does not edit.
-
-| Reviewer | Area |
-| --- | --- |
-| `dl-design-reviewer` | Does a component, a story or a surface obey the design language? |
-| `dl-qml-reviewer` | Is the QML correct? |
-| `dl-build-reviewer` | CMake, the host, the licenses, the Claude setup |
-
 ## Other repositories
 
 - workspace: `workspace.repos` lists the repository, so `vcs import` clones it beside the others.
 - phosphor-components: has `Phosphor.Design` and `Phosphor.Style` in `libs/phosphor-design/` and
-  `libs/phosphor-style/`, and the rules for them in its CLAUDE.md. `cmake/DesignDependencies.cmake` pins one
-  commit. Its third module, `Phosphor.Components`, uses Kirigami and has no stories here yet.
+  `libs/phosphor-style/`, and the rules for them in `.claude/rules/design-language.md`.
+  `cmake/DesignDependencies.cmake` pins one commit. Its third module, `Phosphor.Components`, uses Kirigami and has no
+  stories here yet.
 - phosphor-libs and phosphor-shell-libs: `cmake/DesignDependencies.cmake` pins one commit of each, and only the
   `dev` preset and the `local` preset build them. A shipped component that needs a change gets a pull request
   there.
@@ -153,22 +134,12 @@ reviewer does not build and does not edit.
 
 ## Where things are
 
+[docs/MOCKUPS.md](docs/MOCKUPS.md) holds the full file map for the design guide, storybook host, stories, reference
+surfaces, mockups and tests.
+
 | Area | Files |
 | --- | --- |
-| The tokens, the components and the style | phosphor-components: `libs/phosphor-design/qml/Phosphor/Design/` and `libs/phosphor-style/qml/Phosphor/Style/` |
-| The pins | `cmake/DesignDependencies.cmake`: one commit of phosphor-components, one of phosphor-libs and one of phosphor-shell-libs |
-| The design guide | `storybook/stories/01-Foundations/NN-Name.qml`: principles, color, typography, spacing, layout, shape, icons, motion, states, writing, accessibility. The number sets the sequence in the sidebar |
-| Storybook host | `storybook/main.cpp` (the window, the import paths, the reload, `--shot`), `storybook/session.*` (the data that a reload keeps) |
-| Storybook QML | `storybook/qml/Main.qml`, and `storybook/qml/Phosphor/Storybook/` (`Story`, `Variant`, `Doc`, `Spec`, `DoDont`) |
-| Stories | `storybook/stories/NN-Group/Name.qml`. The directory is the group and the file is the story |
-| Shell surfaces | `storybook/qml/Phosphor/Storybook/Shell/`: each panel, dialog and screen of the shell, made from `Phosphor.Design` with sample data. They are reference designs. The shell libraries make the real surfaces. `storybook/stories/03-Shell/` shows each state, and the Desktop story puts the panels on one bar |
-| App windows | `storybook/qml/Phosphor/Storybook/Apps/`: the settings app and the terminal as reference designs in `WindowFrame`. `storybook/stories/04-Apps/` shows them. The settings window changes the real theme of the storybook |
-| Settings mockups | `FacetSettings.qml`, the `Pz*Page.qml` files and `FcModulePage.qml` in the same directory: a mockup of Facet, the settings app of the suite. `modules` selects the apps that add pages. It has the navigation tree of phosphor-works-archive/workspace#96, one page for each kind of page and the large editors. It also has example pages of Lambent, Afterglow and Phosphor. The release notes are a page that opens from About (`FcWhatsNewPage.qml`). `storybook/stories/05-Settings/` shows it. The values are fixed |
-| Placement mockups | `storybook/qml/Phosphor/Storybook/Placement/`: the surfaces that the placement engine shows on the screen, as mockups. They are the layout display, the answer to a key, the layout picker and the zones during a drag. They are also the zone selector, snap assist and the tabs of a column. `storybook/stories/06-Placement/` shows them on `ScreenScene`, a screen with windows |
-| Terminal mockups | `TerminalWindow.qml` and `TerminalPane.qml` in `storybook/qml/Phosphor/Storybook/Apps/`: the window of the Afterglow terminal, with its tabs, its panes and each surface that opens on top of them. `overlay` selects the surface. `OpenMenu.qml` is its menu, and the file manager mockup uses it too. It draws the `MenuItem` entries of `Phosphor.Style` open in place of a `Menu` popup, because a story shows one frame. The tabs and the controls of the app are in a `WindowRow` of `Phosphor.Design`, below the title bar of the desktop. `TerminalTransferDialog.qml` is the question of a file transfer, a `DialogCard` with a `PathList`. A `TaskRow` card shows the state of the transfer. `storybook/stories/07-Terminal/` shows them |
-| Sample pictures | `storybook/assets/`: small covers that a script drew from the brand colors |
-| Stories of shipped components | `storybook/stories-phosphor/`. Only the `dev` preset and the `local` preset build them |
-| Tests | `storybook/tests/render_stories.py` renders each story. `CMakeLists.txt` and `storybook/CMakeLists.txt` register the tests |
-| CI | `.github/workflows/ci.yml` calls the shared C++ CI. Its packages are in `.github/ci/arch-packages.txt` |
-| The phosphor libraries | `cmake/DesignPhosphor.cmake` adds the libraries of the two pinned commits in dependency sequence |
-| Browser mockup | `mockup/index.html`: the first sketch of this language, kept for reference. The QML is the authority |
+| Tokens, components and style | phosphor-components: `libs/phosphor-design/qml/Phosphor/Design/` and `libs/phosphor-style/qml/Phosphor/Style/` |
+| Pins | `cmake/DesignDependencies.cmake` |
+| Storybook host and QML | `storybook/main.cpp`, `storybook/session.*`, `storybook/qml/` |
+| Stories and tests | `storybook/stories/`, `storybook/stories-phosphor/`, `storybook/tests/render_stories.py` |
