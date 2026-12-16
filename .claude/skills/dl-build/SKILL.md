@@ -35,7 +35,7 @@ To check QML, use `dl-verify-render`.
 ```sh
 cmake --workflow --preset standalone
 cmake --preset dev
-systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 cmake --build --preset dev
+../workspace/tools/run-slot cmake --build --preset dev
 ctest --preset dev
 ```
 
@@ -50,9 +50,9 @@ There are three tests:
 
 Each preset sets `BUILD_TESTING=ON`. Without a preset, the default is `OFF`, and CTest then finds no tests.
 
-Use the memory limit for the `dev` preset. A session frequently runs inside the Afterglow of the user, in its
-cgroup. If a build fills the memory, systemd-oomd stops that unit, and the terminal windows of the user close. Run
-one build at a time. The `standalone` preset compiles six files and needs no limit.
+Run the `dev` preset and the `local` preset through `../workspace/tools/run-slot`. It waits for a build slot and
+caps memory at 20 GB. Without that cap, systemd-oomd can stop the user's session when a build fills memory. The
+`standalone` preset compiles six files and needs no cap.
 
 The files in `storybook/*.cpp` must compile with zero warnings. A warning from a phosphor library belongs to that
 library. Report a warning that shows a real defect. Do not edit the checkout.

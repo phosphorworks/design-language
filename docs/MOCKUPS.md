@@ -1,0 +1,39 @@
+<!-- SPDX-FileCopyrightText: 2026 Phosphor Works Team -->
+<!-- SPDX-License-Identifier: LGPL-2.1-or-later -->
+
+# Storybook mockups and layout
+
+This page maps the stories, reference surfaces, mockups, host files and tests of the design-language repository for
+contributors.
+
+## Reference surfaces and mockups
+
+| Area | Files |
+| --- | --- |
+| Shell surfaces | `storybook/qml/Phosphor/Storybook/Shell/` holds each panel, dialog and screen of the shell from `Phosphor.Design` with sample data. The shell libraries build the real surfaces. `storybook/stories/03-Shell/` shows each state, and the Desktop story puts the panels on one bar. |
+| App windows | `storybook/qml/Phosphor/Storybook/Apps/` holds the settings app and the terminal as reference designs in `WindowFrame`. `storybook/stories/04-Apps/` shows them. The settings window changes the real theme of the storybook. |
+| Settings mockups | `FacetSettings.qml`, `Pz*Page.qml` and `FcModulePage.qml` in `Apps/` mock Facet, the suite settings app. `modules` selects which apps add pages. It includes example pages for Lambent, Afterglow and Phosphor, plus `FcWhatsNewPage.qml` for release notes. `storybook/stories/05-Settings/` shows it with fixed values. |
+| Placement mockups | `storybook/qml/Phosphor/Storybook/Placement/` mocks the placement surfaces: layout display, key feedback, layout picker, drag zones, zone selector, snap assist and column tabs. `storybook/stories/06-Placement/` shows them on `ScreenScene`. |
+| Terminal mockups | `TerminalWindow.qml` and `TerminalPane.qml` in `Apps/` mock Afterglow with its tabs, panes and overlays (`overlay` selects the surface). `OpenMenu.qml` draws `MenuItem` entries open for single-frame stories. `TerminalTransferDialog.qml` uses `DialogCard`, `PathList` and `TaskRow`. `storybook/stories/07-Terminal/` shows them. |
+| Sample pictures | `storybook/assets/` holds small covers drawn from the brand colors. |
+| Browser mockup | `mockup/index.html` holds the first sketch of this language for reference. The QML is the authority. |
+
+## Storybook and guide files
+
+| Area | Files |
+| --- | --- |
+| Tokens, components and style | phosphor-components: `libs/phosphor-design/qml/Phosphor/Design/` and `libs/phosphor-style/qml/Phosphor/Style/`. |
+| Design guide | `storybook/stories/01-Foundations/NN-Name.qml` covers principles, color, typography, spacing, layout, shape, icons, motion, states, writing and accessibility. The number sets the sidebar sequence. |
+| Storybook host | `storybook/main.cpp` handles the window, import paths, reload and `--shot`. `storybook/session.*` stores data that a reload keeps. |
+| Storybook QML | `storybook/qml/Main.qml` and `storybook/qml/Phosphor/Storybook/` (`Story`, `Variant`, `Doc`, `Spec`, `DoDont`). |
+| Stories | `storybook/stories/NN-Group/Name.qml`. The directory is the group and the file is the story. |
+| Shipped component stories | `storybook/stories-phosphor/`. Only the `dev` preset and the `local` preset build them. |
+
+## Pins, tests and build files
+
+| Area | Files |
+| --- | --- |
+| Pins | `cmake/DesignDependencies.cmake` pins one commit each of phosphor-components, phosphor-libs and phosphor-shell-libs. |
+| Phosphor libraries | `cmake/DesignPhosphor.cmake` adds the libraries of the two pinned commits in dependency sequence. |
+| Tests | `storybook/tests/render_stories.py` renders each story. `CMakeLists.txt` and `storybook/CMakeLists.txt` register the tests. |
+| CI | `.github/workflows/ci.yml` calls the shared C++ CI. Its packages live in `.github/ci/arch-packages.txt`. |
