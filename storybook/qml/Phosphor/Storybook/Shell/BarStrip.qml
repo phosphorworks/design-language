@@ -26,6 +26,11 @@ Item {
     property bool panel: false
     property string app
     property string appIcon: "terminal"
+    // Optional live Phosphor compositor indicators in the left part of the bar.
+    property string layoutMode
+    property list<string> tags
+    property int tabGroups: 0
+    property int portals: 0
     // The widgets of the right part that the bar has no space for.
     property var hidden: []
     property var apps: []
@@ -147,6 +152,50 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     count: 4
                     occupied: [0, 1, 3]
+                }
+
+                // Live Phosphor indicators: layout mode, active tags, tab groups and portals.
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: root.layoutMode !== "" || root.tags.length > 0 || root.tabGroups > 0 || root.portals > 0
+                    spacing: Metrics.space4
+
+                    Chip {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: root.layoutMode !== ""
+                        iconName: root.layoutMode === "Scroll" || root.layoutMode === "Scrolling" ? "scrolling" : root.layoutMode === "Floating" || root.layoutMode === "Float" ? "float" : "tiling"
+                        text: root.layoutMode
+                    }
+
+                    Repeater {
+                        model: root.tags
+
+                        Chip {
+                            required property string modelData
+
+                            anchors.verticalCenter: parent.verticalCenter
+                            iconName: "tag"
+                            text: modelData
+                            tone: "accent"
+                        }
+                    }
+
+                    Chip {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: root.tabGroups > 0
+                        iconName: "tabs"
+                        text: String(root.tabGroups)
+                        Accessible.name: root.tabGroups === 1 ? "1 tab group" : root.tabGroups + " tab groups"
+                    }
+
+                    Chip {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: root.portals > 0
+                        iconName: "pin"
+                        text: String(root.portals)
+                        tone: "accent"
+                        Accessible.name: root.portals === 1 ? "1 live portal" : root.portals + " live portals"
+                    }
                 }
 
                 // With the apps in the center, the clock is in the left part.

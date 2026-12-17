@@ -66,6 +66,7 @@ Story {
         name: "Bar: the widgets of the left part, in their order"
 
         FacetSettings {
+            implicitHeight: 860
             modules: story.desk
             page: "bar"
         }

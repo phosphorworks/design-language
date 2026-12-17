@@ -21,6 +21,19 @@ Story {
     }
 
     Variant {
+        name: "Two panes at the right edge. Moving focus right hands off to Phosphor."
+
+        TerminalWindow {
+            implicitWidth: 760
+            implicitHeight: 444
+            focused: true
+            panes: "two"
+            pane: 1
+            paneTitles: true
+        }
+    }
+
+    Variant {
         name: "Three panes with their names. The edge of a name has the focus color in the pane that takes the keys."
 
         TerminalWindow {

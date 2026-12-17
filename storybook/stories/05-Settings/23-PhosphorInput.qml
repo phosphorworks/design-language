@@ -42,9 +42,10 @@ Story {
     }
 
     Variant {
-        name: "Pointer, Look and focus: theme, hide when idle, focus policy, and move pointer to focused window"
+        name: "Pointer, Look and focus: theme, focus policy and directional edge handoff"
 
         FacetSettings {
+            implicitHeight: 860
             modules: story.desk
             page: "pointer"
             tab: "Look and focus"

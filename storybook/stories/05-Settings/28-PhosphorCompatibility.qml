@@ -12,7 +12,7 @@ Story {
     readonly property var desk: ["placement", "phosphor", "lambent", "afterglow"]
 
     Variant {
-        name: "Compatibility, XWayland and GPU: scaling, primary GPU, direct scanout, and capture privacy"
+        name: "Compatibility, XWayland and GPU: scaling, primary GPU and direct scanout"
 
         FacetSettings {
             modules: story.desk
@@ -22,9 +22,10 @@ Story {
     }
 
     Variant {
-        name: "Compatibility, Plugins: Luau compositor plugins and sandbox limits"
+        name: "Compatibility, Plugins: Luau compositor plugins, sandbox limits and API v2 hooks"
 
         FacetSettings {
+            implicitHeight: 840
             modules: story.desk
             page: "compatibility"
             tab: "Plugins"
