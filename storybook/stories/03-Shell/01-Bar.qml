@@ -64,6 +64,18 @@ Story {
     }
 
     Variant {
+        name: "Live Phosphor indicators: layout mode, active tags, tab groups and portals"
+
+        BarStrip {
+            implicitWidth: 1080
+            layoutMode: "Scrolling"
+            tags: ["#code", "#review"]
+            tabGroups: 2
+            portals: 1
+        }
+    }
+
+    Variant {
         name: "At the left edge: the controls are in a column, and a panel opens at the right of the bar"
 
         SideBar {

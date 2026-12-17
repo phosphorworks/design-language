@@ -24,13 +24,19 @@ Column {
 
     property int current: 0
     property string mode: "tiling" // snapping, tiling, scrolling, off
+    // Optional project session chip, active tag chips, per-workspace layout modes and drag preview.
+    property string project
+    property list<string> activeTags
+    property bool showWorkspaceModes: false
+    property string draggingWindow
+    property int dropTarget: -1
     readonly property var actions: ({
             "snapping": [["zones", "Snap all"], ["edit", "Edit the layout"]],
             "tiling": [["sync", "Arrange again"], ["star", "Make it the main window"]],
             "scrolling": [["fullscreen", "Fill the column"], ["scrolling", "Same width"]],
             "off": []
         })
-    // Each workspace: { name, windows }. See LayoutPreview for a window.
+    // Each workspace: { name, windows, mode?, modeLabel? }. See LayoutPreview for a window.
     property var workspaces: SamplePlacement.workspaces
 
     signal picked(int index)
@@ -48,6 +54,31 @@ Column {
     spacing: Metrics.gapLoose
 
     Row {
+        visible: root.project !== "" || root.activeTags.length > 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        spacing: Metrics.space6
+
+        Chip {
+            visible: root.project !== ""
+            iconName: "layers"
+            text: root.project
+            Accessible.name: "Project " + root.project
+        }
+
+        Repeater {
+            model: root.activeTags
+
+            Chip {
+                required property string modelData
+
+                iconName: "tag"
+                text: modelData
+                tone: "accent"
+            }
+        }
+    }
+
+    Row {
         spacing: Metrics.gapLoose
 
         Repeater {
@@ -61,7 +92,7 @@ Column {
                 readonly property bool isCurrent: index === root.current
 
                 width: root._card
-                height: picture.height + (label.visible ? label.height + Metrics.space8 : 0)
+                height: picture.height + (label.visible ? label.height + Metrics.space8 : 0) + (wsModeChip.visible ? wsModeChip.height + Metrics.space6 : 0)
                 scale: down ? Metrics.pressScale : 1
                 onClicked: root.picked(index)
 
@@ -81,6 +112,8 @@ Column {
                         height: Math.round(width * 10 / 16)
                         radius: Metrics.radiusCard
                         color: space.isCurrent ? Theme.selected : space.hovered ? Theme.hover : Theme.card
+                        border.width: root.dropTarget === space.index ? Metrics.focusWidth : 0
+                        border.color: Theme.purple
                         clip: true
 
                         Behavior on color {
@@ -95,8 +128,48 @@ Column {
                         LayoutPreview {
                             anchors.fill: parent
                             anchors.margins: Metrics.space8
-                            // Only the current workspace changes with the mode switch below.
-                            windows: root.arrange(space.modelData.windows, space.isCurrent && root.mode !== "off" ? root.mode : "tiling")
+                            // The current workspace follows the mode switch below. Other workspaces
+                            // use their own mode when provided, else tiling.
+                            windows: root.arrange(space.modelData.windows, space.isCurrent ? (root.mode !== "off" ? root.mode : "tiling") : (space.modelData.mode !== undefined ? space.modelData.mode : "tiling"))
+                        }
+
+                        // Preview of a window card during a drag into this workspace.
+                        Rectangle {
+                            id: dragCard
+
+                            visible: root.draggingWindow !== "" && root.dropTarget === space.index
+                            anchors.centerIn: parent
+                            width: Math.min(parent.width - Metrics.space16, 132)
+                            height: dragRow.implicitHeight + 2 * Metrics.gap
+                            radius: Metrics.radiusControl
+                            color: Theme.surface
+                            border.width: Metrics.lineWidth
+                            border.color: Theme.purple
+
+                            Row {
+                                id: dragRow
+
+                                anchors.centerIn: parent
+                                spacing: Metrics.space6
+
+                                Icon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    name: "window"
+                                    size: Metrics.iconSmall
+                                    color: Theme.purple
+                                }
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: Math.min(implicitWidth, dragCard.width - 2 * Metrics.gap - Metrics.iconSmall - Metrics.space6)
+                                    text: root.draggingWindow
+                                    elide: Text.ElideRight
+                                    color: Theme.text
+                                    font.family: Metrics.fontUi
+                                    font.pixelSize: Metrics.textCaption
+                                    font.weight: Metrics.weightStrong
+                                }
+                            }
                         }
                     }
 
@@ -114,6 +187,17 @@ Column {
                         font.family: Metrics.fontUi
                         font.pixelSize: Metrics.textLabel
                         font.weight: space.isCurrent ? Metrics.weightStrong : Metrics.weightBody
+                    }
+
+                    Chip {
+                        id: wsModeChip
+
+                        anchors.top: label.visible ? label.bottom : picture.bottom
+                        anchors.topMargin: Metrics.space6
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        visible: root.showWorkspaceModes && (space.isCurrent || space.modelData.modeLabel !== undefined)
+                        text: space.isCurrent ? (root.mode === "scrolling" ? "Scrolling" : root.mode === "snapping" ? "Snapping" : root.mode === "off" ? "Off" : "Tiling") : (space.modelData.modeLabel ?? "")
+                        tone: space.isCurrent ? "accent" : "neutral"
                     }
                 }
 

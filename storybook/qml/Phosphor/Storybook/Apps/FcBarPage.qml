@@ -206,6 +206,43 @@ Column {
 
     SettingSection {
         width: Math.min(parent.width, Metrics.pageWidth)
+        visible: root.part === "left"
+        text: "Live Phosphor indicators"
+
+        SettingGroup {
+            width: parent.width
+
+            SettingRow {
+                text: "Active workspace layout mode"
+
+                Switch {
+                    checked: true
+                    Accessible.name: "Active workspace layout mode in the bar"
+                }
+            }
+
+            SettingRow {
+                text: "Active tag filter chips"
+
+                Switch {
+                    checked: true
+                    Accessible.name: "Active tag filter chips in the bar"
+                }
+            }
+
+            SettingRow {
+                text: "Tab group and live portal counts"
+
+                Switch {
+                    checked: true
+                    Accessible.name: "Tab group and live portal counts in the bar"
+                }
+            }
+        }
+    }
+
+    SettingSection {
+        width: Math.min(parent.width, Metrics.pageWidth)
         visible: root.part === "right"
         text: "Tray"
 

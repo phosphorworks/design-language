@@ -76,6 +76,76 @@ Story {
     }
 
     Variant {
+        name: "Mixed per-workspace layout modes with project session and active tags"
+
+        PanelFrame {
+            OverviewPanel {
+                mode: "scrolling"
+                project: "phosphor"
+                activeTags: ["#code", "#review"]
+                showWorkspaceModes: true
+                workspaces: [
+                    {
+                        "name": "Code",
+                        "mode": "scrolling",
+                        "modeLabel": "Scrolling",
+                        "windows": [
+                            {
+                                "icon": "terminal",
+                                "focused": true
+                            },
+                            {
+                                "icon": "code"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "Docs",
+                        "mode": "tiling",
+                        "modeLabel": "Tiling",
+                        "windows": [
+                            {
+                                "icon": "globe"
+                            },
+                            {
+                                "icon": "file"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "Media",
+                        "mode": "snapping",
+                        "modeLabel": "Snapping",
+                        "windows": [
+                            {
+                                "icon": "music"
+                            }
+                        ]
+                    }
+                ]
+                onPicked: index => {
+                    current = index;
+                    if (workspaces[index] && workspaces[index].mode)
+                        mode = workspaces[index].mode;
+                }
+            }
+        }
+    }
+
+    Variant {
+        name: "Overview drag and drop moves a window card to another workspace"
+
+        PanelFrame {
+            OverviewPanel {
+                current: 0
+                draggingWindow: "Afterglow"
+                dropTarget: 1
+                onPicked: index => current = index
+            }
+        }
+    }
+
+    Variant {
         name: "Placement is off: the workspace has no action"
 
         PanelFrame {

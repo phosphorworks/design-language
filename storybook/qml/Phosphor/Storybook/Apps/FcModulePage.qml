@@ -397,6 +397,27 @@ PzSettingsPage {
                             "on": true
                         }
                     ]
+                },
+                {
+                    "text": "Directional focus",
+                    "rows": [
+                        {
+                            "kind": "switch",
+                            "text": "Accept edge focus handoff from terminal panes",
+                            "on": true
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Wrap directional focus across screens",
+                            "on": false
+                        },
+                        {
+                            "kind": "segmented",
+                            "text": "Target selection",
+                            "options": ["Nearest edge", "Center distance"],
+                            "value": "Nearest edge"
+                        }
+                    ]
                 }
             ],
             "shortcuts/Mouse and switches": [
@@ -763,11 +784,6 @@ PzSettingsPage {
                             "kind": "switch",
                             "text": "Variable frame rate when idle",
                             "on": true
-                        },
-                        {
-                            "kind": "switch",
-                            "text": "Hide private windows from screen capture",
-                            "on": true
                         }
                     ]
                 }
@@ -803,6 +819,31 @@ PzSettingsPage {
                             "value": 16,
                             "suffix": "MiB",
                             "step": 4
+                        }
+                    ]
+                },
+                {
+                    "text": "Luau API v2 hooks",
+                    "rows": [
+                        {
+                            "kind": "switch",
+                            "text": "Output profile and tag hooks",
+                            "on": true
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Tab group and scratchpad hooks",
+                            "on": true
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Window rule match hook",
+                            "on": true
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Shield lock and password windows from scripts",
+                            "on": true
                         }
                     ]
                 }
@@ -1043,6 +1084,17 @@ PzSettingsPage {
                             "on": true
                         }
                     ]
+                },
+                {
+                    "text": "Phosphor integration",
+                    "module": "phosphor",
+                    "rows": [
+                        {
+                            "kind": "switch",
+                            "text": "Hand off edge pane focus to Phosphor",
+                            "on": true
+                        }
+                    ]
                 }
             ],
             "terminal-keys": [
@@ -1162,6 +1214,216 @@ PzSettingsPage {
                             "kind": "button",
                             "text": "Tasks that send a message",
                             "action": "Change"
+                        }
+                    ]
+                }
+            ],
+            "workspaces/Tags and sessions": [
+                {
+                    "text": "Workspace layout modes",
+                    "rows": [
+                        {
+                            "kind": "segmented",
+                            "text": "Default mode for a new workspace",
+                            "options": ["Default", "Scroll", "Autotile", "Floating"],
+                            "value": "Scroll"
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Remember layout mode for each workspace",
+                            "on": true
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Allow overview drag and drop between workspaces",
+                            "on": true
+                        }
+                    ]
+                },
+                {
+                    "text": "Multi-tag views",
+                    "rows": [
+                        {
+                            "kind": "segmented",
+                            "text": "Filter match rule",
+                            "options": ["Any active tag", "All active tags"],
+                            "value": "Any active tag"
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Show active tags in the top bar",
+                            "on": true
+                        },
+                        {
+                            "kind": "field",
+                            "text": "Default tags",
+                            "value": "code, review, docs, private"
+                        }
+                    ]
+                },
+                {
+                    "text": "Project sessions",
+                    "rows": [
+                        {
+                            "kind": "combo",
+                            "text": "Active project",
+                            "options": ["phosphor", "lambent", "afterglow"],
+                            "index": 0
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Save layout modes and tags in the session",
+                            "on": true
+                        },
+                        {
+                            "kind": "button",
+                            "text": "Current project state",
+                            "action": "Save snapshot"
+                        }
+                    ]
+                }
+            ],
+            "workspaces/Scratchpads": [
+                {
+                    "text": "Dropdown behavior",
+                    "rows": [
+                        {
+                            "kind": "segmented",
+                            "text": "Scope precedence",
+                            "options": ["Project first", "Workspace first", "Global only"],
+                            "value": "Project first"
+                        },
+                        {
+                            "kind": "segmented",
+                            "text": "Slide edge",
+                            "options": ["Top", "Bottom"],
+                            "value": "Top"
+                        },
+                        {
+                            "kind": "slider",
+                            "text": "Width of the screen",
+                            "from": 30,
+                            "to": 100,
+                            "value": 72,
+                            "suffix": "%"
+                        },
+                        {
+                            "kind": "slider",
+                            "text": "Height of the screen",
+                            "from": 20,
+                            "to": 80,
+                            "value": 48,
+                            "suffix": "%"
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Hide when focus moves away",
+                            "on": false
+                        }
+                    ]
+                },
+                {
+                    "text": "Named scratchpads",
+                    "rows": [
+                        {
+                            "kind": "shortcut",
+                            "text": "Terminal scratchpad (project)",
+                            "keys": "Meta+Grave"
+                        },
+                        {
+                            "kind": "shortcut",
+                            "text": "Notes scratchpad (workspace)",
+                            "keys": "Meta+N"
+                        },
+                        {
+                            "kind": "shortcut",
+                            "text": "Music scratchpad (global)",
+                            "keys": "Meta+M"
+                        }
+                    ]
+                }
+            ],
+            "windows/Groups and portals": [
+                {
+                    "text": "Universal window groups",
+                    "rows": [
+                        {
+                            "kind": "segmented",
+                            "text": "Group tab bar",
+                            "options": ["When grouped", "Always", "Auto-hide"],
+                            "value": "When grouped"
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Switch group tabs with the pointer wheel",
+                            "on": true
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Keep group lock across focus changes",
+                            "on": false
+                        }
+                    ]
+                },
+                {
+                    "text": "Live picture-in-picture corner portals",
+                    "rows": [
+                        {
+                            "kind": "segmented",
+                            "text": "Default corner",
+                            "options": ["Top left", "Top right", "Bottom left", "Bottom right"],
+                            "value": "Bottom right"
+                        },
+                        {
+                            "kind": "slider",
+                            "text": "Portal width",
+                            "from": 15,
+                            "to": 45,
+                            "value": 24,
+                            "suffix": "%"
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Keep portals visible across workspaces",
+                            "on": true
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Click passes through while holding Meta",
+                            "on": true
+                        }
+                    ]
+                }
+            ],
+            "windows/Privacy": [
+                {
+                    "text": "Screen capture redaction",
+                    "rows": [
+                        {
+                            "kind": "switch",
+                            "text": "Redact private windows during screen capture",
+                            "on": true
+                        },
+                        {
+                            "kind": "segmented",
+                            "text": "Redaction appearance",
+                            "options": ["Solid mask", "Blur", "Hide window"],
+                            "value": "Solid mask"
+                        },
+                        {
+                            "kind": "field",
+                            "text": "Blocked app IDs",
+                            "value": "org.keepassxc.KeePassXC, signal"
+                        },
+                        {
+                            "kind": "field",
+                            "text": "Private tags",
+                            "value": "private, secrets"
+                        },
+                        {
+                            "kind": "switch",
+                            "text": "Show an indicator when screen capture starts",
+                            "on": true
                         }
                     ]
                 }

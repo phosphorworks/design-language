@@ -171,7 +171,16 @@ WindowFrame {
             "text": "Workspaces",
             "icon": "tray",
             "module": "placement",
-            "tabs": ["Behavior", "Named workspaces"]
+            "tabs": ["Behavior", "Named workspaces",
+                {
+                    "text": "Tags and sessions",
+                    "module": "phosphor"
+                },
+                {
+                    "text": "Scratchpads",
+                    "module": "phosphor"
+                }
+            ]
         },
         {
             "id": "rules",
@@ -231,6 +240,14 @@ WindowFrame {
                 },
                 {
                     "text": "Effects",
+                    "module": "phosphor"
+                },
+                {
+                    "text": "Groups and portals",
+                    "module": "phosphor"
+                },
+                {
+                    "text": "Privacy",
                     "module": "phosphor"
                 }
             ]
@@ -629,111 +646,134 @@ WindowFrame {
             }
         }
 
-        Loader {
-            id: body
+        Flickable {
+            id: bodyScroll
 
             x: Metrics.pageMargin
             y: hostMessage.visible ? hostMessage.y + hostMessage.height + Metrics.space20 : hostMessage.y
             width: pageArea.width - 2 * Metrics.pageMargin
             height: pageArea.height - y
-            source: root.moduleState !== "" ? "" : ({
-                    "screens": root.currentTab === "Virtual screens" ? "PzVirtualScreensPage.qml" : root.currentTab === "Size and position" ? "FcScreensArrangePage.qml" : root.currentTab === "Color and HDR" ? "FcModulePage.qml" : "PzScreensPage.qml",
-                    "wallpaper": "FcWallpaperPage.qml",
-                    "style": root.currentTab === "Fonts and icons" ? "FcModulePage.qml" : "FcStylePage.qml",
-                    "bar": "FcBarPage.qml",
-                    "dock": "FcDockPage.qml",
-                    "notifications": "FcModulePage.qml",
-                    "lock-screen": "FcModulePage.qml",
-                    "night-light": "FcModulePage.qml",
-                    "keyboard": "FcModulePage.qml",
-                    "pointer": "FcModulePage.qml",
-                    "gestures": "FcGesturesPage.qml",
-                    "accessibility": "FcModulePage.qml",
-                    "session-power": "FcModulePage.qml",
-                    "compatibility": "FcModulePage.qml",
-                    "terminal-font": "FcModulePage.qml",
-                    "terminal-colors": "FcModulePage.qml",
-                    "terminal-window": "FcModulePage.qml",
-                    "terminal-behavior": "FcModulePage.qml",
-                    "terminal-keys": "FcModulePage.qml",
-                    "terminal-mouse": "FcModulePage.qml",
-                    "terminal-links": "FcModulePage.qml",
-                    "terminal-notifications": "FcModulePage.qml",
-                    "terminal-quick": "FcModulePage.qml",
-                    "tiling-general": "PzTilingPage.qml",
-                    "profiles": "PzProfilesPage.qml",
-                    "snapping-general": "PzFormPage.qml",
-                    "snapping-layouts": "PzGalleryPage.qml",
-                    "animations-transitions": "PzCardListPage.qml",
-                    "surfaces": "PzSurfacesPage.qml",
-                    "library": "PzLibraryPage.qml",
-                    "snapping-overlay": "PzSettingsPage.qml",
-                    "snapping-selector": "PzSettingsPage.qml",
-                    "snapping-windows": "PzSettingsPage.qml",
-                    "tiling-windows": "PzSettingsPage.qml",
-                    "scrolling-general": "PzSettingsPage.qml",
-                    "scrolling-columns": "PzSettingsPage.qml",
-                    "scrolling-tabs": "PzSettingsPage.qml",
-                    "scrolling-windows": "PzSettingsPage.qml",
-                    "scrolling-selector": "PzSettingsPage.qml",
-                    "animations-general": "PzSettingsPage.qml",
-                    "general": "PzSettingsPage.qml",
-                    "editor": "PzSettingsPage.qml",
-                    "tiling-algorithms": "PzGalleryPage.qml",
-                    "scrolling-templates": "PzGalleryPage.qml",
-                    "animations-motion": "PzCardListPage.qml",
-                    "windows": root.currentTab === "Title bars" ? "FcTitleBarsPage.qml" : root.currentTab === "Effects" ? "FcModulePage.qml" : "PzWindowsPage.qml",
-                    "overlays": "PzOverlaysPage.qml",
-                    "workspaces": "PzWorkspacesPage.qml",
-                    "about": root.notes ? "FcWhatsNewPage.qml" : "PzAboutPage.qml",
-                    "shortcuts": root.currentTab === "Commands" ? "FcCommandsPage.qml" : root.currentTab === "Mouse and switches" ? "FcModulePage.qml" : "PzShortcutsPage.qml",
-                    "priority": "PzPriorityPage.qml",
-                    "rules": root.variant === "wizard" ? "PzWizardPage.qml" : "PzRulesPage.qml"
-                })[root.page] ?? ""
-            onLoaded: {
-                if (item.page !== undefined)
-                    item.page = Qt.binding(() => root.page);
-                if (item.variant !== undefined)
-                    item.variant = Qt.binding(() => root.variant);
-                if (item.tab !== undefined)
-                    item.tab = Qt.binding(() => root.currentTab);
-                if (item.modules !== undefined)
-                    item.modules = Qt.binding(() => root.modules);
-            }
+            contentWidth: width
+            contentHeight: body.item && body.item.implicitHeight > 0 ? Math.max(height, body.item.implicitHeight + Metrics.space24) : height
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
 
-            EmptyState {
-                anchors.centerIn: parent
-                visible: body.status !== Loader.Ready && root.moduleState === ""
-                iconName: root.entry.icon ?? ""
-                text: "This page is not in the mockup"
-            }
+            ScrollBar.vertical: ScrollBar {}
 
-            // Facet loads a module when the user opens one of its pages.
-            Spinner {
-                anchors.centerIn: parent
-                visible: root.moduleState === "loading"
-                size: 24
-            }
-
-            // A module that stopped Facet at its last start does not load again. The user can
-            // try it one more time.
-            EmptyState {
-                anchors.centerIn: parent
-                visible: root.moduleState === "stopped"
-                iconName: "warning"
-                text: "The settings of %1 stopped at the last start".arg(root.moduleName)
-
-                Button {
-                    text: "Try again"
+            Connections {
+                target: root
+                function onPageChanged() {
+                    bodyScroll.contentY = 0;
+                }
+                function onCurrentTabChanged() {
+                    bodyScroll.contentY = 0;
                 }
             }
 
-            // A module for a different version of Facet does not load.
-            EmptyState {
-                anchors.centerIn: parent
-                visible: root.moduleState === "refused"
-                iconName: "warning"
-                text: "The settings of %1 are for a newer version of Facet".arg(root.moduleName)
+            Loader {
+                id: body
+
+                width: bodyScroll.width
+                height: Math.max(bodyScroll.height, item ? item.implicitHeight : 0)
+                source: root.moduleState !== "" ? "" : ({
+                        "screens": root.currentTab === "Virtual screens" ? "PzVirtualScreensPage.qml" : root.currentTab === "Size and position" ? "FcScreensArrangePage.qml" : root.currentTab === "Color and HDR" ? "FcModulePage.qml" : "PzScreensPage.qml",
+                        "wallpaper": "FcWallpaperPage.qml",
+                        "style": root.currentTab === "Fonts and icons" ? "FcModulePage.qml" : "FcStylePage.qml",
+                        "bar": "FcBarPage.qml",
+                        "dock": "FcDockPage.qml",
+                        "notifications": "FcModulePage.qml",
+                        "lock-screen": "FcModulePage.qml",
+                        "night-light": "FcModulePage.qml",
+                        "keyboard": "FcModulePage.qml",
+                        "pointer": "FcModulePage.qml",
+                        "gestures": "FcGesturesPage.qml",
+                        "accessibility": "FcModulePage.qml",
+                        "session-power": "FcModulePage.qml",
+                        "compatibility": "FcModulePage.qml",
+                        "terminal-font": "FcModulePage.qml",
+                        "terminal-colors": "FcModulePage.qml",
+                        "terminal-window": "FcModulePage.qml",
+                        "terminal-behavior": "FcModulePage.qml",
+                        "terminal-keys": "FcModulePage.qml",
+                        "terminal-mouse": "FcModulePage.qml",
+                        "terminal-links": "FcModulePage.qml",
+                        "terminal-notifications": "FcModulePage.qml",
+                        "terminal-quick": "FcModulePage.qml",
+                        "tiling-general": "PzTilingPage.qml",
+                        "profiles": "PzProfilesPage.qml",
+                        "snapping-general": "PzFormPage.qml",
+                        "snapping-layouts": "PzGalleryPage.qml",
+                        "animations-transitions": "PzCardListPage.qml",
+                        "surfaces": "PzSurfacesPage.qml",
+                        "library": "PzLibraryPage.qml",
+                        "snapping-overlay": "PzSettingsPage.qml",
+                        "snapping-selector": "PzSettingsPage.qml",
+                        "snapping-windows": "PzSettingsPage.qml",
+                        "tiling-windows": "PzSettingsPage.qml",
+                        "scrolling-general": "PzSettingsPage.qml",
+                        "scrolling-columns": "PzSettingsPage.qml",
+                        "scrolling-tabs": "PzSettingsPage.qml",
+                        "scrolling-windows": "PzSettingsPage.qml",
+                        "scrolling-selector": "PzSettingsPage.qml",
+                        "animations-general": "PzSettingsPage.qml",
+                        "general": "PzSettingsPage.qml",
+                        "editor": "PzSettingsPage.qml",
+                        "tiling-algorithms": "PzGalleryPage.qml",
+                        "scrolling-templates": "PzGalleryPage.qml",
+                        "animations-motion": "PzCardListPage.qml",
+                        "windows": root.currentTab === "Title bars" ? "FcTitleBarsPage.qml" : root.currentTab === "Effects" || root.currentTab === "Groups and portals" || root.currentTab === "Privacy" ? "FcModulePage.qml" : "PzWindowsPage.qml",
+                        "overlays": "PzOverlaysPage.qml",
+                        "workspaces": root.currentTab === "Tags and sessions" || root.currentTab === "Scratchpads" ? "FcModulePage.qml" : "PzWorkspacesPage.qml",
+                        "about": root.notes ? "FcWhatsNewPage.qml" : "PzAboutPage.qml",
+                        "shortcuts": root.currentTab === "Commands" ? "FcCommandsPage.qml" : root.currentTab === "Mouse and switches" ? "FcModulePage.qml" : "PzShortcutsPage.qml",
+                        "priority": "PzPriorityPage.qml",
+                        "rules": root.variant === "wizard" ? "PzWizardPage.qml" : "PzRulesPage.qml"
+                    })[root.page] ?? ""
+                onLoaded: {
+                    if (item.page !== undefined)
+                        item.page = Qt.binding(() => root.page);
+                    if (item.variant !== undefined)
+                        item.variant = Qt.binding(() => root.variant);
+                    if (item.tab !== undefined)
+                        item.tab = Qt.binding(() => root.currentTab);
+                    if (item.modules !== undefined)
+                        item.modules = Qt.binding(() => root.modules);
+                }
+
+                EmptyState {
+                    anchors.centerIn: parent
+                    visible: body.status !== Loader.Ready && root.moduleState === ""
+                    iconName: root.entry.icon ?? ""
+                    text: "This page is not in the mockup"
+                }
+
+                // Facet loads a module when the user opens one of its pages.
+                Spinner {
+                    anchors.centerIn: parent
+                    visible: root.moduleState === "loading"
+                    size: 24
+                }
+
+                // A module that stopped Facet at its last start does not load again. The user can
+                // try it one more time.
+                EmptyState {
+                    anchors.centerIn: parent
+                    visible: root.moduleState === "stopped"
+                    iconName: "warning"
+                    text: "The settings of %1 stopped at the last start".arg(root.moduleName)
+
+                    Button {
+                        text: "Try again"
+                    }
+                }
+
+                // A module for a different version of Facet does not load.
+                EmptyState {
+                    anchors.centerIn: parent
+                    visible: root.moduleState === "refused"
+                    iconName: "warning"
+                    text: "The settings of %1 are for a newer version of Facet".arg(root.moduleName)
+                }
             }
         }
     }
