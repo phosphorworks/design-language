@@ -15,6 +15,7 @@ contributors.
 | Settings mockups | `FacetSettings.qml`, `Pz*Page.qml` and `FcModulePage.qml` in `Apps/` mock Facet, the suite settings app. `modules` selects which apps add pages. It includes example pages for Lambent, Afterglow and Phosphor, plus `FcWhatsNewPage.qml` for release notes. `storybook/stories/05-Settings/` shows it with fixed values. |
 | Placement mockups | `storybook/qml/Phosphor/Storybook/Placement/` mocks the placement surfaces: layout display, key feedback, layout picker, drag zones, zone selector, snap assist and column tabs. `storybook/stories/06-Placement/` shows them on `ScreenScene`. |
 | Terminal mockups | `TerminalWindow.qml` and `TerminalPane.qml` in `Apps/` mock Afterglow with its tabs, panes and overlays (`overlay` selects the surface). `OpenMenu.qml` draws `MenuItem` entries open for single-frame stories. `TerminalTransferDialog.qml` uses `DialogCard`, `PathList` and `TaskRow`. `storybook/stories/07-Terminal/` shows them. |
+| Cursor theme | `storybook/qml/Phosphor/Storybook/Cursors/` holds `CursorShapes`, `CursorGlyph` and `CursorOverlay` for all 35 Phosphor cursor shapes (`wp_cursor_shape_v1` plus `dnd-ask`). `storybook/stories/10-Cursors/` shows the catalog, 4x hotspot loupe, contrast surfaces and live playground. |
 | Sample pictures | `storybook/assets/` holds small covers drawn from the brand colors. |
 | Browser mockup | `mockup/index.html` holds the first sketch of this language for reference. The QML is the authority. |
 
@@ -23,7 +24,7 @@ contributors.
 | Area | Files |
 | --- | --- |
 | Tokens, components and style | phosphor-components: `libs/phosphor-design/qml/Phosphor/Design/` and `libs/phosphor-style/qml/Phosphor/Style/`. |
-| Design guide | `storybook/stories/01-Foundations/NN-Name.qml` covers principles, color, typography, spacing, layout, shape, icons, motion, states, writing and accessibility. The number sets the sidebar sequence. |
+| Design guide | `storybook/stories/01-Foundations/NN-Name.qml` covers principles, color, typography, spacing, layout, shape, icons, motion, states, writing, accessibility and cursors. The number sets the sidebar sequence. |
 | Storybook host | `storybook/main.cpp` handles the window, import paths, reload and `--shot`. `storybook/session.*` stores data that a reload keeps. |
 | Storybook QML | `storybook/qml/Main.qml` and `storybook/qml/Phosphor/Storybook/` (`Story`, `Variant`, `Doc`, `Spec`, `DoDont`). |
 | Stories | `storybook/stories/NN-Group/Name.qml`. The directory is the group and the file is the story. |

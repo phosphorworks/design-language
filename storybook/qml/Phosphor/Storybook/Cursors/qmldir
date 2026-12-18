@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Phosphor Works Team
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
+module Phosphor.Storybook.Cursors
+singleton CursorShapes 1.0 CursorShapes.qml
+CursorGlyph 1.0 CursorGlyph.qml
+CursorOverlay 1.0 CursorOverlay.qml
