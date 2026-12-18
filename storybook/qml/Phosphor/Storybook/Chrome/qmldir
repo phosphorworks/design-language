@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Phosphor Works Team
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
+module Phosphor.Storybook.Chrome
+singleton ChromeSpec 1.0 ChromeSpec.qml
+WindowButton 1.0 WindowButton.qml
+TabStrip 1.0 TabStrip.qml
+TitleBar 1.0 TitleBar.qml
+WindowFrame 1.0 WindowFrame.qml
