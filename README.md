@@ -15,7 +15,7 @@ the `Phosphor.Style` module. This repository pins one commit of it and holds no 
 | --- | --- |
 | `phosphor-storybook` | The tool. It loads the QML from source files and reloads when a file changes |
 | The stories | One page for each token group, component, shell surface and app window |
-| The design guide | The Foundations stories: principles, color, typography, spacing, layout, shape, icons, motion, states, writing, accessibility and cursors |
+| The design guide | The Foundations stories: principles, color, typography, spacing, layout, shape, icons, motion, states, writing, accessibility, cursors and window chrome |
 
 The repository is not released and installs nothing.
 
