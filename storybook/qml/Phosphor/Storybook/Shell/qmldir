@@ -15,6 +15,7 @@ LauncherEmojiPanel 1.0 LauncherEmojiPanel.qml
 LauncherPanel 1.0 LauncherPanel.qml
 LockScreen 1.0 LockScreen.qml
 MediaPanel 1.0 MediaPanel.qml
+NotificationRulesPanel 1.0 NotificationRulesPanel.qml
 OsdPanel 1.0 OsdPanel.qml
 OverviewPanel 1.0 OverviewPanel.qml
 PanelFrame 1.0 PanelFrame.qml
