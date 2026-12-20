@@ -247,7 +247,7 @@ Item {
                     width: parent.width * 0.34
                     height: width
                     radius: width / 2
-                    color: Theme.tint(Theme.purple, Theme.dark ? 0.12 : 0.1)
+                    color: Theme.tint(Theme.spectrum[2], Theme.dark ? 0.12 : 0.1)
                 }
 
                 // Top callout row wraps cleanly on narrow viewports above the hero window.

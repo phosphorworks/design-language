@@ -667,7 +667,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             name: "phosphor"
                             size: 14
-                            color: Theme.cyan
+                            color: Theme.spectrum[0]
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
