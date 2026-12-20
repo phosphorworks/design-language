@@ -46,7 +46,7 @@ Rectangle {
         active: root.picking >= 0 && root.ownColors && root._tab === "colors"
 
         sourceComponent: ColorPicker {
-            color: [Theme.accent, Theme.muted, Theme.cyan][root.picking] ?? Theme.accent
+            color: [Theme.accent, Theme.muted, Theme.focus][root.picking] ?? Theme.accent
         }
     }
 
@@ -199,7 +199,7 @@ Rectangle {
             }
 
             Repeater {
-                model: root.ownColors ? [["Highlight", Theme.accent], ["Inactive", Theme.muted], ["Border", Theme.cyan]] : []
+                model: root.ownColors ? [["Highlight", Theme.accent], ["Inactive", Theme.muted], ["Border", Theme.focus]] : []
 
                 SettingRow {
                     required property var modelData

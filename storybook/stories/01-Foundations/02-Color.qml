@@ -79,7 +79,7 @@ Doc {
     }
     Spec {
         columns: doc.table
-        rows: doc.rows(["blue", "cyan", "purple", "rose", "green", "amber"], ["Theme.accent: action and selection. The default accent.", "Theme.focus: focus and activity. The focus ring, the focused window, a cursor.", "Theme.target: a second selection near the first selection. A drop target, the other window of a swap.", "Theme.danger: an error, a destructive action or an unread item. Do not use danger as decoration.", "Theme.success: a good result, for example a test that passes. Do not use success for a control that is on.", "Theme.warning: a state that the user must know about. Caps lock, a low battery."])
+        rows: doc.rows(["blue", "cyan", "purple", "rose", "green", "amber"], ["Theme.accent: action and selection. The default accent.", "Theme.focus: focus and activity. The focus ring, the focused window, a cursor. The default focus.", "Theme.target: a second selection near the first selection. A drop target, the other window of a swap. The default target.", "Theme.danger: an error, a destructive action or an unread item. Do not use danger as decoration.", "Theme.success: a good result, for example a test that passes. Do not use success for a control that is on.", "Theme.warning: a state that the user must know about. Caps lock, a low battery."])
     }
     Para {
         text: "A component reads a role, such as Theme.accent, Theme.focus or Theme.danger. It does not read a brand color by its name. Only a component that shows the brand itself, such as the swatches of the brand colors, reads Theme.cyan, Theme.blue, Theme.purple or Theme.rose."
@@ -93,10 +93,16 @@ Doc {
     }
     Spec {
         columns: doc.roleTable
-        rows: [["Theme.accent", "primary", "The primary role of the theme."], ["Theme.focus", "secondary", "Focus keeps 3 to 1 on each ground and stays different from the accent, as in Material. If the role fails, its tone moves toward the text."], ["Theme.target", "tertiary", "It keeps 3 to 1 on the surface and the card."], ["Theme.spectrum", "primary, secondary, tertiary, source_color", "The four stops. Each keeps 3 to 1 on the surface."], ["Theme.danger", "error", "Red, turned toward the primary hue by half the angle and 15 degrees at most. It keeps 4.5 to 1 on the surface and the card, and stays different from the accent and the focus."], ["Theme.success, Theme.warning", "none", "Green and amber, turned toward the primary hue in the same way, with the same checks."]]
+        rows: [["Theme.accent", "primary", "The primary role of the theme."], ["Theme.focus", "secondary", "Keyboard focus, as in Material. It keeps 3 to 1 on the desktop, the surface, the card and the field. It keeps a distance of Theme.focusDistance from the accent and from the red of danger. If the color fails, its tone moves toward the text."], ["Theme.target", "tertiary", "A drop target. It keeps 3 to 1 on the surface and the card. It keeps a distance of Theme.focusDistance from the accent and from the focus. If the color fails, its tone moves toward the text."], ["Theme.spectrum", "primary, secondary, tertiary, source_color", "The four stops. Each keeps 3 to 1 on the surface."], ["Theme.danger", "error", "Red, turned toward the primary hue by half the angle and 15 degrees at most. It keeps 4.5 to 1 on the surface and the card, and stays different from the accent and the focus."], ["Theme.success, Theme.warning", "none", "Green and amber, turned toward the primary hue in the same way, with the same checks."]]
     }
     Para {
-        text: "The user can also select a stop of the spectrum for focus with Theme.focusStop. The default, -1, follows the theme."
+        text: "The same checks apply in every scheme. Without a palette, the focus starts from cyan and the target from purple. In the system scheme, both start from the system accent. Thus an accent of cyan or purple does not make the focus or the target look like the selection."
+    }
+    Para {
+        text: "The red of danger is Theme.palette.danger when the palette gives it. Else it is the error role of the palette, or rose without a palette. Theme.focusDistance is 0.05, a distance in OKLab."
+    }
+    Para {
+        text: "The user can also select a stop of the spectrum for focus with Theme.focusStop, from 0 to 3. The stop gets the same checks as the focus. For example, the rose stop moves away from the red of danger. The target then keeps its distance from that focus. The default, -1, follows the theme."
     }
 
     Heading {
@@ -227,17 +233,17 @@ Doc {
                 "width": 520
             }
         ]
-        rows: [["desktop", "window darkened slightly in dark mode, or muted slightly in light mode"], ["sidebar", "alternateBase, or a blend of window and base"], ["surface", "window"], ["card", "base"], ["field", "button"], ["track", "mid when near button, else a blend of button and windowText"], ["text", "windowText with contrast check"], ["muted", "placeholderText over surface, or a blend of windowText and surface"], ["accent", "accent, with a fallback to highlight"], ["focus", "accent with contrast check against surface"], ["ink", "highlightedText, or white or black when contrast is below 4.5 to 1"], ["line", "text at 14% opacity"], ["hover", "text at 7% opacity"], ["shade", "scheme default"], ["danger, success, warning", "scheme defaults because QPalette has no status roles"]]
+        rows: [["desktop", "window darkened slightly in dark mode, or muted slightly in light mode"], ["sidebar", "alternateBase, or a blend of window and base"], ["surface", "window"], ["card", "base"], ["field", "button"], ["track", "mid when near button, else a blend of button and windowText"], ["text", "windowText with contrast check"], ["muted", "placeholderText over surface, or a blend of windowText and surface"], ["accent", "accent, with a fallback to highlight, with 3 to 1 on surface and track"], ["focus", "accent, moved toward text until it has 3 to 1 on each ground and the distance from accent and danger"], ["target", "accent, moved toward text until it has 3 to 1 on surface and card and the distance from accent and focus"], ["ink", "highlightedText, or white or black when contrast is below 4.5 to 1"], ["line", "text at 14% opacity"], ["hover", "text at 7% opacity"], ["shade", "scheme default"], ["danger, success, warning", "scheme defaults because QPalette has no status roles"]]
     }
     Para {
-        text: "QPalette has no status roles, so danger, success, warning and shade keep the dark or light defaults in system mode. A platform bridge can still supply those colors through Theme.palette."
+        text: "QPalette has no status roles, so danger, success, warning and shade keep the dark or light defaults in system mode. A platform bridge can still supply those colors through Theme.palette. A palette replaces each system role that it gives, also in system mode."
     }
 
     Para {
         text: "A preset, a wallpaper or a platform bridge gives a theme through Theme.palette. It takes the role names of matugen: background, surface_dim, surface, the five surface_container roles, surface_variant, primary, secondary, tertiary, error, source_color, on_primary, on_surface and on_surface_variant. It also takes focus, target, danger, success, warning, line, hover and shade, and brand_stop_0 to brand_stop_3 for the spectrum. Such a name replaces the role as it is. A role that the palette omits keeps its scheme value. The Settings story has the Paper preset and the Ember preset of phosphor-theme."
     }
     Para {
-        text: "Matugen makes a container darker in the light mode, so Theme reads a different role for a ground in each mode. In the dark mode: desktop is background, sidebar is surface_container_low, surface is surface_container, card is surface_container_high, field is surface_container_highest. In the light mode: desktop is surface_dim, surface is surface, card is surface_container_lowest, field is surface_container. Each ground in front is lighter. A palette that knows its mode gives a dark key, true or false. Theme then reads the roles of that mode, also for a mid-gray ground. Without the key, the luminance of the background decides."
+        text: "Matugen makes a container darker in the light mode, so Theme reads a different role for a ground in each mode. In the dark mode: desktop is background, sidebar is surface_container_low, surface is surface_container, card is surface_container_high, field is surface_container_highest, and track is surface_variant or surface_bright. In the light mode: desktop is surface_dim or background, sidebar is surface_container_low, and surface is surface or background. Card is surface_container_lowest, field is surface_container, and track is surface_variant or surface_container_highest. Each ground in front is lighter. A palette that knows its mode gives a dark key, true or false. Theme then reads the roles of that mode, also for a mid-gray ground. Without the key, the luminance of the background decides."
     }
     Para {
         text: "Glass lets a part of the wallpaper show through. Set Theme.backdropLuminance to the mean luminance of the wallpaper, and Theme.glassOpacity to the opacity of the host. Theme.shellSurface then moves the lightness of the glass, or makes the glass more opaque. Text then keeps its contrast over a light or a dark wallpaper."

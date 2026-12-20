@@ -109,7 +109,7 @@ DialogCard {
                     text: "Color of the edge"
 
                     ColorButton {
-                        color: Theme.rose
+                        color: Theme.accent
                     }
                 }
             }
@@ -133,12 +133,12 @@ DialogCard {
 
                     GradientStop {
                         position: 0
-                        color: Theme.tint(Theme.purple, 0.55)
+                        color: Theme.tint(Theme.target, 0.55)
                     }
 
                     GradientStop {
                         position: 1
-                        color: Theme.tint(Theme.cyan, 0.35)
+                        color: Theme.tint(Theme.accent, 0.35)
                     }
                 }
 

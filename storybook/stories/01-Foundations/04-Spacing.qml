@@ -10,7 +10,7 @@ Doc {
 
     // A band that shows a distance in the drawing below.
     component Band: Rectangle {
-        color: Theme.tint(Theme.purple, 0.45)
+        color: Theme.tint(Theme.target, 0.45)
     }
 
     Para {
@@ -149,21 +149,21 @@ Doc {
             y: Metrics.pad
             width: Metrics.gap
             height: parent.height - 2 * Metrics.pad
-            color: Theme.tint(Theme.cyan, 0.45)
+            color: Theme.tint(Theme.accent, 0.45)
         }
         Band {
             x: Metrics.pad
             y: Metrics.pad + Metrics.tileHeight
             width: parent.width - 2 * Metrics.pad
             height: Metrics.gap
-            color: Theme.tint(Theme.cyan, 0.45)
+            color: Theme.tint(Theme.accent, 0.45)
         }
     }
     Row {
         spacing: Metrics.space16
 
         Repeater {
-            model: [[Theme.purple, "pad " + Metrics.pad], [Theme.cyan, "gap " + Metrics.gap]]
+            model: [[Theme.target, "pad " + Metrics.pad], [Theme.accent, "gap " + Metrics.gap]]
 
             Row {
                 required property var modelData

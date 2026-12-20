@@ -198,7 +198,7 @@ Item {
                         text: "Color"
 
                         ColorButton {
-                            color: Theme.cyan
+                            color: Theme.focus
                         }
                     }
 
@@ -208,7 +208,7 @@ Item {
                         locked: true
 
                         ColorButton {
-                            color: Theme.purple
+                            color: Theme.target
                         }
                     }
 
@@ -290,12 +290,12 @@ Item {
 
                 GradientStop {
                     position: 0
-                    color: Theme.tint(Theme.purple, 0.55)
+                    color: Theme.tint(Theme.target, 0.55)
                 }
 
                 GradientStop {
                     position: 1
-                    color: Theme.tint(Theme.cyan, 0.35)
+                    color: Theme.tint(Theme.accent, 0.35)
                 }
             }
 
@@ -310,7 +310,7 @@ Item {
                     width: sample.width + (3 - index) * 12
                     height: sample.height + (3 - index) * 12
                     radius: sample.radius + (3 - index) * 6
-                    color: Theme.tint(root.variant === "colors" ? Theme.cyan : Theme.accent, 0.1 + index * 0.08)
+                    color: Theme.tint(root.variant === "colors" ? Theme.focus : Theme.accent, 0.1 + index * 0.08)
                 }
             }
 
@@ -323,7 +323,7 @@ Item {
                 radius: Metrics.radiusControl
                 color: Theme.surface
                 border.width: root.layers.length > 0 ? 2 : 0
-                border.color: root.variant === "colors" ? Theme.cyan : Theme.accent
+                border.color: root.variant === "colors" ? Theme.focus : Theme.accent
 
                 Column {
                     x: Metrics.space12

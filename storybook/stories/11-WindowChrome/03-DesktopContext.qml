@@ -174,7 +174,7 @@ Item {
             gradient: Gradient {
                 GradientStop {
                     position: 0.0
-                    color: Theme.tint(Theme.purple, Theme.dark ? 0.16 : 0.12)
+                    color: Theme.tint(Theme.target, Theme.dark ? 0.16 : 0.12)
                 }
                 GradientStop {
                     position: 1.0
@@ -192,7 +192,7 @@ Item {
             gradient: Gradient {
                 GradientStop {
                     position: 0.0
-                    color: Theme.tint(Theme.cyan, Theme.dark ? 0.14 : 0.1)
+                    color: Theme.tint(Theme.accent, Theme.dark ? 0.14 : 0.1)
                 }
                 GradientStop {
                     position: 1.0

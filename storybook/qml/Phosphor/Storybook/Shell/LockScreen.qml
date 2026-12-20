@@ -106,13 +106,13 @@ Item {
             cx: root.width * 0.3
             cy: root.height * 0.35
             reach: root.height * 0.75
-            tone: Theme.spectrum[0]
+            tone: Theme.accent
         }
         Light {
             cx: root.width * 0.8
             cy: root.height * 0.75
             reach: root.height * 0.8
-            tone: Theme.spectrum[2]
+            tone: Theme.target
         }
     }
 
@@ -158,7 +158,7 @@ Item {
             Avatar {
                 name: root.user
                 size: Metrics.fieldHeight
-                tone: Theme.purple
+                tone: Theme.target
             }
 
             TextField {

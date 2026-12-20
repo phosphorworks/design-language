@@ -187,7 +187,7 @@ Column {
 
                         ColorButton {
                             text: "Color"
-                            color: Theme.cyan
+                            color: Theme.accent
                         }
                     }
                 }

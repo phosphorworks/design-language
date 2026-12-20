@@ -314,7 +314,7 @@ Item {
                             anchors.left: action.right
                             anchors.leftMargin: Metrics.space8
                             anchors.verticalCenter: parent.verticalCenter
-                            color: Theme.green
+                            color: Theme.focus
                         }
 
                         IconButton {

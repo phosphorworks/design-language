@@ -708,12 +708,12 @@ Rectangle {
                     gradient: Gradient {
                         GradientStop {
                             position: 0
-                            color: Theme.tint(Theme.purple, 0.55)
+                            color: Theme.tint(Theme.target, 0.55)
                         }
 
                         GradientStop {
                             position: 1
-                            color: Theme.tint(Theme.cyan, 0.3)
+                            color: Theme.tint(Theme.accent, 0.3)
                         }
                     }
 
