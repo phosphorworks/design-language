@@ -603,7 +603,7 @@ Rectangle {
 
                                 GradientStop {
                                     position: 1
-                                    color: Theme.tint(tile.modelData.tone2 ?? Theme.purple, 0.35)
+                                    color: Theme.tint(tile.modelData.tone2 ?? Theme.target, 0.35)
                                 }
                             }
 
