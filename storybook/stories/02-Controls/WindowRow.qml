@@ -104,7 +104,7 @@ Story {
                         radius: Metrics.radiusCard
                         color: Theme.card
                         border.width: Metrics.lineWidth
-                        border.color: index === 0 ? Theme.focus : Theme.line
+                        border.color: index === 0 ? Theme.text : Theme.line
                     }
                 }
             }
