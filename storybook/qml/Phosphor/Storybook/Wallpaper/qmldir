@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Phosphor Works Team
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
+module Phosphor.Storybook.Wallpaper
+singleton WallpaperSamples 1.0 WallpaperSamples.qml
+WallpaperPanel 1.0 WallpaperPanel.qml
+WallpaperPicture 1.0 WallpaperPicture.qml
+WallpaperScene 1.0 WallpaperScene.qml
