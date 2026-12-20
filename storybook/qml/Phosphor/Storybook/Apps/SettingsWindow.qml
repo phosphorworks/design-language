@@ -27,6 +27,11 @@ WindowFrame {
     // False keeps a change in this window. The window then does not change the theme of the
     // interface around it.
     property bool live: true
+    // The palette that the draft gives. A palette with a primary role gives the accent, so the
+    // accent choice shows only without one. A preset with a "dark" key gives the mode, so the
+    // scheme choice shows only without one.
+    readonly property var shownPalette: _palette(draft)
+    readonly property bool presetGivesMode: presets.find(entry => entry.id === draft.preset).palette.dark !== undefined
 
     // The presets of phosphor-theme (AppearanceStore::presetValues and ShellPalette::roles in
     // phosphor-shell-libs). A preset is a palette and a small number of settings. The palette is
@@ -189,14 +194,15 @@ WindowFrame {
 
     // The palette of the preset. When the shell follows the wallpaper, the colors of the wallpaper
     // replace the accent, the focus and the spectrum. Each ground also gets a small part of the
-    // first color. A ground takes the role that Theme reads for it in the scheme: each ground in
-    // front is lighter.
+    // first color. A ground takes the role that Theme reads for it in the mode: each ground in
+    // front is lighter. The "dark" key of a preset gives the mode, as the scheme of the user does
+    // not change the grounds of a preset. Without the key, the scheme gives the mode.
     function _palette(values: var): var {
         const palette = Object.assign({}, presets.find(entry => entry.id === values.preset).palette);
         const colors = wallpapers.find(entry => entry.name === values.wallpaper).colors;
         if (!values.follow || colors.length < 4)
             return palette;
-        const light = values.scheme === "light";
+        const light = palette.dark !== undefined ? !palette.dark : values.scheme === "light";
         const grounds = Theme.palettes[light ? "light" : "dark"];
         const roles = light ? {
             "surface_dim": "desktop",
@@ -433,6 +439,7 @@ WindowFrame {
 
                 SettingRow {
                     text: "Scheme"
+                    visible: !root.presetGivesMode
 
                     Choice {
                         key: "scheme"
@@ -453,7 +460,7 @@ WindowFrame {
                 // without one.
                 SettingRow {
                     text: "Accent"
-                    visible: Theme.palette.primary === undefined
+                    visible: root.shownPalette.primary === undefined
 
                     SwatchPicker {
                         value: root.draft.accent

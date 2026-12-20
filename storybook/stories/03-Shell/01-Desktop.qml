@@ -116,7 +116,7 @@ Item {
             gradient: Gradient {
                 GradientStop {
                     position: 0
-                    color: Theme.blue
+                    color: Theme.accent
                 }
                 GradientStop {
                     position: 1

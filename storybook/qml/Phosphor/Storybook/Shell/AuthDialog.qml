@@ -85,7 +85,7 @@ Surface {
 
                 icon: root.appIcon
                 name: root.app
-                tone: Theme.cyan
+                tone: Theme.accent
             }
 
             Column {
@@ -230,7 +230,7 @@ Surface {
                 contentItem: Avatar {
                     name: root.user
                     size: Metrics.fieldHeight
-                    tone: Theme.purple
+                    tone: Theme.target
                 }
 
                 background: Item {

@@ -192,8 +192,10 @@ Rectangle {
             font.letterSpacing: -0.3
         }
 
+        // A palette with a "dark" key gives the mode, so the scheme choice shows only without one.
         Segmented {
             label: "Scheme"
+            visible: Theme.palette.dark === undefined
             options: [
                 {
                     "value": "dark",
