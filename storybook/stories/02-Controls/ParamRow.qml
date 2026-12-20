@@ -41,7 +41,7 @@ Story {
                 text: "Color"
 
                 ColorButton {
-                    color: Theme.cyan
+                    color: Theme.accent
                 }
             }
 
