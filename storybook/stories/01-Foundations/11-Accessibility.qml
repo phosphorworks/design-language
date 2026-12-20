@@ -35,7 +35,7 @@ Doc {
         text: "The user can go to each pressable item with Tab, and can press it with Space or Return. A group that is one choice is one Tab stop, for example a segmented control or a tab bar. The arrow keys move inside the group."
     }
     Para {
-        text: "Focus is always visible. The focus ring is " + Metrics.focusWidth + " px wide, has the focus color, and is " + Metrics.focusOffset + " px from the control. The keyboard shows the ring, and the pointer does not. Press Tab on this page to see the ring."
+        text: "Focus is always visible. The focus ring is " + Metrics.focusWidth + " px wide and has the focus color. A gap of " + (Metrics.focusOffset - Metrics.focusWidth) + " px of the ground is between the ring and the control. The keyboard shows the ring, and the pointer does not. Press Tab on this page to see the ring."
     }
     Row {
         spacing: Metrics.gapLoose

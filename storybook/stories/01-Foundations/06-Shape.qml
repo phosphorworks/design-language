@@ -145,7 +145,7 @@ Doc {
                 "width": 520
             }
         ]
-        rows: [["lineWidth", Metrics.lineWidth, "The edge between two grounds, in Theme.line: around a popup, between the rows of a group."], ["focusWidth", Metrics.focusWidth, "The focus ring, in Theme.focus."], ["focusOffset", Metrics.focusOffset, "The distance between the ring and its control."], ["iconStroke", Metrics.iconStroke, "An icon's stroke, on the 24 unit grid."], ["rimWidth", Metrics.rimWidth, "The spectrum edge of the shell body."]]
+        rows: [["lineWidth", Metrics.lineWidth, "The edge between two grounds, in Theme.line: around a popup, between the rows of a group."], ["focusWidth", Metrics.focusWidth, "The focus ring, in Theme.focus."], ["focusOffset", Metrics.focusOffset, "The distance from the edge of the control to the outer edge of the ring: the ring and a gap of the ground, " + (Metrics.focusOffset - Metrics.focusWidth) + " px."], ["iconStroke", Metrics.iconStroke, "An icon's stroke, on the 24 unit grid."], ["rimWidth", Metrics.rimWidth, "The spectrum edge of the shell body."]]
     }
     Para {
         text: "A control that the user does not touch has no outline. Its ground separates it from the area around it. Use a line only where two grounds have almost the same value, and around the control that has focus."
