@@ -113,7 +113,7 @@ Column {
                         radius: Metrics.radiusCard
                         color: space.isCurrent ? Theme.selected : space.hovered ? Theme.hover : Theme.card
                         border.width: root.dropTarget === space.index ? Metrics.focusWidth : 0
-                        border.color: Theme.purple
+                        border.color: Theme.target
                         clip: true
 
                         Behavior on color {
@@ -144,7 +144,7 @@ Column {
                             radius: Metrics.radiusControl
                             color: Theme.surface
                             border.width: Metrics.lineWidth
-                            border.color: Theme.purple
+                            border.color: Theme.target
 
                             Row {
                                 id: dragRow
@@ -156,7 +156,7 @@ Column {
                                     anchors.verticalCenter: parent.verticalCenter
                                     name: "window"
                                     size: Metrics.iconSmall
-                                    color: Theme.purple
+                                    color: Theme.target
                                 }
 
                                 Text {

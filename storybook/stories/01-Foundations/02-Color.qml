@@ -23,6 +23,24 @@ Doc {
         return [what, ratio.toFixed(1) + " : 1", needs + " : 1", ratio >= needs ? "Passes" : "Fails"];
     }
 
+    // The table of the roles that a theme gives.
+    readonly property var roleTable: [
+        {
+            "title": "Role",
+            "width": 190,
+            "mono": true
+        },
+        {
+            "title": "From the palette",
+            "width": 190,
+            "mono": true
+        },
+        {
+            "title": "Means",
+            "width": 420
+        }
+    ]
+
     readonly property var table: [
         {
             "title": "",
@@ -57,14 +75,28 @@ Doc {
         text: "Brand colors"
     }
     Para {
-        text: "There are four brand colors, and two colors that show only a result. In the light scheme each color is darker, so that white ink is readable on it."
+        text: "The brand is the built-in theme. It has four brand colors, and two colors that show only a result. In the light scheme each color is darker, so that white ink is readable on it. Each color gives its value to a role, and a component reads the role."
     }
     Spec {
         columns: doc.table
-        rows: doc.rows(["blue", "cyan", "purple", "rose", "green", "amber"], ["Action and selection. The default accent.", "Focus and activity: the focus ring, the focused window, a cursor.", "A second selection near the first selection: a drop target, the other window of a swap.", "An error, a destructive action or an unread item. Do not use rose as decoration.", "A good result, for example a test that passes. Do not use green for a control that is on.", "A state that the user must know about: caps lock, a low battery."])
+        rows: doc.rows(["blue", "cyan", "purple", "rose", "green", "amber"], ["Theme.accent: action and selection. The default accent.", "Theme.focus: focus and activity. The focus ring, the focused window, a cursor.", "Theme.target: a second selection near the first selection. A drop target, the other window of a swap.", "Theme.danger: an error, a destructive action or an unread item. Do not use danger as decoration.", "Theme.success: a good result, for example a test that passes. Do not use success for a control that is on.", "Theme.warning: a state that the user must know about. Caps lock, a low battery."])
     }
     Para {
-        text: "The user selects one of the four brand colors as the accent. A component reads Theme.accent and does not read a brand color by its name. There are two exceptions: cyan always shows focus, and rose always shows danger."
+        text: "A component reads a role, such as Theme.accent, Theme.focus or Theme.danger. It does not read a brand color by its name. Only a component that shows the brand itself, such as the swatches of the brand colors, reads Theme.cyan, Theme.blue, Theme.purple or Theme.rose."
+    }
+
+    Heading {
+        text: "Themes"
+    }
+    Para {
+        text: "The brand is a part of the theme, and it is not forced. A theme, such as a palette from the wallpaper, gives a value to every role. The roles are the grounds, the accent, the focus, the spectrum and the status colors. With no theme, the roles have the brand values."
+    }
+    Spec {
+        columns: doc.roleTable
+        rows: [["Theme.accent", "primary", "The primary role of the theme."], ["Theme.focus", "secondary", "Focus keeps 3 to 1 on each ground and stays different from the accent, as in Material. If the role fails, its tone moves toward the text."], ["Theme.target", "tertiary", "It keeps 3 to 1 on the surface and the card."], ["Theme.spectrum", "primary, secondary, tertiary, source_color", "The four stops. Each keeps 3 to 1 on the surface."], ["Theme.danger", "error", "Red, turned toward the primary hue by half the angle and 15 degrees at most. It keeps 4.5 to 1 on the surface and the card, and stays different from the accent and the focus."], ["Theme.success, Theme.warning", "none", "Green and amber, turned toward the primary hue in the same way, with the same checks."]]
+    }
+    Para {
+        text: "The user can also select a stop of the spectrum for focus with Theme.focusStop. The default, -1, follows the theme."
     }
 
     Heading {
@@ -144,7 +176,7 @@ Doc {
                 "width": 120
             }
         ]
-        rows: [doc.pairing("Text on surface", Theme.text, Theme.surface, 4.5), doc.pairing("Text on card", Theme.text, Theme.card, 4.5), doc.pairing("Text on field", Theme.text, Theme.field, 4.5), doc.pairing("Muted on surface", Theme.muted, Theme.surface, 4.5), doc.pairing("Muted on card", Theme.muted, Theme.card, 4.5), doc.pairing("Muted on sidebar", Theme.muted, Theme.sidebar, 4.5), doc.pairing("Ink on the accent", Theme.ink, Theme.accent, 4.5), doc.pairing("Ink on rose", Theme.ink, Theme.rose, 4.5), doc.pairing("Accent as text on surface", Theme.accent, Theme.surface, 4.5), doc.pairing("Rose as text on card", Theme.danger, Theme.card, 4.5), doc.pairing("Focus ring on surface", Theme.focus, Theme.surface, 3), doc.pairing("Accent fill on track", Theme.accent, Theme.track, 3), doc.pairing("Knob on track", Theme.muted, Theme.track, 3)]
+        rows: [doc.pairing("Text on surface", Theme.text, Theme.surface, 4.5), doc.pairing("Text on card", Theme.text, Theme.card, 4.5), doc.pairing("Text on field", Theme.text, Theme.field, 4.5), doc.pairing("Muted on surface", Theme.muted, Theme.surface, 4.5), doc.pairing("Muted on card", Theme.muted, Theme.card, 4.5), doc.pairing("Muted on sidebar", Theme.muted, Theme.sidebar, 4.5), doc.pairing("Ink on the accent", Theme.ink, Theme.accent, 4.5), doc.pairing("Ink on danger", Theme.ink, Theme.danger, 4.5), doc.pairing("Accent as text on surface", Theme.accent, Theme.surface, 4.5), doc.pairing("Danger as text on card", Theme.danger, Theme.card, 4.5), doc.pairing("Focus ring on surface", Theme.focus, Theme.surface, 3), doc.pairing("Accent fill on track", Theme.accent, Theme.track, 3), doc.pairing("Knob on track", Theme.muted, Theme.track, 3)]
     }
     Para {
         text: "A track is a ground and not an outline. Its color is near the color of the card. The knob, the fill or the label identifies the control, and the table measures those pairs."
@@ -202,10 +234,16 @@ Doc {
     }
 
     Para {
-        text: "A preset, a wallpaper or a platform bridge can replace any role through Theme.palette. It takes the role names of matugen: background, surface_container_low, surface_container, surface, surface_container_high, surface_container_highest, primary, on_primary, on_surface and on_surface_variant. It also takes focus, danger, success, warning, line, hover and shade, and brand_stop_0 to brand_stop_3 for the spectrum. A role that the palette omits keeps its scheme value. The Settings story has the Paper preset and the Ember preset of phosphor-theme."
+        text: "A preset, a wallpaper or a platform bridge gives a theme through Theme.palette. It takes the role names of matugen: background, surface_dim, surface, the five surface_container roles, surface_variant, primary, secondary, tertiary, error, source_color, on_primary, on_surface and on_surface_variant. It also takes focus, target, danger, success, warning, line, hover and shade, and brand_stop_0 to brand_stop_3 for the spectrum. Such a name replaces the role as it is. A role that the palette omits keeps its scheme value. The Settings story has the Paper preset and the Ember preset of phosphor-theme."
     }
     Para {
-        text: "The spectrum is the gradient of the four brand colors. The spectrum is the brand and does not show a state. Use it only on the edge of the shell body, in the visualizer of the sound and in the logos."
+        text: "Matugen makes a container darker in the light mode, so Theme reads a different role for a ground in each mode. In the dark mode: desktop is background, sidebar is surface_container_low, surface is surface_container, card is surface_container_high, field is surface_container_highest. In the light mode: desktop is surface_dim, surface is surface, card is surface_container_lowest, field is surface_container. Each ground in front is lighter. A palette that knows its mode gives a dark key, true or false. Theme then reads the roles of that mode, also for a mid-gray ground. Without the key, the luminance of the background decides."
+    }
+    Para {
+        text: "Glass lets a part of the wallpaper show through. Set Theme.backdropLuminance to the mean luminance of the wallpaper, and Theme.glassOpacity to the opacity of the host. Theme.shellSurface then moves the lightness of the glass, or makes the glass more opaque. Text then keeps its contrast over a light or a dark wallpaper."
+    }
+    Para {
+        text: "The spectrum is the gradient of the four stops of the theme: the brand colors in the built-in theme. The spectrum does not show a state. Use it only on the edge of the shell body, in the visualizer of the sound and in the logos."
     }
     Para {
         text: "Do not use color as the only signal. A tile that is on is also rounder. A chosen row also has a check. An error also has an icon."

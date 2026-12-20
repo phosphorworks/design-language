@@ -215,6 +215,8 @@ Rectangle {
         SwatchPicker {
             height: Metrics.controlHeight
             topPadding: 2
+            // The accent choice counts only without a palette that gives a primary role.
+            visible: Theme.palette.primary === undefined
             enabled: Session.globals.scheme !== "system"
             opacity: enabled ? 1 : Theme.disabled
             value: Session.globals.accent

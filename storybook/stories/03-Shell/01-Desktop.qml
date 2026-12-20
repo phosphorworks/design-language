@@ -196,7 +196,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         name: "phosphor"
                         size: Metrics.iconLarge - 2
-                        color: Theme.cyan
+                        color: Theme.spectrum[0]
                     }
                 }
 

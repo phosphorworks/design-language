@@ -28,11 +28,10 @@ WindowFrame {
     // interface around it.
     property bool live: true
 
-    // The presets of phosphor-theme (AppearanceStore::presetValues and ShellPalette::fromSettings in
-    // phosphor-shell-libs). A preset is a palette and a small number of settings. The grounds, the
-    // text colors and the four stops are the values of that library. It has three grounds, so
-    // the field and the track here are steps from its card color. Phosphor keeps the brand palette
-    // of this repository.
+    // The presets of phosphor-theme (AppearanceStore::presetValues and ShellPalette::roles in
+    // phosphor-shell-libs). A preset is a palette and a small number of settings. The palette is
+    // the roles that the library gives the preset, with the role names of matugen: the shell gives
+    // the same map to Theme.palette. Phosphor keeps the brand palette of this repository.
     readonly property var presets: [
         {
             "id": "phosphor",
@@ -61,20 +60,27 @@ WindowFrame {
                 "material": "glass"
             },
             "palette": {
-                "background": "#e1e8f4",
-                "surface_container_low": "#e1e8f4",
-                "surface_container": "#eef2fa",
-                "surface": "#dce3ef",
-                "surface_container_high": "#d0d9e8",
-                "surface_container_highest": "#c3cee0",
-                "on_surface": "#172740",
-                "on_surface_variant": "#4d607a",
-                "primary": "#49739d",
-                "on_primary": "#eef2fa",
-                "brand_stop_0": "#49739d",
-                "brand_stop_1": "#6c63aa",
-                "brand_stop_2": "#a2577d",
-                "brand_stop_3": "#955a39"
+                "dark": false,
+                "surface_dim": "#e3e6f0",
+                "surface_container_low": "#e9ebf4",
+                "background": "#eef0f7",
+                "surface": "#eef0f7",
+                "surface_container_lowest": "#f9fafc",
+                "surface_container": "#e4e6ed",
+                "surface_container_high": "#dddfe7",
+                "surface_container_highest": "#d7d9e1",
+                "surface_variant": "#d1d3db",
+                "on_surface": "#1d202d",
+                "on_surface_variant": "#444d71",
+                "primary": "#4b3988",
+                "on_primary": "#e3e6f0",
+                "secondary": "#3d4c84",
+                "tertiary": "#72506e",
+                "source_color": "#3d4c84",
+                "brand_stop_0": "#3d4c84",
+                "brand_stop_1": "#4b3988",
+                "brand_stop_2": "#72506e",
+                "brand_stop_3": "#7b4c47"
             }
         },
         {
@@ -91,16 +97,20 @@ WindowFrame {
                 "material": "solid"
             },
             "palette": {
+                "dark": true,
                 "background": "#1c1e1b",
-                "surface_container_low": "#1c1e1b",
+                "surface_container_low": "#22221e",
                 "surface_container": "#272620",
-                "surface": "#403c32",
-                "surface_container_high": "#4d483c",
-                "surface_container_highest": "#5a5446",
+                "surface_container_high": "#403c32",
+                "surface_container_highest": "#4c483e",
+                "surface_variant": "#58544a",
                 "on_surface": "#eee9dc",
                 "on_surface_variant": "#b6b1a4",
-                "primary": "#e8c988",
+                "primary": "#d4b08a",
                 "on_primary": "#1c1e1b",
+                "secondary": "#e8c988",
+                "tertiary": "#d3906c",
+                "source_color": "#e8c988",
                 "brand_stop_0": "#e8c988",
                 "brand_stop_1": "#d4b08a",
                 "brand_stop_2": "#d3906c",
@@ -178,25 +188,39 @@ WindowFrame {
     }
 
     // The palette of the preset. When the shell follows the wallpaper, the colors of the wallpaper
-    // replace the accent and the spectrum. Each ground also gets a small part of the first color.
+    // replace the accent, the focus and the spectrum. Each ground also gets a small part of the
+    // first color. A ground takes the role that Theme reads for it in the scheme: each ground in
+    // front is lighter.
     function _palette(values: var): var {
         const palette = Object.assign({}, presets.find(entry => entry.id === values.preset).palette);
         const colors = wallpapers.find(entry => entry.name === values.wallpaper).colors;
         if (!values.follow || colors.length < 4)
             return palette;
-        const grounds = Theme.palettes[values.scheme === "light" ? "light" : "dark"];
-        const roles = {
+        const light = values.scheme === "light";
+        const grounds = Theme.palettes[light ? "light" : "dark"];
+        const roles = light ? {
+            "surface_dim": "desktop",
+            "surface_container_low": "sidebar",
+            "surface": "surface",
+            "surface_container_lowest": "card",
+            "surface_container": "field",
+            "surface_variant": "track"
+        } : {
             "background": "desktop",
             "surface_container_low": "sidebar",
             "surface_container": "surface",
-            "surface": "card",
-            "surface_container_high": "field",
-            "surface_container_highest": "track"
+            "surface_container_high": "card",
+            "surface_container_highest": "field",
+            "surface_variant": "track"
         };
         for (const role in roles)
             palette[role] = Qt.tint(palette[role] ?? grounds[roles[role]], Theme.tint(colors[0], 0.07));
-        // The light scheme needs a darker accent, so that the ink on it stays readable.
-        palette.primary = values.scheme === "light" ? Qt.darker(colors[1], 1.5) : colors[1];
+        palette.background = palette[light ? "surface_dim" : "background"];
+        palette.dark = !light;
+        // The light scheme needs darker colors, so that the ink on them stays readable.
+        palette.primary = light ? Qt.darker(colors[1], 1.5) : colors[1];
+        palette.secondary = light ? Qt.darker(colors[0], 1.6) : colors[0];
+        palette.tertiary = light ? Qt.darker(colors[2], 1.5) : colors[2];
         colors.forEach((color, index) => palette["brand_stop_" + index] = color);
         return palette;
     }
@@ -425,8 +449,11 @@ WindowFrame {
                         ]
                     }
                 }
+                // A palette with a primary role gives the accent, so the choice shows only
+                // without one.
                 SettingRow {
                     text: "Accent"
+                    visible: Theme.palette.primary === undefined
 
                     SwatchPicker {
                         value: root.draft.accent
