@@ -266,9 +266,9 @@ Item {
             }
         }
 
-        // 15. Orbital spinner active cyan phosphor arc.
+        // 15. The arc of the spinner, in the accent.
         ShapePath {
-            strokeColor: root._hasSpinner ? root._pal.focus : "transparent"
+            strokeColor: root._hasSpinner ? root._pal.accent : "transparent"
             fillColor: "transparent"
             strokeWidth: root._hasSpinner ? root._spec.spinner.arcWidth : 1.5
             capStyle: ShapePath.RoundCap
@@ -286,7 +286,7 @@ Item {
         // 16. Orbital spinner center core dot (present on wait).
         ShapePath {
             strokeColor: "transparent"
-            fillColor: root._hasSpinner && root._spec.spinner.coreR > 0 ? root._pal.focus : "transparent"
+            fillColor: root._hasSpinner && root._spec.spinner.coreR > 0 ? root._pal.accent : "transparent"
 
             PathSvg {
                 path: root._hasSpinner && root._spec.spinner.coreR > 0 ? CursorShapes.circlePath(root._spec.spinner.cx, root._spec.spinner.cy, root._spec.spinner.coreR) : ""

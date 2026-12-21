@@ -12,7 +12,7 @@ import Phosphor.Storybook.Shell
 // The keyboard stays with the window, and the arrow keys and Enter go to the picker.
 Story {
     Variant {
-        name: "The check mark is on the layout of the screen. The accent is on the selection."
+        name: "The check mark is on the layout of the screen. The cursor of the arrow keys has the focus ring."
 
         ScreenScene {
             shade: true
@@ -36,7 +36,7 @@ Story {
 
         LayoutPicker {
             current: ""
-            selected: "columns"
+            cursor: "columns"
         }
     }
 
@@ -46,7 +46,7 @@ Story {
         LayoutPicker {
             title: "Templates"
             current: "thirds"
-            selected: "half"
+            cursor: "half"
             columns: 2
             layouts: [
                 {

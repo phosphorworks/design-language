@@ -449,7 +449,7 @@ WindowFrame {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "⌘"
-                    color: Theme.focus
+                    color: Theme.text
                     font.pixelSize: Metrics.textHeading
                 }
             }

@@ -5,7 +5,8 @@ import QtQuick
 import Phosphor.Design
 
 // The picker that a shortcut opens: each layout that the screen can use. The arrow keys move the
-// selection and Enter takes the layout. The check mark is on the layout that the screen uses.
+// cursor, and Enter takes the layout below the cursor. The cursor is keyboard focus, so its card has
+// the focus ring. The check mark is on the layout that the screen uses.
 //
 // The title is the name of the list. The last card takes the layout away from the screen. With
 // `locked`, the user cannot take a different layout. The title then has a lock, and each other
@@ -14,7 +15,8 @@ Surface {
     id: root
 
     property string current: "main"
-    property string selected: "grid"
+    // The layout below the cursor of the arrow keys.
+    property string cursor: "grid"
     property bool locked: false
     property string title: "Layouts"
     property var layouts: PlacementSamples.layouts
@@ -63,7 +65,7 @@ Surface {
                     zones: PlacementSamples.preview(modelData.zones, [], true)
                     axis: modelData.axis ?? ""
                     current: modelData.id === root.current
-                    selected: modelData.id === root.selected && !root.locked
+                    cursor: modelData.id === root.cursor && !root.locked
                     enabled: !root.locked || modelData.id === root.current
                 }
             }
@@ -72,7 +74,7 @@ Surface {
                 text: "None"
                 zones: []
                 current: root.current === ""
-                selected: root.selected === "" && !root.locked
+                cursor: root.cursor === "" && !root.locked
                 enabled: !root.locked || root.current === ""
             }
         }

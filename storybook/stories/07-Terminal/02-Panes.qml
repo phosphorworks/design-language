@@ -34,7 +34,7 @@ Story {
     }
 
     Variant {
-        name: "Three panes with their names. The edge of a name has the focus color in the pane that takes the keys."
+        name: "Three panes with their names. The edge of a name has the text color in the pane that takes the keys."
 
         TerminalWindow {
             implicitWidth: 760

@@ -314,7 +314,9 @@ Item {
                             anchors.left: action.right
                             anchors.leftMargin: Metrics.space8
                             anchors.verticalCenter: parent.verticalCenter
-                            color: Theme.focus
+                            // The color that the sample rule sets. It is content, so it names a
+                            // brand color.
+                            color: Theme.purple
                         }
 
                         IconButton {

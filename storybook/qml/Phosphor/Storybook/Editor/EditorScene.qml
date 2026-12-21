@@ -533,7 +533,7 @@ Rectangle {
             x: Math.round(modelData * root.width)
             width: Metrics.lineWidth
             height: root.height
-            color: Theme.focus
+            color: Theme.target
         }
     }
 
@@ -546,7 +546,7 @@ Rectangle {
             y: Math.round(modelData * root.height)
             width: root.width
             height: Metrics.lineWidth
-            color: Theme.focus
+            color: Theme.target
         }
     }
 

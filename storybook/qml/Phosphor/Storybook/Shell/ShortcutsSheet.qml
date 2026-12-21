@@ -111,7 +111,7 @@ Surface {
                     x: Metrics.space12
                     anchors.verticalCenter: parent.verticalCenter
                     name: "search"
-                    color: field.activeFocus ? Theme.focus : Theme.muted
+                    color: field.activeFocus ? Theme.text : Theme.muted
                 }
             }
 

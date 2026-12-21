@@ -147,13 +147,14 @@ Rectangle {
                 }
             }
 
-            // Outer focus border drawn on top so inner headers never cover rounded corners.
+            // The border of the focused window, on top, so that the headers inside do not cover the
+            // round corners.
             Rectangle {
                 anchors.fill: parent
                 radius: Metrics.radiusCard
                 color: "transparent"
                 border.width: Metrics.focusWidth
-                border.color: Theme.focus
+                border.color: Theme.text
             }
         }
     }
@@ -174,7 +175,7 @@ Rectangle {
                 radius: Metrics.radiusCard
                 color: Theme.surface
                 border.width: Metrics.focusWidth
-                border.color: Theme.focus
+                border.color: Theme.text
 
                 Column {
                     anchors.fill: parent
@@ -463,7 +464,7 @@ Rectangle {
             radius: Metrics.radiusCard
             color: Theme.card
             border.width: Metrics.focusWidth
-            border.color: Theme.focus
+            border.color: Theme.text
 
             Column {
                 anchors.fill: parent

@@ -211,7 +211,7 @@ Item {
                             radius: Metrics.radiusCard
                             color: hovered ? Theme.field : Theme.card
                             border.width: Metrics.lineWidth
-                            border.color: hovered ? Theme.focus : Theme.line
+                            border.color: hovered ? Theme.accent : Theme.line
 
                             Column {
                                 id: tileCol
@@ -237,7 +237,7 @@ Item {
                                         id: hotspotBadge
 
                                         text: "(" + tile.modelData.hx + "," + tile.modelData.hy + ")"
-                                        color: tile.modelData.animated ? Theme.focus : Theme.muted
+                                        color: tile.modelData.animated ? Theme.text : Theme.muted
                                         font.family: Metrics.fontMono
                                         font.pixelSize: Metrics.textCaption
                                     }

@@ -239,7 +239,7 @@ Item {
                                 width: parent.width
                                 horizontalAlignment: Text.AlignHCenter
                                 text: "hotspot (" + loupeCard.spec.hx + ", " + loupeCard.spec.hy + ")"
-                                color: Theme.focus
+                                color: Theme.text
                                 font.family: Metrics.fontMono
                                 font.pixelSize: Metrics.textCaption
                                 font.weight: Metrics.weightStrong

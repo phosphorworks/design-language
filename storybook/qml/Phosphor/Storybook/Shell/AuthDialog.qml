@@ -230,7 +230,7 @@ Surface {
                 contentItem: Avatar {
                     name: root.user
                     size: Metrics.fieldHeight
-                    tone: Theme.target
+                    tone: Theme.accent
                 }
 
                 background: Item {

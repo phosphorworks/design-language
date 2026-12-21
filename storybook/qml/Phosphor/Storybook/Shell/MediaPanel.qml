@@ -19,7 +19,7 @@ Column {
     property bool playing: true
     property real position: 0.34
     property bool hasMedia: true
-    property color tone: Theme.target
+    property color tone: Theme.accent
     property url art: Qt.resolvedUrl("../../../../assets/cover-awake.jpg")
     property string visualizer: "bars" // bars, ribbon, halo, or off
     // The apps that play. With more than one, the user selects the app that the panel shows.
