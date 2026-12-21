@@ -54,13 +54,36 @@ Story {
     }
 
     Variant {
-        name: "The selection"
+        name: "The layout that the user chose"
         surface: true
 
         LayoutCard {
             text: "Main and stack"
             zones: story.zones
             selected: true
+        }
+    }
+
+    Variant {
+        name: "The cursor of the arrow keys"
+        surface: true
+
+        LayoutCard {
+            text: "Main and stack"
+            zones: story.zones
+            cursor: true
+        }
+    }
+
+    Variant {
+        name: "The chosen layout with the cursor of the arrow keys"
+        surface: true
+
+        LayoutCard {
+            text: "Main and stack"
+            zones: story.zones
+            selected: true
+            cursor: true
         }
     }
 

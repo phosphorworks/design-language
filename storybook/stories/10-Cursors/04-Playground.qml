@@ -41,7 +41,7 @@ Item {
         radius: Metrics.radiusCard
         color: hovered ? Theme.field : Theme.card
         border.width: Metrics.lineWidth
-        border.color: hovered ? Theme.focus : Theme.line
+        border.color: hovered ? Theme.accent : Theme.line
 
         Keys.onSpacePressed: event => {
             if (zone.clickable) {
@@ -265,7 +265,7 @@ Item {
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: stripCard.modelData
-                                color: Theme.focus
+                                color: Theme.text
                                 font.family: Metrics.fontMono
                                 font.pixelSize: Metrics.textCaption
                                 font.weight: Metrics.weightStrong

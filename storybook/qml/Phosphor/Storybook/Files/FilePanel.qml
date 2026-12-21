@@ -7,7 +7,7 @@ import Phosphor.Design
 import Phosphor.Storybook.Apps
 
 // One of the two panels of the file manager. The two panels are the same: each has its tabs, its
-// path and its list. The edge of the panel with the keyboard has the focus color.
+// path and its list. The edge of the panel with the keyboard has the text color.
 //
 // The tabs of a panel are in the row of the window, above the panel. `tabs` is for a panel that
 // is not below that row: it puts the tabs above the path. A tab is the entry of a `TabStrip`.
@@ -111,9 +111,9 @@ Rectangle {
     radius: Metrics.radiusCard
     color: Theme.card
     // The edge is a line, as the edge of the pane of a terminal that takes the keys. The window
-    // has the wide focus edge.
+    // that has the focus has the wide edge.
     border.width: Metrics.lineWidth
-    border.color: active ? Theme.focus : Theme.line
+    border.color: active ? Theme.text : Theme.line
     clip: true
 
     TapHandler {
@@ -708,7 +708,7 @@ Rectangle {
                     gradient: Gradient {
                         GradientStop {
                             position: 0
-                            color: Theme.tint(Theme.target, 0.55)
+                            color: Theme.tint(Theme.accent, 0.55)
                         }
 
                         GradientStop {

@@ -77,7 +77,6 @@ QtObject {
             "detail": Theme.tint(pal.text, isDark ? 0.36 : 0.28),
             "lensBg": Theme.tint(pal.card, isDark ? 0.86 : 0.90),
             "track": Theme.tint(pal.text, isDark ? 0.22 : 0.18),
-            "focus": pal.cyan,
             "accent": pal.blue,
             "success": pal.green,
             "purple": pal.purple,
@@ -87,15 +86,13 @@ QtObject {
     }
 
     function roleColor(pal: var, role: string): color {
-        if (role === "accent")
-            return pal.accent;
         if (role === "success")
             return pal.success;
         if (role === "purple")
             return pal.purple;
         if (role === "danger")
             return pal.danger;
-        return pal.focus;
+        return pal.accent;
     }
 
     function _fmt(n: real): string {
@@ -227,7 +224,7 @@ QtObject {
                     "cx": 16.4,
                     "cy": 16.4,
                     "r": 4.4,
-                    "role": "focus",
+                    "role": "accent",
                     "glyph": "M15.1 15.1A1.4 1.4 0 1 1 17.2 16.3C16.6 16.6 16.4 16.9 16.4 17.3",
                     "glyphStroke": true,
                     "glyphWidth": 1.35,
@@ -314,7 +311,7 @@ QtObject {
                     "cx": 12,
                     "cy": 12,
                     "r": 1.25,
-                    "role": "focus"
+                    "role": "accent"
                 }
             },
             {
@@ -629,7 +626,7 @@ QtObject {
                     "cx": 12,
                     "cy": 12,
                     "r": 1.15,
-                    "role": "focus"
+                    "role": "accent"
                 }
             },
             {
@@ -645,7 +642,7 @@ QtObject {
                     "cx": 10,
                     "cy": 10,
                     "r": 4.6,
-                    "role": "focus",
+                    "role": "accent",
                     "glyph": "M10 7.4V12.6M7.4 10H12.6",
                     "glyphWidth": 1.55
                 }
@@ -663,7 +660,7 @@ QtObject {
                     "cx": 10,
                     "cy": 10,
                     "r": 4.6,
-                    "role": "focus",
+                    "role": "accent",
                     "glyph": "M7.4 10H12.6",
                     "glyphWidth": 1.55
                 }

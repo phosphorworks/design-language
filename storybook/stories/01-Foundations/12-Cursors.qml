@@ -106,7 +106,7 @@ Doc {
                 "width": 380
             }
         ]
-        rows: [[doc._pal.focus.toString(), "focus", "progress, wait, help, crosshair, all-scroll, zoom-in, zoom-out", "Activity, precision focus, help and magnification."], [doc._pal.accent.toString(), "accent", "context-menu", "Secondary menu action available at the pointer."], [doc._pal.success.toString(), "success", "copy", "Additive drag transfer that keeps the source item."], [doc._pal.purple.toString(), "purple", "alias, dnd-ask", "Link creation or explicit drop action selection."], [doc._pal.danger.toString(), "danger", "no-drop, not-allowed", "Blocked drop target or prohibited operation."]]
+        rows: [[doc._pal.accent.toString(), "accent", "progress, wait, help, crosshair, all-scroll, zoom-in, zoom-out, context-menu", "Activity, precise aim, help, magnification and a menu at the pointer. The focus color shows only keyboard focus."], [doc._pal.success.toString(), "success", "copy", "Additive drag transfer that keeps the source item."], [doc._pal.purple.toString(), "purple", "alias, dnd-ask", "Link creation or explicit drop action selection."], [doc._pal.danger.toString(), "danger", "no-drop, not-allowed", "Blocked drop target or prohibited operation."]]
     }
 
     Heading {

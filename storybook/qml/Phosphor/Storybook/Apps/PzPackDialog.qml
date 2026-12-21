@@ -133,7 +133,7 @@ DialogCard {
 
                     GradientStop {
                         position: 0
-                        color: Theme.tint(Theme.target, 0.55)
+                        color: Theme.tint(Theme.accent, 0.55)
                     }
 
                     GradientStop {

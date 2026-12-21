@@ -96,7 +96,7 @@ Rectangle {
         color: Theme.tint(Theme.desktop, 0.45)
     }
 
-    // The name of the pane. The edge has the focus color when the pane takes the keys.
+    // The name of the pane. The edge has the text color when the pane takes the keys.
     Rectangle {
         anchors.right: parent.right
         anchors.rightMargin: Metrics.space8
@@ -107,7 +107,7 @@ Rectangle {
         radius: height / 2
         color: Theme.shellSurface
         border.width: Metrics.lineWidth
-        border.color: root.active ? Theme.focus : Theme.line
+        border.color: root.active ? Theme.text : Theme.line
 
         Row {
             id: label

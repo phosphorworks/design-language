@@ -27,11 +27,23 @@ WindowFrame {
     // False keeps a change in this window. The window then does not change the theme of the
     // interface around it.
     property bool live: true
-    // The palette that the draft gives. A palette with a primary role gives the accent, so the
+    // The palette that the draft gives, in the scheme that the window shows. A live window shows
+    // the scheme of the session. A palette with a primary role gives the accent, so the
     // accent choice shows only without one. A preset with a "dark" key gives the mode, so the
     // scheme choice shows only without one.
-    readonly property var shownPalette: _palette(draft)
+    readonly property var shownPalette: _palette(Object.assign({}, draft, {
+        "scheme": _value("scheme")
+    }))
     readonly property bool presetGivesMode: presets.find(entry => entry.id === draft.preset).palette.dark !== undefined
+    // The system palette gives the mode of the system scheme when Qt does not know it.
+    readonly property SystemPalette _system: SystemPalette {
+        colorGroup: SystemPalette.Active
+    }
+    // The values that the toolbar of the storybook also sets. A live window shows the values of the
+    // session, so that a change on the toolbar also shows in the window.
+    readonly property list<string> _shared: ["scheme", "accent", "corners", "density", "glow", "material"]
+    // True while this window writes its values to the session.
+    property bool _writing: false
 
     // The presets of phosphor-theme (AppearanceStore::presetValues and ShellPalette::roles in
     // phosphor-shell-libs). A preset is a palette and a small number of settings. The palette is
@@ -164,7 +176,7 @@ WindowFrame {
     // to them would put back the saved values after each change.
     Component.onCompleted: {
         const first = Object.assign({}, _defaults);
-        for (const key of ["scheme", "accent", "corners", "density", "glow", "material"])
+        for (const key of _shared)
             first[key] = Session.globals[key];
         saved = first;
         draft = first;
@@ -176,33 +188,93 @@ WindowFrame {
     function set(key: string, value: var) {
         const next = Object.assign({}, draft);
         next[key] = value;
+        const changed = [key];
         // A preset also sets the values that are a part of it.
-        if (key === "preset")
-            Object.assign(next, presets.find(entry => entry.id === value).values);
+        if (key === "preset") {
+            const values = presets.find(entry => entry.id === value).values;
+            Object.assign(next, values);
+            changed.push(...Object.keys(values));
+        }
         draft = next;
-        _show(draft);
+        _show(draft, changed);
     }
 
-    function _show(values: var) {
+    // The value that a control of the window shows.
+    function _value(key: string): var {
+        return live && _shared.includes(key) ? Session.globals[key] : draft[key];
+    }
+
+    // Shows the values in the interface, and makes this window the owner of the palette. Only the
+    // keys that changed go to the session.
+    function _show(values: var, keys: list<string>) {
         if (!live)
             return;
-        for (const key of ["scheme", "accent", "corners", "density", "glow", "material"])
-            Session.setGlobal(key, values[key]);
+        PaletteOwner.window = root;
+        _writing = true;
+        for (const key of _shared) {
+            if (keys.includes(key))
+                Session.setGlobal(key, values[key]);
+        }
+        _writing = false;
         Metrics.spread = values.spread;
-        Theme.palette = _palette(values);
+    }
+
+    // The palette of the draft is the palette of the interface. Only the window that owns the
+    // palette writes it, so that the window that the user changed last gives the palette. The
+    // scheme comes from the session, so that the toolbar of the storybook also changes it. The
+    // binding then makes the grounds again when the scheme or the system scheme changes, also when
+    // the shell follows the wallpaper.
+    Binding {
+        target: Theme
+        property: "palette"
+        when: root.live && PaletteOwner.window === root
+        restoreMode: Binding.RestoreNone
+        value: root.shownPalette
+    }
+
+    // The toolbar of the storybook and the other windows change the session. A live window puts
+    // each such change into the saved values and the draft. Discard and Apply then keep the new
+    // value, and the bar shows only the changes of this window.
+    Connections {
+        target: Session
+        enabled: root.live
+
+        function onGlobalsChanged() {
+            if (root._writing)
+                return;
+            const keys = root._shared.filter(key => JSON.stringify(Session.globals[key]) !== JSON.stringify(root.draft[key]));
+            if (keys.length === 0)
+                return;
+            const nextSaved = Object.assign({}, root.saved);
+            const nextDraft = Object.assign({}, root.draft);
+            for (const key of keys) {
+                nextSaved[key] = Session.globals[key];
+                nextDraft[key] = Session.globals[key];
+            }
+            root.saved = nextSaved;
+            root.draft = nextDraft;
+        }
     }
 
     // The palette of the preset. When the shell follows the wallpaper, the colors of the wallpaper
     // replace the accent, the focus and the spectrum. Each ground also gets a small part of the
     // first color. A ground takes the role that Theme reads for it in the mode: each ground in
     // front is lighter. The "dark" key of a preset gives the mode, as the scheme of the user does
-    // not change the grounds of a preset. Without the key, the scheme gives the mode.
+    // not change the grounds of a preset. Without the key, the scheme gives the mode. The palette
+    // then has no "dark" key, so that the toolbar of the storybook keeps its scheme choice. Theme
+    // reads the mode from the background, which has the grounds of the mode of the scheme.
     function _palette(values: var): var {
         const palette = Object.assign({}, presets.find(entry => entry.id === values.preset).palette);
         const colors = wallpapers.find(entry => entry.name === values.wallpaper).colors;
         if (!values.follow || colors.length < 4)
             return palette;
-        const light = palette.dark !== undefined ? !palette.dark : values.scheme === "light";
+        // Theme.dark cannot give the mode here. It follows palette.background, which this function
+        // sets, so it keeps the mode of the last palette when the scheme changes. The system scheme
+        // follows the rule of Theme.dark: the scheme of Qt, else the luminance of the window color.
+        // A luminance of 0.5 or more is a contrast of 11 to 1 or more with black.
+        const systemLight = Qt.styleHints.colorScheme === Qt.ColorScheme.Unknown ? Theme.contrast(_system.window, Qt.rgba(0, 0, 0, 1)) >= 11 : Qt.styleHints.colorScheme === Qt.ColorScheme.Light;
+        const schemeLight = values.scheme === "light" || values.scheme === "system" && systemLight;
+        const light = palette.dark !== undefined ? !palette.dark : schemeLight;
         const grounds = Theme.palettes[light ? "light" : "dark"];
         const roles = light ? {
             "surface_dim": "desktop",
@@ -222,18 +294,26 @@ WindowFrame {
         for (const role in roles)
             palette[role] = Qt.tint(palette[role] ?? grounds[roles[role]], Theme.tint(colors[0], 0.07));
         palette.background = palette[light ? "surface_dim" : "background"];
-        palette.dark = !light;
         // The light scheme needs darker colors, so that the ink on them stays readable.
         palette.primary = light ? Qt.darker(colors[1], 1.5) : colors[1];
         palette.secondary = light ? Qt.darker(colors[0], 1.6) : colors[0];
         palette.tertiary = light ? Qt.darker(colors[2], 1.5) : colors[2];
-        colors.forEach((color, index) => palette["brand_stop_" + index] = color);
+        // Theme uses a stop as it is. The logo shows the first stop on the sidebar, and the edge
+        // of the shell body shows the stops on the surface. In the light scheme a stop gets darker
+        // until it has 3 to 1 on the two grounds.
+        colors.forEach((color, index) => {
+            let stop = color;
+            for (let step = 0; light && step < 40 && Math.min(Theme.contrast(stop, palette.surface_container_low), Theme.contrast(stop, palette.surface)) < 3; ++step)
+                stop = Qt.darker(stop, 1.05);
+            palette["brand_stop_" + index] = stop;
+        });
         return palette;
     }
 
     function discard() {
+        const changed = Object.keys(saved).filter(key => JSON.stringify(saved[key]) !== JSON.stringify(draft[key]));
         draft = saved;
-        _show(saved);
+        _show(saved, changed);
     }
 
     function apply() {
@@ -246,8 +326,12 @@ WindowFrame {
     title: "Settings"
     focused: true
 
-    // The palette of a preset is a value of the Theme, which lives longer than this window.
+    // The palette and the spread are values of Theme and Metrics, which live longer than this
+    // window. Only the owner puts them back, so that the palette of another window stays.
     Component.onDestruction: {
+        if (PaletteOwner.window !== root)
+            return;
+        PaletteOwner.window = null;
         Theme.palette = ({});
         Metrics.spread = _defaults.spread;
     }
@@ -260,7 +344,7 @@ WindowFrame {
     component Choice: Segmented {
         required property string key
 
-        value: root.draft[key]
+        value: root._value(key)
         onPicked: value => root.set(key, value)
     }
 
@@ -291,7 +375,7 @@ WindowFrame {
                 x: Metrics.space12
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
-                color: search.activeFocus ? Theme.focus : Theme.muted
+                color: search.activeFocus ? Theme.text : Theme.muted
             }
         }
 
@@ -463,7 +547,7 @@ WindowFrame {
                     visible: root.shownPalette.primary === undefined
 
                     SwatchPicker {
-                        value: root.draft.accent
+                        value: root._value("accent")
                         onPicked: value => root.set("accent", value)
                     }
                 }
@@ -499,7 +583,7 @@ WindowFrame {
                         to: 24
                         stepSize: 2
                         suffix: "px"
-                        value: root.draft.corners
+                        value: root._value("corners")
                         onMoved: root.set("corners", value)
                     }
                 }

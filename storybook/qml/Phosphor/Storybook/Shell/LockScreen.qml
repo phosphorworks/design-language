@@ -112,7 +112,7 @@ Item {
             cx: root.width * 0.8
             cy: root.height * 0.75
             reach: root.height * 0.8
-            tone: Theme.target
+            tone: Theme.accent
         }
     }
 
@@ -158,7 +158,7 @@ Item {
             Avatar {
                 name: root.user
                 size: Metrics.fieldHeight
-                tone: Theme.target
+                tone: Theme.accent
             }
 
             TextField {

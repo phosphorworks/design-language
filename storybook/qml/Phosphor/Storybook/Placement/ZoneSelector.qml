@@ -73,6 +73,8 @@ Surface {
                     Repeater {
                         model: column.modelData
 
+                        // The column below the pointer gets the window. It has the highlight
+                        // of a zone in the previews: a tint and an edge of the accent.
                         Rectangle {
                             width: column.width
                             height: (column.height - (column.modelData - 1) * Metrics.space2) / column.modelData

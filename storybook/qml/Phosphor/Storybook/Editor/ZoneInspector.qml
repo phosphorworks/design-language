@@ -27,6 +27,9 @@ Rectangle {
     property bool pickerLeft: false
 
     readonly property string _tab: many ? "colors" : tab
+    // The colors that the sample zone chose: highlight, inactive and border. They are content, so
+    // they name three different brand colors.
+    readonly property list<color> _ownColors: [Theme.purple, Theme.blue, Theme.amber]
 
     function _value(share: real, total: real): int {
         return Math.round(fixed ? share * total : share * 100);
@@ -46,7 +49,7 @@ Rectangle {
         active: root.picking >= 0 && root.ownColors && root._tab === "colors"
 
         sourceComponent: ColorPicker {
-            color: [Theme.accent, Theme.muted, Theme.focus][root.picking] ?? Theme.accent
+            color: root._ownColors[root.picking] ?? root._ownColors[0]
         }
     }
 
@@ -199,7 +202,7 @@ Rectangle {
             }
 
             Repeater {
-                model: root.ownColors ? [["Highlight", Theme.accent], ["Inactive", Theme.muted], ["Border", Theme.focus]] : []
+                model: root.ownColors ? [["Highlight", root._ownColors[0]], ["Inactive", root._ownColors[1]], ["Border", root._ownColors[2]]] : []
 
                 SettingRow {
                     required property var modelData

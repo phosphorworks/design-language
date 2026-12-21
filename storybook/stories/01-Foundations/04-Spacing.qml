@@ -10,7 +10,7 @@ Doc {
 
     // A band that shows a distance in the drawing below.
     component Band: Rectangle {
-        color: Theme.tint(Theme.target, 0.45)
+        color: Theme.tint(Theme.muted, 0.45)
     }
 
     Para {
@@ -163,7 +163,7 @@ Doc {
         spacing: Metrics.space16
 
         Repeater {
-            model: [[Theme.target, "pad " + Metrics.pad], [Theme.accent, "gap " + Metrics.gap]]
+            model: [[Theme.muted, "pad " + Metrics.pad], [Theme.accent, "gap " + Metrics.gap]]
 
             Row {
                 required property var modelData
