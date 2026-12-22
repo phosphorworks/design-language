@@ -195,8 +195,10 @@ int main(int argc, char* argv[])
     view.engine()->addImportPath(source.filePath(QStringLiteral("storybook/qml")));
 #ifdef STORYBOOK_HAVE_PHOSPHOR
     // The phosphor modules are static plugins, and their QML is in resources.
+    // Phosphor.Components loads from the source-backed import directory prepared at configure time.
     view.engine()->addImportPath(QStringLiteral("qrc:/qt/qml"));
     view.engine()->addImportPath(QStringLiteral("qrc:/"));
+    view.engine()->addImportPath(QStringLiteral(STORYBOOK_COMPONENTS_QML_IMPORT_DIR));
     auto* localizedContext = new PhosphorStorybook::LocalizedContext(view.engine());
     view.rootContext()->setContextObject(localizedContext);
 #endif
@@ -229,10 +231,13 @@ int main(int argc, char* argv[])
         return true;
     };
 
-    const QStringList watched = moduleRoots
+    QStringList watched = moduleRoots
         + QStringList{source.filePath(QStringLiteral("storybook/qml")),
                       source.filePath(QStringLiteral("storybook/stories")),
                       source.filePath(QStringLiteral("storybook/stories-phosphor"))};
+#ifdef STORYBOOK_HAVE_PHOSPHOR
+    watched.append(components.filePath(QStringLiteral("libs/phosphor-components/qml")));
+#endif
     QFileSystemWatcher watcher;
     QTimer settle;
     settle.setSingleShot(true);

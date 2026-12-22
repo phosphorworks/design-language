@@ -124,8 +124,9 @@ The repository is not released and installs nothing.
 - workspace: `workspace.repos` lists the repository, so `vcs import` clones it beside the others.
 - phosphor-components: has `Phosphor.Design` and `Phosphor.Style` in `libs/phosphor-design/` and
   `libs/phosphor-style/`, and the rules for them in `.claude/rules/design-language.md`.
-  `cmake/DesignDependencies.cmake` pins one commit. Its third module, `Phosphor.Components`, uses Kirigami and has no
-  stories here yet.
+  `cmake/DesignDependencies.cmake` pins one commit. Its third module, `Phosphor.Components`, builds on
+  `Phosphor.Design`, and three of its types import `org.phosphor.animation`. Its stories live in
+  `storybook/stories-phosphor/05-Components/`.
 - phosphor-libs and phosphor-shell-libs: `cmake/DesignDependencies.cmake` pins one commit of each, and only the
   `dev` preset and the `local` preset build them. A shipped component that needs a change gets a pull request
   there.
