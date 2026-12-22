@@ -159,7 +159,7 @@ Story {
 
         Dock {
             width: 760
-            height: 290
+            height: 310
             model: story.dock
             art: sampleArt
             open: 1
@@ -170,6 +170,7 @@ Story {
                 id: windows
 
                 app: story.apps[1]
+                showCloseIndex: 1
             }
         }
     }
@@ -181,6 +182,29 @@ Story {
             width: 340
             model: story.dock
             art: sampleArt
+        }
+    }
+
+    Variant {
+        name: "Dock overflow button opens the overflow drawer as one shape with the dock"
+
+        Dock {
+            id: overflowDock
+
+            width: 440
+            height: 340
+            model: story.dock
+            art: sampleArt
+            moreOpen: true
+            contentWidth: dockOverflow.width
+            contentHeight: dockOverflow.height
+
+            AppOverflowPanel {
+                id: dockOverflow
+
+                apps: overflowDock.strip.hidden.length > 0 ? overflowDock.strip.hidden : story.apps.slice(3)
+                showActions: true
+            }
         }
     }
 

@@ -1,0 +1,118 @@
+// SPDX-FileCopyrightText: 2026 Phosphor Works Team
+// SPDX-License-Identifier: LGPL-2.1-or-later
+
+import QtQuick
+import QtQuick.Controls
+import Phosphor.Design
+
+// A notification that arrives in the drawer of the bar. It uses a flat notification card, optional
+// actions and an optional timeout bar that pauses under the pointer.
+Item {
+    id: root
+
+    property string icon: "bell"
+    property string urgency: "normal" // normal, critical
+    property color tone: urgency === "critical" ? Theme.danger : Theme.accent
+    property string title: "Build finished"
+    property string body: "All 42 tests passed in 14 s."
+    property string time: "now"
+    property bool hidePreview: false
+    // Action labels shown inside the card, for example ["Reply", "Mark read"].
+    property list<string> actions
+    // Remaining timeout from 0 to 1. A value below 0 hides the bar.
+    property real timeoutProgress: -1
+    property bool paused: false
+
+    signal openInboxRequested
+    signal dismissRequested
+    signal actionTriggered(string name)
+
+    readonly property bool _critical: urgency === "critical"
+    readonly property string _icon: _critical && icon === "bell" ? "warning" : icon
+    readonly property real _progress: Math.max(0, Math.min(1, timeoutProgress))
+
+    width: 344
+    implicitWidth: 344
+    implicitHeight: content.implicitHeight + Metrics.space8 + Metrics.space12
+
+    Column {
+        id: content
+
+        x: Metrics.pad
+        y: Metrics.space8
+        width: root.width - 2 * Metrics.pad
+        spacing: Metrics.space8
+
+        NotificationCard {
+            id: card
+
+            width: parent.width
+            flat: true
+            expanded: root.actions.length > 0 && !root.hidePreview
+            icon: root._icon
+            tone: root.tone
+            title: root.title
+            body: root.hidePreview ? "" : root.body
+            time: root.time
+            onPressed: root.openInboxRequested()
+            onDismissed: root.dismissRequested()
+
+            Repeater {
+                model: root.hidePreview ? [] : root.actions
+
+                Button {
+                    required property string modelData
+                    required property int index
+
+                    highlighted: index === 0 && root._critical
+                    text: modelData
+                    onClicked: root.actionTriggered(modelData)
+                }
+            }
+        }
+
+        // Remaining time before the drawer closes. The bar stops when the pointer pauses it.
+        Item {
+            visible: root.timeoutProgress >= 0
+            width: parent.width
+            height: root.paused ? pauseRow.implicitHeight : Metrics.space4
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: root.paused ? pauseRow.left : parent.right
+                anchors.rightMargin: root.paused ? Metrics.space8 : 0
+                anchors.verticalCenter: parent.verticalCenter
+                height: Metrics.markerWidth
+                radius: height / 2
+                color: Theme.track
+
+                Rectangle {
+                    width: parent.width * root._progress
+                    height: parent.height
+                    radius: parent.radius
+                    color: root.paused ? Theme.muted : root.tone
+
+                    Behavior on width {
+                        enabled: !Session.capture
+
+                        FlowSpring {}
+                    }
+                }
+            }
+
+            Text {
+                id: pauseRow
+
+                visible: root.paused
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Paused"
+                textFormat: Text.PlainText
+                color: Theme.muted
+                font.family: Metrics.fontUi
+                font.pixelSize: Metrics.textCaption
+                font.weight: Metrics.weightBody
+            }
+        }
+    }
+}

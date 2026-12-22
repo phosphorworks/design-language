@@ -5,21 +5,19 @@ import QtQuick
 import QtQuick.Controls
 import Phosphor.Design
 
-// The quick settings, with the pages for Wi-Fi, Bluetooth, sound, night light and power.
+// The quick settings, with the pages for Wi-Fi, Bluetooth, sound, night light, dark mode,
+// airplane mode, battery, power profiles and wallpaper.
 //
 // A detail page is a page of the same panel. It comes in from the right, and the panel changes size
 // to fit it. A page has one header with its name and its main control. It has no line above the
 // name and no sentence that explains the page.
-//
-// A tile with no page is a switch: dark mode and airplane mode have nothing to select. The settings
-// of the shell are in Facet, so the panel has one button that opens them.
 //
 // `wifiState`, `bluetoothState` and `soundState` show a page when something is wrong. A problem is
 // one message in the row of the item, with the one action that solves it.
 Item {
     id: root
 
-    property string page: "main" // main, wifi, bluetooth, sound, night, power
+    property string page: "main" // main, wifi, bluetooth, sound, night, darkmode, airplane, battery, power, wallpaper
 
     // "wrong" password, "failed" to join, "signin" page, "limited" with no internet, "hidden"
     // network, "details", "searching", "none" found, "blocked" by a switch of the computer
@@ -30,16 +28,23 @@ Item {
     property string soundState
 
     property bool darkMode: true
+    property string colorMode: darkMode ? "dark" : "light" // light, dark, system
     property bool airplane: false
+    property bool airplaneBluetooth: false
+    property bool airplaneRestore: false
+    property string wallpaperName: "Alpine ridge"
+    property string wallpaperFit: "Fill"
     // The track that plays. No text shows no card.
     property string track
     property real battery: 0.82
     property bool charging: false
     property string powerMode: "balanced" // saver, balanced, performance
+    property bool powerDegraded: false
     property bool nightOn: true
     property string nightSchedule: "sun" // sun, hours, always
 
     property bool wifiOn: true
+    property string wifiQuery
     property string network: "Home network"
     property string connecting // the network that connects at this time
     property string asking // the network that asks for its password
@@ -67,6 +72,7 @@ Item {
     ]
 
     property bool bluetoothOn: true
+    property string bluetoothQuery
     property string pairing // the device that pairs at this time
     property string pairingCode: "482913"
     property var devices: [
@@ -107,7 +113,11 @@ Item {
     property alias nightLight: nightTile.checked
 
     readonly property real _inner: width - 2 * Metrics.pad
-    readonly property Item _current: page === "wifi" ? wifiPage : page === "bluetooth" ? bluetoothPage : page === "sound" ? soundPage : page === "night" ? nightPage : page === "power" ? powerPage : mainPage
+    readonly property string _wifiFilter: wifiQuery.trim().toLowerCase()
+    readonly property var _filteredNetworks: _wifiFilter === "" ? networks : networks.filter(item => String(item.name).toLowerCase().includes(_wifiFilter))
+    readonly property string _bluetoothFilter: bluetoothQuery.trim().toLowerCase()
+    readonly property var _filteredDevices: _bluetoothFilter === "" ? devices : devices.filter(item => String(item.name).toLowerCase().includes(_bluetoothFilter))
+    readonly property Item _current: page === "wifi" ? wifiPage : page === "bluetooth" ? bluetoothPage : page === "sound" ? soundPage : page === "night" ? nightPage : page === "darkmode" ? darkModePage : page === "airplane" ? airplanePage : page === "battery" ? batteryPage : page === "power" ? powerPage : page === "wallpaper" ? wallpaperPage : mainPage
     readonly property bool _bluetooth: bluetoothState !== "unavailable"
 
     width: 400
@@ -247,15 +257,44 @@ Item {
                 width: (root._inner - Metrics.gap) / 2
                 icon: "contrast"
                 text: "Dark mode"
-                checked: root.darkMode
-                onToggled: root.darkMode = !root.darkMode
+                checked: root.colorMode === "dark" || (root.colorMode === "system" && root.darkMode)
+                hasMore: true
+                moreLabel: "Color mode"
+                onToggled: {
+                    root.darkMode = !root.darkMode;
+                    root.colorMode = root.darkMode ? "dark" : "light";
+                }
+                onMoreClicked: root.page = "darkmode"
             }
             Tile {
                 width: (root._inner - Metrics.gap) / 2
                 icon: "airplane"
                 text: "Airplane mode"
                 checked: root.airplane
+                hasMore: true
+                moreLabel: "Wireless radios"
                 onToggled: root.airplane = !root.airplane
+                onMoreClicked: root.page = "airplane"
+            }
+            Tile {
+                width: (root._inner - Metrics.gap) / 2
+                icon: root.powerMode === "saver" ? "leaf" : root.powerMode === "performance" ? "bolt" : "tune"
+                text: root.powerMode === "saver" ? "Power saver" : root.powerMode === "performance" ? "Performance" : "Balanced"
+                checked: root.powerMode !== "balanced"
+                hasMore: true
+                moreLabel: "Power profiles"
+                onToggled: root.page = "power"
+                onMoreClicked: root.page = "power"
+            }
+            Tile {
+                width: (root._inner - Metrics.gap) / 2
+                icon: "image"
+                text: "Wallpaper"
+                checked: false
+                hasMore: true
+                moreLabel: "Wallpaper"
+                onToggled: root.page = "wallpaper"
+                onMoreClicked: root.page = "wallpaper"
             }
         }
 
@@ -339,7 +378,7 @@ Item {
             Accessible.name: "Brightness"
         }
 
-        // The battery opens the page of the power. The button at the right opens the settings.
+        // The battery opens the battery details page. The button at the right opens settings.
         Row {
             spacing: Metrics.space4
 
@@ -348,7 +387,7 @@ Item {
                 icon: root.charging ? "batteryCharging" : "battery"
                 text: Math.round(root.battery * 100) + " %"
                 value: root.charging ? "Full in 40 min" : "3 h 20 min"
-                onClicked: root.page = "power"
+                onClicked: root.page = "battery"
             }
 
             IconButton {
@@ -394,12 +433,40 @@ Item {
                     text: "A switch on the computer turns Wi-Fi off."
                 }
 
-                Column {
+                SearchField {
+                    id: wifiSearch
+
                     width: root._inner
                     visible: root.wifiOn && !["none", "searching", "blocked"].includes(root.wifiState)
+                    placeholderText: "Search networks"
+                    onTextChanged: if (root.wifiQuery !== text)
+                        root.wifiQuery = text
+
+                    Binding {
+                        target: wifiSearch
+                        property: "text"
+                        value: root.wifiQuery
+                    }
+                }
+
+                EmptyState {
+                    width: root._inner
+                    visible: root.wifiOn && !["none", "searching", "blocked"].includes(root.wifiState) && root._wifiFilter !== "" && root._filteredNetworks.length === 0
+                    iconName: "search"
+                    text: "No matching networks."
+
+                    Button {
+                        text: "Clear search"
+                        onClicked: root.wifiQuery = ""
+                    }
+                }
+
+                Column {
+                    width: root._inner
+                    visible: root.wifiOn && !["none", "searching", "blocked"].includes(root.wifiState) && (root._wifiFilter === "" || root._filteredNetworks.length > 0)
 
                     Repeater {
-                        model: root.networks
+                        model: root._filteredNetworks
 
                         ListRow {
                             id: net
@@ -601,12 +668,40 @@ Item {
                     text: "This computer has no Bluetooth."
                 }
 
-                Column {
+                SearchField {
+                    id: bluetoothSearch
+
                     width: root._inner
                     visible: root.bluetoothOn && root._bluetooth && !["none", "searching"].includes(root.bluetoothState)
+                    placeholderText: "Search devices"
+                    onTextChanged: if (root.bluetoothQuery !== text)
+                        root.bluetoothQuery = text
+
+                    Binding {
+                        target: bluetoothSearch
+                        property: "text"
+                        value: root.bluetoothQuery
+                    }
+                }
+
+                EmptyState {
+                    width: root._inner
+                    visible: root.bluetoothOn && root._bluetooth && !["none", "searching"].includes(root.bluetoothState) && root._bluetoothFilter !== "" && root._filteredDevices.length === 0
+                    iconName: "search"
+                    text: "No matching devices."
+
+                    Button {
+                        text: "Clear search"
+                        onClicked: root.bluetoothQuery = ""
+                    }
+                }
+
+                Column {
+                    width: root._inner
+                    visible: root.bluetoothOn && root._bluetooth && !["none", "searching"].includes(root.bluetoothState) && (root._bluetoothFilter === "" || root._filteredDevices.length > 0)
 
                     Repeater {
-                        model: root.devices
+                        model: root._filteredDevices
 
                         ListRow {
                             id: device
@@ -965,6 +1060,13 @@ Item {
                     }
                 }
 
+                InlineMessage {
+                    width: root._inner
+                    visible: root.powerDegraded
+                    kind: "warning"
+                    text: "Performance is reduced while the device is warm."
+                }
+
                 Column {
                     width: root._inner
 
@@ -983,6 +1085,553 @@ Item {
                             opacity: off ? Theme.disabled : 1
                             onClicked: root.powerMode = modelData[0]
                         }
+                    }
+                }
+
+                ListRow {
+                    icon: "battery"
+                    text: "Battery details"
+                    value: Math.round(root.battery * 100) + " %"
+                    onClicked: root.page = "battery"
+                }
+            }
+        }
+    }
+
+    Page {
+        id: darkModePage
+
+        active: root.page === "darkmode"
+
+        Loader {
+            active: darkModePage.made
+
+            sourceComponent: Column {
+                width: root._inner
+                spacing: Metrics.gap
+
+                PanelHeader {
+                    width: root._inner
+                    text: "Dark mode"
+                    onBack: root.page = "main"
+                }
+
+                Rectangle {
+                    width: root._inner
+                    height: darkSummary.implicitHeight + 2 * Metrics.space12
+                    radius: Metrics.radiusCard
+                    color: Theme.card
+
+                    Row {
+                        id: darkSummary
+
+                        x: Metrics.space12
+                        y: Metrics.space12
+                        width: parent.width - 2 * Metrics.space12
+                        spacing: Metrics.space12
+
+                        Icon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: root.colorMode === "light" ? "sun" : "moon"
+                            size: Metrics.iconLarge
+                            color: Theme.accent
+                        }
+
+                        Column {
+                            width: parent.width - Metrics.iconLarge - darkChip.width - 2 * parent.spacing
+                            spacing: Metrics.space2
+
+                            Text {
+                                width: parent.width
+                                text: root.colorMode === "light" ? "Light surface" : "Dark surface"
+                                textFormat: Text.PlainText
+                                color: Theme.text
+                                font.family: Metrics.fontUi
+                                font.pixelSize: Metrics.textBody
+                                font.weight: Metrics.weightStrong
+                            }
+
+                            Text {
+                                width: parent.width
+                                text: "Colors and wallpaper stay unchanged."
+                                textFormat: Text.PlainText
+                                wrapMode: Text.Wrap
+                                color: Theme.muted
+                                font.family: Metrics.fontUi
+                                font.pixelSize: Metrics.textCaption
+                            }
+                        }
+
+                        Chip {
+                            id: darkChip
+
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: root.colorMode === "system" ? "System" : root.colorMode === "light" ? "Light" : "Dark"
+                            tone: "accent"
+                        }
+                    }
+                }
+
+                Column {
+                    width: root._inner
+
+                    Repeater {
+                        model: [
+                            {
+                                "mode": "light",
+                                "icon": "sun",
+                                "title": "Light",
+                                "desc": "Bright surface"
+                            },
+                            {
+                                "mode": "dark",
+                                "icon": "moon",
+                                "title": "Dark",
+                                "desc": "Glass or solid"
+                            },
+                            {
+                                "mode": "system",
+                                "icon": "screen",
+                                "title": "Follow system",
+                                "desc": "System preference"
+                            }
+                        ]
+
+                        ListRow {
+                            required property var modelData
+
+                            icon: modelData.icon
+                            text: modelData.title
+                            value: modelData.desc
+                            selected: root.colorMode === modelData.mode
+                            onClicked: {
+                                root.colorMode = modelData.mode;
+                                root.darkMode = modelData.mode !== "light";
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Page {
+        id: airplanePage
+
+        active: root.page === "airplane"
+
+        Loader {
+            active: airplanePage.made
+
+            sourceComponent: Column {
+                width: root._inner
+                spacing: Metrics.gap
+
+                PanelHeader {
+                    width: root._inner
+                    text: "Airplane mode"
+                    onBack: root.page = "main"
+
+                    Switch {
+                        checked: root.airplane
+                        onToggled: root.airplane = checked
+
+                        Accessible.name: "Airplane mode"
+                    }
+                }
+
+                Rectangle {
+                    width: root._inner
+                    height: airplaneCard.implicitHeight + 2 * Metrics.space12
+                    radius: Metrics.radiusCard
+                    color: Theme.card
+
+                    Column {
+                        id: airplaneCard
+
+                        x: Metrics.space12
+                        y: Metrics.space12
+                        width: parent.width - 2 * Metrics.space12
+                        spacing: Metrics.space4
+
+                        Item {
+                            width: parent.width
+                            height: Metrics.lineRow
+
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: root.airplane ? "Wireless radios are off" : "Wireless radios are ready"
+                                textFormat: Text.PlainText
+                                color: Theme.text
+                                font.family: Metrics.fontUi
+                                font.pixelSize: Metrics.textBody
+                                font.weight: Metrics.weightStrong
+                            }
+
+                            Chip {
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: root.airplane ? "On" : "Off"
+                                tone: root.airplane ? "accent" : "neutral"
+                            }
+                        }
+
+                        Text {
+                            width: parent.width
+                            text: root.airplane ? "Wi-Fi and mobile broadband are off. Bluetooth can stay on for headphones." : "Turn off Wi-Fi, Bluetooth and mobile broadband together."
+                            textFormat: Text.PlainText
+                            wrapMode: Text.Wrap
+                            color: Theme.muted
+                            font.family: Metrics.fontUi
+                            font.pixelSize: Metrics.textCaption
+                        }
+                    }
+                }
+
+                InlineMessage {
+                    width: root._inner
+                    visible: root.airplane && root.airplaneBluetooth
+                    text: "Bluetooth stays on while airplane mode is active."
+                }
+
+                Button {
+                    visible: root.airplane && root.airplaneRestore
+                    text: "Restore previous radio settings"
+                    onClicked: {
+                        root.airplane = false;
+                        root.airplaneRestore = false;
+                    }
+                }
+
+                Column {
+                    width: root._inner
+
+                    ListRow {
+                        icon: root.airplane ? "wifiOff" : "wifi"
+                        text: "Wi-Fi"
+                        value: root.airplane ? "Off" : (root.wifiOn ? "On" : "Off")
+                        selected: !root.airplane && root.wifiOn
+                    }
+
+                    ListRow {
+                        icon: "bluetooth"
+                        text: "Bluetooth"
+                        value: (!root.airplane && root.bluetoothOn) || root.airplaneBluetooth ? "On" : "Off"
+                        selected: (!root.airplane && root.bluetoothOn) || root.airplaneBluetooth
+                    }
+
+                    ListRow {
+                        icon: "network"
+                        text: "Mobile broadband"
+                        value: root.airplane ? "Off" : "Ready"
+                        selected: false
+                    }
+                }
+
+                Text {
+                    x: Metrics.padRow
+                    width: root._inner - 2 * Metrics.padRow
+                    text: "Wired connections stay connected."
+                    textFormat: Text.PlainText
+                    color: Theme.muted
+                    font.family: Metrics.fontUi
+                    font.pixelSize: Metrics.textCaption
+                }
+            }
+        }
+    }
+
+    Page {
+        id: batteryPage
+
+        active: root.page === "battery"
+
+        Loader {
+            active: batteryPage.made
+
+            sourceComponent: Column {
+                width: root._inner
+                spacing: Metrics.gap
+
+                PanelHeader {
+                    width: root._inner
+                    text: "Battery"
+                    onBack: root.page = "main"
+                }
+
+                InlineMessage {
+                    width: root._inner
+                    visible: root.battery < 0.2 && !root.charging
+                    kind: "warning"
+                    text: "Battery is low. Connect a charger or use Power saver."
+
+                    Button {
+                        text: "Use Power saver"
+                        onClicked: root.powerMode = "saver"
+                    }
+                }
+
+                Rectangle {
+                    width: root._inner
+                    height: batteryCard.implicitHeight + 2 * Metrics.space12
+                    radius: Metrics.radiusCard
+                    color: Theme.card
+
+                    Column {
+                        id: batteryCard
+
+                        x: Metrics.space12
+                        y: Metrics.space12
+                        width: parent.width - 2 * Metrics.space12
+                        spacing: Metrics.space8
+
+                        Item {
+                            width: parent.width
+                            height: Metrics.lineTitle
+
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: Math.round(root.battery * 100) + " %"
+                                textFormat: Text.PlainText
+                                color: Theme.text
+                                font.family: Metrics.fontMono
+                                font.pixelSize: Metrics.textTitle
+                                font.weight: Metrics.weightStrong
+                            }
+
+                            Chip {
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: root.charging ? "Charging" : root.battery < 0.2 ? "Low battery" : "On battery"
+                                tone: root.charging ? "success" : root.battery < 0.2 ? "warning" : "accent"
+                            }
+                        }
+
+                        Text {
+                            width: parent.width
+                            text: root.charging ? "Charging, full in 40 min." : root.battery < 0.2 ? "25 min remaining." : "3 h 20 min remaining."
+                            textFormat: Text.PlainText
+                            color: Theme.muted
+                            font.family: Metrics.fontUi
+                            font.pixelSize: Metrics.textLabel
+                        }
+
+                        Meter {
+                            width: parent.width
+                            value: root.battery
+                            color: root.charging ? Theme.success : root.battery < 0.2 ? Theme.warning : Theme.accent
+                        }
+
+                        Column {
+                            width: parent.width
+                            spacing: Metrics.space4
+
+                            Repeater {
+                                model: [["Battery health", "94 % of design capacity"], [root.charging ? "Charging rate" : "Power draw", root.charging ? "42.0 W" : "11.4 W"], ["Energy remaining", root.battery < 0.2 ? "7.0 of 58.6 Wh" : "48.2 of 58.6 Wh"]]
+
+                                Item {
+                                    required property var modelData
+
+                                    width: parent.width
+                                    height: Metrics.lineBody
+
+                                    Text {
+                                        text: modelData[0]
+                                        textFormat: Text.PlainText
+                                        color: Theme.muted
+                                        font.family: Metrics.fontUi
+                                        font.pixelSize: Metrics.textLabel
+                                    }
+
+                                    Text {
+                                        anchors.right: parent.right
+                                        text: modelData[1]
+                                        textFormat: Text.PlainText
+                                        color: Theme.text
+                                        font.family: Metrics.fontMono
+                                        font.pixelSize: Metrics.textLabel
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                ListRow {
+                    icon: root.powerMode === "saver" ? "leaf" : root.powerMode === "performance" ? "bolt" : "tune"
+                    text: "Power profile"
+                    value: root.powerMode === "saver" ? "Power saver" : root.powerMode === "performance" ? "Performance" : "Balanced"
+                    onClicked: root.page = "power"
+                }
+
+                Column {
+                    width: root._inner
+                    spacing: Metrics.space2
+
+                    Text {
+                        x: Metrics.padRow
+                        text: "Connected devices"
+                        textFormat: Text.PlainText
+                        color: Theme.muted
+                        font.family: Metrics.fontUi
+                        font.pixelSize: Metrics.textCaption
+                        font.weight: Metrics.weightStrong
+                    }
+
+                    ListRow {
+                        icon: "headphones"
+                        text: "Buds"
+                        value: "80 %"
+                    }
+
+                    ListRow {
+                        icon: "keyboard"
+                        text: "Keyboard"
+                        value: "55 %"
+                    }
+                }
+            }
+        }
+    }
+
+    Page {
+        id: wallpaperPage
+
+        active: root.page === "wallpaper"
+
+        Loader {
+            active: wallpaperPage.made
+
+            sourceComponent: Column {
+                width: root._inner
+                spacing: Metrics.gap
+
+                PanelHeader {
+                    width: root._inner
+                    text: "Wallpaper"
+                    onBack: root.page = "main"
+                }
+
+                Rectangle {
+                    width: root._inner
+                    height: wallCard.implicitHeight + 2 * Metrics.space12
+                    radius: Metrics.radiusCard
+                    color: Theme.card
+
+                    Column {
+                        id: wallCard
+
+                        x: Metrics.space12
+                        y: Metrics.space12
+                        width: parent.width - 2 * Metrics.space12
+                        spacing: Metrics.space10
+
+                        Item {
+                            width: parent.width
+                            height: Math.max(wallHeading.implicitHeight, wallFitChip.implicitHeight)
+
+                            Column {
+                                id: wallHeading
+
+                                anchors.left: parent.left
+                                anchors.right: wallFitChip.left
+                                anchors.rightMargin: Metrics.space8
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: Metrics.space2
+
+                                Text {
+                                    width: parent.width
+                                    text: root.wallpaperName
+                                    textFormat: Text.PlainText
+                                    elide: Text.ElideRight
+                                    color: Theme.text
+                                    font.family: Metrics.fontUi
+                                    font.pixelSize: Metrics.textBody
+                                    font.weight: Metrics.weightStrong
+                                }
+
+                                Text {
+                                    width: parent.width
+                                    text: "Wallpaper for all displays"
+                                    textFormat: Text.PlainText
+                                    elide: Text.ElideRight
+                                    color: Theme.muted
+                                    font.family: Metrics.fontUi
+                                    font.pixelSize: Metrics.textCaption
+                                }
+                            }
+
+                            Chip {
+                                id: wallFitChip
+
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: root.wallpaperFit
+                            }
+                        }
+
+                        // Tokenized preview swatch representing the active wallpaper scene.
+                        Rectangle {
+                            width: parent.width
+                            height: Math.round(width * 9 / 16)
+                            radius: Metrics.radiusControl
+                            color: Theme.desktop
+                            border.width: Metrics.lineWidth
+                            border.color: Theme.line
+                            clip: true
+
+                            Rectangle {
+                                x: parent.width * 0.48
+                                y: -parent.height * 0.35
+                                width: parent.width * 0.72
+                                height: width
+                                radius: width / 2
+                                opacity: 0.28
+                                color: Theme.spectrum[0]
+                            }
+
+                            Rectangle {
+                                x: -parent.width * 0.15
+                                y: parent.height * 0.42
+                                width: parent.width * 0.85
+                                height: width * 0.65
+                                radius: Metrics.radiusSurface
+                                opacity: 0.22
+                                color: Theme.spectrum[2]
+                            }
+
+                            Rectangle {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: parent.height * 0.56
+                                width: parent.width * 0.64
+                                height: parent.height * 0.55
+                                radius: Metrics.radiusSurface
+                                opacity: 0.18
+                                color: Theme.accent
+                            }
+                        }
+
+                        Button {
+                            highlighted: true
+                            icon.name: "image"
+                            text: "Choose wallpaper"
+                        }
+                    }
+                }
+
+                Column {
+                    width: root._inner
+
+                    ListRow {
+                        icon: "screen"
+                        text: "Display wallpapers"
+                        value: "Shared"
+                    }
+
+                    ListRow {
+                        icon: "palette"
+                        text: "Style settings"
+                        value: "Appearance"
                     }
                 }
             }

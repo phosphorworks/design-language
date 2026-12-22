@@ -58,4 +58,43 @@ Story {
             zoneAt: 1
         }
     }
+
+    Variant {
+        name: "Workspace controls: add, remove and inline rename in the filmstrip"
+
+        Stage {
+            width: 920
+            height: 560
+            showWorkspaceControls: true
+            hoverWorkspace: 1
+            renamingWorkspace: 0
+            onPicked: index => current = index
+        }
+    }
+
+    Variant {
+        name: "Shift-drop tabbing: dragging a window onto another adds it as a tab"
+
+        Stage {
+            width: 920
+            height: 580
+            selected: 0
+            tabTarget: 1
+            showMapCards: true
+            onPicked: index => current = index
+        }
+    }
+
+    Variant {
+        name: "Window map cards with a tabbed window group"
+
+        Stage {
+            width: 920
+            height: 580
+            tabbedIndex: 0
+            showWorkspaceControls: true
+            showMapCards: true
+            onPicked: index => current = index
+        }
+    }
 }

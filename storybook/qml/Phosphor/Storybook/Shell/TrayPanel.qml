@@ -21,14 +21,16 @@ Item {
     property string menuState
     property bool expanded: false
     property int limit: 9 // the cells of the grid before the user opens it
-    // Each app: { icon, name, attention, pinned, menu }. A menu entry is [icon, name], or
-    // [icon, name, entries] for a submenu. An empty entry is a gap between two groups.
+    // Each app: { icon, name, attention, pinned, visibility, menu }. A menu entry is [icon, name],
+    // [icon, name, entries] for a submenu, an object { icon, text, checked, radio, enabled, submenu }
+    // or an empty entry for a separator between two groups.
     property var apps: [
         {
             "icon": "cloud",
             "name": "Nextcloud",
             "attention": false,
             "pinned": true,
+            "visibility": "pinned",
             "menu": [["folder", "Open sync folder"], ["pause", "Pause syncing", [["clock", "For one hour"], ["clock", "Until tomorrow"], ["pause", "Until I resume"]]], ["sync", "Sync now"], [], ["tune", "Settings"], ["power", "Quit"]]
         },
         {
@@ -36,6 +38,7 @@ Item {
             "name": "KDE Connect",
             "attention": true,
             "pinned": true,
+            "visibility": "pinned",
             "menu": [["phone", "Ring phone"], ["send", "Send file"], [], ["power", "Quit"]]
         },
         {
@@ -43,13 +46,61 @@ Item {
             "name": "OBS Studio",
             "attention": false,
             "pinned": false,
-            "menu": [["record", "Start recording"], [], ["power", "Quit"]]
+            "visibility": "auto",
+            "menu": [
+                {
+                    "icon": "record",
+                    "text": "Start recording"
+                },
+                {
+                    "icon": "camera",
+                    "text": "Virtual camera",
+                    "checkable": true,
+                    "checked": true
+                },
+                {
+                    "icon": "microphone",
+                    "text": "Mute microphone",
+                    "checkable": true,
+                    "checked": false
+                },
+                [],
+                {
+                    "icon": "layers",
+                    "text": "Studio mode",
+                    "enabled": false
+                },
+                {
+                    "icon": "tune",
+                    "text": "Profile",
+                    "submenu": [
+                        {
+                            "icon": "screen",
+                            "text": "Desktop 60 fps",
+                            "radio": true,
+                            "checked": true
+                        },
+                        {
+                            "icon": "screen",
+                            "text": "Demo 30 fps",
+                            "radio": true,
+                            "checked": false
+                        }
+                    ]
+                },
+                [],
+                {
+                    "icon": "power",
+                    "text": "Quit"
+                }
+            ]
         },
         {
             "icon": "key",
             "name": "KeePassXC",
             "attention": false,
             "pinned": false,
+            "visibility": "overflow",
             "menu": [["lock", "Lock database"], [], ["power", "Quit"]]
         },
         {
@@ -57,6 +108,7 @@ Item {
             "name": "Syncthing",
             "attention": false,
             "pinned": false,
+            "visibility": "auto",
             "menu": [["globe", "Open web interface"], ["pause", "Pause"], [], ["power", "Quit"]]
         },
         {
@@ -64,12 +116,29 @@ Item {
             "name": "qBittorrent",
             "attention": false,
             "pinned": false,
+            "visibility": "overflow",
             "menu": [["pause", "Pause all"], [], ["power", "Quit"]]
         }
     ]
 
+    function _isList(entry: var): bool {
+        return entry !== null && entry !== undefined && typeof entry === "object" && typeof entry.length === "number";
+    }
+
+    function _entryText(entry: var): string {
+        if (_isList(entry))
+            return entry.length > 1 ? String(entry[1]) : "";
+        return entry && entry.text !== undefined ? String(entry.text) : "";
+    }
+
+    function _entrySubmenu(entry: var): var {
+        if (_isList(entry))
+            return entry.length > 2 ? entry[2] : null;
+        return entry && entry.submenu !== undefined ? entry.submenu : null;
+    }
+
     readonly property var _app: apps.find(app => app.name === open) ?? null
-    readonly property var _parent: _app && submenu !== "" ? (_app.menu.find(entry => entry[1] === submenu) ?? null) : null
+    readonly property var _parent: _app && submenu !== "" ? (_app.menu.find(entry => _entryText(entry) === submenu) ?? null) : null
     readonly property int _columns: Math.min(3, Math.max(1, apps.length))
     readonly property real _cell: 92
     // The cells of the grid: the apps, or the first apps and one cell for the others.
@@ -101,26 +170,72 @@ Item {
                 id: entry
 
                 required property var modelData
+                readonly property bool isArray: root._isList(modelData)
+                readonly property bool isObj: !isArray && modelData !== null && modelData !== undefined && typeof modelData === "object"
+                readonly property bool isSeparator: isArray ? modelData.length === 0 : !isObj || modelData.separator === true
+                readonly property var subEntries: root._entrySubmenu(modelData)
+                readonly property bool opens: subEntries !== null && subEntries.length > 0
+                readonly property bool isRadio: isObj && modelData.radio === true
+                readonly property bool isChecked: isObj && modelData.checked === true
+                readonly property bool isEnabled: isArray ? true : !isObj || modelData.enabled !== false
 
                 width: list.width
-                sourceComponent: modelData.length === 0 ? gap : action
+                sourceComponent: isSeparator ? gap : action
 
                 // An entry that opens a submenu shows where the press goes.
                 Icon {
                     anchors.right: parent.right
                     anchors.rightMargin: Metrics.space10
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: entry.modelData.length > 2
+                    visible: entry.opens
                     name: "chevronRight"
                     size: Metrics.iconSmall
                     color: Theme.muted
+                }
+
+                // Radio dot for exclusive choice DBusMenu entries. Non-radio checkable entries use
+                // the built-in check of ListRow with `selected`.
+                Item {
+                    anchors.right: parent.right
+                    anchors.rightMargin: Metrics.space10
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: !entry.opens && entry.isRadio
+                    width: Metrics.iconSmall
+                    height: Metrics.iconSmall
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: Metrics.space10
+                        height: Metrics.space10
+                        radius: width / 2
+                        color: "transparent"
+                        border.width: Metrics.lineWidth
+                        border.color: entry.isChecked ? Theme.accent : Theme.muted
+
+                        Rectangle {
+                            anchors.centerIn: parent
+                            visible: entry.isChecked
+                            width: Metrics.space6
+                            height: Metrics.space6
+                            radius: width / 2
+                            color: Theme.accent
+                        }
+                    }
                 }
 
                 Component {
                     id: gap
 
                     Item {
-                        height: Metrics.space8
+                        height: Metrics.space10
+
+                        Rectangle {
+                            anchors.verticalCenter: parent.verticalCenter
+                            x: Metrics.padRow
+                            width: parent.width - 2 * Metrics.padRow
+                            height: Metrics.lineWidth
+                            color: Theme.line
+                        }
                     }
                 }
 
@@ -128,12 +243,13 @@ Item {
                     id: action
 
                     ListRow {
-                        readonly property bool opens: entry.modelData.length > 2
-
-                        icon: entry.modelData[0]
-                        text: entry.modelData[1]
+                        icon: entry.isArray ? entry.modelData[0] : (entry.isObj ? (entry.modelData.icon ?? "") : "")
+                        text: root._entryText(entry.modelData)
+                        selected: !entry.isRadio && entry.isChecked
+                        enabled: entry.isEnabled
+                        opacity: entry.isEnabled ? 1 : Theme.disabled
                         onClicked: {
-                            if (opens) {
+                            if (entry.opens) {
                                 root.submenu = text;
                                 return;
                             }
@@ -342,7 +458,7 @@ Item {
         }
 
         Entries {
-            entries: root._parent ? root._parent[2] : []
+            entries: root._parent ? (root._entrySubmenu(root._parent) ?? []) : []
         }
     }
 }
