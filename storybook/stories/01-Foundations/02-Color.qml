@@ -109,6 +109,35 @@ Doc {
     }
 
     Heading {
+        text: "Desktop appearance"
+    }
+    Para {
+        text: "An app that links Phosphor.Design reads the roles and focus stop of the Phosphor shell through DesktopAppearance. Theme checks three sources in order: Theme.palette first, then the desktop appearance while Theme.followDesktop is true, and then Theme.scheme, Theme.accentName and Theme.focusStop."
+    }
+    Spec {
+        columns: [
+            {
+                "title": "Property",
+                "width": 200,
+                "mono": true
+            },
+            {
+                "title": "Now",
+                "width": 120,
+                "mono": true
+            },
+            {
+                "title": "Means",
+                "width": 480
+            }
+        ]
+        rows: [["Theme.followDesktop", String(Theme.followDesktop), "True by default. Set it to false in an app that uses colors of its own."], ["Theme.desktopActive", String(Theme.desktopActive), "True while DesktopAppearance supplies the roles of the shell. False when Theme.palette is not empty or the standalone storybook runs without the native plugin."], ["DesktopAppearance", "native type", "Reads the saved appearance of the shell and updates its roles and focusStop live while active."]]
+    }
+    Para {
+        text: "The shell itself sets Theme.followDesktop to false through ThemeSync, because the shell owns the live preview and supplies its own roles through Theme.palette."
+    }
+
+    Heading {
         text: "Grounds"
     }
     Para {

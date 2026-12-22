@@ -5,14 +5,13 @@ import QtQuick
 import Phosphor.Design
 import Phosphor.Storybook
 
-// The icon of each action of the terminal. Today, the terminal asks the icon theme of the desktop
-// for an icon by name, so its icons change with the desktop. Some names give no icon, and some
-// actions share one icon. In the design language, each action has an icon of the one set.
+// The icon of each action of the terminal. The terminal uses Phosphor.Design.Icon from the one
+// shared icon set, so its icons stay consistent across desktops and each action keeps its own
+// glyph.
 //
-// A row has four parts: the icon, the action of the terminal, the name of the icon in the set, and
-// the name of today. The name of today is the name that the terminal asks the desktop for. A row
-// with no such name is an action that has no icon today. The name of an icon that is new in the
-// set has the accent color.
+// A row has four parts: the icon, the action, the icon name in the set, and the former desktop
+// icon name for reference. An empty reference column marks an action that had no desktop icon
+// before. The name of an icon added for the terminal has the accent color.
 Story {
     id: story
 
@@ -147,7 +146,7 @@ Story {
     }
 
     Variant {
-        name: "Panes: a split shows the side that gets the new pane. Today, two directions share one icon."
+        name: "Panes: a split shows the side that gets the new pane. Each split direction has its own icon."
 
         IconTable {
             entries: [["panes", "Pane (the submenu)", "view-split-left-right"], ["paneRight", "Split Right", "view-split-left-right"], ["paneLeft", "Split Left", "view-split-left-right"], ["paneDown", "Split Down", "view-split-top-bottom"], ["paneUp", "Split Up", "view-split-top-bottom"], ["equalize", "Equalize Splits", "distribute-horizontal-equal"], ["zoomPane", "Zoom Pane", "zoom-fit-best"], ["edit", "Change Pane Title…", "document-edit"], ["folder", "Open File Manager Here", "system-file-manager"], ["broadcast", "Input to All Panes of the Tab", "edit-copy-path"], ["tabNew", "Move Pane to New Tab", "tab-new"], ["detach", "Move Pane to New Window", "window-new"], ["close", "Close Pane", "view-close"], ["closeOthers", "Close Other Panes", "view-close"], ["grid", "Pane Overview", ""], ["arrowLeft", "Focus Pane Left", ""], ["arrowRight", "Focus Pane Right", ""], ["arrowUp", "Focus Pane Above", ""], ["arrowDown", "Focus Pane Below", ""], ["swap", "Swap Pane Left, Right", ""], ["swapVertical", "Swap Pane Above, Below", ""], ["resizeH", "Resize Pane Left, Right", ""], ["resizeV", "Resize Pane Up, Down", ""], ["rotateCw", "Rotate Panes Clockwise", ""], ["rotateCcw", "Rotate Panes Counterclockwise", ""]]

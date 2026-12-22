@@ -4,7 +4,6 @@
 import QtQuick
 import Phosphor.Design
 import Phosphor.Storybook
-import Phosphor.Storybook.Shell
 
 // The portal states of the shell file picker (org.freedesktop.impl.portal.FileChooser). The
 // sidebar lists XDG folders, bookmarks and mounted devices. Portal requests add choices above the
@@ -20,37 +19,44 @@ Story {
         {
             "id": "home",
             "text": "Home",
-            "icon": "home"
+            "icon": "home",
+            "path": "/home/alex"
         },
         {
             "id": "desktop",
             "text": "Desktop",
-            "icon": "screen"
+            "icon": "screen",
+            "path": "/home/alex/Desktop"
         },
         {
             "id": "documents",
             "text": "Documents",
-            "icon": "file"
+            "icon": "file",
+            "path": "/home/alex/Documents"
         },
         {
             "id": "downloads",
             "text": "Downloads",
-            "icon": "download"
+            "icon": "download",
+            "path": "/home/alex/Downloads"
         },
         {
             "id": "pictures",
             "text": "Pictures",
-            "icon": "image"
+            "icon": "image",
+            "path": "/home/alex/Pictures"
         },
         {
             "id": "music",
             "text": "Music",
-            "icon": "music"
+            "icon": "music",
+            "path": "/home/alex/Music"
         },
         {
             "id": "videos",
             "text": "Videos",
-            "icon": "camera"
+            "icon": "camera",
+            "path": "/home/alex/Videos"
         },
         {
             "heading": true,
@@ -59,12 +65,14 @@ Story {
         {
             "id": "projects",
             "text": "Projects",
-            "icon": "folder"
+            "icon": "folder",
+            "path": "/home/alex/Projects"
         },
         {
             "id": "layouts",
             "text": "Layouts",
-            "icon": "folder"
+            "icon": "folder",
+            "path": "/home/alex/Documents/Layouts"
         },
         {
             "heading": true,
@@ -74,6 +82,7 @@ Story {
             "id": "backup",
             "text": "Backup SSD",
             "icon": "disk",
+            "path": "/run/media/alex/Backup",
             "detail": "1.2 TB",
             "ejectable": true
         },
@@ -81,6 +90,7 @@ Story {
             "id": "usb",
             "text": "USB Drive",
             "icon": "disk",
+            "path": "/run/media/alex/USB",
             "detail": "32 GB",
             "ejectable": true
         }
@@ -89,109 +99,146 @@ Story {
     readonly property var archiveEntries: [
         {
             "name": "2026",
-            "kind": "folder",
-            "value": "8 items"
+            "path": "/run/media/alex/Backup/Archives/2026",
+            "isDir": true,
+            "size": "8 items",
+            "selectable": true
         },
         {
             "name": "Configs",
-            "kind": "folder",
-            "value": "4 items"
+            "path": "/run/media/alex/Backup/Archives/Configs",
+            "isDir": true,
+            "size": "4 items",
+            "selectable": true
         },
         {
             "name": "home-2026-12-10.tar.zst",
-            "kind": "file",
-            "value": "420 MB"
+            "path": "/run/media/alex/Backup/Archives/home-2026-12-10.tar.zst",
+            "isDir": false,
+            "size": "420 MB",
+            "selectable": true
         },
         {
             "name": "layouts-2026-12-14.tar.zst",
-            "kind": "file",
-            "value": "14 MB"
+            "path": "/run/media/alex/Backup/Archives/layouts-2026-12-14.tar.zst",
+            "isDir": false,
+            "size": "14 MB",
+            "selectable": true
         },
         {
             "name": "notes-backup.txt",
-            "kind": "file",
-            "value": "12 kB",
-            "off": true
+            "path": "/run/media/alex/Backup/Archives/notes-backup.txt",
+            "isDir": false,
+            "size": "12 kB",
+            "selectable": false
         }
     ]
 
     readonly property var documentEntries: [
         {
             "name": "Drafts",
-            "kind": "folder",
-            "value": "5 items"
+            "path": "/home/alex/Documents/Notes/Drafts",
+            "isDir": true,
+            "size": "5 items",
+            "selectable": true
         },
         {
             "name": "architecture.md",
-            "kind": "file",
-            "value": "18 kB"
+            "path": "/home/alex/Documents/Notes/architecture.md",
+            "isDir": false,
+            "size": "18 kB",
+            "selectable": true
         },
         {
             "name": "release-plan.md",
-            "kind": "file",
-            "value": "9 kB"
+            "path": "/home/alex/Documents/Notes/release-plan.md",
+            "isDir": false,
+            "size": "9 kB",
+            "selectable": true
         },
         {
             "name": "shortcuts.md",
-            "kind": "file",
-            "value": "4 kB"
+            "path": "/home/alex/Documents/Notes/shortcuts.md",
+            "isDir": false,
+            "size": "4 kB",
+            "selectable": true
         },
         {
             "name": "diagram.png",
-            "kind": "picture",
-            "value": "140 kB",
-            "off": true
+            "path": "/home/alex/Documents/Notes/diagram.png",
+            "isDir": false,
+            "isImage": true,
+            "size": "140 kB",
+            "selectable": false
         }
     ]
 
     readonly property var exportEntries: [
         {
             "name": "Archive",
-            "kind": "folder",
-            "value": "6 items"
+            "path": "/home/alex/Documents/Exports/Archive",
+            "isDir": true,
+            "size": "6 items",
+            "selectable": true
         },
         {
             "name": "2026",
-            "kind": "folder",
-            "value": "14 items"
+            "path": "/home/alex/Documents/Exports/2026",
+            "isDir": true,
+            "size": "14 items",
+            "selectable": true
         },
         {
             "name": "readme.md",
-            "kind": "file",
-            "value": "1 kB"
+            "path": "/home/alex/Documents/Exports/readme.md",
+            "isDir": false,
+            "size": "1 kB",
+            "selectable": true
         }
     ]
 
     readonly property var layoutEntries: [
         {
             "name": "Archive",
-            "kind": "folder",
-            "value": "12 items"
+            "path": "/home/alex/Documents/Layouts/Archive",
+            "isDir": true,
+            "size": "12 items",
+            "selectable": true
         },
         {
             "name": "Shared",
-            "kind": "folder",
-            "value": "3 items"
+            "path": "/home/alex/Documents/Layouts/Shared",
+            "isDir": true,
+            "size": "3 items",
+            "selectable": true
         },
         {
             "name": "coding.json",
-            "kind": "file",
-            "value": "2 kB"
+            "path": "/home/alex/Documents/Layouts/coding.json",
+            "isDir": false,
+            "size": "2 kB",
+            "selectable": true
         },
         {
             "name": "priority.json",
-            "kind": "file",
-            "value": "1 kB"
+            "path": "/home/alex/Documents/Layouts/priority.json",
+            "isDir": false,
+            "size": "1 kB",
+            "selectable": true
         },
         {
             "name": "ultrawide.json",
-            "kind": "file",
-            "value": "3 kB"
+            "path": "/home/alex/Documents/Layouts/ultrawide.json",
+            "isDir": false,
+            "size": "3 kB",
+            "selectable": true
         },
         {
             "name": "notes.txt",
-            "kind": "file",
-            "value": "640 B"
+            "path": "/home/alex/Documents/Layouts/notes.txt",
+            "isDir": false,
+            "size": "640 B",
+            "selectable": true
         }
     ]
 
@@ -201,10 +248,19 @@ Story {
         FilePicker {
             title: "Restore an archive"
             places: story.portalPlaces
-            place: "backup"
-            path: ["Backup SSD", "Archives"]
+            currentPath: "/run/media/alex/Backup"
+            breadcrumbs: [
+                {
+                    "name": "Backup SSD",
+                    "path": "/run/media/alex/Backup"
+                },
+                {
+                    "name": "Archives",
+                    "path": "/run/media/alex/Backup/Archives"
+                }
+            ]
             entries: story.archiveEntries
-            selected: ["layouts-2026-12-14.tar.zst"]
+            selectedPaths: ["/run/media/alex/Backup/Archives/layouts-2026-12-14.tar.zst"]
             filters: ["Archives", "All files"]
         }
     }
@@ -215,10 +271,23 @@ Story {
         FilePicker {
             title: "Open a document"
             places: story.portalPlaces
-            place: "documents"
-            path: ["Home", "Documents", "Notes"]
+            currentPath: "/home/alex/Documents"
+            breadcrumbs: [
+                {
+                    "name": "Home",
+                    "path": "/home/alex"
+                },
+                {
+                    "name": "Documents",
+                    "path": "/home/alex/Documents"
+                },
+                {
+                    "name": "Notes",
+                    "path": "/home/alex/Documents/Notes"
+                }
+            ]
             entries: story.documentEntries
-            selected: ["release-plan.md"]
+            selectedPaths: ["/home/alex/Documents/Notes/release-plan.md"]
             filters: ["Markdown", "Plain text", "All files"]
             choices: [
                 {
@@ -243,26 +312,48 @@ Story {
             mode: "save"
             title: "Export image"
             places: story.portalPlaces
-            place: "pictures"
-            path: ["Home", "Pictures", "Exports"]
+            currentPath: "/home/alex/Pictures"
+            breadcrumbs: [
+                {
+                    "name": "Home",
+                    "path": "/home/alex"
+                },
+                {
+                    "name": "Pictures",
+                    "path": "/home/alex/Pictures"
+                },
+                {
+                    "name": "Exports",
+                    "path": "/home/alex/Pictures/Exports"
+                }
+            ]
             entries: [
                 {
                     "name": "Wallpapers",
-                    "kind": "folder",
-                    "value": "24 items"
+                    "path": "/home/alex/Pictures/Exports/Wallpapers",
+                    "isDir": true,
+                    "size": "24 items",
+                    "selectable": true
                 },
                 {
                     "name": "overview.png",
-                    "kind": "picture",
-                    "value": "410 kB"
+                    "path": "/home/alex/Pictures/Exports/overview.png",
+                    "isDir": false,
+                    "isImage": true,
+                    "size": "410 kB",
+                    "selectable": true
                 },
                 {
                     "name": "panel-dark.png",
-                    "kind": "picture",
-                    "value": "280 kB"
+                    "path": "/home/alex/Pictures/Exports/panel-dark.png",
+                    "isDir": false,
+                    "isImage": true,
+                    "size": "280 kB",
+                    "selectable": true
                 }
             ]
-            name: "desktop-shot.png"
+            viewMode: "list"
+            fileName: "desktop-shot.png"
             choices: [
                 {
                     "id": "format",
@@ -291,8 +382,21 @@ Story {
             mode: "saveFiles"
             title: "Save 4 files to folder"
             places: story.portalPlaces
-            place: "documents"
-            path: ["Home", "Documents", "Exports"]
+            currentPath: "/home/alex/Documents/Exports"
+            breadcrumbs: [
+                {
+                    "name": "Home",
+                    "path": "/home/alex"
+                },
+                {
+                    "name": "Documents",
+                    "path": "/home/alex/Documents"
+                },
+                {
+                    "name": "Exports",
+                    "path": "/home/alex/Documents/Exports"
+                }
+            ]
             entries: story.exportEntries
             saveFiles: ["coding.json", "priority.json", "studio.json", "focus.json"]
         }
@@ -305,10 +409,24 @@ Story {
             mode: "saveFiles"
             title: "Save 4 files to folder"
             places: story.portalPlaces
-            place: "layouts"
-            path: ["Home", "Documents", "Layouts"]
+            currentPath: "/home/alex/Documents/Layouts"
+            breadcrumbs: [
+                {
+                    "name": "Home",
+                    "path": "/home/alex"
+                },
+                {
+                    "name": "Documents",
+                    "path": "/home/alex/Documents"
+                },
+                {
+                    "name": "Layouts",
+                    "path": "/home/alex/Documents/Layouts"
+                }
+            ]
             entries: story.layoutEntries
             saveFiles: ["coding.json", "priority.json", "studio.json", "focus.json"]
+            conflictingFiles: ["coding.json", "priority.json"]
         }
     }
 
@@ -342,11 +460,11 @@ Story {
                 }
             }
 
-            Rectangle {
+            Scrim {
                 anchors.fill: parent
+                shown: true
                 bottomLeftRadius: Math.max(0, Metrics.radiusSurface - Metrics.lineWidth)
                 bottomRightRadius: bottomLeftRadius
-                color: Theme.shade
 
                 FilePicker {
                     anchors.centerIn: parent
@@ -354,10 +472,23 @@ Story {
                     height: 540
                     title: "Upload files"
                     places: story.portalPlaces
-                    place: "documents"
-                    path: ["Home", "Documents", "Notes"]
+                    currentPath: "/home/alex/Documents"
+                    breadcrumbs: [
+                        {
+                            "name": "Home",
+                            "path": "/home/alex"
+                        },
+                        {
+                            "name": "Documents",
+                            "path": "/home/alex/Documents"
+                        },
+                        {
+                            "name": "Notes",
+                            "path": "/home/alex/Documents/Notes"
+                        }
+                    ]
                     entries: story.documentEntries
-                    selected: ["release-plan.md"]
+                    selectedPaths: ["/home/alex/Documents/Notes/release-plan.md"]
                     filters: ["Markdown", "All files"]
                     choices: [
                         {

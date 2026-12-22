@@ -5,7 +5,6 @@ import QtQuick
 import Phosphor.Design
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
-import Phosphor.Storybook.Shell
 
 // A file transfer. A program in a pane sends a file, asks for files, or names paths on this
 // computer. The terminal asks first, with the dialog of the suite. Deny has the accent, so a
@@ -23,6 +22,30 @@ import Phosphor.Storybook.Shell
 Story {
     id: story
 
+    readonly property var places: [
+        {
+            "heading": true,
+            "text": "Places"
+        },
+        {
+            "id": "home",
+            "text": "Home",
+            "icon": "home",
+            "path": "/home/alex"
+        },
+        {
+            "id": "documents",
+            "text": "Documents",
+            "icon": "file",
+            "path": "/home/alex/Documents"
+        },
+        {
+            "id": "downloads",
+            "text": "Downloads",
+            "icon": "download",
+            "path": "/home/alex/Downloads"
+        }
+    ]
     readonly property var tabs: [
         {
             "text": "shell-design"
@@ -37,35 +60,48 @@ Story {
     readonly property var site: [
         {
             "name": "assets",
-            "kind": "folder",
-            "value": "9 items"
+            "path": "/home/alex/Documents/Site/assets",
+            "isDir": true,
+            "size": "9 items",
+            "selectable": true
         },
         {
             "name": "index.html",
-            "kind": "file",
-            "value": "4 kB"
+            "path": "/home/alex/Documents/Site/index.html",
+            "isDir": false,
+            "size": "4 kB",
+            "selectable": true
         },
         {
             "name": "logo.svg",
-            "kind": "picture",
-            "value": "2 kB"
+            "path": "/home/alex/Documents/Site/logo.svg",
+            "isDir": false,
+            "isImage": true,
+            "size": "2 kB",
+            "selectable": true
         },
         {
             "name": "style.css",
-            "kind": "file",
-            "value": "11 kB"
+            "path": "/home/alex/Documents/Site/style.css",
+            "isDir": false,
+            "size": "11 kB",
+            "selectable": true
         }
     ]
     readonly property var downloads: [
         {
             "name": "invoice.pdf",
-            "kind": "file",
-            "value": "1.2 MB"
+            "path": "/home/alex/Downloads/invoice.pdf",
+            "isDir": false,
+            "size": "1.2 MB",
+            "selectable": true
         },
         {
             "name": "report.pdf",
-            "kind": "file",
-            "value": "3.9 MB"
+            "path": "/home/alex/Downloads/report.pdf",
+            "isDir": false,
+            "size": "3.9 MB",
+            "selectable": true
         }
     ]
 
@@ -135,10 +171,25 @@ Story {
                 x: 40
                 y: 144
                 title: "Files for ssh"
-                path: ["Home", "Documents", "Site"]
-                many: true
+                places: story.places
+                currentPath: "/home/alex/Documents/Site"
+                breadcrumbs: [
+                    {
+                        "name": "Home",
+                        "path": "/home/alex"
+                    },
+                    {
+                        "name": "Documents",
+                        "path": "/home/alex/Documents"
+                    },
+                    {
+                        "name": "Site",
+                        "path": "/home/alex/Documents/Site"
+                    }
+                ]
+                multiple: true
                 entries: story.site
-                selected: ["index.html", "style.css", "logo.svg"]
+                selectedPaths: ["/home/alex/Documents/Site/index.html", "/home/alex/Documents/Site/style.css", "/home/alex/Documents/Site/logo.svg"]
             }
         }
     }
@@ -164,10 +215,20 @@ Story {
                 y: 144
                 mode: "save"
                 title: "Save the file from ssh"
-                path: ["Home", "Downloads"]
-                place: "downloads"
+                places: story.places
+                currentPath: "/home/alex/Downloads"
+                breadcrumbs: [
+                    {
+                        "name": "Home",
+                        "path": "/home/alex"
+                    },
+                    {
+                        "name": "Downloads",
+                        "path": "/home/alex/Downloads"
+                    }
+                ]
                 entries: story.downloads
-                name: "report.pdf"
+                fileName: "report.pdf"
             }
         }
     }

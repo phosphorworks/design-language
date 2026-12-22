@@ -9,7 +9,6 @@ AuthDialog 1.0 AuthDialog.qml
 BarStrip 1.0 BarStrip.qml
 CalendarPanel 1.0 CalendarPanel.qml
 CompositorViews 1.0 CompositorViews.qml
-FilePicker 1.0 FilePicker.qml
 InboxPanel 1.0 InboxPanel.qml
 LauncherEmojiPanel 1.0 LauncherEmojiPanel.qml
 LauncherPanel 1.0 LauncherPanel.qml
