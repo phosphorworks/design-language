@@ -11,27 +11,33 @@ import Phosphor.Storybook.Apps
 // storybook gives the mode, and the toolbar keeps its scheme choice.
 //
 // A new look fades each role to its new color while `animated` is true. A look with no palette
-// gives the colors of the scheme. Theme.backdropLuminance is the luminance of the picture, so
-// that the glass of the shell keeps the contrast of its text.
+// gives the colors of the scheme. Theme.backdropLuminance is the mean luminance of the picture
+// below the wash of the greeter (`wash`). Theme.backdropLuminanceLow and
+// Theme.backdropLuminanceHigh are the luminance of its darkest and its lightest parts. The glass of the shell then opens toward the picture as far as its text
+// keeps its contrast. The shell of the wallpaper scene does the same.
 Item {
     id: root
 
     property string look
     property bool animated: true
+    // The part of the desktop ground that the greeter has over the picture now. The glass is over
+    // the picture and its wash, so Theme gets the luminance of the two.
+    property real wash: 0
 
-    // The system palette gives the mode of the system scheme when Qt does not know it.
-    readonly property SystemPalette _system: SystemPalette {
-        colorGroup: SystemPalette.Active
-    }
-    // The mode that the roles are for. Theme.dark cannot give it, because it follows the background
-    // of the palette that this item writes. The system scheme follows the rule of Theme.dark: the
-    // scheme of Qt, else the luminance of the window color.
-    readonly property bool _light: {
-        if (Theme.scheme !== "system")
-            return Theme.scheme === "light";
-        if (Qt.styleHints.colorScheme === Qt.ColorScheme.Unknown)
-            return Theme.contrast(_system.window, Qt.rgba(0, 0, 0, 1)) >= 11;
-        return Qt.styleHints.colorScheme === Qt.ColorScheme.Light;
+    // The mode that the roles are for.
+    readonly property bool _light: PaletteOwner.light(Theme.scheme)
+    // The luminance of the picture: the mean, the darkest part and the lightest part.
+    readonly property var _picture: GreeterSamples.backdrop(look)
+    // The wash goes away with a fade when the session starts, and the luminance follows it.
+    property real _wash: wash
+    readonly property var _backdrop: _picture.map(value => GreeterSamples.washed(value, Theme.desktop, _wash))
+
+    Behavior on _wash {
+        enabled: root.animated
+
+        Fade {
+            duration: Motion.glowFade
+        }
     }
     // The colors that the greeter has now, and the colors that it changes to.
     property var _from: ({})
@@ -81,7 +87,7 @@ Item {
         _retint(false);
     }
     // The palette is a value of a singleton. It lives longer than this item. Only the owner puts
-    // back the palette, followDesktop and backdropLuminance, so that the values of another owner
+    // back the palette, followDesktop and the luminance values, so that the values of another owner
     // stay.
     Component.onDestruction: {
         if (PaletteOwner.window !== root)
@@ -90,6 +96,8 @@ Item {
         Theme.palette = ({});
         Theme.followDesktop = true;
         Theme.backdropLuminance = -1;
+        Theme.backdropLuminanceLow = -1;
+        Theme.backdropLuminanceHigh = -1;
     }
 
     Binding {
@@ -113,7 +121,23 @@ Item {
         property: "backdropLuminance"
         when: PaletteOwner.window === root
         restoreMode: Binding.RestoreNone
-        value: GreeterSamples.luminance(root.look)
+        value: root._backdrop[0]
+    }
+
+    Binding {
+        target: Theme
+        property: "backdropLuminanceLow"
+        when: PaletteOwner.window === root
+        restoreMode: Binding.RestoreNone
+        value: root._backdrop[1]
+    }
+
+    Binding {
+        target: Theme
+        property: "backdropLuminanceHigh"
+        when: PaletteOwner.window === root
+        restoreMode: Binding.RestoreNone
+        value: root._backdrop[2]
     }
 
     Fade {
