@@ -57,11 +57,12 @@ include("${phosphor-libs_SOURCE_DIR}/cmake/PhosphorDependencies.cmake")
 enable_language(C)
 
 set(QT_SILENCE_MISSING_DEPENDENCY_TARGET_WARNING ON)
-find_package(Qt6 ${PHOSPHOR_DESIGN_QT_MIN} REQUIRED COMPONENTS ShaderTools QuickShapes)
+find_package(Qt6 ${PHOSPHOR_DESIGN_QT_MIN} REQUIRED COMPONENTS ShaderTools QuickShapes Svg DBus WaylandClient)
 
 # Phosphor.Widgets needs Phosphor.Theme, org.phosphor.animation and the window identity of
 # phosphor-identity. phosphor-paths comes first, because the storybook calls it in main(). The
-# animation library needs the six libraries after it.
+# animation library needs the six libraries after it. phosphor-dbus and phosphor-protocol supply
+# the D-Bus types that phosphor-shell-dashboard links.
 design_add_phosphor_libs(phosphor-libs
     phosphor-paths
     phosphor-fsloader
@@ -73,6 +74,8 @@ design_add_phosphor_libs(phosphor-libs
     phosphor-animation
     phosphor-identity
     phosphor-audio
+    phosphor-dbus
+    phosphor-protocol
 )
 # The phosphor-shell-libs libraries install their QML packages with a helper of the repository root,
 # which this build does not add.
@@ -82,9 +85,21 @@ if(NOT EXISTS "${phosphor-shell-libs_SOURCE_DIR}/cmake/PhosphorShellLibsQml.cmak
         "is older than the commit that cmake/DesignDependencies.cmake pins.")
 endif()
 include("${phosphor-shell-libs_SOURCE_DIR}/cmake/PhosphorShellLibsQml.cmake")
+# Sequence matches the dependency order: theme and widgets first, notifications before bar
+# (bar depends on Phosphor.Notifications), then the remaining shell UI modules.
 design_add_phosphor_libs(phosphor-shell-libs
     phosphor-theme
     phosphor-shell-widgets
+    phosphor-shell-osd
+    phosphor-shell-notifications
+    phosphor-shell-control-center
+    phosphor-shell-launcher
+    phosphor-shell-bar
+    phosphor-shell-power
+    phosphor-shell-dashboard
+    phosphor-shell-picker
+    phosphor-shell-polkit
+    phosphor-shell-lock
 )
 
 function(design_link_phosphor target)
@@ -96,6 +111,26 @@ function(design_link_phosphor target)
         PhosphorThemeQmlplugin
         PhosphorAnimation::PhosphorAnimationQml
         PhosphorAnimationQmlplugin
+        PhosphorShellOsd::PhosphorShellOsdQml
+        PhosphorShellOsdQmlplugin
+        PhosphorShellNotifications::PhosphorShellNotificationsQml
+        PhosphorShellNotificationsQmlplugin
+        PhosphorShellControlCenter::PhosphorShellControlCenterQml
+        PhosphorShellControlCenterQmlplugin
+        PhosphorShellLauncher::PhosphorShellLauncherQml
+        PhosphorShellLauncherQmlplugin
+        PhosphorShellBar::PhosphorShellBarQml
+        PhosphorShellBarQmlplugin
+        PhosphorShellPower::PhosphorShellPowerQml
+        PhosphorShellPowerQmlplugin
+        PhosphorShellDashboard::PhosphorShellDashboardQml
+        PhosphorShellDashboardQmlplugin
+        PhosphorShellPicker::PhosphorShellPickerQml
+        PhosphorShellPickerQmlplugin
+        PhosphorShellPolkit::PhosphorShellPolkitQml
+        PhosphorShellPolkitQmlplugin
+        PhosphorShellLock::PhosphorShellLockQml
+        PhosphorShellLockQmlplugin
     )
     target_compile_definitions(${target} PRIVATE STORYBOOK_HAVE_PHOSPHOR)
 endfunction()

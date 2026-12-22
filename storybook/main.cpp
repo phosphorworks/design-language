@@ -21,7 +21,10 @@
 #include <QTimer>
 
 #ifdef STORYBOOK_HAVE_PHOSPHOR
+#include "phosphor_stubs.h"
 #include <PhosphorPaths/QmlRuntime.h>
+#include <PhosphorPaths/SuiteDirectories.h>
+#include <PhosphorShellPicker/AppearanceLibrary.h>
 #include <PhosphorTheme/AppearanceStore.h>
 #endif
 
@@ -61,6 +64,7 @@ int main(int argc, char* argv[])
     // Before the first QML engine: works around a defect of the QML garbage collector in the Qt that
     // runs, when it has one. A build without the phosphor libraries does not have the function.
     PhosphorPaths::applyQmlRuntimeFixes();
+    PhosphorPaths::setAppDirectoryName(QStringLiteral("phosphor-storybook"));
 #endif
 
     // Qt sends messages to the journal when stderr is not a terminal. That applies to each run from
@@ -82,14 +86,28 @@ int main(int argc, char* argv[])
         }
     }
 
+#ifdef STORYBOOK_HAVE_PHOSPHOR
+    // Declared before QGuiApplication so the directory outlives qApp-parented singletons and
+    // background tasks that run during shutdown.
+    const QTemporaryDir appearanceDir(QDir::tempPath() + QStringLiteral("/phosphor-storybook-XXXXXX"));
+#endif
+
     QGuiApplication app(argc, argv);
     QCoreApplication::setOrganizationName(QStringLiteral("phosphor-works"));
     QCoreApplication::setApplicationName(QStringLiteral("phosphor-storybook"));
 #ifdef STORYBOOK_HAVE_PHOSPHOR
-    // The shipped widgets read the appearance settings of the shell. The storybook keeps them in a
-    // directory of its own, which it removes at exit, so a story never changes the settings of the user.
-    const QTemporaryDir appearanceDir;
-    PhosphorTheme::AppearanceStore::setSingletonPath(appearanceDir.filePath(QStringLiteral("appearance.json")));
+    // The shipped widgets read the appearance settings and library of the shell. The storybook
+    // keeps them in a directory of its own, which it removes at exit, so a story never changes
+    // the settings of the user.
+    if (appearanceDir.isValid()) {
+        PhosphorTheme::AppearanceStore::setSingletonPath(appearanceDir.filePath(QStringLiteral("appearance.json")));
+        PhosphorShellPicker::AppearanceLibrary::setSingletonDirectory(
+            appearanceDir.filePath(QStringLiteral("appearance-library")));
+    } else {
+        QTextStream(stderr) << "Warning: could not create temporary appearance directory: "
+                            << appearanceDir.errorString() << '\n';
+    }
+    PhosphorStorybook::registerPhosphorStorybookTypes();
 #endif
 
     QCommandLineParser parser;
@@ -179,6 +197,8 @@ int main(int argc, char* argv[])
     // The phosphor modules are static plugins, and their QML is in resources.
     view.engine()->addImportPath(QStringLiteral("qrc:/qt/qml"));
     view.engine()->addImportPath(QStringLiteral("qrc:/"));
+    auto* localizedContext = new PhosphorStorybook::LocalizedContext(view.engine());
+    view.rootContext()->setContextObject(localizedContext);
 #endif
     view.rootContext()->setContextProperty(QStringLiteral("Session"), &session);
 
