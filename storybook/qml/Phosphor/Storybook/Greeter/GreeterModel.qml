@@ -35,7 +35,7 @@ QtObject {
             "text": "Password"
         })
     // The prompts that the user answered, as their texts.
-    property var done: []
+    property list<string> done: []
     property string message
     // "info" or "error".
     property string messageKind: "info"

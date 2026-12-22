@@ -6,9 +6,9 @@ import Phosphor.Design
 import Phosphor.Storybook.Apps
 
 // The colors of a look, given to Theme. A scene of the greeter has one. It owns Theme.palette
-// (PaletteOwner) from its start, as the shell of a desktop scene does, and it does not follow
-// the appearance of the desktop. The palette has no "dark" key: the scheme of the storybook gives
-// the mode, and the toolbar keeps its scheme choice.
+// (PaletteOwner) from its start, as a settings window does after a change by the user. It does
+// not follow the appearance of the desktop. The palette has no "dark" key: the scheme of the
+// storybook gives the mode, and the toolbar keeps its scheme choice.
 //
 // A new look fades each role to its new color while `animated` is true. A look with no palette
 // gives the colors of the scheme. Theme.backdropLuminance is the luminance of the picture, so
@@ -19,7 +19,20 @@ Item {
     property string look
     property bool animated: true
 
-    readonly property bool _light: Theme.scheme === "light" || (Theme.scheme === "system" && Qt.styleHints.colorScheme === Qt.ColorScheme.Light)
+    // The system palette gives the mode of the system scheme when Qt does not know it.
+    readonly property SystemPalette _system: SystemPalette {
+        colorGroup: SystemPalette.Active
+    }
+    // The mode that the roles are for. Theme.dark cannot give it, because it follows the background
+    // of the palette that this item writes. The system scheme follows the rule of Theme.dark: the
+    // scheme of Qt, else the luminance of the window color.
+    readonly property bool _light: {
+        if (Theme.scheme !== "system")
+            return Theme.scheme === "light";
+        if (Qt.styleHints.colorScheme === Qt.ColorScheme.Unknown)
+            return Theme.contrast(_system.window, Qt.rgba(0, 0, 0, 1)) >= 11;
+        return Qt.styleHints.colorScheme === Qt.ColorScheme.Light;
+    }
     // The colors that the greeter has now, and the colors that it changes to.
     property var _from: ({})
     property var _to: ({})

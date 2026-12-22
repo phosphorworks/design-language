@@ -18,6 +18,8 @@ BarChip {
 
     text: "Power"
     icons: ["power"]
+    // A press does not take the keys from the field. The Tab key reaches the control.
+    focusPolicy: Qt.TabFocus
     active: greeter.panel === "power"
     onClicked: greeter.toggle("power")
     Component.onCompleted: greeter.attach("power", root, panel)

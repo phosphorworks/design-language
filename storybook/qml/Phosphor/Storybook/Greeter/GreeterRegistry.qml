@@ -15,16 +15,17 @@ import QtQuick
 //
 // An entry of `widgets` has `name`, `source`, `places` and `panel`. `places` tells where the
 // widget can go: "bar", "free" or the two. `panel` is true for a widget that opens a panel.
+//
 // An entry of `layouts` has `name` and `source`. `minimum` is the smallest screen that the layout
-// fits. `fails` is true for a mod that does not load.
-// The mockup does not load such a file, because a QML error fails the test of the stories.
+// fits. `fails` is true for a mod that does not load. The mockup does not load such a file,
+// because a QML error fails the test of the stories.
 QtObject {
     property var widgets: ({})
     property var layouts: ({})
 
     // The ids in the sequence of their registration.
-    readonly property var widgetIds: Object.keys(widgets)
-    readonly property var layoutIds: Object.keys(layouts)
+    readonly property list<string> widgetIds: Object.keys(widgets)
+    readonly property list<string> layoutIds: Object.keys(layouts)
 
     function registerWidget(id: string, entry: var) {
         const next = Object.assign({}, widgets);

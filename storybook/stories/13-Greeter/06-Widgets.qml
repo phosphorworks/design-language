@@ -13,7 +13,7 @@ Story {
     id: story
 
     GreeterModel {
-        id: model
+        id: greeterModel
 
         users: GreeterSamples.users
         animated: !Session.capture
@@ -34,7 +34,7 @@ Story {
             GreeterSlot {
                 widget: variant.modelData
                 place: variant.entry.places[0]
-                greeter: model
+                greeter: greeterModel
             }
         }
     }
@@ -46,7 +46,7 @@ Story {
         GreeterSlot {
             widget: "clock"
             place: "bar"
-            greeter: model
+            greeter: greeterModel
         }
     }
 
@@ -57,7 +57,7 @@ Story {
         GreeterSlot {
             widget: "user"
             form: "list"
-            greeter: model
+            greeter: greeterModel
         }
     }
 }

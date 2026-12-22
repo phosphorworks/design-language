@@ -96,7 +96,7 @@ Story {
     }
 
     Variant {
-        name: "A wrong password. PAM gives the attempts that stay."
+        name: "A wrong password. PAM gives the attempts that stay, and a chip shows them."
 
         Screen {
             greeter.phase: "error"
@@ -113,7 +113,7 @@ Story {
     }
 
     Variant {
-        name: "A locked account. The other accounts stay in use."
+        name: "A locked account, with the time that stays. The other accounts stay in use."
 
         Screen {
             greeter.users: GreeterSamples.users

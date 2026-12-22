@@ -60,7 +60,7 @@ Item {
     }
 
     GreeterModel {
-        id: model
+        id: greeterModel
 
         users: GreeterSamples.users
         animated: !Session.capture
@@ -87,7 +87,7 @@ Item {
 
                 GreeterScreen {
                     anchors.fill: parent
-                    greeter: model
+                    greeter: greeterModel
                     layout: root.layout
                     look: root.look
                     zoom: root._factor
@@ -104,7 +104,7 @@ Item {
                 TapHandler {
                     enabled: output.modelData.name !== root.current
                     onTapped: {
-                        model.panel = "";
+                        greeterModel.panel = "";
                         root.current = output.modelData.name;
                     }
                 }

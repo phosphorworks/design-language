@@ -15,7 +15,7 @@ import Phosphor.Design
 //
 // `demo` plays one move, for a story about motion: "open", "switch", "auth", "failure" or
 // "handoff". "Replay" plays it again. "Motion" sets the reduced motion of the system for the
-// scene, and `reduced` starts the scene with it.
+// scene, and `reduced` starts the scene with it. `chooser` adds the choice of the move.
 //
 // The scene gives the colors of its look to Theme (GreeterPalette).
 Item {
@@ -27,6 +27,8 @@ Item {
     property string look: "account"
     property string demo
     property bool reduced: false
+    // Shows the choice of the move, for a story that plays each move.
+    property bool chooser: false
 
     readonly property string _look: look === "account" ? (model.account ? model.account.look : "") : look
     property var _script: []
@@ -35,7 +37,7 @@ Item {
     // The answer of PAM to the text of the field.
     function _answer(text: string) {
         model.phase = "checking";
-        check.wrong = text === "" || text === "wrong";
+        check._wrong = text === "" || text === "wrong";
         check.restart();
     }
 
@@ -156,15 +158,20 @@ Item {
         if (demo === "")
             return;
         _script = _steps();
-        steps.at = 0;
-        steps.wait = _script[0][0];
+        steps._at = 0;
+        steps._wait = _script[0][0];
         steps.start();
     }
 
-    onReducedChanged: Motion.reduced = reduced || model.reducedMotion
+    // The control below the screen and the tile of the accessibility panel are one setting.
+    onReducedChanged: {
+        Motion.reduced = reduced;
+        model.reducedMotion = reduced;
+    }
     onLayoutChanged: model.panel = ""
     Component.onCompleted: {
         Motion.reduced = reduced;
+        model.reducedMotion = reduced;
         if (_still) {
             _reset();
             _end();
@@ -185,21 +192,21 @@ Item {
 
         onSubmitted: text => scene._answer(text)
         onPowerChosen: panel = ""
-        onReducedMotionChanged: Motion.reduced = scene.reduced || reducedMotion
+        onReducedMotionChanged: scene.reduced = reducedMotion
     }
 
     Timer {
         id: steps
 
-        property int at: 0
-        property int wait: 0
+        property int _at: 0
+        property int _wait: 0
 
-        interval: wait * Motion.slow
+        interval: _wait * Motion.slow
         onTriggered: {
-            scene._script[at][1]();
-            ++at;
-            if (at < scene._script.length) {
-                wait = scene._script[at][0];
+            scene._script[_at][1]();
+            ++_at;
+            if (_at < scene._script.length) {
+                _wait = scene._script[_at][0];
                 start();
             }
         }
@@ -209,10 +216,10 @@ Item {
     Timer {
         id: check
 
-        property bool wrong: false
+        property bool _wrong: false
 
         interval: 900 * Motion.slow
-        onTriggered: scene._judge(wrong)
+        onTriggered: scene._judge(_wrong)
     }
 
     // The check shows for a short time before the session starts.
@@ -291,6 +298,41 @@ Item {
             onPicked: value => {
                 scene.look = value;
                 lookChoice.value = Qt.binding(() => scene.look);
+            }
+        }
+
+        Segmented {
+            id: moveChoice
+
+            visible: scene.chooser
+            label: "Move"
+            options: [
+                {
+                    "value": "open",
+                    "text": "Open"
+                },
+                {
+                    "value": "switch",
+                    "text": "User switch"
+                },
+                {
+                    "value": "auth",
+                    "text": "Authentication"
+                },
+                {
+                    "value": "failure",
+                    "text": "Failure"
+                },
+                {
+                    "value": "handoff",
+                    "text": "Handoff"
+                }
+            ]
+            value: scene.demo
+            onPicked: value => {
+                scene.demo = value;
+                moveChoice.value = Qt.binding(() => scene.demo);
+                scene.replay();
             }
         }
 

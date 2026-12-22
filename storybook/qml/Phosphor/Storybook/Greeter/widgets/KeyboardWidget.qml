@@ -17,6 +17,8 @@ BarChip {
     text: "Keyboard layout"
     icons: ["keyboard"]
     label: greeter.keyboards[greeter.keyboard].code
+    // A press does not take the keys from the field. The Tab key reaches the control.
+    focusPolicy: Qt.TabFocus
     active: greeter.panel === "keyboard"
     onClicked: greeter.toggle("keyboard")
     Component.onCompleted: greeter.attach("keyboard", root, panel)

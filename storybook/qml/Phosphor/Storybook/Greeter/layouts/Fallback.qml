@@ -42,9 +42,11 @@ Item {
         InlineMessage {
             width: parent.width
             kind: "warning"
-            text: "The layout \"" + layout.failedName + "\" did not load. This is the built-in layout."
+            text: "The layout \"" + layout.failedName + "\" did not load."
         }
 
+        // The ground is the solid surface and not the glass of the shell: the safe layout uses no
+        // material.
         Rectangle {
             width: parent.width
             height: form.implicitHeight + 2 * Metrics.padCard

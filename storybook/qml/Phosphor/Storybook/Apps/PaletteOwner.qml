@@ -6,9 +6,9 @@ pragma Singleton
 import QtQuick
 import Phosphor.Design
 
-// The item that writes Theme.palette: a settings window, or the shell of a wallpaper scene. A story
-// can show more than one such item, and Theme has one palette. The item that the user changed last
-// owns the palette, and only that item writes it.
+// The item that writes Theme.palette: a settings window, the shell of a wallpaper scene, or a
+// scene of the greeter. A story can show more than one such item, and Theme has one palette. The
+// item that the user changed last owns the palette, and only that item writes it.
 QtObject {
     // The owner, or null when no item owns the palette.
     property Item window: null

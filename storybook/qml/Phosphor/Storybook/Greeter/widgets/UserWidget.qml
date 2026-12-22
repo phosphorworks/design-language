@@ -15,11 +15,13 @@ import Phosphor.Storybook.Greeter
 // The field shows the prompt of PAM as its placeholder: a password, a code, or a different
 // question. A prompt that the user answered stays above the field as a chip with a check. The
 // field shows its state with an icon: Caps Lock, a spinner, a check. A wrong answer makes the
-// edge of the field red and moves the field. With reduced motion the field does not move, and an
+// edge of the field red and moves the field. The spring of that move is the spring of the lock
+// screen. With reduced motion the field does not move, and an
 // error icon shows in it. The greeter clears the field after each attempt.
 //
-// A message of PAM shows below the field. An account that is locked has no field: the message
-// tells the time that stays.
+// A message of PAM shows below the field with its own text. The greeter adds no sentence. An
+// account that is locked has no field: a chip with a lock gives the time that stays. After a
+// wrong answer, a chip gives the attempts that stay, when PAM tells them.
 Item {
     id: root
 
@@ -64,9 +66,11 @@ Item {
             field.forceActiveFocus();
     }
 
-    function _lockText(seconds: int): string {
-        const minutes = Math.ceil(seconds / 60);
-        return minutes === 1 ? "This account is locked for 1 minute." : "This account is locked for " + minutes + " minutes.";
+    // A different account or a different page moves the keys to its field. The field is visible
+    // only after the bindings have their new values.
+    function _refocus() {
+        if (!Session.capture)
+            Qt.callLater(takeFocus);
     }
 
     implicitWidth: 320
@@ -92,6 +96,15 @@ Item {
 
         function onPageChanged() {
             search.clear();
+            root._refocus();
+        }
+
+        function onCurrentChanged() {
+            root._refocus();
+        }
+
+        function onEntryChanged() {
+            root._refocus();
         }
     }
 
@@ -111,20 +124,22 @@ Item {
 
         required property int index
         required property var modelData
-        readonly property bool current: index === root.greeter.current
-        readonly property bool pressable: root._users.length > 1 && !root._busy
-        // The Tab key, and not a press, gives the plate its ring.
-        property bool visualFocus: activeFocus && (focusReason === Qt.TabFocusReason || focusReason === Qt.BacktabFocusReason)
+        readonly property bool _current: index === root.greeter.current
+        readonly property bool _pressable: root._users.length > 1 && !root._busy
+        // A key, and not a press, gave the plate the focus. The ring shows only then.
+        property bool _keyboard: false
+        readonly property bool visualFocus: activeFocus && _keyboard
 
+        onActiveFocusChanged: _keyboard = activeFocus && !tap.pressed
         width: plate.size
         height: 56
-        activeFocusOnTab: pressable
-        scale: tap.pressed && pressable ? Metrics.pressScale : 1
+        activeFocusOnTab: _pressable
+        scale: tap.pressed && _pressable ? Metrics.pressScale : 1
 
         Accessible.role: Accessible.RadioButton
         Accessible.name: modelData.fullName
         Accessible.checkable: true
-        Accessible.checked: current
+        Accessible.checked: _current
         Accessible.onPressAction: root.greeter.pick(index)
         Keys.onReturnPressed: root.greeter.pick(index)
         Keys.onSpacePressed: root.greeter.pick(index)
@@ -140,10 +155,10 @@ Item {
 
             anchors.verticalCenter: parent.verticalCenter
             name: person.modelData.fullName
-            size: person.current ? 56 : 36
+            size: person._current ? 56 : 36
             width: size
             height: size
-            tone: person.current ? Theme.accent : Theme.muted
+            tone: person._current ? Theme.accent : Theme.muted
 
             Behavior on size {
                 enabled: root.greeter.animated
@@ -155,7 +170,7 @@ Item {
                 anchors.fill: parent
                 radius: parent.radius
                 color: Theme.hover
-                visible: hover.hovered && person.pressable && !person.current
+                visible: hover.hovered && person._pressable && !person._current
             }
 
             FocusRing {
@@ -171,7 +186,7 @@ Item {
         TapHandler {
             id: tap
 
-            enabled: person.pressable
+            enabled: person._pressable
             onTapped: root.greeter.pick(person.index)
         }
     }
@@ -183,28 +198,19 @@ Item {
         spacing: Metrics.gapLoose
 
         // ── The accounts as a row ───────────────────────────────────────────
-        Item {
-            width: parent.width
-            height: 56
+        Row {
+            anchors.horizontalCenter: root._left ? undefined : parent.horizontalCenter
             visible: !root._list && !root._named && !root._all
+            spacing: Metrics.gapLoose
 
-            Row {
-                id: people
+            Repeater {
+                model: root._row
 
-                anchors.horizontalCenter: root._left ? undefined : parent.horizontalCenter
-                spacing: Metrics.gapLoose
-
-                Repeater {
-                    model: root._row
-
-                    Person {}
-                }
+                Person {}
             }
 
-            // The full list is at the end of the row, so that the plates stay in the center.
             IconButton {
                 anchors.verticalCenter: parent.verticalCenter
-                x: root._left ? people.width + Metrics.gapLoose : parent.width - width
                 iconName: "more"
                 text: "All accounts"
                 enabled: !root._busy
@@ -397,7 +403,8 @@ Item {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: Metrics.radiusControl
+                    // The ground of the field has this radius.
+                    radius: Metrics.radiusControl + 2
                     color: "transparent"
                     border.width: Metrics.focusWidth
                     border.color: Theme.danger
@@ -456,19 +463,36 @@ Item {
             }
         }
 
-        // ── The message of PAM ──────────────────────────────────────────────
+        // ── The state of the account, as values ─────────────────────────────
+        // The time that a locked account stays locked, and the attempts that stay before a lock.
+        Row {
+            anchors.horizontalCenter: root._left ? undefined : parent.horizontalCenter
+            visible: !root._all && (root._locked || (root.greeter.phase === "error" && root.greeter.attemptsLeft >= 0))
+            spacing: Metrics.gap
+
+            Chip {
+                visible: root._locked
+                iconName: "lock"
+                tone: "danger"
+                text: Math.ceil(root.greeter.lockedFor / 60) + " min"
+
+                Accessible.name: "Account locked, " + text
+            }
+
+            Chip {
+                visible: !root._locked
+                iconName: "warning"
+                tone: "warning"
+                text: root.greeter.attemptsLeft === 1 ? "1 attempt left" : root.greeter.attemptsLeft + " attempts left"
+            }
+        }
+
+        // ── The message of PAM, with its own text ───────────────────────────
         InlineMessage {
             width: parent.width
-            visible: !root._all && (root._locked || root.greeter.message !== "" || (root.greeter.phase === "error" && root.greeter.attemptsLeft >= 0))
-            kind: root._locked || root.greeter.messageKind === "error" ? "error" : root.greeter.phase === "error" ? "warning" : "info"
-            text: {
-                if (root._locked)
-                    return root._lockText(root.greeter.lockedFor);
-                if (root.greeter.message !== "")
-                    return root.greeter.message;
-                const left = root.greeter.attemptsLeft;
-                return left === 1 ? "The account locks after 1 more wrong password." : "The account locks after " + left + " more wrong passwords.";
-            }
+            visible: !root._all && root.greeter.message !== ""
+            kind: root.greeter.messageKind === "error" ? "error" : "info"
+            text: root.greeter.message
         }
     }
 }
