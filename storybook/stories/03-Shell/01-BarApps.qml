@@ -192,4 +192,71 @@ Story {
             appBadges: false
         }
     }
+
+    Variant {
+        name: "App overflow drawer with search, pin and close actions"
+
+        PanelFrame {
+            AppOverflowPanel {
+                apps: story.apps
+                searchable: true
+                showActions: true
+            }
+        }
+    }
+
+    Variant {
+        name: "App overflow drawer with a filtered query and an empty match"
+
+        Row {
+            spacing: Metrics.gapLoose
+
+            PanelFrame {
+                AppOverflowPanel {
+                    apps: story.apps
+                    searchable: true
+                    showActions: true
+                    query: "fire"
+                }
+            }
+
+            PanelFrame {
+                AppOverflowPanel {
+                    apps: story.apps
+                    searchable: true
+                    query: "calculator"
+                }
+            }
+        }
+    }
+
+    Variant {
+        name: "App windows panel: close button on hover and an unlaunched pinned app"
+
+        Row {
+            spacing: Metrics.gapLoose
+
+            PanelFrame {
+                AppWindowsPanel {
+                    app: story.apps[1]
+                    showCloseIndex: 1
+                }
+            }
+
+            PanelFrame {
+                AppWindowsPanel {
+                    app: story.apps[2]
+                }
+            }
+        }
+    }
+
+    Variant {
+        name: "Bar with the add workspace button next to the workspace strip"
+
+        BarStrip {
+            apps: story.apps
+            showWorkspaceAdd: true
+        }
+    }
 }

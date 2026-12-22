@@ -4,7 +4,9 @@
 module Phosphor.Storybook.Shell
 singleton SamplePlacement 1.0 SamplePlacement.qml
 AppIconSample 1.0 AppIconSample.qml
+AppOverflowPanel 1.0 AppOverflowPanel.qml
 AppWindowsPanel 1.0 AppWindowsPanel.qml
+AppearanceWorkspacePanel 1.0 AppearanceWorkspacePanel.qml
 AuthDialog 1.0 AuthDialog.qml
 BarStrip 1.0 BarStrip.qml
 CalendarPanel 1.0 CalendarPanel.qml
@@ -25,4 +27,6 @@ ShortcutsSheet 1.0 ShortcutsSheet.qml
 Stage 1.0 Stage.qml
 StatsChip 1.0 StatsChip.qml
 StatsPanel 1.0 StatsPanel.qml
+StatusIconsPanel 1.0 StatusIconsPanel.qml
+ToastDrawerCard 1.0 ToastDrawerCard.qml
 TrayPanel 1.0 TrayPanel.qml

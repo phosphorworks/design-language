@@ -45,6 +45,7 @@ Item {
     property bool appBadges: true
     property real appsPointer: -1
     property bool appsMore: false
+    property bool showWorkspaceAdd: false
     readonly property var _openApp: apps.find(app => app.name === appOpen) ?? null
     readonly property int _openIndex: apps.findIndex(app => app.name === appOpen)
     readonly property Item _strip: appsCenter ? centerApps.item : leftApps.item
@@ -90,7 +91,7 @@ Item {
     ]
 
     implicitWidth: 900
-    implicitHeight: panel ? 420 : appOpen !== "" ? 250 : appsMore ? 130 : appNames ? Metrics.barHeight + 56 : Metrics.barHeight + 20
+    implicitHeight: panel ? Math.max(480, quick.item ? quick.item.implicitHeight + Metrics.barHeight + Metrics.space24 : 480) : appOpen !== "" ? 280 : appsMore ? Math.max(220, moreApps.implicitHeight + Metrics.barHeight + Metrics.space24) : appNames ? Metrics.barHeight + 56 : Metrics.barHeight + 20
 
     // The row of the apps. It is in the left part of the bar, or in the center.
     Component {
@@ -152,6 +153,14 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     count: 4
                     occupied: [0, 1, 3]
+                }
+
+                IconButton {
+                    visible: root.showWorkspaceAdd
+                    anchors.verticalCenter: parent.verticalCenter
+                    iconName: "plus"
+                    iconSize: Metrics.iconSmall
+                    text: "Add workspace"
                 }
 
                 // Live Phosphor indicators: layout mode, active tags, tab groups and portals.
@@ -288,7 +297,7 @@ Item {
             readonly property Item shown: root.appsMore ? moreApps : root.appOpen !== "" ? windows.item : root.hidden.length > 0 ? rest : quick.item
 
             width: shown ? shown.width : 0
-            implicitHeight: shown ? (shown === quick.item ? shown.implicitHeight : shown.height) : 0
+            implicitHeight: shown ? Math.max(shown.implicitHeight, shown.height) : 0
 
             Loader {
                 id: quick
@@ -301,45 +310,26 @@ Item {
             Loader {
                 id: windows
 
-                active: root.appOpen !== ""
+                active: root.appOpen !== "" && !root.appsMore
 
                 sourceComponent: AppWindowsPanel {
                     app: root._openApp
                 }
             }
 
-            // The apps that the row has no space for, with the same states.
-            Row {
+            // The apps that the row has no space for, in the vertical overflow drawer.
+            AppOverflowPanel {
                 id: moreApps
 
                 visible: root.appsMore
-                padding: Metrics.pad
-                spacing: Metrics.space4
-
-                Repeater {
-                    model: root._strip ? root._strip.hidden : []
-
-                    AppButton {
-                        required property var modelData
-
-                        size: 28
-                        app: modelData
-                        art: modelData.sample !== undefined ? sampleArt : null
-                        text: modelData.name ?? ""
-                        source: modelData.source ?? ""
-                        iconName: modelData.iconName ?? ""
-                        running: modelData.running === true
-                        windows: modelData.windows ?? 1
-                        attention: modelData.attention === true
-                    }
-                }
+                apps: root._strip ? root._strip.hidden : []
             }
 
             // The hidden widgets, each with its name.
             Column {
                 id: rest
 
-                visible: root.hidden.length > 0 && root.appOpen === ""
+                visible: root.hidden.length > 0 && root.appOpen === "" && !root.appsMore
                 width: 240
                 padding: Metrics.space8
 

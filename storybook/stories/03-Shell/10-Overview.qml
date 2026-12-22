@@ -138,8 +138,36 @@ Story {
         PanelFrame {
             OverviewPanel {
                 current: 0
-                draggingWindow: "Afterglow"
+                draggingWindow: "Terminal"
                 dropTarget: 1
+                onPicked: index => current = index
+            }
+        }
+    }
+
+    Variant {
+        name: "Shift-drop tabbing adds a dragged window as a tab"
+
+        PanelFrame {
+            OverviewPanel {
+                current: 0
+                draggingWindow: "Notes"
+                draggingAsTab: true
+                dropTarget: 1
+                onPicked: index => current = index
+            }
+        }
+    }
+
+    Variant {
+        name: "Workspace management: add, remove and inline rename"
+
+        PanelFrame {
+            OverviewPanel {
+                current: 0
+                showWorkspaceControls: true
+                hoverWorkspace: 1
+                renamingWorkspace: 0
                 onPicked: index => current = index
             }
         }

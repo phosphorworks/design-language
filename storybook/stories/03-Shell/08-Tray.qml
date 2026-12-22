@@ -37,6 +37,27 @@ Story {
     }
 
     Variant {
+        name: "Menu with checkable, disabled and submenu entries"
+
+        PanelFrame {
+            TrayPanel {
+                open: "OBS Studio"
+            }
+        }
+    }
+
+    Variant {
+        name: "Submenu with radio choices"
+
+        PanelFrame {
+            TrayPanel {
+                open: "OBS Studio"
+                submenu: "Profile"
+            }
+        }
+    }
+
+    Variant {
         name: "More apps than the grid shows"
 
         PanelFrame {
