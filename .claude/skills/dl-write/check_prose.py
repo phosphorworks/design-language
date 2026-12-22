@@ -182,7 +182,7 @@ def texts(path):
         yield from markdown_text(source)
     elif path.suffix == '.qml':
         yield from comment_text(source, '//')
-        if 'stories' in path.parts or path.parent.name == 'Storybook':
+        if 'stories' in path.parts or 'stories-phosphor' in path.parts or path.parent.name == 'Storybook':
             yield from string_text(source)
     elif path.suffix in ('.cpp', '.h'):
         yield from comment_text(source, '//')

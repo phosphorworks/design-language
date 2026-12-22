@@ -97,4 +97,97 @@ Story {
             ]
         }
     }
+
+    Variant {
+        name: "Automatic query highlight and accent marker on the current row"
+        surface: true
+
+        Palette {
+            query: "tab"
+            highlightQuery: true
+            marker: true
+            model: [
+                {
+                    "text": "New tab",
+                    "icon": "tabNew",
+                    "keys": ["Ctrl", "T"]
+                },
+                {
+                    "text": "Close the tab",
+                    "icon": "close",
+                    "keys": ["Ctrl", "W"]
+                },
+                {
+                    "text": "Last used tab",
+                    "icon": "clock",
+                    "detail": "Tabs"
+                }
+            ]
+        }
+    }
+
+    Variant {
+        name: "Explicit match ranges highlight exact slices in each label"
+        surface: true
+
+        Palette {
+            query: "sp r"
+            model: [
+                {
+                    "text": "Split right",
+                    "icon": "paneRight",
+                    "matchRanges": [[0, 2], [6, 7]],
+                    "keys": ["Ctrl", "D"]
+                },
+                {
+                    "text": "Swap pane right",
+                    "icon": "swap",
+                    "matchRanges": [
+                        {
+                            "start": 0,
+                            "length": 1
+                        },
+                        {
+                            "start": 5,
+                            "length": 1
+                        },
+                        {
+                            "start": 10,
+                            "length": 5
+                        }
+                    ]
+                },
+                {
+                    "text": "Reset font size",
+                    "icon": "fontReset",
+                    "detail": "Window",
+                    "tone": "muted"
+                }
+            ]
+        }
+    }
+
+    Variant {
+        name: "Footer key hints show the available actions below the list"
+        surface: true
+
+        Palette {
+            marker: true
+            model: story.items
+            footerHints: [
+                {
+                    "keys": ["↑", "↓"],
+                    "label": "Move"
+                },
+                {
+                    "keys": ["Enter"],
+                    "label": "Run"
+                },
+                {
+                    "keys": ["Esc"],
+                    "label": "Close"
+                }
+            ]
+        }
+    }
 }

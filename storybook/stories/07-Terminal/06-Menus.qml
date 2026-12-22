@@ -6,7 +6,8 @@ import Phosphor.Design
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
-// The menus. A menu has one level and no submenu. It changes with the item below the pointer.
+// The menus. A menu stays compact and changes with the item below the pointer. ContextMenu also
+// supports one nested submenu level when a group of related actions belongs together.
 //
 // The menu of a pane has three parts. The first part is for the item below the pointer: a link, a
 // path, the output of a command or a selection. It shows only on that item, because the list of

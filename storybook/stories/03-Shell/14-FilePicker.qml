@@ -4,94 +4,146 @@
 import QtQuick
 import Phosphor.Design
 import Phosphor.Storybook
-import Phosphor.Storybook.Shell
 
 // An app asks the shell for a file, and the shell shows this picker. Each app then has the same
 // picker: the layout editor for an import, the settings for a wallpaper or a pack.
 Story {
     id: story
 
+    readonly property var places: [
+        {
+            "heading": true,
+            "text": "Places"
+        },
+        {
+            "id": "home",
+            "text": "Home",
+            "icon": "home",
+            "path": "/home/alex"
+        },
+        {
+            "id": "documents",
+            "text": "Documents",
+            "icon": "file",
+            "path": "/home/alex/Documents"
+        },
+        {
+            "id": "downloads",
+            "text": "Downloads",
+            "icon": "download",
+            "path": "/home/alex/Downloads"
+        },
+        {
+            "id": "pictures",
+            "text": "Pictures",
+            "icon": "image",
+            "path": "/home/alex/Pictures"
+        }
+    ]
     readonly property var layouts: [
         {
             "name": "Archive",
-            "kind": "folder",
-            "value": "12 items"
+            "path": "/home/alex/Documents/Layouts/Archive",
+            "isDir": true,
+            "size": "12 items",
+            "selectable": true
         },
         {
             "name": "Shared",
-            "kind": "folder",
-            "value": "3 items"
+            "path": "/home/alex/Documents/Layouts/Shared",
+            "isDir": true,
+            "size": "3 items",
+            "selectable": true
         },
         {
             "name": "coding.json",
-            "kind": "file",
-            "value": "2 kB"
+            "path": "/home/alex/Documents/Layouts/coding.json",
+            "isDir": false,
+            "size": "2 kB",
+            "selectable": true
         },
         {
             "name": "priority.json",
-            "kind": "file",
-            "value": "1 kB"
+            "path": "/home/alex/Documents/Layouts/priority.json",
+            "isDir": false,
+            "size": "1 kB",
+            "selectable": true
         },
         {
             "name": "ultrawide.json",
-            "kind": "file",
-            "value": "3 kB"
+            "path": "/home/alex/Documents/Layouts/ultrawide.json",
+            "isDir": false,
+            "size": "3 kB",
+            "selectable": true
         },
         {
             "name": "notes.txt",
-            "kind": "file",
-            "value": "640 B",
-            "off": true
+            "path": "/home/alex/Documents/Layouts/notes.txt",
+            "isDir": false,
+            "size": "640 B",
+            "selectable": false
         },
         {
             "name": "preview.png",
-            "kind": "picture",
-            "value": "84 kB",
-            "off": true
+            "path": "/home/alex/Documents/Layouts/preview.png",
+            "isDir": false,
+            "isImage": true,
+            "size": "84 kB",
+            "selectable": false
         }
     ]
     readonly property var pictures: [
         {
             "name": "Seasons",
-            "kind": "folder",
-            "tone": Theme.muted,
-            "tone2": Theme.muted
+            "path": "/home/alex/Pictures/Wallpapers/Seasons",
+            "isDir": true,
+            "selectable": true
         },
         {
             "name": "after-hours.jpg",
-            "kind": "picture",
-            "tone": Theme.purple,
-            "tone2": Theme.blue
+            "path": "/home/alex/Pictures/Wallpapers/after-hours.jpg",
+            "isDir": false,
+            "isImage": true,
+            "thumbnail": Qt.resolvedUrl("../../assets/cover-awake.jpg"),
+            "selectable": true
         },
         {
             "name": "first-light.jpg",
-            "kind": "picture",
-            "tone": Theme.amber,
-            "tone2": Theme.rose
+            "path": "/home/alex/Pictures/Wallpapers/first-light.jpg",
+            "isDir": false,
+            "isImage": true,
+            "thumbnail": Qt.resolvedUrl("../../assets/cover-a-walk.jpg"),
+            "selectable": true
         },
         {
             "name": "glacier.jpg",
-            "kind": "picture",
-            "tone": Theme.cyan,
-            "tone2": Theme.blue
+            "path": "/home/alex/Pictures/Wallpapers/glacier.jpg",
+            "isDir": false,
+            "isImage": true,
+            "thumbnail": Qt.resolvedUrl("../../assets/cover-awake.jpg"),
+            "selectable": true
         },
         {
             "name": "moss.jpg",
-            "kind": "picture",
-            "tone": Theme.green,
-            "tone2": Theme.cyan
+            "path": "/home/alex/Pictures/Wallpapers/moss.jpg",
+            "isDir": false,
+            "isImage": true,
+            "selectable": true
         },
         {
             "name": "signal.png",
-            "kind": "picture",
-            "tone": Theme.rose,
-            "tone2": Theme.purple
+            "path": "/home/alex/Pictures/Wallpapers/signal.png",
+            "isDir": false,
+            "isImage": true,
+            "selectable": true
         },
         {
             "name": "tide.jpg",
-            "kind": "picture",
-            "tone": Theme.blue,
-            "tone2": Theme.cyan
+            "path": "/home/alex/Pictures/Wallpapers/tide.jpg",
+            "isDir": false,
+            "isImage": true,
+            "thumbnail": Qt.resolvedUrl("../../assets/cover-a-walk.jpg"),
+            "selectable": true
         }
     ]
 
@@ -100,10 +152,26 @@ Story {
 
         FilePicker {
             title: "Import a layout"
-            path: ["Home", "Documents", "Layouts"]
+            places: story.places
+            currentPath: "/home/alex/Documents/Layouts"
+            breadcrumbs: [
+                {
+                    "name": "Home",
+                    "path": "/home/alex"
+                },
+                {
+                    "name": "Documents",
+                    "path": "/home/alex/Documents"
+                },
+                {
+                    "name": "Layouts",
+                    "path": "/home/alex/Documents/Layouts"
+                }
+            ]
             entries: story.layouts
-            selected: ["priority.json"]
+            selectedPaths: ["/home/alex/Documents/Layouts/priority.json"]
             filters: ["Layouts", "All files"]
+            activeFilterIndex: 0
         }
     }
 
@@ -113,9 +181,25 @@ Story {
         FilePicker {
             mode: "save"
             title: "Export the layout"
-            path: ["Home", "Documents", "Layouts"]
+            places: story.places
+            currentPath: "/home/alex/Documents/Layouts"
+            breadcrumbs: [
+                {
+                    "name": "Home",
+                    "path": "/home/alex"
+                },
+                {
+                    "name": "Documents",
+                    "path": "/home/alex/Documents"
+                },
+                {
+                    "name": "Layouts",
+                    "path": "/home/alex/Documents/Layouts"
+                }
+            ]
             entries: story.layouts
-            name: "focus.json"
+            fileName: "focus.json"
+            canCreateFolder: true
         }
     }
 
@@ -125,9 +209,25 @@ Story {
         FilePicker {
             mode: "save"
             title: "Export the layout"
-            path: ["Home", "Documents", "Layouts"]
+            places: story.places
+            currentPath: "/home/alex/Documents/Layouts"
+            breadcrumbs: [
+                {
+                    "name": "Home",
+                    "path": "/home/alex"
+                },
+                {
+                    "name": "Documents",
+                    "path": "/home/alex/Documents"
+                },
+                {
+                    "name": "Layouts",
+                    "path": "/home/alex/Documents/Layouts"
+                }
+            ]
             entries: story.layouts
-            name: "priority.json"
+            fileName: "priority.json"
+            fileExists: true
         }
     }
 
@@ -136,33 +236,50 @@ Story {
 
         FilePicker {
             title: "Add shader packs"
-            path: ["Home", "Downloads"]
-            place: "downloads"
-            many: true
+            places: story.places
+            currentPath: "/home/alex/Downloads"
+            breadcrumbs: [
+                {
+                    "name": "Home",
+                    "path": "/home/alex"
+                },
+                {
+                    "name": "Downloads",
+                    "path": "/home/alex/Downloads"
+                }
+            ]
+            multiple: true
             entries: [
                 {
                     "name": "aurora.pack",
-                    "kind": "file",
-                    "value": "210 kB"
+                    "path": "/home/alex/Downloads/aurora.pack",
+                    "isDir": false,
+                    "size": "210 kB",
+                    "selectable": true
                 },
                 {
                     "name": "ember.pack",
-                    "kind": "file",
-                    "value": "96 kB"
+                    "path": "/home/alex/Downloads/ember.pack",
+                    "isDir": false,
+                    "size": "96 kB",
+                    "selectable": true
                 },
                 {
                     "name": "glass.pack",
-                    "kind": "file",
-                    "value": "148 kB"
+                    "path": "/home/alex/Downloads/glass.pack",
+                    "isDir": false,
+                    "size": "148 kB",
+                    "selectable": true
                 },
                 {
                     "name": "invoice.pdf",
-                    "kind": "file",
-                    "value": "1.2 MB",
-                    "off": true
+                    "path": "/home/alex/Downloads/invoice.pdf",
+                    "isDir": false,
+                    "size": "1.2 MB",
+                    "selectable": false
                 }
             ]
-            selected: ["aurora.pack", "glass.pack"]
+            selectedPaths: ["/home/alex/Downloads/aurora.pack", "/home/alex/Downloads/glass.pack"]
         }
     }
 
@@ -171,11 +288,25 @@ Story {
 
         FilePicker {
             title: "Wallpaper"
-            path: ["Home", "Pictures", "Wallpapers"]
-            place: "pictures"
-            grid: true
+            places: story.places
+            currentPath: "/home/alex/Pictures/Wallpapers"
+            breadcrumbs: [
+                {
+                    "name": "Home",
+                    "path": "/home/alex"
+                },
+                {
+                    "name": "Pictures",
+                    "path": "/home/alex/Pictures"
+                },
+                {
+                    "name": "Wallpapers",
+                    "path": "/home/alex/Pictures/Wallpapers"
+                }
+            ]
+            viewMode: "grid"
             entries: story.pictures
-            selected: ["glacier.jpg"]
+            selectedPaths: ["/home/alex/Pictures/Wallpapers/glacier.jpg"]
         }
     }
 
@@ -185,18 +316,36 @@ Story {
         FilePicker {
             mode: "folder"
             title: "Folder for the screenshots"
-            path: ["Home", "Pictures", "Screenshots"]
-            place: "pictures"
+            places: story.places
+            currentPath: "/home/alex/Pictures/Screenshots"
+            breadcrumbs: [
+                {
+                    "name": "Home",
+                    "path": "/home/alex"
+                },
+                {
+                    "name": "Pictures",
+                    "path": "/home/alex/Pictures"
+                },
+                {
+                    "name": "Screenshots",
+                    "path": "/home/alex/Pictures/Screenshots"
+                }
+            ]
             entries: [
                 {
                     "name": "2026",
-                    "kind": "folder",
-                    "value": "148 items"
+                    "path": "/home/alex/Pictures/Screenshots/2026",
+                    "isDir": true,
+                    "size": "148 items",
+                    "selectable": true
                 },
                 {
                     "name": "Work",
-                    "kind": "folder",
-                    "value": "31 items"
+                    "path": "/home/alex/Pictures/Screenshots/Work",
+                    "isDir": true,
+                    "size": "31 items",
+                    "selectable": true
                 }
             ]
         }
@@ -207,7 +356,22 @@ Story {
 
         FilePicker {
             title: "Import a layout"
-            path: ["Home", "Documents", "New folder"]
+            places: story.places
+            currentPath: "/home/alex/Documents/New folder"
+            breadcrumbs: [
+                {
+                    "name": "Home",
+                    "path": "/home/alex"
+                },
+                {
+                    "name": "Documents",
+                    "path": "/home/alex/Documents"
+                },
+                {
+                    "name": "New folder",
+                    "path": "/home/alex/Documents/New folder"
+                }
+            ]
         }
     }
 
@@ -216,9 +380,24 @@ Story {
 
         FilePicker {
             title: "Import a layout"
-            path: ["Home", "Documents", "Layouts"]
+            places: story.places
+            currentPath: "/home/alex/Documents/Layouts"
+            breadcrumbs: [
+                {
+                    "name": "Home",
+                    "path": "/home/alex"
+                },
+                {
+                    "name": "Documents",
+                    "path": "/home/alex/Documents"
+                },
+                {
+                    "name": "Layouts",
+                    "path": "/home/alex/Documents/Layouts"
+                }
+            ]
             entries: story.layouts
-            query: "wide screen"
+            searchQuery: "wide screen"
         }
     }
 }
