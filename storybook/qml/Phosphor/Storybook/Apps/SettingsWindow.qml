@@ -35,10 +35,6 @@ WindowFrame {
         "scheme": _value("scheme")
     }))
     readonly property bool presetGivesMode: presets.find(entry => entry.id === draft.preset).palette.dark !== undefined
-    // The system palette gives the mode of the system scheme when Qt does not know it.
-    readonly property SystemPalette _system: SystemPalette {
-        colorGroup: SystemPalette.Active
-    }
     // The values that the toolbar of the storybook also sets. A live window shows the values of the
     // session, so that a change on the toolbar also shows in the window.
     readonly property list<string> _shared: ["scheme", "accent", "corners", "density", "glow", "material"]
@@ -269,12 +265,8 @@ WindowFrame {
         if (!values.follow || colors.length < 4)
             return palette;
         // Theme.dark cannot give the mode here. It follows palette.background, which this function
-        // sets, so it keeps the mode of the last palette when the scheme changes. The system scheme
-        // follows the rule of Theme.dark: the scheme of Qt, else the luminance of the window color.
-        // A luminance of 0.5 or more is a contrast of 11 to 1 or more with black.
-        const systemLight = Qt.styleHints.colorScheme === Qt.ColorScheme.Unknown ? Theme.contrast(_system.window, Qt.rgba(0, 0, 0, 1)) >= 11 : Qt.styleHints.colorScheme === Qt.ColorScheme.Light;
-        const schemeLight = values.scheme === "light" || values.scheme === "system" && systemLight;
-        const light = palette.dark !== undefined ? !palette.dark : schemeLight;
+        // sets, so it keeps the mode of the last palette when the scheme changes.
+        const light = palette.dark !== undefined ? !palette.dark : PaletteOwner.light(values.scheme);
         const grounds = Theme.palettes[light ? "light" : "dark"];
         const roles = light ? {
             "surface_dim": "desktop",
