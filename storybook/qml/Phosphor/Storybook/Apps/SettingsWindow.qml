@@ -75,13 +75,13 @@ WindowFrame {
             "palette": {
                 "dark": false,
                 "surface_dim": "#e3e6f0",
-                "surface_container_low": "#e9ebf4",
+                "surface_container_high": "#e9ebf4",
                 "background": "#eef0f7",
-                "surface": "#eef0f7",
-                "surface_container_lowest": "#f9fafc",
-                "surface_container": "#e4e6ed",
-                "surface_container_high": "#dddfe7",
-                "surface_container_highest": "#d7d9e1",
+                "surface_container": "#eef0f7",
+                "surface": "#f9fafc",
+                "surface_container_low": "#f4f5fa",
+                "surface_container_lowest": "#fcfdfe",
+                "surface_container_highest": "#e4e6ed",
                 "surface_variant": "#d1d3db",
                 "on_surface": "#1d202d",
                 "on_surface_variant": "#444d71",
@@ -278,24 +278,26 @@ WindowFrame {
         // sets, so it keeps the mode of the last palette when the scheme changes.
         const light = palette.dark !== undefined ? !palette.dark : PaletteOwner.light(values.scheme);
         const grounds = Theme.palettes[light ? "light" : "dark"];
+        // The role that Theme reads for each ground. In both modes a ground reads the role one
+        // step higher than its name.
         const roles = light ? {
             "surface_dim": "desktop",
-            "surface_container_low": "sidebar",
-            "surface": "surface",
-            "surface_container_lowest": "card",
-            "surface_container": "field",
+            "surface_container_high": "sidebar",
+            "surface_container": "surface",
+            "surface": "card",
+            "surface_container_highest": "field",
             "surface_variant": "track"
         } : {
-            "background": "desktop",
-            "surface_container_low": "sidebar",
-            "surface_container": "surface",
-            "surface_container_high": "card",
-            "surface_container_highest": "field",
+            "surface_container_low": "desktop",
+            "surface_container": "sidebar",
+            "surface_container_high": "surface",
+            "surface_container_highest": "card",
+            "surface_bright": "field",
             "surface_variant": "track"
         };
         for (const role in roles)
             palette[role] = Qt.tint(palette[role] ?? grounds[roles[role]], Theme.tint(colors[0], 0.07));
-        palette.background = palette[light ? "surface_dim" : "background"];
+        palette.background = palette[light ? "surface_dim" : "surface_container_low"];
         // The light scheme needs darker colors, so that the ink on them stays readable.
         palette.primary = light ? Qt.darker(colors[1], 1.5) : colors[1];
         palette.secondary = light ? Qt.darker(colors[0], 1.6) : colors[0];
@@ -305,7 +307,7 @@ WindowFrame {
         // until it has 3 to 1 on the two grounds.
         colors.forEach((color, index) => {
             let stop = color;
-            for (let step = 0; light && step < 40 && Math.min(Theme.contrast(stop, palette.surface_container_low), Theme.contrast(stop, palette.surface)) < 3; ++step)
+            for (let step = 0; light && step < 40 && Math.min(Theme.contrast(stop, palette.surface_container_high), Theme.contrast(stop, palette.surface_container)) < 3; ++step)
                 stop = Qt.darker(stop, 1.05);
             palette["brand_stop_" + index] = stop;
         });
