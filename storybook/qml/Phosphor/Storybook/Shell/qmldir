@@ -30,3 +30,5 @@ StatsPanel 1.0 StatsPanel.qml
 StatusIconsPanel 1.0 StatusIconsPanel.qml
 ToastDrawerCard 1.0 ToastDrawerCard.qml
 TrayPanel 1.0 TrayPanel.qml
+WindowPicture 1.0 WindowPicture.qml
+WindowSwitcher 1.0 WindowSwitcher.qml
