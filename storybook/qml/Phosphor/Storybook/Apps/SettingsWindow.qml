@@ -228,6 +228,16 @@ WindowFrame {
         value: root.shownPalette
     }
 
+    // A window that owns the palette has colors of its own, so the theme does not follow the
+    // desktop.
+    Binding {
+        target: Theme
+        property: "followDesktop"
+        when: root.live && PaletteOwner.window === root
+        restoreMode: Binding.RestoreNone
+        value: false
+    }
+
     // The toolbar of the storybook and the other windows change the session. A live window puts
     // each such change into the saved values and the draft. Discard and Apply then keep the new
     // value, and the bar shows only the changes of this window.
@@ -325,6 +335,7 @@ WindowFrame {
             return;
         PaletteOwner.window = null;
         Theme.palette = ({});
+        Theme.followDesktop = true;
         Metrics.spread = _defaults.spread;
     }
 
