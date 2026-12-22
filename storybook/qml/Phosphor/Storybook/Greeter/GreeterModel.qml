@@ -3,7 +3,7 @@
 
 import QtQuick
 
-// The state of the greeter, and the one object that a widget gets. A widget reads it and calls
+// The state of Lanthorn, the greeter of the suite, and the one object that a widget gets. A widget reads it and calls
 // its functions. A widget never talks to greetd or to PAM.
 //
 // The prompt follows the messages of greetd. A "secret" or a "visible" message is a prompt with

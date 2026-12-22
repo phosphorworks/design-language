@@ -5,10 +5,10 @@ import QtQuick
 import QtQuick.Controls
 import Phosphor.Design
 
-// The greeter on one screen, to use. Below the screen are the choices of a mod: the layout and
+// Lanthorn, the greeter of the suite, on one screen, to use. Below the screen are the choices of a mod: the layout and
 // the look. The look "Account" is the look that each account exported, so a different account
 // gives a different picture and different colors. A look shows before the login only by the
-// choice of its user, and the admin can turn the looks of accounts off. "No looks" is that
+// choice of its user, and the admin can turn the looks of accounts off. "Looks of accounts" is that
 // switch of the admin.
 //
 // The scene answers as PAM does. A password that is empty, or the word "wrong", is a wrong
@@ -313,11 +313,11 @@ Item {
             options: [
                 {
                     "value": true,
-                    "text": "Looks of accounts"
+                    "text": "On"
                 },
                 {
                     "value": false,
-                    "text": "No looks"
+                    "text": "Off"
                 }
             ]
             value: model.accountLooks

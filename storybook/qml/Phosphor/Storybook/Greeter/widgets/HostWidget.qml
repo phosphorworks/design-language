@@ -5,7 +5,8 @@ import QtQuick
 import Phosphor.Design
 import Phosphor.Storybook.Greeter
 
-// The widget "host": the logo and the name of the computer. In a room with more than one
+// The widget "host": the logo and the name of the computer. The logo is the logo of the suite,
+// until the icon of Lanthorn is in this repository. In a room with more than one
 // computer, the name tells the user which one this is.
 Row {
     id: root

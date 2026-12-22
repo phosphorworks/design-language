@@ -4,7 +4,7 @@
 import QtQuick
 import Phosphor.Design
 
-// One output of the greeter: the wallpaper, the layout, and the shell body with the widgets of
+// One output of Lanthorn, the greeter of the suite: the wallpaper, the layout, and the shell body with the widgets of
 // the bar. A widget with a panel opens it from its control, in the drawer of the shell body.
 //
 // `layout` is the id of a layout in GreeterRegistry. A layout that does not load gives the safe

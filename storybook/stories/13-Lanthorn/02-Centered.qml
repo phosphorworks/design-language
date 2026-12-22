@@ -4,6 +4,6 @@
 import QtQuick
 import Phosphor.Storybook.Greeter
 
-// The greeter to use, in the layout "centered". Each account shows the look that it exported.
+// Lanthorn to use, in the layout "centered". Each account shows the look that it exported.
 // Type a password and press Return. The word "wrong" is a wrong password.
 GreeterScene {}
