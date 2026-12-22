@@ -102,6 +102,61 @@ design_add_phosphor_libs(phosphor-shell-libs
     phosphor-shell-lock
 )
 
+# Phosphor.Components lives beside Phosphor.Design in the phosphor-components tree and contains
+# only QML and JavaScript files. Three of its types import org.phosphor.animation, so its stories
+# load only in the phosphor build. Its directory has no checked-in qmldir because its own CMake
+# builds a static QML module that links PhosphorDesignQml. Building that target here would compile
+# Phosphor.Design into resources, disable live reload, and load DesktopAppearance. Prepare a
+# source-backed import directory with symlinks and a generated qmldir instead.
+set(_design_components_qml_src "${PHOSPHOR_DESIGN_COMPONENTS_DIR}/libs/phosphor-components/qml/Phosphor/Components")
+if(NOT IS_DIRECTORY "${_design_components_qml_src}")
+    message(FATAL_ERROR
+        "${PHOSPHOR_DESIGN_COMPONENTS_DIR} has no Phosphor.Components module. This phosphor-components tree "
+        "is older than the commit that cmake/DesignDependencies.cmake pins.")
+endif()
+if(EXISTS "${_design_components_qml_src}/qmldir")
+    set(PHOSPHOR_DESIGN_COMPONENTS_QML_IMPORT_DIR "${PHOSPHOR_DESIGN_COMPONENTS_DIR}/libs/phosphor-components/qml")
+else()
+    set(PHOSPHOR_DESIGN_COMPONENTS_QML_IMPORT_DIR "${CMAKE_BINARY_DIR}/qml-imports")
+    set(_design_components_stage "${PHOSPHOR_DESIGN_COMPONENTS_QML_IMPORT_DIR}/Phosphor/Components")
+    file(MAKE_DIRECTORY "${_design_components_stage}")
+    file(GLOB _design_components_stale "${_design_components_stage}/*.qml" "${_design_components_stage}/*.js")
+    if(_design_components_stale)
+        file(REMOVE ${_design_components_stale})
+    endif()
+    file(GLOB _design_components_files CONFIGURE_DEPENDS
+        "${_design_components_qml_src}/*.qml"
+        "${_design_components_qml_src}/*.js"
+    )
+    list(SORT _design_components_files)
+    set(_design_components_qmldir "module Phosphor.Components\n")
+    foreach(_design_src_file IN LISTS _design_components_files)
+        get_filename_component(_design_file_name "${_design_src_file}" NAME)
+        get_filename_component(_design_type_name "${_design_src_file}" NAME_WE)
+        file(CREATE_LINK "${_design_src_file}" "${_design_components_stage}/${_design_file_name}" SYMBOLIC)
+        if(_design_file_name MATCHES "\\.qml$" AND _design_type_name MATCHES "^[A-Z]")
+            file(STRINGS "${_design_src_file}" _design_singleton_line
+                REGEX "^[ \t]*pragma[ \t]+Singleton([ \t;]|$)"
+                LIMIT_COUNT 1
+            )
+            if(_design_singleton_line)
+                string(APPEND _design_components_qmldir "singleton ${_design_type_name} 1.0 ${_design_file_name}\n")
+            else()
+                string(APPEND _design_components_qmldir "${_design_type_name} 1.0 ${_design_file_name}\n")
+            endif()
+        elseif(_design_file_name MATCHES "\\.js$" AND _design_type_name MATCHES "^[A-Z]")
+            file(STRINGS "${_design_src_file}" _design_js_library_line
+                REGEX "^[ \t]*\\.pragma[ \t]+library([ \t;]|$)"
+                LIMIT_COUNT 1
+            )
+            if(_design_js_library_line)
+                string(APPEND _design_components_qmldir "${_design_type_name} 1.0 ${_design_file_name}\n")
+            endif()
+        endif()
+    endforeach()
+    file(WRITE "${_design_components_stage}/qmldir" "${_design_components_qmldir}")
+endif()
+
 function(design_link_phosphor target)
     target_link_libraries(${target} PRIVATE
         PhosphorPaths::PhosphorPaths
@@ -132,5 +187,8 @@ function(design_link_phosphor target)
         PhosphorShellLock::PhosphorShellLockQml
         PhosphorShellLockQmlplugin
     )
-    target_compile_definitions(${target} PRIVATE STORYBOOK_HAVE_PHOSPHOR)
+    target_compile_definitions(${target} PRIVATE
+        STORYBOOK_HAVE_PHOSPHOR
+        STORYBOOK_COMPONENTS_QML_IMPORT_DIR="${PHOSPHOR_DESIGN_COMPONENTS_QML_IMPORT_DIR}"
+    )
 endfunction()
