@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Phosphor Works Team
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
+module Phosphor.Storybook.Greeter
+singleton GreeterRegistry 1.0 GreeterRegistry.qml
+singleton GreeterSamples 1.0 GreeterSamples.qml
+GreeterModel 1.0 GreeterModel.qml
+GreeterOutputs 1.0 GreeterOutputs.qml
+GreeterPalette 1.0 GreeterPalette.qml
+GreeterScene 1.0 GreeterScene.qml
+GreeterScreen 1.0 GreeterScreen.qml
+GreeterSlot 1.0 GreeterSlot.qml
+GreeterWallpaper 1.0 GreeterWallpaper.qml
