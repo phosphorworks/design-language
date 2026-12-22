@@ -79,7 +79,7 @@ that your change affects.
 | Motion | A render is one frame after the story stops. It cannot show a spring, an overshoot, a stretch or a fade |
 | Hover, press and keyboard focus | No program moves the pointer or presses a key |
 | Blur and round pictures | The offscreen platform renders without a GPU. The glow of `ShellBody` is a `MultiEffect` and is absent. `Artwork` then shows its picture with square corners. Render with the GPU to see them (see below) |
-| An icon behind a clip | The software renderer draws an icon that a clip hides. The scrolling strip of the Stage story shows such icons at its sides. A render with the GPU does not |
+| An icon behind a clip | The software renderer draws an icon that a clip hides. The scrolling strip of the Stage story shows such icons at its sides. When a drawer opens, its icons also stay on the list of the stories. A render with the GPU or with OpenGL in Xvfb does not show them (see below) |
 | The correct fonts | `Metrics` uses a different font when Manrope and JetBrains Mono are not installed. The Typography page shows the fonts that it found |
 
 `Session.capture` is true during a capture. A story uses it to start in the state that the capture must show. For
@@ -128,6 +128,15 @@ env -u WAYLAND_DISPLAY -u DISPLAY WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=
 
 The same command with `--story ID --shot "$PWD/shots/ID.png"` renders one story with the GPU. Use an absolute path
 for the file.
+
+Without `cage`, use a private X server. Mesa then draws with OpenGL on the processor. The frame has the effects and
+no wrong icons, but do not use it to measure time:
+
+```sh
+xvfb-run -a -s "-screen 0 2000x3000x24" \
+    env -u WAYLAND_DISPLAY QT_QPA_PLATFORM=xcb QSG_RHI_BACKEND=opengl \
+    build-standalone/storybook/phosphor-storybook --story ID --shot "$PWD/shots/ID.png"
+```
 
 Before you compare times, read the load of the computer with `uptime`. A different build on the same computer
 makes each time longer. On a computer with eight processors and a load of 50, a story that opens in 0.3 seconds
