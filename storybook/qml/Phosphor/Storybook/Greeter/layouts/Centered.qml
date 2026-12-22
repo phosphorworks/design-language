@@ -23,9 +23,11 @@ Item {
     readonly property string edge: "top"
     readonly property rect bar: Qt.rect(Metrics.screenInset, Metrics.screenInset - Metrics.space2, width - 2 * Metrics.screenInset, Metrics.barHeight)
     readonly property bool fused: true
-    readonly property list<string> start: compact ? ["host", "clock"] : ["host"]
+    // A bar with a small width has no room for the name of the computer and the status.
+    readonly property bool _narrow: width < 600
+    readonly property list<string> start: !compact ? ["host"] : _narrow ? ["clock"] : ["host", "clock"]
     readonly property list<string> middle: []
-    readonly property list<string> end: ["status", "keyboard", "access", "session", "power"]
+    readonly property list<string> end: _narrow ? ["keyboard", "access", "session", "power"] : ["status", "keyboard", "access", "session", "power"]
     readonly property Item clock: !compact && clockSlot.item ? clockSlot.item.timeItem : null
 
     function takeFocus() {

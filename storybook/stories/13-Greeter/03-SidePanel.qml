@@ -5,8 +5,8 @@ import QtQuick
 import Phosphor.Storybook.Greeter
 
 // The layout "side": the accounts as rows on one surface, and a short bar at the bottom right.
-// The look is the sample look "Reef", and the colors come from its picture.
+// The look is the sample look "Dune", and the colors come from its picture.
 GreeterScene {
     layout: "side"
-    look: "reef"
+    look: "dune"
 }

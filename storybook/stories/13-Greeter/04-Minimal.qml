@@ -4,9 +4,9 @@
 import QtQuick
 import Phosphor.Storybook.Greeter
 
-// The layout "minimal": the clock and the account with no surface, on the sample look "Dune".
+// The layout "minimal": the clock and the account with no surface, on the sample look "Reef".
 // The greeter sets the wash over the picture so that the text keeps its contrast.
 GreeterScene {
     layout: "minimal"
-    look: "dune"
+    look: "reef"
 }
