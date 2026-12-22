@@ -59,8 +59,9 @@ enable_language(C)
 set(QT_SILENCE_MISSING_DEPENDENCY_TARGET_WARNING ON)
 find_package(Qt6 ${PHOSPHOR_DESIGN_QT_MIN} REQUIRED COMPONENTS ShaderTools QuickShapes)
 
-# Phosphor.Widgets needs Phosphor.Theme and org.phosphor.animation. phosphor-paths comes first,
-# because the storybook calls it in main(). The animation library needs the six libraries after it.
+# Phosphor.Widgets needs Phosphor.Theme, org.phosphor.animation and the window identity of
+# phosphor-identity. phosphor-paths comes first, because the storybook calls it in main(). The
+# animation library needs the six libraries after it.
 design_add_phosphor_libs(phosphor-libs
     phosphor-paths
     phosphor-fsloader
@@ -70,6 +71,7 @@ design_add_phosphor_libs(phosphor-libs
     phosphor-wayland
     phosphor-layer
     phosphor-animation
+    phosphor-identity
     phosphor-audio
 )
 # The phosphor-shell-libs libraries install their QML packages with a helper of the repository root,
