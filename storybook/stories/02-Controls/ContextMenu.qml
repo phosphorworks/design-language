@@ -92,42 +92,42 @@ Story {
     readonly property var longItems: [
         {
             "id": "one",
-            "label": "Workspace 1",
+            "label": "Afterglow",
             "icon": "grid"
         },
         {
             "id": "two",
-            "label": "Workspace 2",
+            "label": "Firefox",
             "icon": "grid"
         },
         {
             "id": "three",
-            "label": "Workspace 3",
+            "label": "Files",
             "icon": "grid"
         },
         {
             "id": "four",
-            "label": "Workspace 4",
+            "label": "Kate",
             "icon": "grid"
         },
         {
             "id": "five",
-            "label": "Workspace 5",
+            "label": "Music",
             "icon": "grid"
         },
         {
             "id": "six",
-            "label": "Workspace 6",
+            "label": "Messages",
             "icon": "grid"
         },
         {
             "id": "seven",
-            "label": "Workspace 7",
+            "label": "Facet",
             "icon": "grid"
         },
         {
             "id": "eight",
-            "label": "Workspace 8",
+            "label": "Lambent",
             "icon": "grid"
         }
     ]

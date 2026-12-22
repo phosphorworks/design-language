@@ -5,11 +5,12 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Templates as T
 import Phosphor.Design
+import Phosphor.Storybook.Chrome as Chrome
 
 // The stage: the desktop becomes smaller, and the workspaces are at its side.
 //
 // The windows in the middle are the live previews of the current workspace. A press selects a
-// window, and the selected window has the cyan edge. When the mode changes, the windows move to
+// window, and the selected window has the accent edge. When the mode changes, the windows move to
 // their new positions. In the scrolling mode the strip is wider than the screen. The user moves
 // the strip, and the bar below the stage shows the part of the strip that the screen shows.
 //
@@ -18,8 +19,9 @@ import Phosphor.Design
 // mode, a window over a zone goes to that zone: `zoneAt` is that zone. Holding Shift while
 // dragging a window onto another window (`tabTarget`) adds the window as a tab.
 //
-// `showWorkspaceControls` exposes workspace add, remove and inline rename controls in the side
-// filmstrip. `showMapCards` shows the WindowMapCard strip below the stage.
+// The workspaces are dynamic, so the strip at the side has no button that adds or removes one. A
+// workspace shows its name only when the user gave it a name. `showMapCards` shows the
+// WindowMapCard strip below the stage.
 Item {
     id: root
 
@@ -34,10 +36,8 @@ Item {
     property int tabTarget: -1
     // Window index rendered as a multi-tab group.
     property int tabbedIndex: -1
-    // Workspace filmstrip management controls: add, remove and inline rename.
-    property bool showWorkspaceControls: false
+    // The workspace that gets a name from the user. A value below 0 is no workspace.
     property int renamingWorkspace: -1
-    property int hoverWorkspace: -1
     // Compact WindowMapCard strip below the stage preview.
     property bool showMapCards: false
     property var workspaces: SamplePlacement.workspaces
@@ -45,7 +45,7 @@ Item {
     signal picked(int index)
 
     readonly property var _windows: Array.isArray(workspaces) && current >= 0 && current < workspaces.length && workspaces[current] ? SamplePlacement.arrange(workspaces[current].windows ?? [], mode, false) : []
-    readonly property real _gap: Metrics.surfaceGap
+    readonly property real _gap: Chrome.ChromeSpec.windowGap
     property bool _ready: false
 
     implicitWidth: 960
@@ -98,8 +98,8 @@ Item {
                 required property var modelData
                 required property int index
                 readonly property bool isCurrent: index === root.current
-                readonly property bool isRenaming: root.showWorkspaceControls && index === root.renamingWorkspace
-                readonly property string workspaceName: (modelData.name ?? "") !== "" ? modelData.name : "Workspace " + (index + 1)
+                readonly property bool isRenaming: index === root.renamingWorkspace
+                readonly property string workspaceName: modelData.name ?? ""
 
                 width: 140
                 spacing: Metrics.space4
@@ -115,7 +115,7 @@ Item {
                         scale: down ? Metrics.pressScale : 1
                         onClicked: root.picked(wsItem.index)
 
-                        Accessible.name: wsItem.workspaceName
+                        Accessible.name: wsItem.workspaceName !== "" ? wsItem.workspaceName : "Workspace " + (wsItem.index + 1)
 
                         Behavior on scale {
                             enabled: !Session.capture
@@ -126,7 +126,7 @@ Item {
                         }
 
                         contentItem: LayoutPreview {
-                            windows: SamplePlacement.arrange(wsItem.modelData.windows, wsItem.isCurrent ? root.mode : "tiling")
+                            windows: SamplePlacement.arrange(SamplePlacement.focusAt(wsItem.modelData.windows, wsItem.isCurrent ? root.selected : -1), wsItem.isCurrent ? root.mode : "tiling")
                         }
 
                         background: Rectangle {
@@ -147,24 +147,10 @@ Item {
 
                         padding: Metrics.space6
                     }
-
-                    // Remove workspace affordance in the corner when workspace management is active.
-                    IconButton {
-                        id: removeWsBtn
-
-                        visible: root.showWorkspaceControls && root.workspaces.length > 1
-                        anchors.top: parent.top
-                        anchors.right: parent.right
-                        anchors.margins: Metrics.space4
-                        opacity: space.hovered || hovered || activeFocus || wsItem.index === root.hoverWorkspace ? 1 : 0
-                        iconName: "close"
-                        iconSize: Metrics.iconSmall
-                        text: "Remove workspace " + (wsItem.index + 1)
-                    }
                 }
 
                 Text {
-                    visible: root.showWorkspaceControls && !wsItem.isRenaming
+                    visible: wsItem.workspaceName !== "" && !wsItem.isRenaming
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     text: wsItem.workspaceName
@@ -186,13 +172,6 @@ Item {
                     Accessible.name: "Workspace name"
                 }
             }
-        }
-
-        Button {
-            visible: root.showWorkspaceControls
-            width: 140
-            icon.name: "plus"
-            text: "Add workspace"
         }
     }
 
@@ -470,13 +449,14 @@ Item {
                 height: Metrics.tileHeight
                 onClicked: root.selected = index
 
-                Accessible.name: modelData.title
+                Accessible.name: modelData.title + (index === root.tabbedIndex ? ", 2 tabs" : isTabTarget ? ", drop to make a tab" : "")
+                Accessible.selected: isSelected
 
                 background: Rectangle {
                     radius: Metrics.radiusControl
                     color: mapCard.isTabTarget ? Theme.selected : mapCard.isSelected ? Theme.card : Theme.surface
                     border.width: mapCard.isTabTarget || mapCard.isSelected ? Metrics.focusWidth : Metrics.lineWidth
-                    border.color: mapCard.isTabTarget ? Theme.accent : mapCard.isSelected ? Theme.text : Theme.line
+                    border.color: mapCard.isTabTarget || mapCard.isSelected ? Theme.accent : Theme.line
 
                     FocusRing {
                         target: mapCard
@@ -495,34 +475,32 @@ Item {
                         color: mapCard.isSelected ? Theme.accent : Theme.muted
                     }
 
-                    Column {
+                    Text {
                         anchors.left: cardIcon.right
                         anchors.leftMargin: Metrics.space8
+                        anchors.right: tabsMark.visible ? tabsMark.left : parent.right
+                        anchors.rightMargin: Metrics.space8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: mapCard.modelData.title
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        color: Theme.text
+                        font.family: Metrics.fontUi
+                        font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightStrong
+                    }
+
+                    // A group of tabs, or the window that takes the tab.
+                    Icon {
+                        id: tabsMark
+
                         anchors.right: parent.right
                         anchors.rightMargin: Metrics.space10
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: Metrics.space2
-
-                        Text {
-                            width: parent.width
-                            text: mapCard.modelData.title
-                            textFormat: Text.PlainText
-                            elide: Text.ElideRight
-                            color: Theme.text
-                            font.family: Metrics.fontUi
-                            font.pixelSize: Metrics.textLabel
-                            font.weight: Metrics.weightStrong
-                        }
-
-                        Text {
-                            width: parent.width
-                            text: mapCard.isTabTarget ? "Drop to tab" : mapCard.index === root.tabbedIndex ? "2 tabs" : mapCard.isSelected ? "Focused" : "Window"
-                            textFormat: Text.PlainText
-                            elide: Text.ElideRight
-                            color: mapCard.isTabTarget ? Theme.accent : Theme.muted
-                            font.family: Metrics.fontUi
-                            font.pixelSize: Metrics.textCaption
-                        }
+                        visible: mapCard.isTabTarget || mapCard.index === root.tabbedIndex
+                        name: "tabs"
+                        size: Metrics.iconSmall
+                        color: Theme.accent
                     }
                 }
             }

@@ -55,7 +55,7 @@ Story {
         WorkspaceStrip {
             count: 5
             current: 1
-            occupied: [0, 1, 3]
+            occupied: [0, 1, 2, 3]
             onPicked: index => current = index
         }
     }

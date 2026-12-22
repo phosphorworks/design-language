@@ -73,11 +73,11 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Metrics.space6
 
-                    Chip {
+                    // The lock is closed while the group takes no other window.
+                    IconButton {
                         anchors.verticalCenter: parent.verticalCenter
-                        iconName: "tabs"
-                        text: "Group locked"
-                        tone: "accent"
+                        iconName: "lock"
+                        text: "Unlock the group"
                     }
 
                     IconButton {
@@ -154,7 +154,7 @@ Rectangle {
                 radius: Metrics.radiusCard
                 color: "transparent"
                 border.width: Metrics.focusWidth
-                border.color: Theme.text
+                border.color: Theme.accent
             }
         }
     }
@@ -175,7 +175,7 @@ Rectangle {
                 radius: Metrics.radiusCard
                 color: Theme.surface
                 border.width: Metrics.focusWidth
-                border.color: Theme.text
+                border.color: Theme.accent
 
                 Column {
                     anchors.fill: parent
@@ -251,14 +251,20 @@ Rectangle {
                     width: parent.width
                     spacing: Metrics.space6
 
-                    Chip {
-                        iconName: "pin"
-                        text: "Live PiP"
-                        tone: "accent"
+                    Icon {
+                        name: "pin"
+                        size: Metrics.iconSmall
+                        color: Theme.accent
+                        Accessible.role: Accessible.StaticText
+                        Accessible.name: "Live picture of a window"
                     }
 
-                    Chip {
-                        text: "All workspaces"
+                    Icon {
+                        name: "layers"
+                        size: Metrics.iconSmall
+                        color: Theme.muted
+                        Accessible.role: Accessible.StaticText
+                        Accessible.name: "On all workspaces"
                     }
                 }
 
@@ -291,14 +297,10 @@ Rectangle {
             model: [
                 {
                     "title": "Local screen",
-                    "chip": "Visible",
-                    "tone": "neutral",
                     "redacted": false
                 },
                 {
                     "title": "Screen capture output",
-                    "chip": "Redacted",
-                    "tone": "warning",
                     "redacted": true
                 }
             ]
@@ -326,11 +328,13 @@ Rectangle {
                         font.weight: Metrics.weightStrong
                     }
 
-                    Chip {
+                    Icon {
                         anchors.verticalCenter: parent.verticalCenter
-                        iconName: pane.modelData.redacted ? "shield" : "eye"
-                        text: pane.modelData.chip
-                        tone: pane.modelData.tone
+                        name: pane.modelData.redacted ? "shield" : "eye"
+                        size: Metrics.iconSmall
+                        color: pane.modelData.redacted ? Theme.warning : Theme.muted
+                        Accessible.role: Accessible.StaticText
+                        Accessible.name: pane.modelData.redacted ? "Private windows are hidden" : "All windows show"
                     }
                 }
 
@@ -397,7 +401,8 @@ Rectangle {
 
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    text: pane.modelData.redacted ? "Hidden from capture" : "KeePassXC"
+                                    visible: !pane.modelData.redacted
+                                    text: "KeePassXC"
                                     color: Theme.text
                                     font.family: Metrics.fontUi
                                     font.pixelSize: Metrics.textLabel
@@ -406,6 +411,7 @@ Rectangle {
 
                                 Chip {
                                     anchors.horizontalCenter: parent.horizontalCenter
+                                    visible: !pane.modelData.redacted
                                     iconName: "tag"
                                     text: "#private"
                                     tone: "warning"
@@ -464,7 +470,7 @@ Rectangle {
             radius: Metrics.radiusCard
             color: Theme.card
             border.width: Metrics.focusWidth
-            border.color: Theme.text
+            border.color: Theme.accent
 
             Column {
                 anchors.fill: parent

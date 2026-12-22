@@ -23,6 +23,9 @@ QtObject {
     readonly property real unfocusedTitleOpacity: 0.65
     readonly property real unfocusedButtonOpacity: 0.58
 
+    // The space between two windows, and between a window and the edge of its area.
+    readonly property int windowGap: Metrics.space8
+
     // Radii scale with Metrics.corners across floating, tiled and maximized modes.
     readonly property real floatingRadius: Metrics.radiusCard
     readonly property real tiledRadius: Math.min(Metrics.radiusControl, Metrics.radiusCard)

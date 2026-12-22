@@ -171,9 +171,9 @@ Column {
                 text: "Gap between windows"
 
                 Slider {
-                    from: 6
+                    from: 0
                     to: 30
-                    value: 16
+                    value: 8
                     suffix: "px"
                     Accessible.name: "Gap between windows"
                 }
@@ -186,7 +186,8 @@ Column {
         visible: root.presets
         label: "Preset"
         current: root.variant === "mine" ? 3 : 0
-        model: root.looks
+        // The three presets of the shell, and then the presets that the user saved.
+        model: root.variant === "mine" ? root.looks : root.looks.slice(0, 3)
 
         delegate: Column {
             spacing: Metrics.space6

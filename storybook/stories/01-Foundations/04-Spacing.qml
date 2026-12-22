@@ -4,6 +4,7 @@
 import QtQuick
 import Phosphor.Design
 import Phosphor.Storybook
+import Phosphor.Storybook.Chrome as Chrome
 
 Doc {
     id: doc
@@ -204,6 +205,6 @@ Doc {
     }
 
     Para {
-        text: "The space between two windows is an input, as the corner radius is. The user sets Metrics.spread in the settings app, and surfaceGap and screenInset follow it. Thus the windows, the bar and a panel that is not attached keep the same distance."
+        text: "The space around the bar is an input, as the corner radius is. The user sets Metrics.spread in the settings app, and surfaceGap and screenInset follow it. The space between two windows is a value of the compositor, " + Chrome.ChromeSpec.windowGap + " px by default."
     }
 }

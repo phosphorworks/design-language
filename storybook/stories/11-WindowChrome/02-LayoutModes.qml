@@ -356,7 +356,7 @@ Item {
                     anchors.fill: parent
                     anchors.margins: Metrics.space12
 
-                    readonly property real gap: Metrics.surfaceGap
+                    readonly property real gap: Chrome.ChromeSpec.windowGap
                     readonly property real leftW: Math.max(0, (width - gap) * 0.56)
                     readonly property real rightW: Math.max(0, width - gap - leftW)
                     readonly property real topH: Math.max(0, (height - gap) * 0.52)
@@ -473,7 +473,7 @@ Item {
                             Text {
                                 width: parent.width
                                 elide: Text.ElideRight
-                                text: "radius " + Math.round(Chrome.ChromeSpec.tiledRadius) + " px, gap " + Metrics.surfaceGap + " px"
+                                text: "radius " + Math.round(Chrome.ChromeSpec.tiledRadius) + " px, gap " + Chrome.ChromeSpec.windowGap + " px"
                                 color: Theme.muted
                                 font.family: Metrics.fontMono
                                 font.pixelSize: Metrics.textCaption
@@ -579,7 +579,7 @@ Item {
 
                     // Peeking next column in the horizontal scrolling viewport.
                     Chrome.WindowFrame {
-                        x: parent.mainW + Metrics.surfaceGap
+                        x: parent.mainW + Chrome.ChromeSpec.windowGap
                         y: 0
                         width: parent.mainW
                         height: parent.height
@@ -669,12 +669,12 @@ Item {
                             size: 14
                             color: Theme.spectrum[0]
                         }
-                        Text {
+                        WorkspaceStrip {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "1  2  3"
-                            color: Theme.muted
-                            font.family: Metrics.fontMono
-                            font.pixelSize: Metrics.textCaption
+                            scale: 0.7
+                            transformOrigin: Item.Left
+                            count: 3
+                            occupied: [0, 1]
                         }
                     }
 

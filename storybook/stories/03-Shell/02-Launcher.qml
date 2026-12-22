@@ -47,12 +47,22 @@ Story {
     }
 
     Variant {
-        name: "No pinned app and no window: the field only"
+        name: "No pinned app and no window: the field and the filters"
 
         PanelFrame {
             LauncherPanel {
                 pinned: []
                 windows: []
+            }
+        }
+    }
+
+    Variant {
+        name: "The filter Windows: only the windows"
+
+        PanelFrame {
+            LauncherPanel {
+                filter: "windows"
             }
         }
     }

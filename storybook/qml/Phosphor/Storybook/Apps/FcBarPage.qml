@@ -29,6 +29,11 @@ Column {
                     "icon": "tray"
                 },
                 {
+                    "id": "layout",
+                    "text": "Layout of the windows",
+                    "icon": "tiling"
+                },
+                {
                     "id": "apps",
                     "text": "Apps",
                     "icon": "more"
@@ -37,11 +42,6 @@ Column {
                     "id": "focused",
                     "text": "App that has the focus",
                     "icon": "window"
-                },
-                {
-                    "id": "layout",
-                    "text": "Layout of the windows",
-                    "icon": "tiling"
                 }
             ],
             "center": [
@@ -315,7 +315,7 @@ Column {
 
                 ComboBox {
                     width: 230
-                    model: ["Processor and memory", "Processor", "Memory", "Graphics card"]
+                    model: ["Processor", "Memory", "Graphics card"]
                     Accessible.name: "Numbers"
                 }
             }

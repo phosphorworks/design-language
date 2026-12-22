@@ -22,6 +22,10 @@ Item {
 
     signal picked(string glyph, string name)
 
+    function takeFocus() {
+        field.forceActiveFocus();
+    }
+
     readonly property bool _colonQuery: query.trim().startsWith(":")
     readonly property bool _emojiMode: provider === "emoji" || _colonQuery
     readonly property string _searchTerm: {
@@ -35,29 +39,6 @@ Item {
     readonly property real _cellHeight: Metrics.listRowHeight
     readonly property list<string> _toneModifiers: ["", "\uD83C\uDFFB", "\uD83C\uDFFC", "\uD83C\uDFFD", "\uD83C\uDFFE", "\uD83C\uDFFF"]
     readonly property list<string> _toneNames: ["Default tone", "Light tone", "Medium-light tone", "Medium tone", "Medium-dark tone", "Dark tone"]
-
-    readonly property var _providers: [
-        {
-            "id": "all",
-            "text": "All"
-        },
-        {
-            "id": "apps",
-            "text": "Apps"
-        },
-        {
-            "id": "windows",
-            "text": "Windows"
-        },
-        {
-            "id": "clipboard",
-            "text": "Clipboard"
-        },
-        {
-            "id": "emoji",
-            "text": "Emoji"
-        }
-    ]
 
     readonly property var _categories: [
         {
@@ -705,19 +686,6 @@ Item {
         }
     ]
 
-    readonly property var _clipboard: [
-        {
-            "icon": "copy",
-            "name": "cmake --workflow --preset dev",
-            "detail": "Text"
-        },
-        {
-            "icon": "copy",
-            "name": "https://phosphor.works",
-            "detail": "Text"
-        }
-    ]
-
     // Rows when the launcher is not in emoji grid mode.
     readonly property var _mixedRows: {
         const term = _searchTerm;
@@ -743,18 +711,6 @@ Item {
                         "name": win.name,
                         "subtitle": "",
                         "detail": win.detail
-                    });
-            }
-        }
-        if (provider === "clipboard") {
-            for (const item of _clipboard) {
-                if (term === "" || item.name.toLowerCase().includes(term))
-                    rows.push({
-                        "kind": "clipboard",
-                        "icon": item.icon,
-                        "name": item.name,
-                        "subtitle": "",
-                        "detail": item.detail
                     });
             }
         }
@@ -867,93 +823,16 @@ Item {
             Keys.onEnterPressed: root._activateCurrent()
         }
 
-        // Provider filter strip, matching the provider registry of the launcher.
-        Item {
-            id: providerBar
-
+        LauncherFilters {
             width: parent.width
-            height: Metrics.controlHeight
-
-            Rectangle {
-                anchors.fill: parent
-                radius: Metrics.radiusControl
-                color: Theme.track
-            }
-
-            StretchIndicator {
-                anchors.fill: parent
-                inset: Metrics.space2
-                radius: root._innerRadius
-                target: providerRow.current
-            }
-
-            Row {
-                id: providerRow
-
-                property Item current: null
-
-                x: Metrics.space2
-                y: Metrics.space2
-                width: parent.width - 2 * Metrics.space2
-                height: parent.height - 2 * Metrics.space2
-
-                Repeater {
-                    model: root._providers
-
-                    T.AbstractButton {
-                        id: pill
-
-                        required property var modelData
-                        readonly property bool active: (root._emojiMode && modelData.id === "emoji") || (!root._emojiMode && modelData.id === root.provider)
-
-                        width: providerRow.width / root._providers.length
-                        height: providerRow.height
-                        hoverEnabled: true
-                        scale: down ? Metrics.pressScale : 1
-
-                        Accessible.name: modelData.text
-                        Accessible.selected: active
-
-                        onActiveChanged: if (active)
-                            providerRow.current = pill
-                        Component.onCompleted: if (active)
-                            providerRow.current = pill
-                        onClicked: {
-                            root.provider = modelData.id;
-                            root.current = 0;
-                            root.copied = false;
-                            if (modelData.id !== "emoji" && root._colonQuery)
-                                field.text = root._searchTerm;
-                        }
-
-                        Behavior on scale {
-                            SnapSpring {
-                                epsilon: 0.002
-                            }
-                        }
-
-                        contentItem: Text {
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                            text: pill.modelData.text
-                            color: pill.active ? Theme.ink : pill.hovered ? Theme.text : Theme.muted
-                            font.family: Metrics.fontUi
-                            font.pixelSize: Metrics.textLabel
-                            font.weight: Metrics.weightStrong
-
-                            Behavior on color {
-                                Tint {}
-                            }
-                        }
-
-                        background: Item {
-                            FocusRing {
-                                target: pill
-                                around: Metrics.radiusInner
-                            }
-                        }
-                    }
-                }
+            value: root._emojiMode ? "emoji" : root.provider
+            onPicked: value => {
+                // The colon goes first, because the launcher takes the text when the provider changes.
+                if (value !== "emoji" && root._colonQuery)
+                    field.text = root._searchTerm;
+                root.provider = value;
+                root.current = 0;
+                root.copied = false;
             }
         }
 
@@ -1160,137 +1039,20 @@ Item {
             Repeater {
                 model: root._mixedRows
 
-                T.AbstractButton {
-                    id: rowItem
-
+                LauncherRow {
                     required property int index
                     required property var modelData
-                    readonly property bool isCurrent: index === root.current
 
                     width: mixedBody.width
-                    height: Metrics.listRowHeight
-                    hoverEnabled: true
+                    entry: modelData
+                    isCurrent: index === root.current
+                    copied: root.copied && isCurrent && modelData.kind === "emoji"
                     onHoveredChanged: if (hovered)
                         root._moveCurrent(index)
                     onClicked: {
                         root._moveCurrent(index);
                         if (modelData.kind === "emoji")
                             root._activateEmoji(modelData.entry);
-                    }
-
-                    Accessible.role: Accessible.ListItem
-                    Accessible.name: modelData.name
-                    Accessible.selected: isCurrent
-
-                    background: Rectangle {
-                        radius: Metrics.radiusControl
-                        color: rowItem.isCurrent ? Theme.selected : rowItem.hovered ? Theme.hover : "transparent"
-
-                        Behavior on color {
-                            Tint {}
-                        }
-
-                        FocusRing {
-                            target: rowItem
-                            around: parent.radius
-                        }
-                    }
-
-                    contentItem: Item {
-                        Icon {
-                            id: appIcon
-
-                            x: Metrics.padRow
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: rowItem.modelData.kind !== "emoji"
-                            name: rowItem.modelData.icon ?? ""
-                            size: Metrics.iconSize
-                            color: rowItem.isCurrent ? Theme.accent : Theme.muted
-                        }
-
-                        Text {
-                            id: emojiLead
-
-                            x: Metrics.padRow
-                            width: Metrics.iconSize
-                            horizontalAlignment: Text.AlignHCenter
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: rowItem.modelData.kind === "emoji"
-                            text: rowItem.modelData.glyph ?? ""
-                            renderType: Text.NativeRendering
-                            font.family: Metrics.fontUi
-                            font.pixelSize: Metrics.textHeading
-                        }
-
-                        Row {
-                            id: titleRow
-
-                            anchors.left: appIcon.visible ? appIcon.right : emojiLead.right
-                            anchors.leftMargin: Metrics.iconGap
-                            anchors.right: rowTrail.left
-                            anchors.rightMargin: Metrics.space8
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: Metrics.space8
-                            clip: true
-
-                            Text {
-                                id: rowTitle
-
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: Math.min(implicitWidth, titleRow.width)
-                                text: rowItem.modelData.name
-                                color: Theme.text
-                                font.family: Metrics.fontUi
-                                font.pixelSize: Metrics.textRow
-                                font.weight: Metrics.weightStrong
-                                elide: Text.ElideRight
-                            }
-
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                visible: (rowItem.modelData.subtitle ?? "") !== ""
-                                width: Math.max(0, titleRow.width - rowTitle.width - Metrics.space8)
-                                text: rowItem.modelData.subtitle ?? ""
-                                color: Theme.muted
-                                font.family: Metrics.fontMono
-                                font.pixelSize: Metrics.textCaption
-                                font.weight: Metrics.weightBody
-                                elide: Text.ElideRight
-                            }
-                        }
-
-                        Row {
-                            id: rowTrail
-
-                            anchors.right: parent.right
-                            anchors.rightMargin: Metrics.padRow
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: Metrics.space8
-
-                            Chip {
-                                anchors.verticalCenter: parent.verticalCenter
-                                visible: rowItem.isCurrent && rowItem.modelData.kind === "emoji" && root.copied
-                                text: "Copied"
-                                iconName: "check"
-                                tone: "success"
-                            }
-
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                visible: !(rowItem.isCurrent && rowItem.modelData.kind === "emoji" && root.copied)
-                                text: rowItem.modelData.detail
-                                color: Theme.muted
-                                font.family: Metrics.fontUi
-                                font.pixelSize: Metrics.textLabel
-                                font.weight: Metrics.weightBody
-                            }
-
-                            Keycap {
-                                anchors.verticalCenter: parent.verticalCenter
-                                visible: rowItem.isCurrent && !root.copied
-                                text: "↵"
-                            }
-                        }
                     }
                 }
             }

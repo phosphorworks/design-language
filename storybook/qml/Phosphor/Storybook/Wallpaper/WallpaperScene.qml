@@ -421,9 +421,16 @@ Item {
 
                 WorkspaceStrip {
                     anchors.verticalCenter: parent.verticalCenter
-                    count: 4
+                    count: 3
                     occupied: [0, 1]
                     onPicked: index => current = index
+                }
+
+                BarChip {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Files"
+                    icons: ["folder"]
+                    label: "Files"
                 }
             },
             BarChip {

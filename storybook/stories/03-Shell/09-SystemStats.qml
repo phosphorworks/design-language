@@ -8,7 +8,7 @@ import Phosphor.Storybook.Shell
 
 Story {
     Variant {
-        name: "In the bar: numbers, meters, traces"
+        name: "In the bar: the number is the default. Meters and traces are choices of the user."
         surface: true
 
         Row {
@@ -33,11 +33,32 @@ Story {
     }
 
     Variant {
-        name: "A resource with a history, open"
+        name: "The processor, open: the history of 1, 5 or 15 minutes, each core, the clock and the temperature"
+
+        Row {
+            spacing: Metrics.gapLoose
+
+            Repeater {
+                model: [1, 5, 15]
+
+                PanelFrame {
+                    required property int modelData
+
+                    StatsPanel {
+                        open: "cpu"
+                        minutes: parent.parent.modelData
+                    }
+                }
+            }
+        }
+    }
+
+    Variant {
+        name: "The memory, open: the total and the swap"
 
         PanelFrame {
             StatsPanel {
-                open: "cpu"
+                open: "memory"
             }
         }
     }

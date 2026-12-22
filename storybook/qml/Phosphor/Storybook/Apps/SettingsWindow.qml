@@ -593,7 +593,7 @@ WindowFrame {
                     }
                 }
                 SettingRow {
-                    text: "Gap between windows"
+                    text: "Space around the bar"
 
                     Slider {
                         width: 220

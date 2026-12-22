@@ -7,8 +7,17 @@ import Phosphor.Storybook
 import Phosphor.Storybook.Shell
 
 // Shell appearance workspace for style, palettes and presets. Wallpaper browsing lives in the
-// Wallpaper stories.
+// Wallpaper stories. The shell has this window until the settings app exists.
 Story {
+    Variant {
+        name: "The place of these settings is not final"
+
+        InlineMessage {
+            width: 900
+            text: "The shell has this window only until the settings app exists. Then the Style page of the settings app replaces it. See the story Shell in Settings."
+        }
+    }
+
     Variant {
         name: "Style page: color mode, accent swatches, surface material, density and motion"
 

@@ -15,6 +15,8 @@ Column {
     id: root
 
     property string open // the resource whose details show
+    // The time that the large history shows, in minutes: 1, 5 or 15.
+    property int minutes: 1
     // The resources that the computer does not have, by their id. A resource with no reading has
     // no row.
     property var without: []
@@ -30,7 +32,12 @@ Column {
             "tone": "cyan",
             "history": [0.2, 0.24, 0.22, 0.3, 0.42, 0.36, 0.28, 0.26, 0.33, 0.3, 0.27, 0.28],
             "parts": [0.42, 0.18, 0.31, 0.12, 0.55, 0.22, 0.09, 0.36],
-            "detail": "54 °C"
+            "histories": {
+                "1": [0.2, 0.24, 0.22, 0.3, 0.42, 0.36, 0.28, 0.26, 0.33, 0.3, 0.27, 0.28],
+                "5": [0.12, 0.14, 0.11, 0.18, 0.16, 0.2, 0.62, 0.78, 0.74, 0.8, 0.52, 0.3, 0.24, 0.22, 0.26, 0.24, 0.31, 0.38, 0.3, 0.28],
+                "15": [0.08, 0.1, 0.09, 0.12, 0.35, 0.9, 0.94, 0.88, 0.91, 0.6, 0.22, 0.14, 0.12, 0.16, 0.14, 0.18, 0.7, 0.76, 0.5, 0.26, 0.24, 0.3, 0.32, 0.28]
+            },
+            "facts": [["Clock", "4.2 GHz"], ["Temperature", "54 °C"]]
         },
         {
             "id": "gpu",
@@ -50,7 +57,7 @@ Column {
             "tone": "blue",
             "level": 0.29,
             "parts": [0.29, 0.08],
-            "detail": "64 GB"
+            "facts": [["Total", "64 GB"], ["Swap", "1.2 GB of 16 GB"]]
         },
         {
             "id": "network",
@@ -175,7 +182,7 @@ Column {
                 }
             }
 
-            // The details: a larger history, one meter for each part, and the second value.
+            // The details: a larger history, one meter for each part, and the other values.
             Column {
                 x: Metrics.padRow
                 width: parent.width - 2 * Metrics.padRow
@@ -188,10 +195,22 @@ Column {
                     width: parent.width
                     height: 48
                     visible: stat.modelData.history !== undefined
-                    values: stat.modelData.history ?? []
+                    values: stat.modelData.histories?.[root.minutes] ?? stat.modelData.history ?? []
                     color: stat.tone
                 }
 
+                Segmented {
+                    visible: stat.modelData.histories !== undefined
+                    label: "Time of the history"
+                    options: [1, 5, 15].map(value => ({
+                                "value": value,
+                                "text": value + " min"
+                            }))
+                    value: root.minutes
+                    onPicked: value => root.minutes = value
+                }
+
+                // One meter for each core of the processor, or for each part of a different resource.
                 Grid {
                     id: parts
 
@@ -215,8 +234,35 @@ Column {
                     }
                 }
 
+                Repeater {
+                    model: stat.modelData.facts ?? []
+
+                    Item {
+                        required property var modelData
+
+                        width: parent.width
+                        height: Metrics.lineBody
+
+                        Text {
+                            text: parent.modelData[0]
+                            color: Theme.muted
+                            font.family: Metrics.fontUi
+                            font.pixelSize: Metrics.textLabel
+                        }
+
+                        Text {
+                            anchors.right: parent.right
+                            text: parent.modelData[1]
+                            color: Theme.text
+                            font.family: Metrics.fontMono
+                            font.pixelSize: Metrics.textLabel
+                        }
+                    }
+                }
+
                 Text {
-                    text: stat.modelData.detail
+                    visible: text !== ""
+                    text: stat.modelData.detail ?? ""
                     color: Theme.muted
                     font.family: Metrics.fontMono
                     font.pixelSize: Metrics.textLabel

@@ -6,180 +6,174 @@ import Phosphor.Design
 import Phosphor.Storybook
 import Phosphor.Storybook.Shell
 
+// The overview covers the full screen below the bar. Each picture here is one screen.
 Story {
+    component Screen: Rectangle {
+        id: screen
+
+        property alias workspaces: overview.workspaces
+        property alias current: overview.current
+        property alias mode: overview.mode
+        property alias project: overview.project
+        property alias activeTags: overview.activeTags
+        property alias draggingWindow: overview.draggingWindow
+        property alias draggingAsTab: overview.draggingAsTab
+        property alias dropTarget: overview.dropTarget
+        property alias renamingWorkspace: overview.renamingWorkspace
+
+        width: 1120
+        height: 440
+        radius: Metrics.radiusControl
+        color: Theme.desktop
+        border.width: Metrics.lineWidth
+        border.color: Theme.line
+        clip: true
+
+        OverviewScreen {
+            id: overview
+
+            anchors.fill: parent
+            onPicked: index => {
+                current = index;
+                mode = workspaces[index].mode ?? mode;
+            }
+        }
+
+        BarStrip {
+            readonly property var focused: overview.workspaces[overview.current].windows.find(window => window.focused === true) ?? null
+
+            width: parent.width
+            workspaces: overview.workspaces
+            workspace: overview.current
+            layoutMode: overview.mode
+            app: focused?.app ?? ""
+            appIcon: focused?.icon ?? ""
+        }
+    }
+
     Variant {
         name: "Tiling, the first workspace is current"
 
-        PanelFrame {
-            OverviewPanel {
-                onPicked: index => current = index
-            }
-        }
+        Screen {}
     }
 
     Variant {
         name: "Scrolling"
 
-        PanelFrame {
-            OverviewPanel {
-                mode: "scrolling"
-                onPicked: index => current = index
-            }
+        Screen {
+            mode: "scrolling"
         }
     }
 
     Variant {
         name: "Snapping, a different workspace is current"
 
-        PanelFrame {
-            OverviewPanel {
-                current: 1
-                mode: "snapping"
-                onPicked: index => current = index
-            }
+        Screen {
+            current: 1
+            mode: "snapping"
         }
     }
 
     Variant {
-        name: "Workspaces with no names"
+        name: "One workspace, 6 and 12 workspaces: one row that scrolls. Only a name of the user shows."
 
-        PanelFrame {
-            OverviewPanel {
-                workspaces: [
-                    {
-                        "name": "",
-                        "windows": [
-                            {
-                                "icon": "globe",
-                                "focused": true
-                            }
-                        ]
-                    },
-                    {
-                        "name": "",
-                        "windows": []
-                    }
-                ]
-                onPicked: index => current = index
-            }
-        }
-    }
+        Column {
+            spacing: Metrics.gap
 
-    Variant {
-        name: "The actions of a mode are next to the mode. Snapping has two."
+            Repeater {
+                model: [1, 6, 12]
 
-        PanelFrame {
-            OverviewPanel {
-                mode: "snapping"
-            }
-        }
-    }
+                Screen {
+                    required property int modelData
 
-    Variant {
-        name: "Mixed per-workspace layout modes with project session and active tags"
-
-        PanelFrame {
-            OverviewPanel {
-                mode: "scrolling"
-                project: "phosphor"
-                activeTags: ["#code", "#review"]
-                showWorkspaceModes: true
-                workspaces: [
-                    {
-                        "name": "Code",
-                        "mode": "scrolling",
-                        "modeLabel": "Scrolling",
-                        "windows": [
-                            {
-                                "icon": "terminal",
-                                "focused": true
-                            },
-                            {
-                                "icon": "code"
-                            }
-                        ]
-                    },
-                    {
-                        "name": "Docs",
-                        "mode": "tiling",
-                        "modeLabel": "Tiling",
-                        "windows": [
-                            {
-                                "icon": "globe"
-                            },
-                            {
-                                "icon": "file"
-                            }
-                        ]
-                    },
-                    {
-                        "name": "Media",
-                        "mode": "snapping",
-                        "modeLabel": "Snapping",
-                        "windows": [
-                            {
-                                "icon": "music"
-                            }
-                        ]
-                    }
-                ]
-                onPicked: index => {
-                    current = index;
-                    if (workspaces[index] && workspaces[index].mode)
-                        mode = workspaces[index].mode;
+                    workspaces: SamplePlacement.sample(modelData)
+                    current: modelData === 12 ? 5 : 0
                 }
             }
         }
     }
 
     Variant {
+        name: "Each workspace has its own placement, with a project and active tags"
+
+        Screen {
+            mode: "scrolling"
+            project: "phosphor"
+            activeTags: ["#code", "#review"]
+            workspaces: [
+                {
+                    "name": "Code",
+                    "mode": "scrolling",
+                    "windows": [
+                        {
+                            "icon": "terminal",
+                            "focused": true
+                        },
+                        {
+                            "icon": "code"
+                        }
+                    ]
+                },
+                {
+                    "name": "Docs",
+                    "mode": "tiling",
+                    "windows": [
+                        {
+                            "icon": "globe"
+                        },
+                        {
+                            "icon": "file"
+                        }
+                    ]
+                },
+                {
+                    "name": "Media",
+                    "mode": "snapping",
+                    "windows": [
+                        {
+                            "icon": "music"
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+
+    Variant {
         name: "Overview drag and drop moves a window card to another workspace"
 
-        PanelFrame {
-            OverviewPanel {
-                current: 0
-                draggingWindow: "Terminal"
-                dropTarget: 1
-                onPicked: index => current = index
-            }
+        Screen {
+            current: 0
+            draggingWindow: "Terminal"
+            dropTarget: 1
         }
     }
 
     Variant {
         name: "Shift-drop tabbing adds a dragged window as a tab"
 
-        PanelFrame {
-            OverviewPanel {
-                current: 0
-                draggingWindow: "Notes"
-                draggingAsTab: true
-                dropTarget: 1
-                onPicked: index => current = index
-            }
+        Screen {
+            current: 0
+            draggingWindow: "Notes"
+            draggingAsTab: true
+            dropTarget: 1
         }
     }
 
     Variant {
-        name: "Workspace management: add, remove and inline rename"
+        name: "The user gives the workspace a name"
 
-        PanelFrame {
-            OverviewPanel {
-                current: 0
-                showWorkspaceControls: true
-                hoverWorkspace: 1
-                renamingWorkspace: 0
-                onPicked: index => current = index
-            }
+        Screen {
+            current: 0
+            renamingWorkspace: 0
         }
     }
 
     Variant {
-        name: "Placement is off: the workspace has no action"
+        name: "Placement is off: the windows float, and the workspace has no action"
 
-        PanelFrame {
-            OverviewPanel {
-                mode: "off"
-            }
+        Screen {
+            mode: "off"
         }
     }
 }
