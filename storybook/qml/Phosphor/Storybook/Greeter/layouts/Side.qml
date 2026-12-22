@@ -17,9 +17,9 @@ Item {
     readonly property string edge: "bottom"
     readonly property rect bar: Qt.rect(width - Metrics.screenInset - barWidth, height - Metrics.screenInset - Metrics.barHeight, barWidth, Metrics.barHeight)
     readonly property bool fused: false
-    readonly property var start: []
-    readonly property var middle: []
-    readonly property var end: ["status", "keyboard", "access", "session", "power"]
+    readonly property list<string> start: []
+    readonly property list<string> middle: []
+    readonly property list<string> end: ["status", "keyboard", "access", "session", "power"]
     readonly property Item clock: clockSlot.item ? clockSlot.item.timeItem : null
 
     function takeFocus() {

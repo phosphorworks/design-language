@@ -23,9 +23,9 @@ Item {
     readonly property string edge: "top"
     readonly property rect bar: Qt.rect(Metrics.screenInset, Metrics.screenInset - Metrics.space2, width - 2 * Metrics.screenInset, Metrics.barHeight)
     readonly property bool fused: true
-    readonly property var start: compact ? ["host", "clock"] : ["host"]
-    readonly property var middle: []
-    readonly property var end: ["status", "keyboard", "access", "session", "power"]
+    readonly property list<string> start: compact ? ["host", "clock"] : ["host"]
+    readonly property list<string> middle: []
+    readonly property list<string> end: ["status", "keyboard", "access", "session", "power"]
     readonly property Item clock: !compact && clockSlot.item ? clockSlot.item.timeItem : null
 
     function takeFocus() {
@@ -34,10 +34,10 @@ Item {
     }
 
     Column {
-        readonly property real below: layout.bar.y + layout.bar.height
+        readonly property real _below: layout.bar.y + layout.bar.height
 
         anchors.horizontalCenter: parent.horizontalCenter
-        y: below + Math.max(Metrics.gapLoose, (layout.height - below - height) / 2)
+        y: _below + Math.max(Metrics.gapLoose, (layout.height - _below - height) / 2)
         spacing: Metrics.space32
 
         GreeterSlot {
@@ -53,7 +53,7 @@ Item {
             id: card
 
             anchors.horizontalCenter: parent.horizontalCenter
-            padding: Metrics.space20
+            padding: Metrics.padCard
             // A message or a second prompt makes the surface taller. The surface grows on a
             // spring, and the clock above it moves with it.
             height: implicitHeight

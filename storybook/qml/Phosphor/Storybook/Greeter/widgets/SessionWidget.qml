@@ -18,6 +18,8 @@ BarChip {
     text: "Session"
     icons: ["screen"]
     label: greeter.sessions[greeter.session].name
+    // A press does not take the keys from the field. The Tab key reaches the control.
+    focusPolicy: Qt.TabFocus
     active: greeter.panel === "session"
     onClicked: greeter.toggle("session")
     Component.onCompleted: greeter.attach("session", root, panel)

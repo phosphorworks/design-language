@@ -29,8 +29,13 @@ Item {
     property real zoom: 1
     property bool active: true
     property string stage: "greeter"
-    // How much of the desktop ground is over the picture, so that the clock keeps its contrast.
-    property real wash: 0.5
+    // The wash: how much of the desktop ground is over the picture. It is the smallest part that
+    // gives the secondary text 4.5 to 1 and the accent 3 to 1 on each color of the picture.
+    readonly property real wash: GreeterSamples.wash(look, Theme.desktop, Theme.muted, Theme.accent)
+    // The wash with high contrast.
+    readonly property real washHigh: Math.max(wash, 0.85)
+    // The widgets become this much smaller when they leave.
+    readonly property real leaveScale: 0.97
 
     readonly property var _entry: GreeterRegistry.layout(layout)
     readonly property bool failed: _entry === null || _entry.fails
@@ -58,6 +63,8 @@ Item {
     readonly property bool _flying: _session && !Motion.reduced && _animated && _hadClock && _fly < 0.985
     property bool _hadClock: false
     property Component _panel
+    // The control of the last panel. The drawer closes into it, so the screen keeps it.
+    property Item _panelSource
     property string _frontLook
     property string _backLook
     property real _blend: 1
@@ -68,6 +75,15 @@ Item {
     }
 
     clip: true
+    Component.onCompleted: {
+        _frontLook = look;
+        if (greeter.panelSource)
+            _panelSource = greeter.panelSource;
+    }
+    Keys.onEscapePressed: event => {
+        event.accepted = greeter.panel !== "";
+        greeter.panel = "";
+    }
 
     onStageChanged: {
         // This handler can run before the bindings on `stage` have their new values.
@@ -92,6 +108,17 @@ Item {
         function onPanelContentChanged() {
             if (screen.greeter.panelContent)
                 screen._panel = screen.greeter.panelContent;
+        }
+
+        function onPanelSourceChanged() {
+            if (screen.greeter.panelSource)
+                screen._panelSource = screen.greeter.panelSource;
+        }
+
+        // The keys go back to the field when a panel closes.
+        function onPanelChanged() {
+            if (screen.greeter.panel === "" && !Session.capture)
+                screen.takeFocus();
         }
     }
 
@@ -135,16 +162,14 @@ Item {
         _blend = 0;
         lookFade.start();
     }
-    Component.onCompleted: _frontLook = look
 
-    NumberAnimation {
+    Fade {
         id: lookFade
 
         target: screen
         property: "_blend"
         to: 1
         duration: Motion.glowFade
-        easing.type: Easing.OutCubic
     }
 
     GreeterWallpaper {
@@ -163,14 +188,13 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: Theme.desktop
-        opacity: screen._session || screen.failed ? 0 : screen.greeter.highContrast ? 0.85 : screen.wash
+        opacity: screen._session || screen.failed ? 0 : screen.greeter.highContrast ? screen.washHigh : screen.wash
 
         Behavior on opacity {
             enabled: screen._animated
 
-            NumberAnimation {
+            Fade {
                 duration: Motion.glowFade
-                easing.type: Easing.OutCubic
             }
         }
     }
@@ -213,7 +237,7 @@ Item {
             // The widgets come up when the greeter shows, and go back a small distance when the
             // session starts.
             y: screen.stage === "boot" ? Metrics.space32 : 0
-            scale: screen._session ? 0.97 : 1
+            scale: screen._session ? screen.leaveScale : 1
             Component.onCompleted: _load()
             onLoaded: if (!Session.capture)
                 item.takeFocus()
@@ -269,8 +293,8 @@ Item {
             edge: screen._edge
             fused: screen._layout && !screen.failed ? screen._layout.fused : true
             bar: Qt.rect(screen._barX, screen._barY, screen._barW, screen._barH)
-            source: screen.greeter.panelSource
-            open: screen._login && screen.greeter.panel !== "" && screen.greeter.panelSource !== null
+            source: screen._panelSource
+            open: screen._login && screen.greeter.panel !== "" && screen.greeter.panelSource !== null && screen.greeter.panelSource === screen._panelSource
             contentWidth: panelLoader.item ? panelLoader.item.width : 0
             contentHeight: panelLoader.item ? Math.max(panelLoader.item.implicitHeight, panelLoader.item.height) : 0
 
@@ -375,7 +399,7 @@ Item {
                             Icon {
                                 anchors.verticalCenter: parent.verticalCenter
                                 name: "phosphor"
-                                size: Metrics.iconLarge - Metrics.space2
+                                size: Metrics.iconLarge
                                 color: Theme.spectrum[0]
                             }
                         }
@@ -431,14 +455,14 @@ Item {
 
         // The large clock on its way to the clock of the bar.
         Text {
-            readonly property real small: Metrics.textBody / Metrics.textDisplay
+            readonly property real _small: Metrics.textBody / Metrics.textDisplay
             // The clock of the session is in the center of its bar.
-            readonly property point to: Qt.point(screen._sessionBar.x + (screen._sessionBar.width - implicitWidth * small) / 2, screen._sessionBar.y + (screen._sessionBar.height - implicitHeight * small) / 2)
+            readonly property point _to: Qt.point(screen._sessionBar.x + (screen._sessionBar.width - implicitWidth * _small) / 2, screen._sessionBar.y + (screen._sessionBar.height - implicitHeight * _small) / 2)
 
             visible: screen._flying
-            x: screen._flyFrom.x + (to.x - screen._flyFrom.x) * screen._fly
-            y: screen._flyFrom.y + (to.y - screen._flyFrom.y) * screen._fly
-            scale: 1 + (small - 1) * screen._fly
+            x: screen._flyFrom.x + (_to.x - screen._flyFrom.x) * screen._fly
+            y: screen._flyFrom.y + (_to.y - screen._flyFrom.y) * screen._fly
+            scale: 1 + (_small - 1) * screen._fly
             transformOrigin: Item.TopLeft
             text: Qt.formatTime(screen.greeter.now, "HH:mm")
             color: Theme.text
@@ -461,9 +485,8 @@ Item {
         Behavior on opacity {
             enabled: screen._animated
 
-            NumberAnimation {
+            Fade {
                 duration: Motion.glowFade
-                easing.type: Easing.OutCubic
             }
         }
     }

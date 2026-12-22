@@ -17,6 +17,8 @@ BarChip {
 
     text: "Accessibility"
     icons: ["eye"]
+    // A press does not take the keys from the field. The Tab key reaches the control.
+    focusPolicy: Qt.TabFocus
     active: greeter.panel === "access"
     onClicked: greeter.toggle("access")
     Component.onCompleted: greeter.attach("access", root, panel)

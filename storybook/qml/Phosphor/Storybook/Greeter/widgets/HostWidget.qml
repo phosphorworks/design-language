@@ -23,7 +23,7 @@ Row {
     Icon {
         anchors.verticalCenter: parent.verticalCenter
         name: "phosphor"
-        size: Metrics.iconLarge - Metrics.space2
+        size: Metrics.iconLarge
         color: Theme.spectrum[0]
     }
 

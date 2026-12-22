@@ -42,6 +42,8 @@ Item {
     onGreeterChanged: _load()
     onFormChanged: if (loader.item)
         loader.item.form = form
+    onPlaceChanged: if (loader.item)
+        loader.item.place = place
 
     Loader {
         id: loader
