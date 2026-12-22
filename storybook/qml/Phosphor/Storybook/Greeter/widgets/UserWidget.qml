@@ -62,6 +62,10 @@ Item {
             search.forceActiveFocus();
         else if (_named && greeter.typedName === "")
             nameField.forceActiveFocus();
+        else if (_locked)
+            // A locked account has no field. The keys stay on the widget, and Tab goes to the
+            // accounts.
+            root.forceActiveFocus();
         else
             field.forceActiveFocus();
     }
@@ -396,7 +400,7 @@ Item {
                 width: parent.width - send.width - parent.spacing
                 placeholderText: root.greeter.prompt.text
                 echoMode: root.greeter.prompt.kind === "secret" ? TextInput.Password : TextInput.Normal
-                enabled: !root._busy
+                enabled: !root._busy && !root._locked
                 rightPadding: Metrics.space12 + Metrics.iconSize + Metrics.space8
                 onTextEdited: root.greeter.draft = text
                 onAccepted: root.greeter.submit()

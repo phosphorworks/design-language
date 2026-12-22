@@ -264,16 +264,22 @@ QtObject {
 
     // The part of the ground that the greeter puts over the picture of a look, from `least` to
     // 0.95. It is the smallest part that gives `ink` 4.5 to 1 and `accent` 3 to 1 on each color of
-    // the picture. A look with no picture needs no more than `least`.
-    function wash(look: string, ground: color, ink: color, accent: color): real {
+    // the picture. With `plates`, the plate of an account over each color passes too. A layout
+    // with no surface needs that. A look with no picture needs no more than `least`.
+    function wash(look: string, ground: color, ink: color, accent: color, plates: bool): real {
         const least = 0.5;
         const picture = looks[look];
         if (!picture)
             return least;
         const colors = picture.sky.concat(picture.ridges, [picture.disc]).map(name => Qt.color(name));
         const mix = (c, part) => Qt.rgba(c.r + (ground.r - c.r) * part, c.g + (ground.g - c.g) * part, c.b + (ground.b - c.b) * part, 1);
+        // The plate of an account has a tint of its tone over the wash.
+        const plate = (tone, under) => Qt.rgba(under.r + (tone.r - under.r) * 0.16, under.g + (tone.g - under.g) * 0.16, under.b + (tone.b - under.b) * 0.16, 1);
         for (let part = least; part < 0.95; part += 0.05) {
-            if (colors.every(c => Theme.contrast(ink, mix(c, part)) >= 4.5 && Theme.contrast(accent, mix(c, part)) >= 3))
+            if (colors.every(c => {
+                const under = mix(c, part);
+                return Theme.contrast(ink, under) >= 4.5 && Theme.contrast(accent, under) >= 3 && (!plates || Theme.contrast(ink, plate(ink, under)) >= 4.5 && Theme.contrast(accent, plate(accent, under)) >= 3);
+            }))
                 return part;
         }
         return 0.95;

@@ -30,8 +30,9 @@ Item {
     property bool active: true
     property string stage: "greeter"
     // The wash: how much of the desktop ground is over the picture. It is the smallest part that
-    // gives the secondary text 4.5 to 1 and the accent 3 to 1 on each color of the picture.
-    readonly property real wash: GreeterSamples.wash(look, Theme.desktop, Theme.muted, Theme.accent)
+    // gives the secondary text 4.5 to 1 and the accent 3 to 1 on each color of the picture. A
+    // layout that is `bare` has its account on the picture, so its plates pass too.
+    readonly property real wash: GreeterSamples.wash(look, Theme.desktop, Theme.muted, Theme.accent, _layout !== null && !failed && _layout.bare === true)
     // The wash with high contrast.
     readonly property real washHigh: Math.max(wash, 0.85)
     // The widgets become this much smaller when they leave.
