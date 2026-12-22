@@ -7,7 +7,9 @@ import Phosphor.Design
 
 // The greeter on one screen, to use. Below the screen are the choices of a mod: the layout and
 // the look. The look "Account" is the look that each account exported, so a different account
-// gives a different picture and different colors.
+// gives a different picture and different colors. A look shows before the login only by the
+// choice of its user, and the admin can turn the looks of accounts off. "No looks" is that
+// switch of the admin.
 //
 // The scene answers as PAM does. A password that is empty, or the word "wrong", is a wrong
 // password. The third wrong password locks the account. The account of Tomas has a second prompt.
@@ -30,7 +32,7 @@ Item {
     // Shows the choice of the move, for a story that plays each move.
     property bool chooser: false
 
-    readonly property string _look: look === "account" ? (model.account ? model.account.look : "") : look
+    readonly property string _look: look === "account" ? (model.account && model.accountLooks ? model.account.look : "") : look
     property var _script: []
     readonly property bool _still: Session.capture
 
@@ -185,6 +187,7 @@ Item {
     GreeterPalette {
         look: scene._look
         animated: model.animated
+        wash: screen.washNow
     }
 
     GreeterModel {
@@ -298,6 +301,29 @@ Item {
             onPicked: value => {
                 scene.look = value;
                 lookChoice.value = Qt.binding(() => scene.look);
+            }
+        }
+
+        // The switch of the admin for the looks of accounts.
+        Segmented {
+            id: looksChoice
+
+            visible: scene.demo === "" && scene.look === "account"
+            label: "Looks of accounts"
+            options: [
+                {
+                    "value": true,
+                    "text": "Looks of accounts"
+                },
+                {
+                    "value": false,
+                    "text": "No looks"
+                }
+            ]
+            value: model.accountLooks
+            onPicked: value => {
+                model.accountLooks = value;
+                looksChoice.value = Qt.binding(() => model.accountLooks);
             }
         }
 

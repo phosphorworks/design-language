@@ -57,6 +57,7 @@ Item {
     GreeterPalette {
         look: root.look
         animated: false
+        wash: GreeterSamples.wash(root.look, Theme.desktop, Theme.muted, Theme.accent, false)
     }
 
     GreeterModel {

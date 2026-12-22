@@ -7,6 +7,7 @@ import Phosphor.Storybook.Greeter
 
 // The layout "centered", the default: the bar of the shell at the top, the clock above the
 // account, and the account on one surface. It is the lock screen with the controls of a login.
+// The bar shows before the login in the default layout, so the handoff changes only its controls.
 //
 // A layout gives the bar its edge, its rectangle and its widgets, and puts the other widgets in
 // slots. When the screen has no room for the clock above the account, the clock goes to the bar.

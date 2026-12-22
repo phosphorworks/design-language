@@ -30,11 +30,14 @@ Item {
     property bool active: true
     property string stage: "greeter"
     // The wash: how much of the desktop ground is over the picture. It is the smallest part that
-    // gives the secondary text 4.5 to 1 and the accent 3 to 1 on each color of the picture. A
-    // layout that is `bare` has its account on the picture, so its plates pass too.
+    // gives the secondary text 4.5 to 1 and the accent 3 to 1. The two must pass on the darkest
+    // part and on the lightest part of the picture. A layout that is `bare` has its account on
+    // the picture, so its plates pass too.
     readonly property real wash: GreeterSamples.wash(look, Theme.desktop, Theme.muted, Theme.accent, _layout !== null && !failed && _layout.bare === true)
     // The wash with high contrast.
     readonly property real washHigh: Math.max(wash, 0.85)
+    // The wash that the screen shows now. The session has none.
+    readonly property real washNow: _session || failed ? 0 : greeter.highContrast ? washHigh : wash
     // The widgets become this much smaller when they leave.
     readonly property real leaveScale: 0.97
 
@@ -189,7 +192,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: Theme.desktop
-        opacity: screen._session || screen.failed ? 0 : screen.greeter.highContrast ? screen.washHigh : screen.wash
+        opacity: screen.washNow
 
         Behavior on opacity {
             enabled: screen._animated

@@ -47,6 +47,11 @@ QtObject {
     // The text of the field. The greeter clears it after each attempt.
     property string draft
 
+    // ── The config of the admin ─────────────────────────────────────────────
+    // An account shows the look that its user exported. The export is the choice of the user, and
+    // this switch of the admin turns each such look off.
+    property bool accountLooks: true
+
     // ── The controls ────────────────────────────────────────────────────────
     property var sessions: GreeterSamples.sessions
     property int session: 0
