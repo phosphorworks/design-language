@@ -7,7 +7,7 @@ import QtQuick
 import Phosphor.Design
 import Phosphor.Storybook.Wallpaper
 
-// The sample data of the greeter mockups. Each name is an invention. No value comes from a real
+// The sample data of the mockups of Lanthorn, the greeter of the suite. Each name is an invention. No value comes from a real
 // computer.
 //
 // A look is a wallpaper and its palette. The pictures and the palettes are the samples of the

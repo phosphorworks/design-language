@@ -5,7 +5,7 @@ pragma Singleton
 
 import QtQuick
 
-// The registries of the greeter, as a mockup: one for the widgets and one for the layouts. The
+// The registries of Lanthorn, the greeter of the suite, as a mockup: one for the widgets and one for the layouts. The
 // real greeter has a typed factory registry for each, as the bar of the shell has.
 //
 // A widget is one part of the login screen: the clock, the account, a control of the bar. A

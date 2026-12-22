@@ -55,9 +55,10 @@ Item {
     readonly property real _factor: Math.min((width - 2 * Metrics.pageMargin - (outputs.length - 1) * Metrics.gap) / _wide, (height - 2 * Metrics.pageMargin - _caption) / _high)
 
     GreeterPalette {
+        id: lookPalette
+
         look: root.look
         animated: false
-        wash: GreeterSamples.wash(root.look, Theme.desktop, Theme.muted, Theme.accent, false)
     }
 
     GreeterModel {
@@ -87,12 +88,22 @@ Item {
                 height: modelData.height * root._factor
 
                 GreeterScreen {
+                    id: screen
+
                     anchors.fill: parent
                     greeter: greeterModel
                     layout: root.layout
                     look: root.look
                     zoom: root._factor
                     active: output.modelData.name === root.current
+                }
+
+                // The glass is on the output that has the account. Theme gets the wash of that output.
+                Binding {
+                    target: lookPalette
+                    property: "wash"
+                    when: screen.active
+                    value: screen.washNow
                 }
 
                 Rectangle {

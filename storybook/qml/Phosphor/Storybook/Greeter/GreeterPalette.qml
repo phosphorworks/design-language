@@ -13,8 +13,9 @@ import Phosphor.Storybook.Apps
 // A new look fades each role to its new color while `animated` is true. A look with no palette
 // gives the colors of the scheme. Theme.backdropLuminance is the mean luminance of the picture
 // below the wash of the greeter (`wash`). Theme.backdropLuminanceLow and
-// Theme.backdropLuminanceHigh are the luminance of its darkest and its lightest parts. The glass of the shell then opens toward the picture as far as its text
-// keeps its contrast. The shell of the wallpaper scene does the same.
+// Theme.backdropLuminanceHigh are the luminance of its darkest and its lightest parts. The glass
+// of the shell then opens toward the picture as far as its text keeps its contrast. The shell of
+// the wallpaper scene does the same.
 Item {
     id: root
 

@@ -6,7 +6,7 @@ import Phosphor.Design
 import Phosphor.Storybook
 import Phosphor.Storybook.Greeter
 
-// Each state of the greeter, in the layout "centered" with the built-in wallpaper. The colors are
+// Each state of Lanthorn, the greeter of the suite, in the layout "centered" with the built-in wallpaper. The colors are
 // the colors of the scheme, so the toolbar shows the light mode and the dark mode.
 Story {
     id: story
