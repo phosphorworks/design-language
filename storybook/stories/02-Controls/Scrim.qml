@@ -48,8 +48,8 @@ Story {
                 DialogCard {
                     anchors.centerIn: parent
                     width: 380
-                    title: "Remove workspace?"
-                    text: "Open windows move to the previous workspace."
+                    title: "Remove layout?"
+                    text: "The windows keep their positions."
                     acceptText: "Remove"
                 }
             }

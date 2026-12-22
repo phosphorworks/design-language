@@ -45,17 +45,23 @@ Item {
                     spacing: Metrics.space6
 
                     Repeater {
-                        model: 4
+                        model: SamplePlacement.workspaces
 
                         Rectangle {
                             required property int index
+                            required property var modelData
+                            readonly property bool empty: modelData.windows.length === 0
 
                             anchors.horizontalCenter: parent.horizontalCenter
                             width: index === 0 ? 10 : 6
                             height: index === 0 ? 22 : 6
                             radius: width / 2
-                            color: index === 0 ? Theme.accent : index === 2 ? Theme.muted : Theme.text
-                            opacity: index === 2 ? 0.5 : 1
+                            color: index === 0 ? Theme.accent : Theme.text
+                            opacity: empty && index !== 0 ? 0.3 : 1
+
+                            Accessible.role: Accessible.PageTab
+                            Accessible.name: "Workspace " + (index + 1)
+                            Accessible.selected: index === 0
                         }
                     }
                 }
@@ -72,6 +78,20 @@ Item {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: Metrics.space8
                 spacing: Metrics.space4
+
+                // The clock: the hours above the minutes.
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "10\n24"
+                    horizontalAlignment: Text.AlignHCenter
+                    color: Theme.text
+                    font.family: Metrics.fontUi
+                    font.pixelSize: Metrics.textBody
+                    font.weight: Metrics.weightStrong
+                    lineHeight: 0.95
+
+                    Accessible.name: "10:24"
+                }
 
                 BarChip {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -95,20 +115,6 @@ Item {
                     vertical: true
                     text: "Notifications"
                     icons: ["bell"]
-                }
-
-                // The clock: the hours above the minutes.
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "10\n24"
-                    horizontalAlignment: Text.AlignHCenter
-                    color: Theme.text
-                    font.family: Metrics.fontUi
-                    font.pixelSize: Metrics.textBody
-                    font.weight: Metrics.weightStrong
-                    lineHeight: 0.95
-
-                    Accessible.name: "10:24"
                 }
 
                 BarChip {

@@ -75,12 +75,14 @@ Item {
         Item {
             visible: root.timeoutProgress >= 0
             width: parent.width
-            height: root.paused ? pauseRow.implicitHeight : Metrics.space4
+            height: Metrics.space4
+
+            Accessible.role: Accessible.ProgressBar
+            Accessible.name: root.paused ? "Time that remains, paused" : "Time that remains"
 
             Rectangle {
                 anchors.left: parent.left
-                anchors.right: root.paused ? pauseRow.left : parent.right
-                anchors.rightMargin: root.paused ? Metrics.space8 : 0
+                anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 height: Metrics.markerWidth
                 radius: height / 2
@@ -98,20 +100,6 @@ Item {
                         FlowSpring {}
                     }
                 }
-            }
-
-            Text {
-                id: pauseRow
-
-                visible: root.paused
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Paused"
-                textFormat: Text.PlainText
-                color: Theme.muted
-                font.family: Metrics.fontUi
-                font.pixelSize: Metrics.textCaption
-                font.weight: Metrics.weightBody
             }
         }
     }

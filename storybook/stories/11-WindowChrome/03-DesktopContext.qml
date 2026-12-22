@@ -212,7 +212,7 @@ Item {
         edge: "top"
         app: scene.activeAppName
         appIcon: scene.activeAppIcon
-        layoutMode: "Scrolling"
+        layoutMode: "scrolling"
         tags: ["dev", "chrome"]
         tabGroups: 1
     }
@@ -227,10 +227,10 @@ Item {
         anchors.bottom: bottomDock.top
         anchors.leftMargin: Metrics.screenInset + Metrics.space6
         anchors.rightMargin: Metrics.screenInset + Metrics.space6
-        anchors.topMargin: Metrics.barHeight + Metrics.surfaceGap + Metrics.space16
+        anchors.topMargin: Metrics.surfaceGap + Metrics.barHeight + Chrome.ChromeSpec.windowGap
         anchors.bottomMargin: Metrics.space16
 
-        readonly property real gap: Metrics.space16
+        readonly property real gap: Chrome.ChromeSpec.windowGap
         readonly property real leftW: Math.max(0, Math.round((width - gap) * 0.54))
         readonly property real rightW: Math.max(0, width - gap - leftW)
         readonly property real rightTopH: Math.max(0, Math.round((height - gap) * 0.56))

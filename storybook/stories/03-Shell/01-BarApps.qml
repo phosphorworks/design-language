@@ -250,13 +250,4 @@ Story {
             }
         }
     }
-
-    Variant {
-        name: "Bar with the add workspace button next to the workspace strip"
-
-        BarStrip {
-            apps: story.apps
-            showWorkspaceAdd: true
-        }
-    }
 }

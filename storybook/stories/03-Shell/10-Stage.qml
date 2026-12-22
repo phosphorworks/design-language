@@ -24,7 +24,7 @@ Story {
             width: 900
             height: 520
             onPicked: index => current = index
-            current: 3
+            current: 2
             selected: 2
             mode: "scrolling"
         }
@@ -37,7 +37,7 @@ Story {
             width: 900
             height: 520
             onPicked: index => current = index
-            current: 3
+            current: 2
             mode: "snapping"
         }
     }
@@ -60,13 +60,11 @@ Story {
     }
 
     Variant {
-        name: "Workspace controls: add, remove and inline rename in the filmstrip"
+        name: "The user gives a workspace a name in the strip"
 
         Stage {
             width: 920
             height: 560
-            showWorkspaceControls: true
-            hoverWorkspace: 1
             renamingWorkspace: 0
             onPicked: index => current = index
         }
@@ -92,7 +90,6 @@ Story {
             width: 920
             height: 580
             tabbedIndex: 0
-            showWorkspaceControls: true
             showMapCards: true
             onPicked: index => current = index
         }

@@ -98,7 +98,6 @@ Story {
                     width: 280
                     icon: "bolt"
                     text: "Power profile"
-                    subtext: "Plugged in"
                     chipText: "Performance"
                     chipTone: "accent"
                 }
@@ -109,7 +108,6 @@ Story {
                     width: 280
                     icon: "leaf"
                     text: "Power profile"
-                    subtext: "On battery"
                     chipText: "Power saver"
                     chipTone: "success"
                 }
@@ -121,8 +119,7 @@ Story {
                     icon: "music"
                     text: "Halcyon"
                     subtext: "Orbital"
-                    chipText: "Playing"
-                    chipTone: "accent"
+                    stateName: "playing"
                 }
             }
         }
@@ -199,12 +196,12 @@ Story {
             contentHeight: anchoredOsd.implicitHeight
 
             barContent: [
-                BarChip {
+                WorkspaceStrip {
                     anchors.left: parent.left
                     anchors.leftMargin: Metrics.space8
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Workspaces"
-                    label: "1  2  3"
+                    count: 3
+                    occupied: [0, 1]
                 },
                 BarChip {
                     anchors.centerIn: parent
@@ -244,12 +241,12 @@ Story {
             contentHeight: anchoredToast.implicitHeight
 
             barContent: [
-                BarChip {
+                WorkspaceStrip {
                     anchors.left: parent.left
                     anchors.leftMargin: Metrics.space8
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Workspaces"
-                    label: "1  2  3"
+                    count: 3
+                    occupied: [0, 1]
                 },
                 BarChip {
                     anchors.centerIn: parent

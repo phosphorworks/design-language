@@ -6,25 +6,31 @@ import Phosphor.Design
 import Phosphor.Storybook
 import Phosphor.Storybook.Shell
 
-// System status indicators in the bar: visibility and order settings, overflow list and quick
-// context menus for individual indicators.
+// The settings of the status icons. The shell has them until the settings app exists. The bar has one
+// status chip that opens the quick settings, so an icon has no menu of its own.
 Story {
     Variant {
-        name: "Status icon settings: bar preview, icon limit and per-icon visibility"
+        name: "The place of these settings is not final"
 
-        PanelFrame {
-            StatusIconsPanel {
-                page: "settings"
-            }
+        InlineMessage {
+            width: 900
+            text: "The shell has these settings only until the settings app exists. Then the Bar page of the settings app replaces them. See the story Shell in Settings."
         }
     }
 
     Variant {
-        name: "Settings with tight icon limit: extra indicators move to overflow"
+        name: "The icons in the bar, their number and their order"
+
+        PanelFrame {
+            StatusIconsPanel {}
+        }
+    }
+
+    Variant {
+        name: "Two icons in the bar: the quick settings have the others"
 
         PanelFrame {
             StatusIconsPanel {
-                page: "settings"
                 maxVisible: 2
                 showBatteryPercentage: false
             }
@@ -32,75 +38,11 @@ Story {
     }
 
     Variant {
-        name: "Settings with a service error notice"
+        name: "The shell could not save the order"
 
         PanelFrame {
             StatusIconsPanel {
-                page: "settings"
                 errorText: "Could not save icon order. Try again."
-            }
-        }
-    }
-
-    Variant {
-        name: "Overflow menu: indicators that do not fit in the bar"
-
-        PanelFrame {
-            StatusIconsPanel {
-                page: "overflow"
-                maxVisible: 3
-            }
-        }
-    }
-
-    Variant {
-        name: "Overflow menu when all visible indicators fit in the bar"
-
-        PanelFrame {
-            StatusIconsPanel {
-                page: "overflow"
-                maxVisible: 6
-            }
-        }
-    }
-
-    Variant {
-        name: "Audio indicator menu: volume slider, mute toggle and output devices"
-
-        PanelFrame {
-            StatusIconsPanel {
-                page: "audio"
-                hasBack: true
-            }
-        }
-    }
-
-    Variant {
-        name: "Battery indicator menu: charge meter and Power saver action"
-
-        PanelFrame {
-            StatusIconsPanel {
-                page: "battery"
-            }
-        }
-    }
-
-    Variant {
-        name: "Power profile indicator menu: radio profile selector"
-
-        PanelFrame {
-            StatusIconsPanel {
-                page: "power"
-            }
-        }
-    }
-
-    Variant {
-        name: "Wi-Fi indicator menu: quick toggle and network list link"
-
-        PanelFrame {
-            StatusIconsPanel {
-                page: "wifi"
             }
         }
     }

@@ -8,8 +8,8 @@ import Phosphor.Design
 // opens from the status chip of the bar and closes again. The icon names the level, the meter
 // shows it and the number gives its value.
 //
-// A key that switches a mode has no level. Set `text` to its name. Use `on` or `chipText` for
-// its state, such as the microphone, Caps Lock, a power profile or media.
+// A key that switches a mode has no level. Set `text` to its name. The icon shows
+// `on` with its color, and no word tells it. `chipText` is a value, such as the power profile.
 Row {
     id: root
 
@@ -18,14 +18,14 @@ Row {
     property string text
     property string subtext
     property bool on: true
+    property string stateName: on ? "on" : "off" // for a screen reader
     property bool muted: false
     property string chipText
     property string chipTone
     property color meterColor: muted ? Theme.muted : Theme.accent
 
     readonly property bool _stateful: text !== ""
-    readonly property string _chipLabel: chipText !== "" ? chipText : (on ? "On" : "Off")
-    readonly property string _chipTone: chipTone !== "" ? chipTone : (on ? "accent" : "neutral")
+    readonly property color _tone: chipTone === "warning" ? Theme.warning : chipTone === "success" ? Theme.success : Theme.accent
     readonly property real _inner: Math.max(0, width - 2 * Metrics.pad)
 
     width: 240
@@ -39,13 +39,16 @@ Row {
 
         anchors.verticalCenter: parent.verticalCenter
         name: root.icon
-        color: root.muted ? Theme.muted : Theme.text
+        color: root._stateful ? (root.on ? root._tone : Theme.muted) : root.muted ? Theme.muted : Theme.text
+
+        Accessible.role: Accessible.StaticText
+        Accessible.name: root._stateful ? root.text + (root.chipText !== "" ? "" : ", " + root.stateName) : root.muted ? "Muted" : ""
     }
 
     Column {
         anchors.verticalCenter: parent.verticalCenter
         visible: root._stateful
-        width: Math.max(0, root._inner - glyph.width - stateChip.width - 2 * root.spacing)
+        width: Math.max(0, root._inner - glyph.width - (stateChip.visible ? stateChip.width + root.spacing : 0) - root.spacing)
         spacing: Metrics.space2
 
         Text {
@@ -76,9 +79,9 @@ Row {
         id: stateChip
 
         anchors.verticalCenter: parent.verticalCenter
-        visible: root._stateful
-        text: root._chipLabel
-        tone: root._chipTone
+        visible: root._stateful && root.chipText !== ""
+        text: root.chipText
+        tone: root.chipTone !== "" ? root.chipTone : "accent"
     }
 
     Meter {
@@ -94,12 +97,12 @@ Row {
 
         anchors.verticalCenter: parent.verticalCenter
         visible: !root._stateful
-        width: root.muted ? implicitWidth : 28
+        width: 28
         horizontalAlignment: Text.AlignRight
-        text: root.muted ? "Muted" : String(Math.round(root.value * 100))
+        text: String(root.muted ? 0 : Math.round(root.value * 100))
         textFormat: Text.PlainText
         color: root.muted ? Theme.muted : Theme.text
-        font.family: root.muted ? Metrics.fontUi : Metrics.fontMono
+        font.family: Metrics.fontMono
         font.pixelSize: Metrics.textLabel
     }
 }

@@ -80,7 +80,7 @@ Column {
                                 "value": name,
                                 "text": name
                             }))
-                    value: "Behind a window"
+                    value: "Never"
                 }
             }
         }

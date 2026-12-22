@@ -137,7 +137,7 @@ Column {
                 SpinBox {
                     from: 24
                     to: 64
-                    value: 42
+                    value: 36
                     suffix: "px"
                     Accessible.name: "Title bar height"
                 }

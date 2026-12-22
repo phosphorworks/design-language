@@ -81,7 +81,7 @@ Item {
                     onClicked: root.appActivated(String(modelData.name ?? ""))
 
                     Accessible.role: Accessible.Button
-                    Accessible.name: String(modelData.name ?? "")
+                    Accessible.name: String(modelData.name ?? "") + (running ? ", running" : "")
 
                     background: Rectangle {
                         radius: Metrics.radiusControl
@@ -142,9 +142,9 @@ Item {
                             }
 
                             Text {
-                                visible: root.showActions
+                                visible: root.showActions && rowBtn.windowCount > 1
                                 width: parent.width
-                                text: !rowBtn.running ? "Pinned" : rowBtn.windowCount > 1 ? rowBtn.windowCount + " windows" : "Running"
+                                text: rowBtn.windowCount + " windows"
                                 textFormat: Text.PlainText
                                 elide: Text.ElideRight
                                 color: Theme.muted

@@ -18,14 +18,14 @@ Rectangle {
     property string material: "glass" // glass, solid, light
     property string density: "comfortable" // comfortable, compact
     property string motionMode: "fluid" // fluid, reduced
-    property string visualizer: "ribbon"
+    property string visualizer: "bars"
     property bool notificationPreviews: true
     property bool dirty: false
 
     property string paletteFilter: "all" // all, included, saved
     property string paletteQuery
     property string selectedPalette: "Midnight"
-    property string selectedPreset: "Default Glass"
+    property string selectedPreset: "Phosphor"
 
     readonly property bool compact: width < 760
     readonly property real _sidebarWidth: compact ? 64 : 188
@@ -107,9 +107,10 @@ Rectangle {
         return true;
     })
 
+    // The presets of the shell, the same three as in the settings app.
     readonly property var _presets: [
         {
-            "name": "Default Glass",
+            "name": "Phosphor",
             "edge": "top",
             "material": "Glass",
             "density": "Comfortable",
@@ -117,28 +118,20 @@ Rectangle {
             "stops": ["#22D3EE", "#3B82F6", "#A855F7", "#F43F5E"]
         },
         {
-            "name": "Compact Solid",
+            "name": "Paper",
+            "edge": "top",
+            "material": "Glass",
+            "density": "Comfortable",
+            "surface": "#eef0f7",
+            "stops": ["#3d4c84", "#4b3988", "#72506e", "#7b4c47"]
+        },
+        {
+            "name": "Ember",
             "edge": "bottom",
             "material": "Solid",
             "density": "Compact",
-            "surface": "#121a1e",
-            "stops": ["#14B8A6", "#0EA5E9", "#6366F1", "#8B5CF6"]
-        },
-        {
-            "name": "Daylight Paper",
-            "edge": "top",
-            "material": "Paper",
-            "density": "Comfortable",
-            "surface": "#eef2f6",
-            "stops": ["#0EA5E9", "#2563EB", "#7C3AED", "#E11D48"]
-        },
-        {
-            "name": "Warm Ember",
-            "edge": "bottom",
-            "material": "Glass",
-            "density": "Comfortable",
-            "surface": "#1c1514",
-            "stops": ["#F59E0B", "#F97316", "#EF4444", "#F43F5E"]
+            "surface": "#1c1e1b",
+            "stops": ["#e8c988", "#d4b08a", "#d3906c", "#d27b83"]
         }
     ]
 
@@ -600,12 +593,12 @@ Rectangle {
                             label: "Media visualizer"
                             options: [
                                 {
-                                    "value": "ribbon",
-                                    "text": "Ribbon"
-                                },
-                                {
                                     "value": "bars",
                                     "text": "Bars"
+                                },
+                                {
+                                    "value": "ribbon",
+                                    "text": "Ribbon"
                                 },
                                 {
                                     "value": "halo",
@@ -717,6 +710,7 @@ Rectangle {
                         }
 
                         Accessible.name: modelData.name
+                        Accessible.selected: chosen
 
                         background: Rectangle {
                             radius: Metrics.radiusCard
@@ -804,8 +798,7 @@ Rectangle {
 
                                         anchors.right: parent.right
                                         anchors.verticalCenter: parent.verticalCenter
-                                        text: palTile.chosen ? "Active" : palTile.modelData.included ? "Included" : "Saved"
-                                        tone: palTile.chosen ? "accent" : "neutral"
+                                        text: palTile.modelData.included ? "Included" : "Saved"
                                     }
                                 }
                             }
@@ -939,19 +932,13 @@ Rectangle {
                             }
                         }
 
-                        Row {
-                            spacing: Metrics.space8
-
-                            Button {
-                                highlighted: presetCard.chosen
-                                text: presetCard.chosen ? "Active" : "Apply"
-                                onClicked: root.selectedPreset = presetCard.modelData.name
-                            }
-
-                            Button {
-                                flat: true
-                                text: "Export"
-                            }
+                        // The edge of the card shows the preset that applies.
+                        Button {
+                            enabled: !presetCard.chosen
+                            opacity: enabled ? 1 : Theme.disabled
+                            text: "Apply"
+                            onClicked: root.selectedPreset = presetCard.modelData.name
+                            Accessible.name: presetCard.chosen ? presetCard.modelData.name + ", applied" : "Apply " + presetCard.modelData.name
                         }
                     }
                 }

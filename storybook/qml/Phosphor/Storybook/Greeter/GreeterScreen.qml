@@ -410,7 +410,7 @@ Item {
 
                         WorkspaceStrip {
                             anchors.verticalCenter: parent.verticalCenter
-                            count: 4
+                            count: 2
                             occupied: [0]
                         }
                     }

@@ -26,8 +26,12 @@ Item {
     property bool panel: false
     property string app
     property string appIcon: "terminal"
+    // The workspaces, in one row of dots. See SamplePlacement.
+    property var workspaces: SamplePlacement.workspaces
+    property int workspace: 0
+    // The placement of the current workspace. The bar shows it as a picture.
+    property string layoutMode: "tiling" // snapping, tiling, scrolling, off
     // Optional live Phosphor compositor indicators in the left part of the bar.
-    property string layoutMode
     property list<string> tags
     property int tabGroups: 0
     property int portals: 0
@@ -45,7 +49,6 @@ Item {
     property bool appBadges: true
     property real appsPointer: -1
     property bool appsMore: false
-    property bool showWorkspaceAdd: false
     readonly property var _openApp: apps.find(app => app.name === appOpen) ?? null
     readonly property int _openIndex: apps.findIndex(app => app.name === appOpen)
     readonly property Item _strip: appsCenter ? centerApps.item : leftApps.item
@@ -57,6 +60,8 @@ Item {
 
     // Below this width, the bar hides the names of the app and of the track.
     readonly property bool narrow: width < 760
+    // Many workspaces take the space of the name. The clock keeps its place in the center.
+    readonly property bool _crowded: workspaces.length * Metrics.targetMin + 260 > width / 2
     readonly property var widgets: [
         {
             "id": "media",
@@ -151,30 +156,22 @@ Item {
 
                 WorkspaceStrip {
                     anchors.verticalCenter: parent.verticalCenter
-                    count: 4
-                    occupied: [0, 1, 3]
+                    count: root.workspaces.length
+                    current: root.workspace
+                    occupied: SamplePlacement.occupied(root.workspaces)
                 }
 
-                IconButton {
-                    visible: root.showWorkspaceAdd
+                LayoutChip {
                     anchors.verticalCenter: parent.verticalCenter
-                    iconName: "plus"
-                    iconSize: Metrics.iconSmall
-                    text: "Add workspace"
+                    windows: root.workspaces[root.workspace].windows
+                    mode: root.layoutMode
                 }
 
-                // Live Phosphor indicators: layout mode, active tags, tab groups and portals.
+                // Live Phosphor indicators: active tags, tab groups and portals.
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: root.layoutMode !== "" || root.tags.length > 0 || root.tabGroups > 0 || root.portals > 0
+                    visible: root.tags.length > 0 || root.tabGroups > 0 || root.portals > 0
                     spacing: Metrics.space4
-
-                    Chip {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: root.layoutMode !== ""
-                        iconName: root.layoutMode === "Scroll" || root.layoutMode === "Scrolling" ? "scrolling" : root.layoutMode === "Floating" || root.layoutMode === "Float" ? "float" : "tiling"
-                        text: root.layoutMode
-                    }
 
                     Repeater {
                         model: root.tags
@@ -230,7 +227,7 @@ Item {
                     visible: root.app !== ""
                     text: root.app
                     icons: [root.appIcon]
-                    label: root.narrow ? "" : root.app
+                    label: root.narrow || root._crowded ? "" : root.app
                 }
             },
             BarChip {
@@ -253,7 +250,7 @@ Item {
                 spacing: Metrics.space4
 
                 Repeater {
-                    model: root.widgets.filter(widget => !root.hidden.includes(widget.id) && widget.id !== "status")
+                    model: root.widgets.filter(widget => !root.hidden.includes(widget.id) && ["media", "tray"].includes(widget.id))
 
                     BarChip {
                         required property var modelData
@@ -262,6 +259,12 @@ Item {
                         text: modelData.text
                         icons: modelData.icons
                     }
+                }
+
+                // One icon with one value: the processor.
+                StatsChip {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: !root.hidden.includes("numbers")
                 }
 
                 Loader {
@@ -274,6 +277,18 @@ Item {
                         text: "Quick settings"
                         icons: ["wifi", "volume", "battery"]
                         active: root.panel && root.hidden.length === 0
+                    }
+                }
+
+                Repeater {
+                    model: root.widgets.filter(widget => !root.hidden.includes(widget.id) && ["bell", "power"].includes(widget.id))
+
+                    BarChip {
+                        required property var modelData
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: modelData.text
+                        icons: modelData.icons
                     }
                 }
 

@@ -33,11 +33,13 @@ Item {
     property bool airplaneBluetooth: false
     property bool airplaneRestore: false
     property string wallpaperName: "Alpine ridge"
-    property string wallpaperFit: "Fill"
     // The track that plays. No text shows no card.
     property string track
     property real battery: 0.82
     property bool charging: false
+    // The parts that a computer does not have to have.
+    property bool hasWifi: true
+    property bool hasBattery: true
     property string powerMode: "balanced" // saver, balanced, performance
     property bool powerDegraded: false
     property bool nightOn: true
@@ -213,8 +215,10 @@ Item {
             Tile {
                 width: (root._inner - Metrics.gap) / 2
                 icon: root.wifiOn ? "wifi" : "wifiOff"
-                text: root.wifiOn && root.network !== "" ? root.network : "Wi-Fi"
-                checked: root.wifiOn
+                text: root.hasWifi && root.wifiOn && root.network !== "" ? root.network : "Wi-Fi"
+                checked: root.wifiOn && root.hasWifi
+                enabled: root.hasWifi
+                opacity: enabled ? 1 : Theme.disabled
                 hasMore: true
                 moreLabel: "Networks"
                 onToggled: root.wifiOn = !root.wifiOn
@@ -385,6 +389,9 @@ Item {
             ListRow {
                 width: root._inner - settings.width - parent.spacing
                 icon: root.charging ? "batteryCharging" : "battery"
+                // A computer with no battery keeps the button at the right.
+                opacity: root.hasBattery ? 1 : 0
+                enabled: root.hasBattery
                 text: Math.round(root.battery * 100) + " %"
                 value: root.charging ? "Full in 40 min" : "3 h 20 min"
                 onClicked: root.page = "battery"
@@ -1116,62 +1123,6 @@ Item {
                     onBack: root.page = "main"
                 }
 
-                Rectangle {
-                    width: root._inner
-                    height: darkSummary.implicitHeight + 2 * Metrics.space12
-                    radius: Metrics.radiusCard
-                    color: Theme.card
-
-                    Row {
-                        id: darkSummary
-
-                        x: Metrics.space12
-                        y: Metrics.space12
-                        width: parent.width - 2 * Metrics.space12
-                        spacing: Metrics.space12
-
-                        Icon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: root.colorMode === "light" ? "sun" : "moon"
-                            size: Metrics.iconLarge
-                            color: Theme.accent
-                        }
-
-                        Column {
-                            width: parent.width - Metrics.iconLarge - darkChip.width - 2 * parent.spacing
-                            spacing: Metrics.space2
-
-                            Text {
-                                width: parent.width
-                                text: root.colorMode === "light" ? "Light surface" : "Dark surface"
-                                textFormat: Text.PlainText
-                                color: Theme.text
-                                font.family: Metrics.fontUi
-                                font.pixelSize: Metrics.textBody
-                                font.weight: Metrics.weightStrong
-                            }
-
-                            Text {
-                                width: parent.width
-                                text: "Colors and wallpaper stay unchanged."
-                                textFormat: Text.PlainText
-                                wrapMode: Text.Wrap
-                                color: Theme.muted
-                                font.family: Metrics.fontUi
-                                font.pixelSize: Metrics.textCaption
-                            }
-                        }
-
-                        Chip {
-                            id: darkChip
-
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: root.colorMode === "system" ? "System" : root.colorMode === "light" ? "Light" : "Dark"
-                            tone: "accent"
-                        }
-                    }
-                }
-
                 Column {
                     width: root._inner
 
@@ -1180,20 +1131,17 @@ Item {
                             {
                                 "mode": "light",
                                 "icon": "sun",
-                                "title": "Light",
-                                "desc": "Bright surface"
+                                "title": "Light"
                             },
                             {
                                 "mode": "dark",
                                 "icon": "moon",
-                                "title": "Dark",
-                                "desc": "Glass or solid"
+                                "title": "Dark"
                             },
                             {
                                 "mode": "system",
                                 "icon": "screen",
-                                "title": "Follow system",
-                                "desc": "System preference"
+                                "title": "Follow system"
                             }
                         ]
 
@@ -1202,7 +1150,6 @@ Item {
 
                             icon: modelData.icon
                             text: modelData.title
-                            value: modelData.desc
                             selected: root.colorMode === modelData.mode
                             onClicked: {
                                 root.colorMode = modelData.mode;
@@ -1240,60 +1187,6 @@ Item {
                     }
                 }
 
-                Rectangle {
-                    width: root._inner
-                    height: airplaneCard.implicitHeight + 2 * Metrics.space12
-                    radius: Metrics.radiusCard
-                    color: Theme.card
-
-                    Column {
-                        id: airplaneCard
-
-                        x: Metrics.space12
-                        y: Metrics.space12
-                        width: parent.width - 2 * Metrics.space12
-                        spacing: Metrics.space4
-
-                        Item {
-                            width: parent.width
-                            height: Metrics.lineRow
-
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: root.airplane ? "Wireless radios are off" : "Wireless radios are ready"
-                                textFormat: Text.PlainText
-                                color: Theme.text
-                                font.family: Metrics.fontUi
-                                font.pixelSize: Metrics.textBody
-                                font.weight: Metrics.weightStrong
-                            }
-
-                            Chip {
-                                anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: root.airplane ? "On" : "Off"
-                                tone: root.airplane ? "accent" : "neutral"
-                            }
-                        }
-
-                        Text {
-                            width: parent.width
-                            text: root.airplane ? "Wi-Fi and mobile broadband are off. Bluetooth can stay on for headphones." : "Turn off Wi-Fi, Bluetooth and mobile broadband together."
-                            textFormat: Text.PlainText
-                            wrapMode: Text.Wrap
-                            color: Theme.muted
-                            font.family: Metrics.fontUi
-                            font.pixelSize: Metrics.textCaption
-                        }
-                    }
-                }
-
-                InlineMessage {
-                    width: root._inner
-                    visible: root.airplane && root.airplaneBluetooth
-                    text: "Bluetooth stays on while airplane mode is active."
-                }
-
                 Button {
                     visible: root.airplane && root.airplaneRestore
                     text: "Restore previous radio settings"
@@ -1309,33 +1202,19 @@ Item {
                     ListRow {
                         icon: root.airplane ? "wifiOff" : "wifi"
                         text: "Wi-Fi"
-                        value: root.airplane ? "Off" : (root.wifiOn ? "On" : "Off")
                         selected: !root.airplane && root.wifiOn
                     }
 
                     ListRow {
                         icon: "bluetooth"
                         text: "Bluetooth"
-                        value: (!root.airplane && root.bluetoothOn) || root.airplaneBluetooth ? "On" : "Off"
                         selected: (!root.airplane && root.bluetoothOn) || root.airplaneBluetooth
                     }
 
                     ListRow {
                         icon: "network"
                         text: "Mobile broadband"
-                        value: root.airplane ? "Off" : "Ready"
-                        selected: false
                     }
-                }
-
-                Text {
-                    x: Metrics.padRow
-                    width: root._inner - 2 * Metrics.padRow
-                    text: "Wired connections stay connected."
-                    textFormat: Text.PlainText
-                    color: Theme.muted
-                    font.family: Metrics.fontUi
-                    font.pixelSize: Metrics.textCaption
                 }
             }
         }
@@ -1399,21 +1278,29 @@ Item {
                                 font.weight: Metrics.weightStrong
                             }
 
-                            Chip {
+                            // The icon tells that the battery charges, and its color that it is low.
+                            Row {
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: root.charging ? "Charging" : root.battery < 0.2 ? "Low battery" : "On battery"
-                                tone: root.charging ? "success" : root.battery < 0.2 ? "warning" : "accent"
-                            }
-                        }
+                                spacing: Metrics.space8
 
-                        Text {
-                            width: parent.width
-                            text: root.charging ? "Charging, full in 40 min." : root.battery < 0.2 ? "25 min remaining." : "3 h 20 min remaining."
-                            textFormat: Text.PlainText
-                            color: Theme.muted
-                            font.family: Metrics.fontUi
-                            font.pixelSize: Metrics.textLabel
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: root.charging ? "Full in 40 min" : root.battery < 0.2 ? "25 min" : "3 h 20 min"
+                                    textFormat: Text.PlainText
+                                    color: Theme.muted
+                                    font.family: Metrics.fontUi
+                                    font.pixelSize: Metrics.textLabel
+                                }
+
+                                Icon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    name: root.charging ? "batteryCharging" : "battery"
+                                    color: root.battery < 0.2 && !root.charging ? Theme.warning : Theme.muted
+                                    Accessible.role: Accessible.StaticText
+                                    Accessible.name: root.charging ? "Charging" : root.battery < 0.2 ? "Low battery" : "On battery"
+                                }
+                            }
                         }
 
                         Meter {
@@ -1526,48 +1413,15 @@ Item {
                         width: parent.width - 2 * Metrics.space12
                         spacing: Metrics.space10
 
-                        Item {
+                        Text {
                             width: parent.width
-                            height: Math.max(wallHeading.implicitHeight, wallFitChip.implicitHeight)
-
-                            Column {
-                                id: wallHeading
-
-                                anchors.left: parent.left
-                                anchors.right: wallFitChip.left
-                                anchors.rightMargin: Metrics.space8
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: Metrics.space2
-
-                                Text {
-                                    width: parent.width
-                                    text: root.wallpaperName
-                                    textFormat: Text.PlainText
-                                    elide: Text.ElideRight
-                                    color: Theme.text
-                                    font.family: Metrics.fontUi
-                                    font.pixelSize: Metrics.textBody
-                                    font.weight: Metrics.weightStrong
-                                }
-
-                                Text {
-                                    width: parent.width
-                                    text: "Wallpaper for all displays"
-                                    textFormat: Text.PlainText
-                                    elide: Text.ElideRight
-                                    color: Theme.muted
-                                    font.family: Metrics.fontUi
-                                    font.pixelSize: Metrics.textCaption
-                                }
-                            }
-
-                            Chip {
-                                id: wallFitChip
-
-                                anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: root.wallpaperFit
-                            }
+                            text: root.wallpaperName
+                            textFormat: Text.PlainText
+                            elide: Text.ElideRight
+                            color: Theme.text
+                            font.family: Metrics.fontUi
+                            font.pixelSize: Metrics.textBody
+                            font.weight: Metrics.weightStrong
                         }
 
                         // Tokenized preview swatch representing the active wallpaper scene.
@@ -1625,13 +1479,11 @@ Item {
                     ListRow {
                         icon: "screen"
                         text: "Display wallpapers"
-                        value: "Shared"
                     }
 
                     ListRow {
                         icon: "palette"
                         text: "Style settings"
-                        value: "Appearance"
                     }
                 }
             }

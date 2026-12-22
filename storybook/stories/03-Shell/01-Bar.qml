@@ -38,7 +38,7 @@ Story {
         name: "A bar that is not wide keeps the icon and hides the name"
 
         BarStrip {
-            implicitWidth: 700
+            implicitWidth: 750
             app: "Afterglow"
         }
     }
@@ -64,11 +64,31 @@ Story {
     }
 
     Variant {
-        name: "Live Phosphor indicators: layout mode, active tags, tab groups and portals"
+        name: "One workspace, 6 and 12 workspaces: one row of dots, and the last workspace is empty"
+
+        Column {
+            spacing: Metrics.gap
+
+            Repeater {
+                model: [1, 6, 12]
+
+                BarStrip {
+                    required property int modelData
+
+                    implicitWidth: 1120
+                    workspaces: SamplePlacement.sample(modelData)
+                    app: modelData > 1 ? "Afterglow" : ""
+                }
+            }
+        }
+    }
+
+    Variant {
+        name: "Live Phosphor indicators: active tags, tab groups and portals. The layout chip is a picture."
 
         BarStrip {
             implicitWidth: 1080
-            layoutMode: "Scrolling"
+            layoutMode: "scrolling"
             tags: ["#code", "#review"]
             tabGroups: 2
             portals: 1

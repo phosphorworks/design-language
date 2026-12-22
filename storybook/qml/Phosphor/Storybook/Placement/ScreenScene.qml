@@ -50,7 +50,7 @@ Rectangle {
             radius: Metrics.radiusControl
             color: Theme.surface
             border.width: index === root.focused ? Metrics.focusWidth : Metrics.lineWidth
-            border.color: index === root.focused ? Theme.text : Theme.line
+            border.color: index === root.focused ? Theme.accent : Theme.line
 
             Row {
                 x: Metrics.space12

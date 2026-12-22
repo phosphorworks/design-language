@@ -8,7 +8,12 @@ import QtQuick
 // positions of the windows from the engine. This object gives each mode a different look, so that
 // the overview and the stage have real pictures to show.
 QtObject {
-    // Each workspace: { name, windows }. Each window: { icon, title, focused }.
+    // The workspaces are dynamic. A workspace that has no window goes away, and one empty workspace
+    // is always at the end, for the next window. `name` is the name that the user gave. An empty
+    // `name` means that there is none: the shell shows no "Workspace 4" in its place.
+    //
+    // Each workspace: { name, windows }. Each window: { icon, title, focused, app }. `app` is the
+    // name of the app, for the chip of the focused app.
     readonly property var workspaces: [
         {
             "name": "Develop",
@@ -16,6 +21,7 @@ QtObject {
                 {
                     "icon": "edit",
                     "title": "Shell.qml",
+                    "app": "Kate",
                     "focused": true
                 },
                 {
@@ -33,7 +39,9 @@ QtObject {
             "windows": [
                 {
                     "icon": "terminal",
-                    "title": "cmake"
+                    "title": "cmake",
+                    "app": "Afterglow",
+                    "focused": true
                 },
                 {
                     "icon": "terminal",
@@ -42,15 +50,13 @@ QtObject {
             ]
         },
         {
-            "name": "",
-            "windows": []
-        },
-        {
             "name": "Listen",
             "windows": [
                 {
                     "icon": "music",
-                    "title": "Music"
+                    "title": "Music",
+                    "app": "Music",
+                    "focused": true
                 },
                 {
                     "icon": "folder",
@@ -73,8 +79,39 @@ QtObject {
                     "title": "Settings"
                 }
             ]
+        },
+        {
+            "name": "",
+            "windows": []
         }
     ]
+
+    // The names that the user gave. A workspace after them has no name.
+    readonly property var _names: ["Develop", "Build", "Listen", "", "Mail", "", "", "Photos", "", "Notes", "", ""]
+
+    // A sample with `count` workspaces, for a story about the number of them. One workspace is a
+    // desktop with no window.
+    function sample(count: int): var {
+        return Array.from({
+            "length": count
+        }, (unused, index) => ({
+                    "name": index === count - 1 ? "" : _names[index % _names.length],
+                    "windows": index === count - 1 ? [] : workspaces[index % 3].windows
+                }));
+    }
+
+    // The indexes of the workspaces that have a window, for WorkspaceStrip.
+    function occupied(list: var): var {
+        return list.map((workspace, index) => workspace.windows.length > 0 ? index : -1);
+    }
+
+    // The windows with the focus at `index`, or with no focus at -1. Each workspace remembers its
+    // focused window, but only the current workspace shows it: one window has the focus.
+    function focusAt(windows: var, index: int): var {
+        return windows.map((window, at) => Object.assign({}, window, {
+                "focused": at === index
+            }));
+    }
 
     // The windows with a position each, as `x`, `y`, `w` and `h`. A value is a part of the screen,
     // from 0 to 1. In the scrolling mode the strip is wider than the screen, so `x` can be above 1.
@@ -90,6 +127,10 @@ QtObject {
                 const columns = Math.min(3, Math.max(1, count));
                 const rows = Math.ceil(count / columns);
                 box = [(index % columns) / columns, Math.floor(index / columns) / rows, 1 / columns, 1 / rows];
+            } else if (mode === "off") {
+                // The windows float, each at its own position.
+                const step = Math.min(0.12, 0.4 / Math.max(1, count - 1));
+                box = [0.06 + index * step, 0.06 + index * step, 0.52, 0.5];
             } else if (count === 1) {
                 box = [0, 0, 1, 1];
             } else if (index === 0) {
