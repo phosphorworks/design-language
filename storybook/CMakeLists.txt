@@ -23,6 +23,10 @@ target_link_libraries(phosphor-storybook PRIVATE
 )
 
 if(PHOSPHOR_DESIGN_WITH_PHOSPHOR)
+    target_sources(phosphor-storybook PRIVATE
+        phosphor_stubs.cpp
+        phosphor_stubs.h
+    )
     design_link_phosphor(phosphor-storybook)
 endif()
 
