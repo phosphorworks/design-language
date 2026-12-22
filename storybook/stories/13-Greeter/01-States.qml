@@ -175,7 +175,7 @@ Story {
     }
 
     Variant {
-        name: "A small screen, 480 by 320. The clock is on the bar."
+        name: "A small screen, 480 by 320. The clock is on the bar, and the bar has fewer widgets."
 
         Screen {
             width: 480
