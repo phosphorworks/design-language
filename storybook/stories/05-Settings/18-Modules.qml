@@ -7,32 +7,26 @@ import Phosphor.Storybook.Apps
 
 // How the module of one app adds to the page of a different app, and the states of a module.
 Story {
+    id: story
+
+    readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
+
     Variant {
         name: "A section from a different app shows the name of that app"
 
         FacetSettings {
-            whole: true
             page: "workspaces"
+            whole: true
         }
     }
 
     Variant {
-        name: "The same page on the Phosphor desktop does not have the section for KWin"
+        name: "The same page on the Phosphor desktop has the rows of Phosphor, and no section for KWin"
 
         FacetSettings {
-            modules: ["placement", "phosphor", "lambent"]
-            whole: true
+            modules: story.desk
             page: "workspaces"
-        }
-    }
-
-    Variant {
-        name: "A section that did not load. The other sections work."
-
-        FacetSettings {
             whole: true
-            page: "workspaces"
-            variant: "broken"
         }
     }
 
@@ -40,20 +34,20 @@ Story {
         name: "A tab from a different app: Phosphor adds the size and the position of a screen"
 
         FacetSettings {
-            modules: ["placement", "phosphor", "lambent"]
-            whole: true
+            modules: story.desk
             page: "screens"
             tab: "Size and position"
+            whole: true
         }
     }
 
     Variant {
-        name: "The host does not run. The module changes the settings file."
+        name: "PlasmaZones does not run. The module changes the settings file."
 
         FacetSettings {
-            whole: true
             page: "snapping-general"
             host: "stopped"
+            whole: true
         }
     }
 
@@ -91,9 +85,9 @@ Story {
         name: "About has one row for each module"
 
         FacetSettings {
-            modules: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
-            whole: true
+            modules: story.desk
             page: "about"
+            whole: true
         }
     }
 
@@ -101,10 +95,10 @@ Story {
         name: "About shows the module that has a problem"
 
         FacetSettings {
-            modules: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
-            whole: true
+            modules: story.desk
             page: "about"
             variant: "stopped"
+            whole: true
         }
     }
 }

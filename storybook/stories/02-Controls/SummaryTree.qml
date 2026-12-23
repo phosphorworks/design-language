@@ -21,7 +21,7 @@ Story {
                 },
                 {
                     "depth": 1,
-                    "text": "Application",
+                    "text": "App",
                     "pairs": [
                         {
                             "caption": "is",
@@ -46,7 +46,7 @@ Story {
                 },
                 {
                     "depth": 2,
-                    "text": "Window type",
+                    "text": "Kind of window",
                     "pairs": [
                         {
                             "caption": "is",

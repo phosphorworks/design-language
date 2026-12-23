@@ -13,8 +13,8 @@ Story {
             label: "New windows"
             options: [
                 {
-                    "value": "master",
-                    "text": "Master"
+                    "value": "main",
+                    "text": "Main area"
                 },
                 {
                     "value": "stack",
@@ -32,8 +32,8 @@ Story {
             label: "Algorithm"
             options: [
                 {
-                    "value": "master",
-                    "text": "Master stack"
+                    "value": "main",
+                    "text": "Main and stack"
                 },
                 {
                     "value": "spiral",
@@ -48,7 +48,7 @@ Story {
                     "text": "Monocle"
                 }
             ]
-            value: "master"
+            value: "main"
         }
     }
 }

@@ -4,10 +4,17 @@
 module Phosphor.Storybook.Apps
 singleton ReleaseSamples 1.0 ReleaseSamples.qml
 singleton PaletteOwner 1.0 PaletteOwner.qml
-singleton PhosphorPages 1.0 PhosphorPages.qml
-singleton PlacementPages 1.0 PlacementPages.qml
+singleton ActionNames 1.0 ActionNames.qml
+singleton AppRows 1.0 AppRows.qml
+singleton LookRows 1.0 LookRows.qml
+singleton PlacementRows 1.0 PlacementRows.qml
+singleton SettingsCheck 1.0 SettingsCheck.qml
+singleton SettingsModel 1.0 SettingsModel.qml
+singleton SettingsNav 1.0 SettingsNav.qml
 singleton SettingsSpec 1.0 SettingsSpec.qml
+singleton SystemRows 1.0 SystemRows.qml
 FacetSettings 1.0 FacetSettings.qml
+SettingsTree 1.0 SettingsTree.qml
 SettingsWindow 1.0 SettingsWindow.qml
 OpenMenu 1.0 OpenMenu.qml
 TerminalPane 1.0 TerminalPane.qml

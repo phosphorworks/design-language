@@ -17,28 +17,28 @@ Item {
     // The left edge, the top edge, the width and the height of each screen, from 0 to 1.
     readonly property var regions: grid ? [
         {
-            "name": "Top-Left",
+            "name": "Top left",
             "x": 0,
             "y": 0,
             "w": 0.5,
             "h": 0.5
         },
         {
-            "name": "Top-Right",
+            "name": "Top right",
             "x": 0.5,
             "y": 0,
             "w": 0.5,
             "h": 0.5
         },
         {
-            "name": "Bottom-Left",
+            "name": "Bottom left",
             "x": 0,
             "y": 0.5,
             "w": 0.5,
             "h": 0.5
         },
         {
-            "name": "Bottom-Right",
+            "name": "Bottom right",
             "x": 0.5,
             "y": 0.5,
             "w": 0.5,
@@ -70,7 +70,7 @@ Item {
         spacing: Metrics.space16
 
         Segmented {
-            label: "Monitor"
+            label: "Screen"
             options: [
                 {
                     "value": "DP-1",
@@ -259,12 +259,12 @@ Item {
             spacing: Metrics.gap
 
             Button {
-                text: "Equalize"
+                text: "Equal parts"
             }
 
             Button {
                 flat: true
-                text: "Remove Subdivisions"
+                text: "One part"
             }
         }
     }

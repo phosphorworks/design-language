@@ -21,14 +21,14 @@ Story {
         name: "Reset one page"
 
         FacetSettings {
-            page: "snapping-windows"
+            page: "snapping-general"
             dialog: "confirm"
             dialogVariant: "page"
         }
     }
 
     Variant {
-        name: "Reset a feature area, with the pages that are hidden"
+        name: "Reset all pages of a mode"
 
         FacetSettings {
             page: "snapping-general"
@@ -48,7 +48,7 @@ Story {
     }
 
     Variant {
-        name: "Stop the daemon"
+        name: "Stop PlasmaZones"
 
         FacetSettings {
             page: "general"
@@ -68,7 +68,7 @@ Story {
     }
 
     Variant {
-        name: "Use a profile while changes are not saved"
+        name: "Use a profile while changes are not applied"
 
         FacetSettings {
             page: "profiles"
@@ -98,7 +98,7 @@ Story {
     }
 
     Variant {
-        name: "Apply a set"
+        name: "Use a set"
 
         FacetSettings {
             page: "library"
@@ -128,7 +128,7 @@ Story {
     }
 
     Variant {
-        name: "Rules that changed on the disk"
+        name: "Rules that changed in the file"
 
         FacetSettings {
             page: "rules"

@@ -6,13 +6,15 @@ import QtQuick.Controls
 import QtQuick.Templates as T
 import Phosphor.Design
 
-// The gestures of Phosphor. The picture shows the action of each corner and each edge of the screen, and the first
+// The Screen edges tab of Gestures. The picture shows the action of each corner and each edge of the screen, and the first
 // row changes the selected one.
 Column {
     id: root
 
     property string variant
     property string tab
+    property var modules: ["placement", "plasmazones"]
+    property var modes: ["snapping", "tiling", "scrolling"]
     property string selectedCorner: "top-left"
     // The action that the user selected for a corner or an edge, by its id. No entry is None.
     property var actions: ({})
@@ -21,49 +23,49 @@ Column {
     readonly property var corners: [
         {
             "id": "top-left",
-            "position": "Top-left hot corner",
+            "position": "Top left corner",
             "x": 0,
             "y": 0
         },
         {
             "id": "top",
-            "position": "Top screen edge",
+            "position": "Top edge",
             "x": 0.5,
             "y": 0
         },
         {
             "id": "top-right",
-            "position": "Top-right hot corner",
+            "position": "Top right corner",
             "x": 1,
             "y": 0
         },
         {
             "id": "left",
-            "position": "Left screen edge",
+            "position": "Left edge",
             "x": 0,
             "y": 0.5
         },
         {
             "id": "right",
-            "position": "Right screen edge",
+            "position": "Right edge",
             "x": 1,
             "y": 0.5
         },
         {
             "id": "bottom-left",
-            "position": "Bottom-left hot corner",
+            "position": "Bottom left corner",
             "x": 0,
             "y": 1
         },
         {
             "id": "bottom",
-            "position": "Bottom screen edge",
+            "position": "Bottom edge",
             "x": 0.5,
             "y": 1
         },
         {
             "id": "bottom-right",
-            "position": "Bottom-right hot corner",
+            "position": "Bottom right corner",
             "x": 1,
             "y": 1
         }
@@ -74,7 +76,7 @@ Column {
 
     SettingSection {
         width: Math.min(parent.width, Metrics.pageWidth)
-        text: "Screen edges and hot corners"
+        text: "Action"
 
         Rectangle {
             width: parent.width
@@ -151,72 +153,27 @@ Column {
                 text: root.current.position
 
                 ComboBox {
-                    model: PhosphorPages.cornerActions
-                    currentIndex: Math.max(0, PhosphorPages.cornerActions.indexOf(root.actions[root.selectedCorner] ?? "None"))
+                    model: SystemRows.cornerActions
+                    currentIndex: Math.max(0, SystemRows.cornerActions.indexOf(root.actions[root.selectedCorner] ?? "None"))
                     onActivated: index => {
                         root.actions = Object.assign({}, root.actions, {
-                            [root.selectedCorner]: PhosphorPages.cornerActions[index]
+                            [root.selectedCorner]: SystemRows.cornerActions[index]
                         });
                         // The control writes its index, so the page connects it to the corner again.
-                        currentIndex = Qt.binding(() => Math.max(0, PhosphorPages.cornerActions.indexOf(root.actions[root.selectedCorner] ?? "None")));
+                        currentIndex = Qt.binding(() => Math.max(0, SystemRows.cornerActions.indexOf(root.actions[root.selectedCorner] ?? "None")));
                     }
                     Accessible.name: root.current.position
-                }
-            }
-
-            SettingRow {
-                text: "Hot-corner activation delay"
-
-                Slider {
-                    from: 0
-                    to: 2000
-                    stepSize: 50
-                    value: 150
-                    suffix: "ms"
-                    Accessible.name: "Hot-corner activation delay"
-                }
-            }
-
-            SettingRow {
-                text: "Hot-corner push-back barrier"
-
-                Slider {
-                    from: 0
-                    to: 64
-                    stepSize: 2
-                    value: 8
-                    suffix: "px"
-                    Accessible.name: "Hot-corner push-back barrier"
-                }
-            }
-
-            SettingRow {
-                text: "Drag-and-drop edge workspace switch"
-
-                Switch {
-                    checked: true
-                    Accessible.name: "Drag-and-drop edge workspace switch"
-                }
-            }
-
-            SettingRow {
-                text: "Drag-and-drop edge delay"
-
-                Slider {
-                    from: 100
-                    to: 2000
-                    stepSize: 50
-                    value: 450
-                    suffix: "ms"
-                    Accessible.name: "Drag-and-drop edge delay"
                 }
             }
         }
     }
 
-    PzSettingsPage {
+    SettingsPage {
         width: parent.width
+        page: "gestures"
+        tab: "Screen edges"
         variant: root.variant
-        content: PhosphorPages.pages["gestures/Swipes and corners"]
+        modules: root.modules
+        modes: root.modes
     }
 }

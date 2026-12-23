@@ -5,44 +5,45 @@ import QtQuick
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
-// The settings of the shell, as pages of the Lambent module in Facet. They replace the workspace
-// for the appearance that the shell had as a surface of its own. The shell keeps only the quick
-// settings.
+// The settings of the shell, as pages of the Lambent module in Facet.
 Story {
     id: story
 
-    readonly property var desk: ["placement", "phosphor", "lambent", "afterglow"]
+    readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
 
     Variant {
-        name: "Planned. Wallpaper: the user selects a screen, then a picture"
+        name: "Wallpaper: the user selects a screen, then a picture"
 
         FacetSettings {
             modules: story.desk
             page: "wallpaper"
+            whole: true
         }
     }
 
     Variant {
-        name: "Planned. Wallpaper: the same picture on each screen"
+        name: "Wallpaper: the same picture on all screens, with the colors of the desktop from it"
 
         FacetSettings {
             modules: story.desk
             page: "wallpaper"
-            variant: "all"
+            variant: "colors"
+            whole: true
         }
     }
 
     Variant {
-        name: "Planned. Style: a palette is a picture of its colors"
+        name: "Style: a palette is a picture of its colors"
 
         FacetSettings {
             modules: story.desk
             page: "style"
+            whole: true
         }
     }
 
     Variant {
-        name: "Planned. Style, Presets: a preset is a small picture of the desktop"
+        name: "Style, Presets: a preset is a small picture of the desktop"
 
         FacetSettings {
             modules: story.desk
@@ -52,7 +53,7 @@ Story {
     }
 
     Variant {
-        name: "Planned. Style, Presets: a preset of the user has its two actions"
+        name: "Style, Presets: a preset of the user has its two actions"
 
         FacetSettings {
             modules: story.desk
@@ -63,41 +64,140 @@ Story {
     }
 
     Variant {
-        name: "Planned. Bar: the widgets of the left part, in their order"
+        name: "Bar: the widgets of the left part, in their order"
 
         FacetSettings {
-            implicitHeight: 860
             modules: story.desk
             page: "bar"
+            whole: true
         }
     }
 
     Variant {
-        name: "Planned. Bar: the right part, with the tray and the system numbers"
+        name: "Bar: the widgets of the right part"
 
         FacetSettings {
             modules: story.desk
             page: "bar"
             variant: "right"
+            whole: true
         }
     }
 
     Variant {
-        name: "Planned. Dock and apps: the dock, the apps that show and the pinned apps"
+        name: "Bar, Tray and status"
 
         FacetSettings {
             modules: story.desk
-            page: "dock"
+            page: "bar"
+            tab: "Tray and status"
+            whole: true
         }
     }
 
     Variant {
-        name: "Planned. The dock is off. The apps of the bar keep their settings."
+        name: "Bar, System numbers"
+
+        FacetSettings {
+            modules: story.desk
+            page: "bar"
+            tab: "System numbers"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Bar, Media"
+
+        FacetSettings {
+            modules: story.desk
+            page: "bar"
+            tab: "Media"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Dock and apps. The dock is off until the user turns it on."
 
         FacetSettings {
             modules: story.desk
             page: "dock"
-            variant: "off"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Dock and apps, with the dock on"
+
+        FacetSettings {
+            modules: story.desk
+            page: "dock"
+            variant: "on"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Notifications"
+
+        FacetSettings {
+            modules: story.desk
+            page: "notifications"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Notifications, with no rules for apps"
+
+        FacetSettings {
+            modules: story.desk
+            page: "notifications"
+            variant: "empty"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Notifications, Bell"
+
+        FacetSettings {
+            modules: story.desk
+            page: "notifications"
+            tab: "Bell"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Lock screen"
+
+        FacetSettings {
+            modules: story.desk
+            page: "lock-screen"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Night light"
+
+        FacetSettings {
+            modules: story.desk
+            page: "night-light"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Night light from sunset to sunrise needs a place"
+
+        FacetSettings {
+            modules: story.desk
+            page: "night-light"
+            variant: "sunset"
+            whole: true
         }
     }
 }

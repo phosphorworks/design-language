@@ -5,31 +5,66 @@ import QtQuick
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
-// The screen arrangement, screen profiles and HDR pages for Phosphor in Facet.
+// The pages of Phosphor for the size, the position and the color of a screen.
 Story {
     id: story
 
     readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
 
     Variant {
-        name: "Screens, Size and position: arrangement map, profiles, mode, scale, and variable refresh rate"
+        name: "Screens, Size and position: the map, the rows of one screen, and the saved arrangements"
 
         FacetSettings {
             modules: story.desk
-            whole: true
             page: "screens"
             tab: "Size and position"
+            whole: true
         }
     }
 
     Variant {
-        name: "Screens, Color and HDR: HDR output and SDR brightness. Planned: bit depth and color profile"
+        name: "Screens, Size and position, with five screens"
 
         FacetSettings {
             modules: story.desk
-            whole: true
             page: "screens"
-            tab: "Color and HDR"
+            tab: "Size and position"
+            variant: "many"
+        }
+    }
+
+    Variant {
+        name: "Screens, after a new resolution. The old one comes back by itself."
+
+        FacetSettings {
+            modules: story.desk
+            page: "screens"
+            tab: "Size and position"
+            dialog: "confirm"
+            dialogVariant: "resolution"
+        }
+    }
+
+    Variant {
+        name: "Screens, Color. Planned: the bit depth and the color profile"
+
+        FacetSettings {
+            modules: story.desk
+            page: "screens"
+            tab: "Color"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Screens, Color, with HDR"
+
+        FacetSettings {
+            modules: story.desk
+            page: "screens"
+            tab: "Color"
+            variant: "hdr"
+            whole: true
         }
     }
 }

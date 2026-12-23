@@ -20,8 +20,8 @@ Story {
                     label: "Algorithm"
                     options: [
                         {
-                            "value": "master",
-                            "text": "Master stack"
+                            "value": "main",
+                            "text": "Main and stack"
                         },
                         {
                             "value": "spiral",
@@ -32,11 +32,11 @@ Story {
                             "text": "Columns"
                         }
                     ]
-                    value: "master"
+                    value: "main"
                 }
             }
             SettingRow {
-                text: "Master ratio"
+                text: "Size of the main area"
 
                 Slider {
                     from: 50

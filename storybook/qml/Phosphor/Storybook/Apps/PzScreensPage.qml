@@ -61,7 +61,7 @@ Column {
         width: Math.min(parent.width, Metrics.pageWidth)
         visible: root.variant === "stopped"
         kind: "warning"
-        text: "Unable to retrieve monitor state. Make sure the daemon is running."
+        text: "PlasmaZones does not run, so the state of the screens is not known."
     }
 
     Rectangle {
@@ -102,13 +102,17 @@ Column {
             width: parent.width
 
             SettingRow {
-                text: "Placement"
+                text: "Mode"
 
                 Segmented {
                     id: placement
 
-                    label: "Placement"
+                    label: "Mode"
                     options: [
+                        {
+                            "value": "floating",
+                            "text": "Floating"
+                        },
                         {
                             "value": "snapping",
                             "text": "Snapping"
@@ -134,29 +138,39 @@ Column {
                 }
             }
 
+            // A layout that is not installed keeps its name, so the user knows what is missing.
             SettingRow {
+                visible: root.mode !== "Floating"
                 text: root.mode === "Tiling" ? "Algorithm" : root.mode === "Scrolling" ? "Template" : "Layout"
 
-                ComboBox {
-                    model: root.mode === "Tiling" ? ["Master + Stack", "Binary Split", "Spiral"] : root.mode === "Scrolling" ? ["Thirds", "Halves", "None"] : ["Wide left", "Columns", "Focus", "Grid"]
-                    // A layout that is not in the list leaves the control with no text.
-                    displayText: root.missing ? "" : currentText
-                    onActivated: root.replaced = root.replaced || root.missing
-                    Accessible.name: parent.parent.text
+                Row {
+                    spacing: Metrics.space8
+
+                    Chip {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: root.missing
+                        text: "Not installed"
+                        tone: "warning"
+                    }
+
+                    ComboBox {
+                        anchors.verticalCenter: parent.verticalCenter
+                        model: root.mode === "Tiling" ? ["Binary split", "Main and stack", "Spiral"] : root.mode === "Scrolling" ? ["Thirds", "Halves", "None"] : ["Wide left", "Columns", "Focus", "Grid"]
+                        displayText: root.missing ? "Three rows" : currentText
+                        onActivated: root.replaced = root.replaced || root.missing
+                        Accessible.name: root.mode === "Tiling" ? "Algorithm" : root.mode === "Scrolling" ? "Template" : "Layout"
+                    }
+                }
+            }
+
+            SettingRow {
+                visible: root.mode !== "Floating"
+                text: "Lock the layout"
+
+                Switch {
+                    Accessible.name: "Lock the layout"
                 }
             }
         }
-    }
-
-    InlineMessage {
-        width: Math.min(parent.width, Metrics.pageWidth)
-        visible: root.missing
-        text: "This monitor uses Three rows, which is not in your layout list."
-    }
-
-    InlineMessage {
-        width: Math.min(parent.width, Metrics.pageWidth)
-        visible: root.mode === "Scrolling"
-        text: "This screen uses the Thirds template, which sets its starting columns and the width and height presets."
     }
 }

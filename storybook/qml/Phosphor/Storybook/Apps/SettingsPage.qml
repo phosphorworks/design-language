@@ -1,0 +1,804 @@
+// SPDX-FileCopyrightText: 2026 Phosphor Works Team
+// SPDX-License-Identifier: LGPL-2.1-or-later
+
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Templates as T
+import Phosphor.Design
+
+// The rows of a settings page. Each page of the window uses it, and a page with a picture or a list puts that above
+// the rows. `page` and `tab` select the rows in SettingsModel. Each row has a name and one control, and the kind of the
+// control is `kind`. SettingsSpec has the list of the kinds.
+//
+// A section with a `module` shows only when Facet has that module, and so does a row. A section with a `source` is
+// from a different app than the page, and its heading shows the name of that app. A section with values for each
+// screen has the list of the screens in its heading. A planned section has a mark and is off.
+//
+// A setting with a value for each placement mode is one row with a line for each mode in `modes`. A new mode adds a
+// line, and a mode that is off has none. A row with one line is a usual row.
+//
+// `variant` selects a state. "changed" shows values that are not the default, "on" shows each section on, and
+// "screen" shows the values of one screen. A section can add a state of its own, for example a message.
+Column {
+    id: root
+
+    property string page
+    property string variant
+    property string tab
+    property var modules: ["placement", "plasmazones", "mullion", "afterglow"]
+    property var modes: ["snapping", "tiling", "scrolling"]
+    // The screen that a map above the rows selected. No text keeps the first screen of the list.
+    property string screen
+    // A number of a row that the user changed. A picture above the rows follows it.
+    signal edited(string setting, real value)
+
+    property var content: SettingsModel.pages[page + "/" + tab] ?? SettingsModel.pages[page] ?? []
+    readonly property var sections: content.filter(part => _shows(part)).map(part => Object.assign({}, part, {
+            "rows": _rows(part.rows)
+        })).filter(part => part.rows.length > 0 || part.note !== undefined || part.empty !== undefined)
+
+    function _shows(part: var): bool {
+        return (part.module === undefined || modules.includes(part.module)) && (part.variant === undefined || [].concat(part.variant).includes(variant)) && part.unless !== variant && (part.mode === undefined || modes.includes(part.mode));
+    }
+
+    // The rows that show now. A group with no line goes away, and a group with one line becomes that line.
+    function _rows(rows: var): var {
+        const out = [];
+        for (const row of rows) {
+            if (!_shows(row))
+                continue;
+            if (row.rows === undefined) {
+                out.push(row);
+                continue;
+            }
+            const lines = _rows(row.rows);
+            if (lines.length > 1)
+                out.push(Object.assign({}, row, {
+                    "rows": lines
+                }));
+            else if (lines.length === 1)
+                out.push(Object.assign({}, lines[0], {
+                    "text": row.text
+                }));
+        }
+        return out;
+    }
+
+    spacing: Metrics.gapSection
+
+    Repeater {
+        model: root.sections
+
+        Column {
+            id: section
+
+            required property var modelData
+            readonly property bool named: (modelData.text ?? "") !== ""
+            // A section with a switch is off as one part.
+            property bool on: modelData.planned !== true && (modelData.toggle !== false || root.variant === "on")
+
+            width: Math.min(root.width, Metrics.pageWidth)
+
+            Loader {
+                width: parent.width
+                active: !section.named
+                visible: active
+                sourceComponent: SectionBody {
+                    spec: section.modelData
+                }
+            }
+
+            SettingSection {
+                width: parent.width
+                visible: section.named
+                text: section.modelData.text ?? ""
+                source: section.modelData.source ?? ""
+                active: section.on
+
+                trailing: Row {
+                    spacing: Metrics.space8
+
+                    Chip {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: section.modelData.planned === true
+                        text: "Planned"
+                    }
+
+                    // The values of one screen go away, and the screen uses the values of all the screens.
+                    IconButton {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: screens.visible && screens.currentIndex > 0 && section.modelData.only !== true
+                        iconName: "restart"
+                        text: "Reset this screen"
+                        onClicked: screens.currentIndex = 0
+                    }
+
+                    ComboBox {
+                        id: screens
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: section.modelData.screens === true
+                        model: section.modelData.only === true ? SettingsModel.screens.slice(1) : SettingsModel.screens
+                        currentIndex: section.modelData.only === true ? Math.max(0, SettingsModel.screens.indexOf(root.screen) - 1) : root.variant === "screen" ? 1 : 0
+                        Accessible.name: "Screen of " + section.modelData.text
+                    }
+
+                    Switch {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: section.modelData.toggle !== undefined
+                        checked: section.on
+                        Accessible.name: section.modelData.text ?? ""
+                        onToggled: section.on = checked
+                    }
+                }
+
+                Loader {
+                    width: parent.width
+                    active: section.named
+                    visible: active
+                    sourceComponent: SectionBody {
+                        spec: section.modelData
+                    }
+                }
+            }
+        }
+    }
+
+    component SectionBody: Column {
+        id: body
+
+        property var spec
+
+        width: parent ? parent.width : 0
+        spacing: Metrics.gapLoose
+
+        Loader {
+            width: parent.width
+            active: body.spec.note !== undefined
+            visible: active
+            sourceComponent: Note {
+                note: body.spec.note
+            }
+        }
+
+        SettingGroup {
+            width: parent.width
+            visible: body.spec.rows.length > 0
+
+            Repeater {
+                model: body.spec.rows
+
+                delegate: RowOrGroup {}
+            }
+        }
+
+        Loader {
+            width: parent.width
+            active: body.spec.empty !== undefined && body.spec.rows.length === 0
+            visible: active
+            sourceComponent: EmptyState {
+                iconName: body.spec.empty.icon
+                text: body.spec.empty.text
+
+                Button {
+                    visible: text !== ""
+                    text: body.spec.empty.action
+                }
+            }
+        }
+    }
+
+    component Note: InlineMessage {
+        id: message
+
+        property var note
+
+        kind: note.tone
+        text: note.text
+
+        Button {
+            visible: text !== ""
+            text: message.note.action
+        }
+    }
+
+    // A setting, or a setting that has a line for each of its parts.
+    component RowOrGroup: Item {
+        id: entry
+
+        required property int index
+        required property var modelData
+
+        width: parent ? parent.width : 0
+        implicitHeight: kind.implicitHeight
+
+        Loader {
+            id: kind
+
+            width: parent.width
+            sourceComponent: entry.modelData.kind === "group" ? partsRow : entry.modelData.kind === "columns" ? columnsRow : oneRow
+        }
+
+        // The line above each row. The rows have no line of their own here, because each one is the first in its item.
+        Rectangle {
+            width: parent.width
+            height: Metrics.lineWidth
+            color: Theme.line
+            visible: entry.index > 0
+        }
+
+        Component {
+            id: oneRow
+
+            SettingLine {
+                spec: entry.modelData
+            }
+        }
+
+        Component {
+            id: columnsRow
+
+            ColumnsRow {
+                spec: entry.modelData
+            }
+        }
+
+        Component {
+            id: partsRow
+
+            ExpandRow {
+                text: entry.modelData.text
+                enabled: entry.modelData.disabled !== true
+                expanded: entry.modelData.open || root.variant === "open"
+
+                Repeater {
+                    model: entry.modelData.rows
+
+                    SettingLine {
+                        required property var modelData
+
+                        spec: modelData
+                        group: entry.modelData.text
+                    }
+                }
+            }
+        }
+    }
+
+    component SettingLine: SettingRow {
+        id: row
+
+        required property var spec
+        // The name of the setting that this line is a part of.
+        property string group
+        readonly property bool changed: (root.variant === "changed" || root.variant !== "" && spec.changedFor === root.variant) && (spec.changed !== undefined || spec.changedKeys !== undefined)
+
+        text: spec.text
+        enabled: spec.disabled !== true
+        modified: changed || spec.modified === true
+
+        Control {
+            spec: row.changed ? Object.assign({}, row.spec, {
+                "value": row.spec.changed,
+                "index": row.spec.changed,
+                "on": row.spec.changed,
+                "keys": row.spec.changedKeys
+            }) : row.spec
+            label: row.group !== "" ? row.group + ", " + row.spec.text : row.spec.text
+        }
+    }
+
+    // One setting with a column for each part. The name of the part is above its control. A list needs more width
+    // than a switch, so a setting with lists has its name on a line of its own.
+    component ColumnsRow: Item {
+        id: columns
+
+        required property var spec
+        readonly property bool wide: spec.rows.some(part => part.kind === "list")
+        readonly property int count: spec.rows.length
+        readonly property real cellWidth: wide ? (width - (count - 1) * Metrics.space12) / count : 108
+
+        width: parent ? parent.width : 0
+        implicitHeight: (wide ? Math.max(name.implicitHeight, spec.keys !== undefined ? Metrics.controlHeight : 0) + Metrics.space8 : 0) + cells.implicitHeight + 2 * Metrics.space12
+        enabled: spec.disabled !== true
+        Accessible.role: Accessible.Grouping
+        Accessible.name: spec.text
+
+        Text {
+            id: name
+
+            y: columns.wide ? Metrics.space12 : (parent.height - height) / 2
+            width: columns.wide ? parent.width : cells.x - Metrics.space16
+            text: columns.spec.text
+            elide: Text.ElideRight
+            color: columns.enabled ? Theme.text : Theme.muted
+            font.family: Metrics.fontUi
+            font.pixelSize: Metrics.textBody
+            font.weight: Metrics.weightBody
+        }
+
+        ShortcutField {
+            anchors.right: parent.right
+            y: Metrics.space8
+            visible: columns.spec.keys !== undefined
+            label: columns.spec.text
+            sequence: columns.spec.keys ?? ""
+        }
+
+        Row {
+            id: cells
+
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: Metrics.space12
+            spacing: Metrics.space12
+
+            Repeater {
+                model: columns.spec.rows
+
+                Column {
+                    id: cell
+
+                    required property var modelData
+
+                    width: columns.cellWidth
+                    spacing: Metrics.space4
+                    enabled: modelData.disabled !== true
+
+                    Text {
+                        anchors.right: columns.wide ? undefined : parent.right
+                        text: cell.modelData.text
+                        color: Theme.muted
+                        font.family: Metrics.fontUi
+                        font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
+                    }
+
+                    Control {
+                        anchors.right: columns.wide ? undefined : parent.right
+                        spec: cell.modelData
+                        label: columns.spec.text + ", " + cell.modelData.text
+                        cellWidth: columns.wide ? cell.width : 0
+                    }
+                }
+            }
+        }
+    }
+
+    component Control: Loader {
+        required property var spec
+        required property string label
+        // The width of a list in a column, or 0 for the width of its text.
+        property real cellWidth: 0
+
+        sourceComponent: ({
+                "switch": switchControl,
+                "slider": sliderControl,
+                "numbers": numbersControl,
+                "list": listControl,
+                "choice": choiceControl,
+                "color": colorControl,
+                "swatches": swatchesControl,
+                "triggers": triggersControl,
+                "shortcut": shortcutControl,
+                "item": itemControl,
+                "buttons": buttonsControl,
+                "link": linkControl,
+                "state": stateControl,
+                "curve": curveControl,
+                "field": fieldControl,
+                "chips": chipsControl,
+                "position": positionControl
+            })[spec.kind]
+    }
+
+    Component {
+        id: switchControl
+
+        Switch {
+            checked: parent.spec.turns !== undefined ? root.modes.includes(parent.spec.turns) : parent.spec.on
+            Accessible.name: parent.label
+        }
+    }
+
+    Component {
+        id: sliderControl
+
+        Slider {
+            readonly property var spec: parent.spec
+
+            from: spec.from
+            to: spec.to
+            stepSize: spec.step ?? 1
+            value: spec.value
+            decimals: spec.decimals ?? 0
+            suffix: spec.suffix ?? ""
+            // The slider also measures the ends of its range with this function. Thus the track
+            // keeps almost the same length at an end with a word.
+            format: (spec.off !== undefined && value === from) || (spec.last !== undefined && value === to) ? (number => number === from && spec.off !== undefined ? spec.off : number === to && spec.last !== undefined ? spec.last : number.toLocaleString(locale, "f", decimals) + (suffix === "%" ? "" : " ") + suffix) : null
+            onMoved: root.edited(parent.label, value)
+            Accessible.name: parent.label
+        }
+    }
+
+    // One to three numbers of one setting, for example a position. A button is below them.
+    Component {
+        id: numbersControl
+
+        Column {
+            id: numbers
+
+            readonly property var spec: parent.spec
+            readonly property string label: parent.label
+
+            spacing: Metrics.space8
+
+            Row {
+                anchors.right: parent.right
+                spacing: Metrics.space8
+
+                Repeater {
+                    model: numbers.spec.fields
+
+                    SpinBox {
+                        required property var modelData
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        from: modelData[1]
+                        to: modelData[2]
+                        stepSize: modelData[3]
+                        value: modelData[4]
+                        suffix: modelData[5]
+                        onValueModified: root.edited(numbers.label, value)
+                        Accessible.name: numbers.spec.fields.length > 1 ? numbers.label + ", " + modelData[0] : numbers.label
+                    }
+                }
+            }
+
+            Button {
+                anchors.right: parent.right
+                visible: numbers.spec.action !== undefined
+                text: numbers.spec.action ?? ""
+                Accessible.name: text + ", " + numbers.label
+            }
+        }
+    }
+
+    Component {
+        id: listControl
+
+        Row {
+            id: list
+
+            readonly property real cellWidth: parent.cellWidth
+            readonly property var spec: parent.spec
+            readonly property string label: parent.label
+
+            spacing: Metrics.space8
+
+            Chip {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: list.spec.missing === true
+                text: "Not installed"
+                tone: "warning"
+            }
+
+            ComboBox {
+                anchors.verticalCenter: parent.verticalCenter
+                width: list.cellWidth > 0 ? list.cellWidth : implicitWidth
+                model: list.spec.options
+                currentIndex: list.spec.index
+                Accessible.name: list.label
+            }
+
+            // A slot has an item and the shortcut that selects it.
+            ShortcutField {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: list.spec.keys !== undefined
+                label: list.label
+                sequence: list.spec.keys ?? ""
+            }
+
+            Button {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: list.spec.action !== undefined
+                text: list.spec.action ?? ""
+                Accessible.name: text + ", " + list.label
+            }
+        }
+    }
+
+    Component {
+        id: choiceControl
+
+        Segmented {
+            label: parent.label
+            options: parent.spec.options.map(option => ({
+                        "value": option,
+                        "text": option
+                    }))
+            value: parent.spec.value
+        }
+    }
+
+    Component {
+        id: colorControl
+
+        ColorButton {
+            text: parent.label
+            automatic: parent.spec.auto === true
+            color: parent.spec.color ?? Theme.accent
+        }
+    }
+
+    // Automatic takes the color that the first row has.
+    Component {
+        id: swatchesControl
+
+        Row {
+            id: swatches
+
+            readonly property var spec: parent.spec
+
+            spacing: Metrics.space16
+
+            Chip {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: swatches.spec.auto === true
+                text: "Automatic"
+                tone: "accent"
+            }
+
+            SwatchPicker {
+                anchors.verticalCenter: parent.verticalCenter
+                value: swatches.spec.auto === true ? "" : "blue"
+            }
+        }
+    }
+
+    Component {
+        id: linkControl
+
+        Button {
+            flat: true
+            text: parent.spec.target
+            icon.name: "chevronRight"
+            Accessible.name: "Open " + parent.spec.target + ", " + parent.label
+        }
+    }
+
+    Component {
+        id: stateControl
+
+        Text {
+            text: parent.spec.value
+            color: Theme.muted
+            font.family: Metrics.fontUi
+            font.pixelSize: Metrics.textBody
+            font.weight: Metrics.weightBody
+        }
+    }
+
+    Component {
+        id: triggersControl
+
+        TriggerList {
+            label: parent.label
+            triggers: parent.spec.triggers
+        }
+    }
+
+    Component {
+        id: shortcutControl
+
+        ShortcutField {
+            label: parent.label
+            sequence: parent.spec.keys
+        }
+    }
+
+    Component {
+        id: buttonsControl
+
+        Row {
+            id: buttons
+
+            readonly property var spec: parent.spec
+
+            spacing: Metrics.space8
+
+            Repeater {
+                model: buttons.spec.actions
+
+                Button {
+                    required property string modelData
+
+                    text: modelData
+                    Accessible.name: buttons.spec.text + ", " + modelData
+                }
+            }
+        }
+    }
+
+    Component {
+        id: itemControl
+
+        IconButton {
+            iconName: "close"
+            text: "Remove " + parent.spec.text
+        }
+    }
+
+    Component {
+        id: chipsControl
+
+        Row {
+            id: chips
+
+            readonly property var spec: parent.spec
+
+            spacing: Metrics.space4
+
+            Repeater {
+                model: chips.spec.values
+
+                Row {
+                    id: preset
+
+                    required property string modelData
+
+                    Chip {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: preset.modelData
+                    }
+
+                    IconButton {
+                        anchors.verticalCenter: parent.verticalCenter
+                        iconName: "close"
+                        text: "Remove " + preset.modelData + " from " + chips.spec.text
+                    }
+                }
+            }
+
+            Button {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Add"
+                Accessible.name: "Add to " + chips.spec.text
+            }
+        }
+    }
+
+    // The nine positions of a popup on the screen.
+    Component {
+        id: positionControl
+
+        Rectangle {
+            id: position
+
+            property int current: parent.spec.index
+            readonly property var names: ["Top left", "Top center", "Top right", "Left", "Center", "Right", "Bottom left", "Bottom center", "Bottom right"]
+
+            width: 152
+            height: 98
+            radius: Metrics.radiusControl
+            color: Theme.field
+            Accessible.role: Accessible.Grouping
+            Accessible.name: parent.label
+
+            Grid {
+                anchors.centerIn: parent
+                columns: 3
+                spacing: Metrics.space4
+
+                Repeater {
+                    model: position.names
+
+                    T.AbstractButton {
+                        id: cell
+
+                        required property int index
+                        required property string modelData
+
+                        implicitWidth: 44
+                        implicitHeight: 26
+                        checkable: true
+                        autoExclusive: true
+                        checked: index === position.current
+                        onClicked: position.current = index
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.name: modelData
+
+                        background: Rectangle {
+                            radius: Metrics.radiusInner
+                            color: cell.checked ? Theme.accent : cell.hovered ? Theme.track : Theme.surface
+
+                            Behavior on color {
+                                Tint {}
+                            }
+
+                            FocusRing {
+                                target: cell
+                                around: parent.radius
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Component {
+        id: curveControl
+
+        Row {
+            id: curve
+
+            readonly property var spec: parent.spec
+
+            spacing: Metrics.space12
+
+            CurveEditor {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 60
+                height: 32
+                plain: true
+                low: -0.3
+                high: 1.4
+                x1: 0.22
+                y1: 0.61
+                x2: 0.36
+                y2: 1
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: curve.spec.value
+                color: Theme.text
+                font.family: Metrics.fontUi
+                font.pixelSize: Metrics.textBody
+                font.weight: Metrics.weightBody
+            }
+
+            Button {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Customize…"
+                Accessible.name: "Customize the curve"
+            }
+        }
+    }
+
+    Component {
+        id: fieldControl
+
+        Row {
+            id: field
+
+            readonly property var spec: parent.spec
+
+            spacing: Metrics.space8
+
+            TextField {
+                height: Metrics.controlHeight
+                anchors.verticalCenter: parent.verticalCenter
+                width: 230
+                text: field.spec.value ?? ""
+                placeholderText: field.spec.placeholder ?? ""
+                Accessible.name: field.spec.text
+            }
+
+            Button {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: field.spec.action !== undefined
+                text: field.spec.action ?? ""
+                Accessible.name: field.spec.action + ", " + field.spec.text
+            }
+
+            IconButton {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: field.spec.play === true
+                iconName: "play"
+                text: "Play " + field.spec.text
+            }
+        }
+    }
+}

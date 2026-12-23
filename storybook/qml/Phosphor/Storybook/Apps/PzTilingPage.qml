@@ -2,35 +2,76 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
 import QtQuick
-import QtQuick.Controls
 import Phosphor.Design
 
-// The algorithm that tiles the windows of a screen. The picture above the group shows the result
+// The General tab of Tiling. The picture above the group shows the result
 // and changes with each control.
 Column {
     id: root
 
     property string variant
 
-    readonly property real ratio: master.value / 100
-    readonly property int count: Math.round(most.value)
-    readonly property var windows: {
-        const list = [
-            {
-                "x": 0,
-                "y": 0,
-                "w": ratio,
-                "h": 1,
-                "focused": true
-            }
-        ];
-        const stack = Math.max(1, count - 1);
-        for (let i = 0; i < stack; ++i)
+    property var modules: ["placement", "plasmazones"]
+    property var modes: ["snapping", "tiling", "scrolling"]
+    // The values of the rows below the picture.
+    property real main: variant === "changed" ? 60 : 50
+    property int mainCount: 1
+    property int count: 5
+    readonly property var windows: variant === "parameters" ? _dwindle() : _mainAndStack()
+
+    // Each window takes a part of the free area, at the left and at the top in turn.
+    function _dwindle(): var {
+        const list = [];
+        let area = {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+        };
+        for (let i = 0; i < count; ++i) {
+            const part = i === count - 1 ? 1 : main / 100;
+            const wide = i % 2 === 0;
             list.push({
-                "x": ratio,
-                "y": i / stack,
-                "w": 1 - ratio,
-                "h": 1 / stack
+                "x": area.x,
+                "y": area.y,
+                "w": wide ? area.w * part : area.w,
+                "h": wide ? area.h : area.h * part,
+                "focused": i === 0
+            });
+            area = wide ? {
+                "x": area.x + area.w * part,
+                "y": area.y,
+                "w": area.w * (1 - part),
+                "h": area.h
+            } : {
+                "x": area.x,
+                "y": area.y + area.h * part,
+                "w": area.w,
+                "h": area.h * (1 - part)
+            };
+        }
+        return list;
+    }
+
+    function _mainAndStack(): var {
+        const inMain = Math.min(mainCount, count);
+        const others = count - inMain;
+        const width = others > 0 ? main / 100 : 1;
+        const list = [];
+        for (let i = 0; i < inMain; ++i)
+            list.push({
+                "x": 0,
+                "y": i / inMain,
+                "w": width,
+                "h": 1 / inMain,
+                "focused": i === 0
+            });
+        for (let i = 0; i < others; ++i)
+            list.push({
+                "x": width,
+                "y": i / others,
+                "w": 1 - width,
+                "h": 1 / others
             });
         return list;
     }
@@ -51,115 +92,19 @@ Column {
         }
     }
 
-    SettingSection {
-        width: Math.min(parent.width, Metrics.pageWidth)
-        text: "Algorithm"
-
-        trailing: Row {
-            spacing: Metrics.space8
-
-            IconButton {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: monitors.currentIndex > 0
-                iconName: "restart"
-                text: "Reset this monitor"
-                onClicked: monitors.currentIndex = 0
-            }
-
-            ComboBox {
-                id: monitors
-
-                anchors.verticalCenter: parent.verticalCenter
-                model: ["All Monitors", "DP-1", "DP-2", "HDMI-A-1"]
-                currentIndex: root.variant === "monitor" ? 1 : 0
-                Accessible.name: "Monitor of Algorithm"
-            }
-        }
-
-        SettingGroup {
-            width: parent.width
-
-            // The default is Binary Split. The user selected Master + Stack, which has more controls.
-            SettingRow {
-                text: "Algorithm"
-                modified: true
-
-                ComboBox {
-                    width: 200
-                    model: ["Master + Stack", "Binary Split", "Spiral", "Centered Master", "None"]
-                    Accessible.name: "Algorithm"
-                }
-            }
-
-            SettingRow {
-                text: "Master ratio"
-                modified: root.variant === "changed"
-
-                Slider {
-                    id: master
-
-                    from: 10
-                    to: 90
-                    stepSize: 5
-                    value: root.variant === "changed" ? 70 : 50
-                    suffix: "%"
-                    Accessible.name: "Master ratio"
-                }
-            }
-
-            SettingRow {
-                text: "Max windows"
-
-                Slider {
-                    id: most
-
-                    from: 1
-                    to: 12
-                    stepSize: 1
-                    value: 5
-                    Accessible.name: "Max windows"
-                }
-            }
-
-            SettingRow {
-                text: "Single window shape"
-
-                ComboBox {
-                    model: ["Fill the screen", "At most 16:9", "At most 21:9"]
-                    Accessible.name: "Single window shape"
-                }
-            }
-
-            SettingRow {
-                text: "Ratio step size"
-
-                Slider {
-                    from: 1
-                    to: 25
-                    stepSize: 1
-                    value: 5
-                    suffix: "%"
-                    Accessible.name: "Ratio step size"
-                }
-            }
-
-            SettingRow {
-                text: "Master count"
-
-                Slider {
-                    from: 1
-                    to: 5
-                    stepSize: 1
-                    value: 1
-                    Accessible.name: "Master count"
-                }
-            }
-        }
-    }
-
-    PzSettingsPage {
+    SettingsPage {
         width: parent.width
-        variant: root.variant
         page: "tiling-general"
+        variant: root.variant
+        modules: root.modules
+        modes: root.modes
+        onEdited: (setting, value) => {
+            if (setting === "Size of the main area")
+                root.main = value;
+            else if (setting === "Windows in the main area")
+                root.mainCount = value;
+            else if (setting === "Most windows")
+                root.count = value;
+        }
     }
 }

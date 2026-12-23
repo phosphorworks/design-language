@@ -50,17 +50,17 @@ Item {
     ]
     readonly property var _algorithms: [
         {
-            "name": "Master + Stack",
+            "name": "Main and stack",
             "mine": false,
             "windows": [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]]
         },
         {
-            "name": "Binary Split",
+            "name": "Binary split",
             "mine": false,
             "windows": [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.25, 0.5], [0.75, 0.5, 0.25, 0.5]]
         },
         {
-            "name": "Centered Master",
+            "name": "Main in the center",
             "mine": false,
             "windows": [[0, 0, 0.25, 1], [0.25, 0, 0.5, 1], [0.75, 0, 0.25, 1]]
         },
@@ -75,7 +75,7 @@ Item {
             "windows": [[0, 0, 1, 1]]
         },
         {
-            "name": "My Deck",
+            "name": "My deck",
             "mine": true,
             "windows": [[0, 0, 0.8, 1], [0.8, 0, 0.1, 1], [0.9, 0, 0.1, 1]]
         }
@@ -121,11 +121,11 @@ Item {
                 },
                 {
                     "value": "included",
-                    "text": "Built-in"
+                    "text": "Included"
                 },
                 {
                     "value": "mine",
-                    "text": "User"
+                    "text": "Mine"
                 }
             ]
             value: "all"
@@ -155,8 +155,8 @@ Item {
         id: arrange
 
         readonly property var groups: ({
-                "layout": ["Aspect Ratio", "Zone Count", "Auto / Manual", "Source", "Visibility", "None"],
-                "algorithm": ["Capability", "Source", "Visibility", "None"],
+                "layout": ["Shape of the screen", "Number of zones", "Automatic or by hand", "Source", "Hidden or not", "None"],
+                "algorithm": ["Capability", "Source", "Hidden or not", "None"],
                 "template": ["Source", "None"]
             })[root.noun]
 
@@ -186,20 +186,20 @@ Item {
 
         ComboBox {
             width: 150
-            model: ["Name", root.noun === "template" ? "Width Count" : "Zone Count", "Priority"]
+            model: ["Name", root.noun === "template" ? "Number of widths" : "Number of zones", "Priority"]
             Accessible.name: "Sort by"
         }
 
         IconButton {
             anchors.verticalCenter: parent.verticalCenter
             iconName: "arrowUp"
-            text: "Sort ascending"
+            text: "Sort from A to Z"
         }
 
         IconButton {
             anchors.verticalCenter: parent.verticalCenter
             iconName: "filter"
-            text: root.noun === "algorithm" ? "Filter Algorithms" : root.noun === "template" ? "Filter Templates" : "Filter Layouts"
+            text: root.noun === "algorithm" ? "Filter of the algorithms" : root.noun === "template" ? "Filter of the templates" : "Filter of the layouts"
             color: root.variant === "filter" ? Theme.accent : Theme.muted
         }
     }
@@ -304,7 +304,7 @@ Item {
             }
 
             Button {
-                text: "Open Folder"
+                text: "Open the folder"
             }
         }
     }
@@ -316,7 +316,7 @@ Item {
         visible: root.variant === "menu"
         entries: [
             {
-                "text": "Edit",
+                "text": "Edit in Mullion",
                 "icon": "edit",
                 "current": true
             },
@@ -330,23 +330,23 @@ Item {
                 "line": true
             },
             {
-                "text": "Open in Text Editor"
+                "text": "Open in the text editor"
             },
             {
                 "line": true
             },
             {
-                "text": "Set as Default"
+                "text": "Set as default"
             },
             {
-                "text": "Hide from Zone Selector",
+                "text": "Not in the drag selector",
                 "icon": "eyeOff"
             },
             {
-                "text": "Enable Auto-assign"
+                "text": "New windows go to an empty zone"
             },
             {
-                "text": "Aspect Ratio"
+                "text": "Shape of the screen"
             },
             {
                 "line": true
@@ -372,19 +372,19 @@ Item {
         visible: root.variant === "filter"
         entries: [
             {
-                "text": "Built-in",
+                "text": "Included",
                 "checked": true,
                 "current": true
             },
             {
-                "text": "User Layouts",
+                "text": "Mine",
                 "checked": true
             },
             {
                 "line": true
             },
             {
-                "text": "All Monitors",
+                "text": "All screens",
                 "checked": true
             },
             {
@@ -396,7 +396,7 @@ Item {
                 "checked": true
             },
             {
-                "text": "Super-Ultrawide (32:9)",
+                "text": "Super ultrawide (32:9)",
                 "checked": true
             },
             {
@@ -407,18 +407,18 @@ Item {
                 "line": true
             },
             {
-                "text": "Auto",
+                "text": "Automatic",
                 "checked": true
             },
             {
-                "text": "Manual",
+                "text": "By hand",
                 "checked": true
             },
             {
                 "line": true
             },
             {
-                "text": "Show Hidden Layouts",
+                "text": "Hidden layouts",
                 "checked": false
             }
         ]

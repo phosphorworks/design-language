@@ -5,42 +5,74 @@ import QtQuick
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
-// Window title bar decorations, decoration themes, backdrop blur, wobbly windows, and fonts and icons.
+// The look of windows on the Phosphor desktop.
 Story {
     id: story
 
     readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
 
     Variant {
-        name: "Windows, Title bars: decoration theme picker, button side, actions, and shadows"
+        name: "Windows, Borders and gaps"
 
         FacetSettings {
             modules: story.desk
+            page: "windows"
             whole: true
+        }
+    }
+
+    Variant {
+        name: "Windows, Title bars: the themes, the buttons and the mouse"
+
+        FacetSettings {
+            modules: story.desk
             page: "windows"
             tab: "Title bars"
+            whole: true
         }
     }
 
     Variant {
-        name: "Windows, Effects: backdrop blur, wobbly windows and durations"
+        name: "Windows, Effects: blur, shadows and wobbly windows"
 
         FacetSettings {
             modules: story.desk
-            whole: true
             page: "windows"
             tab: "Effects"
+            whole: true
         }
     }
 
     Variant {
-        name: "Style, Fonts and icons: interface and fixed-width fonts, icon theme, and portal color scheme"
+        name: "Windows, Effects, with each section on"
 
         FacetSettings {
             modules: story.desk
+            page: "windows"
+            tab: "Effects"
+            variant: "on"
             whole: true
-            page: "style"
-            tab: "Fonts and icons"
+        }
+    }
+
+    Variant {
+        name: "Windows, Privacy: apps that screen capture does not show. Planned: private windows"
+
+        FacetSettings {
+            modules: story.desk
+            page: "windows"
+            tab: "Privacy"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Fonts and icons"
+
+        FacetSettings {
+            modules: story.desk
+            page: "fonts"
+            whole: true
         }
     }
 }

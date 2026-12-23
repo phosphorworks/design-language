@@ -14,6 +14,7 @@ Item {
     property string variant
     property string tab
 
+    implicitHeight: curves ? curveColumn.implicitHeight : 0
     readonly property bool curves: tab === "Curves"
     readonly property bool sets: tab === "Sets"
     readonly property bool packs: !curves && !sets
@@ -37,12 +38,12 @@ Item {
             "text": "Blur",
             "packs": [
                 {
-                    "text": "Frosted Glass",
+                    "text": "Frosted glass",
                     "params": 19,
                     "uses": 0
                 },
                 {
-                    "text": "Rain on Glass",
+                    "text": "Rain on glass",
                     "params": 16,
                     "uses": 0
                 }
@@ -57,12 +58,12 @@ Item {
                     "uses": 3
                 },
                 {
-                    "text": "Gradient Border",
+                    "text": "Gradient border",
                     "params": 7,
                     "uses": 0
                 },
                 {
-                    "text": "Pulse Border",
+                    "text": "Pulse border",
                     "params": 8,
                     "uses": 0
                 }
@@ -113,6 +114,25 @@ Item {
         }
     ]
 
+    function bounceOut(t: real): real {
+        const n = 7.5625;
+        if (t < 1 / 2.75)
+            return n * t * t;
+        if (t < 2 / 2.75)
+            return n * Math.pow(t - 1.5 / 2.75, 2) + 0.75;
+        if (t < 2.5 / 2.75)
+            return n * Math.pow(t - 2.25 / 2.75, 2) + 0.9375;
+        return n * Math.pow(t - 2.625 / 2.75, 2) + 0.984375;
+    }
+
+    function springAt(speed: real, damping: real, time: real): real {
+        const t = time * 1.1;
+        if (damping >= 1)
+            return 1 - Math.exp(-speed * t) * (1 + speed * t);
+        const rate = speed * Math.sqrt(1 - damping * damping);
+        return 1 - Math.exp(-damping * speed * t) * (Math.cos(rate * t) + damping * speed / rate * Math.sin(rate * t));
+    }
+
     Column {
         width: parent.width
         visible: root.packs
@@ -141,11 +161,11 @@ Item {
                     },
                     {
                         "value": "built-in",
-                        "text": "Built-in"
+                        "text": "Included"
                     },
                     {
                         "value": "user",
-                        "text": "User"
+                        "text": "Mine"
                     }
                 ]
                 value: "all"
@@ -203,7 +223,7 @@ Item {
                                 Chip {
                                     anchors.verticalCenter: parent.verticalCenter
                                     visible: card.modelData.user === true
-                                    text: "User"
+                                    text: "Mine"
                                     iconName: "user"
                                 }
                             }
@@ -246,37 +266,54 @@ Item {
 
     // The curves that the user can give to an animation.
     Column {
+        id: curveColumn
+
         width: Math.min(parent.width, Metrics.pageWidth)
         visible: root.curves
         spacing: Metrics.gapSection
 
+        // Each family has a curve for the start, for the end and for the two. The functions are those of the shared
+        // animation library.
         SettingSection {
-            text: "Built-in"
+            text: "Included"
 
             SettingGroup {
                 width: parent.width
 
-                CurveRow {
-                    text: "Standard"
-                    value: "0.33, 1.00, 0.68, 1.00"
-                }
+                Repeater {
+                    model: [["Linear", t => t], ["Sine", t => 1 - Math.cos(t * Math.PI / 2)], ["Quad", t => t * t], ["Cubic", t => t * t * t], ["Quart", t => Math.pow(t, 4)], ["Quint", t => Math.pow(t, 5)], ["Expo", t => t <= 0 ? 0 : Math.pow(2, 10 * t - 10)], ["Circular", t => 1 - Math.sqrt(Math.max(0, 1 - t * t))], ["Back", t => 2.70158 * t * t * t - 1.70158 * t * t], ["Elastic", t => t <= 0 || t >= 1 ? t : -Math.pow(2, 10 * t - 10) * Math.sin((t * 10 - 10.75) * 2 * Math.PI / 3)], ["Bounce", t => 1 - root.bounceOut(1 - t)]]
 
-                CurveRow {
-                    text: "Snappy"
-                    points: [0.25, 1, 0.5, 1]
-                    value: "0.25, 1.00, 0.50, 1.00"
-                }
-
-                CurveRow {
-                    text: "Overshoot"
-                    points: [0.18, 0.89, 0.32, 1.28]
-                    value: "0.18, 0.89, 0.32, 1.28"
+                    FamilyRow {}
                 }
             }
         }
 
         SettingSection {
-            text: "User"
+            text: "Springs"
+
+            SettingGroup {
+                width: parent.width
+
+                Repeater {
+                    model: [["Snappy", 12, 0.8], ["Smooth", 8, 1], ["Bouncy", 10, 0.5]]
+
+                    SettingRow {
+                        id: spring
+
+                        required property var modelData
+
+                        text: modelData[0]
+
+                        CurvePicture {
+                            samples: time => root.springAt(spring.modelData[1], spring.modelData[2], time)
+                        }
+                    }
+                }
+            }
+        }
+
+        SettingSection {
+            text: "Mine"
 
             SettingGroup {
                 width: parent.width
@@ -293,6 +330,54 @@ Item {
                     points: [0.68, -0.2, 0.27, 1.4]
                     value: "0.68, -0.20, 0.27, 1.40"
                     user: true
+                }
+            }
+        }
+    }
+
+    component CurvePicture: CurveEditor {
+        width: 60
+        height: 32
+        plain: true
+        low: -0.3
+        high: 1.4
+    }
+
+    // A family of curves. `modelData` has its name and the function of its start.
+    component FamilyRow: SettingRow {
+        id: family
+
+        required property var modelData
+        readonly property var start: modelData[1]
+
+        text: modelData[0]
+
+        Row {
+            spacing: Metrics.space20
+
+            Repeater {
+                model: family.text === "Linear" ? [["", family.start]] : [["In", family.start], ["Out", t => 1 - family.start(1 - t)], ["In and out", t => t < 0.5 ? family.start(2 * t) / 2 : 1 - family.start(2 - 2 * t) / 2]]
+
+                Row {
+                    id: kind
+
+                    required property var modelData
+
+                    spacing: Metrics.space8
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: kind.modelData[0]
+                        color: Theme.muted
+                        font.family: Metrics.fontUi
+                        font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
+                    }
+
+                    CurvePicture {
+                        samples: kind.modelData[1]
+                        Accessible.name: family.text + ", " + kind.modelData[0]
+                    }
                 }
             }
         }
@@ -317,13 +402,8 @@ Item {
                 font.weight: Metrics.weightBody
             }
 
-            CurveEditor {
+            CurvePicture {
                 anchors.verticalCenter: parent.verticalCenter
-                width: 60
-                height: 32
-                plain: true
-                low: -0.3
-                high: 1.4
                 x1: curveRow.points[0]
                 y1: curveRow.points[1]
                 x2: curveRow.points[2]
@@ -350,7 +430,7 @@ Item {
             width: parent.width
 
             SettingRow {
-                text: "Save current state"
+                text: "Settings of now"
 
                 Row {
                     spacing: Metrics.space8
@@ -421,7 +501,7 @@ Item {
                         Button {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: !setRow.modelData.active
-                            text: "Apply"
+                            text: "Use"
                         }
 
                         IconButton {
@@ -436,7 +516,7 @@ Item {
 
         DropZone {
             width: parent.width
-            text: "Drop a set file here to import it"
+            text: "Drop the file of a set"
 
             Button {
                 text: "Select a file"

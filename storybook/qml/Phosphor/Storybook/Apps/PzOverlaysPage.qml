@@ -13,6 +13,8 @@ Column {
 
     property string variant
     property string tab
+    property var modules: ["placement", "plasmazones"]
+    property var modes: ["snapping", "tiling", "scrolling"]
 
     readonly property bool layouts: tab === "Layouts"
 
@@ -54,29 +56,32 @@ Column {
         }
     }
 
-    PzSettingsPage {
+    SettingsPage {
         width: parent.width
-        visible: !root.layouts
+        page: "overlays"
+        tab: "Look"
         variant: root.variant
-        content: PlacementPages.pages["overlays/Look"]
+        modules: root.modules
+        modes: root.modes
+        visible: !root.layouts
     }
 
     SettingSection {
         width: Math.min(parent.width, Metrics.pageWidth)
         visible: root.layouts
-        text: "Global default"
+        text: "All layouts"
 
         SettingGroup {
             width: parent.width
 
             SettingRow {
-                text: "Shader"
+                text: "Shader pack"
 
                 ComboBox {
                     width: 180
                     model: ["No effect", "Soft glass", "Sonic ripple", "Neon grid"]
                     currentIndex: 1
-                    Accessible.name: "Shader"
+                    Accessible.name: "Shader pack"
                 }
             }
         }
@@ -104,7 +109,7 @@ Column {
                     expanded: own
 
                     trailing: Text {
-                        text: layout.own ? "Sonic ripple" : "Using global defaults"
+                        text: layout.own ? "Sonic ripple" : "As all layouts"
                         color: layout.own ? Theme.text : Theme.muted
                         font.family: Metrics.fontUi
                         font.pixelSize: Metrics.textLabel
@@ -112,14 +117,14 @@ Column {
                     }
 
                     SettingRow {
-                        text: "Shader"
+                        text: "Shader pack"
                         modified: true
 
                         ComboBox {
                             width: 180
                             model: ["No effect", "Soft glass", "Sonic ripple", "Neon grid"]
                             currentIndex: 2
-                            Accessible.name: "Shader"
+                            Accessible.name: "Shader pack"
                         }
                     }
 

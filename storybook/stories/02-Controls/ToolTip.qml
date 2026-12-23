@@ -25,7 +25,7 @@ Story {
                 ToolTip {
                     visible: true
                     closePolicy: Popup.NoAutoClose
-                    text: "Write the layout to every monitor"
+                    text: "Write the layout to every screen"
                 }
             }
         }

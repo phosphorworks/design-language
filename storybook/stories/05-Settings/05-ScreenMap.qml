@@ -5,6 +5,7 @@ import QtQuick
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
+// The map of the screens. Each screen has a mode and a layout of its own.
 Story {
     Variant {
         name: "The map shows the layout of each screen. The rows below are for the selected screen."
@@ -33,7 +34,7 @@ Story {
     }
 
     Variant {
-        name: "The layout of the screen is not in the list"
+        name: "A layout that is not installed keeps its name"
 
         FacetSettings {
             page: "screens"
@@ -42,7 +43,7 @@ Story {
     }
 
     Variant {
-        name: "The host does not give the state of the screens"
+        name: "PlasmaZones does not give the state of the screens"
 
         FacetSettings {
             page: "screens"

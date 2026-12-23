@@ -2,15 +2,17 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
 import QtQuick
-import QtQuick.Controls
 import Phosphor.Design
 
-// The Title bars tab of Windows: a picture of each decoration theme, and the rows of the decorations.
+// The Title bars tab of Windows. On the Phosphor desktop, a picture of each theme is above the rows. KWin draws the
+// title bars of Plasma, so the pictures are not there.
 Column {
     id: root
 
     property string variant
     property string tab
+    property var modules: ["placement", "plasmazones"]
+    property var modes: ["snapping", "tiling", "scrolling"]
 
     readonly property var themes: [
         {
@@ -46,7 +48,8 @@ Column {
     spacing: Metrics.gapSection
 
     PickerStrip {
-        label: "Decoration theme"
+        visible: root.modules.includes("phosphor")
+        label: "Theme"
         current: 0
         model: root.themes
 
@@ -101,9 +104,12 @@ Column {
         }
     }
 
-    PzSettingsPage {
+    SettingsPage {
         width: parent.width
+        page: "windows"
+        tab: "Title bars"
         variant: root.variant
-        content: PhosphorPages.pages["windows/Title bars"]
+        modules: root.modules
+        modes: root.modes
     }
 }

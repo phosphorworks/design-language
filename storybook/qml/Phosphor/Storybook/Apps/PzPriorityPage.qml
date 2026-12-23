@@ -15,14 +15,14 @@ Column {
 
     readonly property var orders: ({
             "snapping": ["Wide left", "Columns", "Focus", "Grid", "Streaming"],
-            "tiling": ["Binary Split", "Master + Stack", "Spiral", "Columns", "Monocle"],
+            "tiling": ["Binary split", "Main and stack", "Spiral", "Columns", "Monocle"],
             "scrolling": ["Thirds", "Halves", "One wide column"]
         })
 
     spacing: Metrics.space20
 
     Segmented {
-        label: "Placement"
+        label: "Mode"
         options: [
             {
                 "value": "snapping",
@@ -63,6 +63,6 @@ Column {
     }
 
     Button {
-        text: "Reset to Default Order"
+        text: "Reset the order"
     }
 }

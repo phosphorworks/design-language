@@ -5,32 +5,24 @@ import QtQuick
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
-// The pages that have only rows, and the pages that use a kind of page again. With these, each
-// entry of the navigation has a page.
+// The pages that have only rows, and the pages that use a kind of page again. With these, each entry of the
+// navigation has a page.
 Story {
     Variant {
-        name: "Snapping, Zone overlay"
+        name: "General"
 
         FacetSettings {
-            page: "snapping-overlay"
+            page: "general"
             whole: true
         }
     }
 
     Variant {
-        name: "Snapping, Zone selector"
+        name: "General, Windows to leave alone"
 
         FacetSettings {
-            page: "snapping-selector"
-            whole: true
-        }
-    }
-
-    Variant {
-        name: "Snapping, Windows"
-
-        FacetSettings {
-            page: "snapping-windows"
+            page: "general"
+            tab: "Windows to leave alone"
             whole: true
         }
     }
@@ -40,15 +32,6 @@ Story {
 
         FacetSettings {
             page: "tiling-algorithms"
-            whole: true
-        }
-    }
-
-    Variant {
-        name: "Tiling, Windows"
-
-        FacetSettings {
-            page: "tiling-windows"
             whole: true
         }
     }
@@ -81,24 +64,6 @@ Story {
     }
 
     Variant {
-        name: "Scrolling, Windows"
-
-        FacetSettings {
-            page: "scrolling-windows"
-            whole: true
-        }
-    }
-
-    Variant {
-        name: "Scrolling, Strip selector"
-
-        FacetSettings {
-            page: "scrolling-selector"
-            whole: true
-        }
-    }
-
-    Variant {
         name: "Scrolling, Templates"
 
         FacetSettings {
@@ -112,15 +77,6 @@ Story {
 
         FacetSettings {
             page: "animations-general"
-            whole: true
-        }
-    }
-
-    Variant {
-        name: "General, with the graphics section of PlasmaZones"
-
-        FacetSettings {
-            page: "general"
             whole: true
         }
     }
@@ -170,33 +126,33 @@ Story {
     }
 
     Variant {
-        name: "Animations, Motion, Widgets"
+        name: "Animations, Motion, Controls"
 
         FacetSettings {
             page: "animations-motion"
-            tab: "Widgets"
+            tab: "Controls"
             variant: "closed"
             whole: true
         }
     }
 
     Variant {
-        name: "Animations, Motion, Editor"
+        name: "Animations, Motion, Mullion"
 
         FacetSettings {
             page: "animations-motion"
-            tab: "Editor"
+            tab: "Mullion"
             variant: "closed"
             whole: true
         }
     }
 
     Variant {
-        name: "Surfaces, OSDs"
+        name: "Surfaces, On-screen displays"
 
         FacetSettings {
             page: "surfaces"
-            tab: "OSDs"
+            tab: "On-screen displays"
             whole: true
         }
     }
@@ -222,17 +178,17 @@ Story {
     }
 
     Variant {
-        name: "Shortcuts, Quick slots"
+        name: "Surfaces, Pointer"
 
         FacetSettings {
-            page: "shortcuts"
-            tab: "Quick slots"
+            page: "surfaces"
+            tab: "Pointer"
             whole: true
         }
     }
 
     Variant {
-        name: "Gestures, Placement"
+        name: "Gestures on Plasma"
 
         FacetSettings {
             page: "gestures"
@@ -241,7 +197,17 @@ Story {
     }
 
     Variant {
-        name: "Gestures, with a gesture that KWin also uses"
+        name: "Gestures on Plasma, with the gestures of the modes and a conflict with KWin"
+
+        FacetSettings {
+            page: "gestures"
+            variant: "modes"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Gestures that KWin also uses"
 
         FacetSettings {
             page: "gestures"
@@ -251,11 +217,21 @@ Story {
     }
 
     Variant {
-        name: "Surfaces, Pointer"
+        name: "Compatibility on Plasma"
 
         FacetSettings {
-            page: "surfaces"
-            tab: "Pointer"
+            page: "compatibility"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Compatibility, Configuration on Plasma"
+
+        FacetSettings {
+            page: "compatibility"
+            tab: "Configuration"
+            whole: true
         }
     }
 }

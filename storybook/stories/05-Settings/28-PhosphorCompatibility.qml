@@ -5,42 +5,54 @@ import QtQuick
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
-// XWayland scaling, GPU selection, Luau compositor plugins, and live configuration controls for Phosphor.
+// X11 apps, the graphics card, the plugins and the configuration files.
 Story {
     id: story
 
     readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
 
     Variant {
-        name: "Compatibility, XWayland and GPU: scaling, primary GPU and direct scanout"
+        name: "Compatibility, X11 and graphics"
 
         FacetSettings {
             modules: story.desk
-            whole: true
             page: "compatibility"
-            tab: "XWayland and GPU"
+            tab: "X11 and graphics"
+            whole: true
         }
     }
 
     Variant {
-        name: "Compatibility, Plugins: Luau compositor plugins. Planned: the switches for the API v2 hooks"
+        name: "Compatibility, Plugins"
 
         FacetSettings {
             modules: story.desk
-            whole: true
             page: "compatibility"
             tab: "Plugins"
+            whole: true
         }
     }
 
     Variant {
-        name: "Compatibility, Configuration: live reload and validation. Planned: JSON Schema export"
+        name: "Compatibility, Configuration"
 
         FacetSettings {
             modules: story.desk
-            whole: true
             page: "compatibility"
             tab: "Configuration"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Compatibility, Configuration, with an error in a file"
+
+        FacetSettings {
+            modules: story.desk
+            page: "compatibility"
+            tab: "Configuration"
+            variant: "error"
+            whole: true
         }
     }
 }

@@ -78,7 +78,7 @@ Item {
     Stepper {
         id: steps
 
-        steps: ["Starting point", "Configure"]
+        steps: ["Starting point", "Conditions and actions"]
         current: 0
     }
 
@@ -98,7 +98,7 @@ Item {
                 spacing: Metrics.gap
 
                 Repeater {
-                    model: [["Set a layout on a monitor", "Pick a snapping layout to use on one monitor."], ["Set a tiling algorithm on a monitor", "Pick a tiling algorithm to use on one monitor."], ["Open an app in a zone", "Snap one application's windows into a chosen zone when they open."], ["Open an app on a monitor", "Send one application's windows to a chosen monitor when they open."], ["Float an app", "Keep one application's windows floating instead of tiled."], ["Exclude an app from placement", "Keep one application's windows out of tiling, snapping, and scrolling."]]
+                    model: [["Layout for a screen", "One screen always has the layout that you select."], ["Algorithm for a screen", "One screen always tiles with the algorithm that you select."], ["App in a zone", "The windows of an app open in a zone."], ["App on a screen", "The windows of an app open on a screen."], ["Float an app", "The windows of an app float."], ["Leave an app alone", "No mode places the windows of an app."]]
 
                     Start {}
                 }
@@ -106,14 +106,14 @@ Item {
         }
 
         SettingSection {
-            text: "Or start from scratch"
+            text: "Or start with a condition"
 
             Flow {
                 width: parent.width
                 spacing: Metrics.gap
 
                 Repeater {
-                    model: [["Monitor", "Assign a layout or engine to a monitor context."], ["Desktop", "Assign a layout or engine to a virtual desktop."], ["Activity", "Assign a layout or engine to a Plasma activity."], ["Application", "Float, exclude or tweak windows of a specific app."], ["Animation", "Override duration, curve or shader for an animation event."], ["Custom", "Build a composite AND / OR / NOT match expression."]]
+                    model: [["Screen", "A mode or a layout for a screen."], ["Workspace", "A mode or a layout for a workspace."], ["Activity", "A mode or a layout for an activity of Plasma."], ["App", "The place, the look or the behavior of the windows of an app."], ["Animation", "The duration, the curve or the effect of an animation."], ["Empty", "All, any or none of the conditions that you add."]]
 
                     Start {}
                 }

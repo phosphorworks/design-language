@@ -12,6 +12,8 @@ Column {
     id: root
 
     property string variant
+    property var modules: ["placement", "plasmazones"]
+    property var modes: ["snapping", "tiling", "scrolling"]
 
     readonly property bool all: variant === "all"
     // The two colors of each picture stand for the picture.
@@ -74,7 +76,7 @@ Column {
         width: Math.min(parent.width, Metrics.pageWidth)
 
         SettingRow {
-            text: "A picture from a file"
+            text: "Picture from a file"
 
             Button {
                 text: "Select"
@@ -83,33 +85,20 @@ Column {
         }
 
         SettingRow {
-            text: "Position"
-
-            Segmented {
-                label: "Position"
-                options: ["Fill", "Fit", "Stretch", "Center"].map(name => ({
-                            "value": name,
-                            "text": name
-                        }))
-                value: "Fill"
-            }
-        }
-
-        SettingRow {
-            text: "The same picture on each screen"
+            text: "Same picture on all screens"
 
             Switch {
                 checked: root.all
-                Accessible.name: "The same picture on each screen"
+                Accessible.name: "Same picture on all screens"
             }
         }
+    }
 
-        SettingRow {
-            text: "Colors from the picture"
-
-            Switch {
-                Accessible.name: "Colors from the picture"
-            }
-        }
+    SettingsPage {
+        width: parent.width
+        page: "wallpaper"
+        variant: root.variant
+        modules: root.modules
+        modes: root.modes
     }
 }

@@ -31,7 +31,9 @@ WindowFrame {
     // The dialog on top of the page: "curve", "pack", "picker", "confirm" or "new", or no text for no dialog. `dialogVariant` goes to it.
     property string dialog
     property string dialogVariant
-    property var modules: ["placement", "plasmazones", "mullion"]
+    property var modules: ["placement", "plasmazones", "afterglow", "mullion"]
+    // The placement modes that are on. "monocle" is an example of a mode that comes from a package of its own.
+    property var modes: ["snapping", "tiling", "scrolling"]
     // "stopped" shows the message for a host that does not run.
     property string host
     // The state of the module of the current page: "loading", "stopped" or "refused". No text
@@ -47,445 +49,10 @@ WindowFrame {
             "mullion": "Mullion"
         })
 
-    readonly property var tree: [
-        {
-            "heading": true,
-            "text": "Window management"
-        },
-        {
-            "id": "general",
-            "text": "General",
-            "icon": "tune",
-            "module": "placement"
-        },
-        {
-            "id": "screens",
-            "text": "Screens",
-            "icon": "screen",
-            "module": "placement",
-            "tabs": ["Overview", "Virtual screens",
-                {
-                    "text": "Size and position",
-                    "module": "phosphor"
-                },
-                {
-                    "text": "Color and HDR",
-                    "module": "phosphor"
-                }
-            ]
-        },
-        {
-            "text": "Snapping",
-            "icon": "zones",
-            "module": "placement",
-            "drill": true,
-            "children": [
-                {
-                    "id": "snapping-general",
-                    "text": "General",
-                    "icon": "tune"
-                },
-                {
-                    "id": "snapping-layouts",
-                    "text": "Layouts",
-                    "icon": "zones"
-                },
-                {
-                    "id": "snapping-overlay",
-                    "text": "Zone overlay",
-                    "icon": "drop"
-                },
-                {
-                    "id": "snapping-selector",
-                    "text": "Zone selector",
-                    "icon": "bar"
-                },
-                {
-                    "id": "snapping-windows",
-                    "text": "Windows",
-                    "icon": "window"
-                }
-            ]
-        },
-        {
-            "text": "Tiling",
-            "icon": "tiling",
-            "module": "placement",
-            "drill": true,
-            "children": [
-                {
-                    "id": "tiling-general",
-                    "text": "General",
-                    "icon": "tune"
-                },
-                {
-                    "id": "tiling-algorithms",
-                    "text": "Algorithms",
-                    "icon": "tiling"
-                },
-                {
-                    "id": "tiling-windows",
-                    "text": "Windows",
-                    "icon": "window"
-                }
-            ]
-        },
-        {
-            "text": "Scrolling",
-            "icon": "scrolling",
-            "module": "placement",
-            "drill": true,
-            "children": [
-                {
-                    "id": "scrolling-general",
-                    "text": "General",
-                    "icon": "tune"
-                },
-                {
-                    "id": "scrolling-templates",
-                    "text": "Templates",
-                    "icon": "scrolling"
-                },
-                {
-                    "id": "scrolling-columns",
-                    "text": "Columns",
-                    "icon": "bar"
-                },
-                {
-                    "id": "scrolling-tabs",
-                    "text": "Tabs",
-                    "icon": "tabs"
-                },
-                {
-                    "id": "scrolling-windows",
-                    "text": "Windows",
-                    "icon": "window"
-                },
-                {
-                    "id": "scrolling-selector",
-                    "text": "Strip selector",
-                    "icon": "bar"
-                }
-            ]
-        },
-        {
-            "id": "workspaces",
-            "text": "Workspaces",
-            "icon": "tray",
-            "module": "placement",
-            "tabs": ["Behavior", "Named workspaces",
-                {
-                    "text": "Tags and sessions",
-                    "module": "phosphor"
-                },
-                {
-                    "text": "Scratchpads",
-                    "module": "phosphor"
-                }
-            ]
-        },
-        {
-            "id": "rules",
-            "text": "Rules",
-            "icon": "filter",
-            "module": "placement"
-        },
-        {
-            "id": "priority",
-            "text": "Priority",
-            "icon": "tune",
-            "module": "placement"
-        },
-        {
-            "id": "profiles",
-            "text": "Profiles",
-            "icon": "user",
-            "module": "placement"
-        },
-        {
-            "id": "editor",
-            "text": "Mullion",
-            "icon": "edit",
-            "module": "mullion"
-        },
-        {
-            "heading": true,
-            "text": "Appearance"
-        },
-        {
-            "id": "wallpaper",
-            "text": "Wallpaper",
-            "icon": "image",
-            "module": "lambent"
-        },
-        {
-            "id": "style",
-            "text": "Style",
-            "icon": "palette",
-            "module": "lambent",
-            "tabs": ["Look", "Presets",
-                {
-                    "text": "Fonts and icons",
-                    "module": "phosphor"
-                }
-            ]
-        },
-        {
-            "id": "windows",
-            "text": "Windows",
-            "icon": "window",
-            "module": "placement",
-            "tabs": ["Look",
-                {
-                    "text": "Title bars",
-                    "module": "phosphor"
-                },
-                {
-                    "text": "Effects",
-                    "module": "phosphor"
-                },
-                {
-                    "text": "Groups and portals",
-                    "module": "phosphor"
-                },
-                {
-                    "text": "Privacy",
-                    "module": "phosphor"
-                }
-            ]
-        },
-        {
-            "id": "surfaces",
-            "text": "Surfaces",
-            "icon": "image",
-            "module": "placement",
-            "tabs": ["Windows", "OSDs", "Popups", "Shell", "Pointer"]
-        },
-        {
-            "id": "overlays",
-            "text": "Overlays",
-            "icon": "drop",
-            "module": "placement",
-            "tabs": ["Look", "Layouts"]
-        },
-        {
-            "text": "Animations",
-            "icon": "play",
-            "module": "placement",
-            "drill": true,
-            "children": [
-                {
-                    "id": "animations-general",
-                    "text": "General",
-                    "icon": "tune"
-                },
-                {
-                    "id": "animations-transitions",
-                    "text": "Transitions",
-                    "icon": "play",
-                    "tabs": ["Windows", "OSDs", "Overlays", "Desktop", "Shell"]
-                },
-                {
-                    "id": "animations-motion",
-                    "text": "Motion",
-                    "icon": "sync",
-                    "tabs": ["Windows", "Dragging", "Scrolling", "Side panels", "Widgets", "Editor"]
-                }
-            ]
-        },
-        {
-            "id": "library",
-            "text": "Library",
-            "icon": "layers",
-            "module": "placement",
-            "tabs": ["Effects", "Decorations", "Overlays", "Curves", "Sets"]
-        },
-        {
-            "heading": true,
-            "text": "Desktop"
-        },
-        {
-            "id": "bar",
-            "text": "Bar",
-            "icon": "bar",
-            "module": "lambent"
-        },
-        {
-            "id": "dock",
-            "text": "Dock and apps",
-            "icon": "more",
-            "module": "lambent"
-        },
-        {
-            "id": "notifications",
-            "text": "Notifications",
-            "icon": "bell",
-            "module": "lambent"
-        },
-        {
-            "id": "lock-screen",
-            "text": "Lock screen",
-            "icon": "lock",
-            "module": "lambent"
-        },
-        {
-            "id": "night-light",
-            "text": "Night light",
-            "icon": "moon",
-            "module": "lambent"
-        },
-        {
-            "heading": true,
-            "text": "Input"
-        },
-        {
-            "id": "shortcuts",
-            "text": "Shortcuts",
-            "icon": "key",
-            "module": "placement",
-            "tabs": ["Actions", "Quick slots",
-                {
-                    "text": "Commands",
-                    "module": "phosphor"
-                },
-                {
-                    "text": "Mouse and switches",
-                    "module": "phosphor"
-                }
-            ]
-        },
-        {
-            "id": "keyboard",
-            "text": "Keyboard",
-            "icon": "keyboard",
-            "module": "phosphor"
-        },
-        {
-            "id": "pointer",
-            "text": "Pointer",
-            "icon": "mouse",
-            "module": "phosphor",
-            "tabs": ["Mouse", "Touchpad", "Tablet and touch", "Look and focus"]
-        },
-        {
-            "id": "gestures",
-            "text": "Gestures",
-            "icon": "swap",
-            "module": "placement",
-            "tabs": ["Placement",
-                {
-                    "text": "Swipes and corners",
-                    "module": "phosphor"
-                }
-            ]
-        },
-        {
-            "heading": true,
-            "text": "Apps"
-        },
-        {
-            "text": "Terminal",
-            "icon": "terminal",
-            "module": "afterglow",
-            "drill": true,
-            "children": [
-                {
-                    "id": "terminal-font",
-                    "text": "Font",
-                    "icon": "text"
-                },
-                {
-                    "id": "terminal-colors",
-                    "text": "Colors",
-                    "icon": "drop"
-                },
-                {
-                    "id": "terminal-window",
-                    "text": "Window",
-                    "icon": "window"
-                },
-                {
-                    "id": "terminal-behavior",
-                    "text": "Behavior",
-                    "icon": "tune"
-                },
-                {
-                    "id": "terminal-keys",
-                    "text": "Keys",
-                    "icon": "key"
-                },
-                {
-                    "id": "terminal-mouse",
-                    "text": "Mouse",
-                    "icon": "mouse"
-                },
-                {
-                    "id": "terminal-links",
-                    "text": "Links",
-                    "icon": "link"
-                },
-                {
-                    "id": "terminal-notifications",
-                    "text": "Notifications",
-                    "icon": "bell"
-                },
-                {
-                    "id": "terminal-quick",
-                    "text": "Quick terminal",
-                    "icon": "terminal"
-                }
-            ]
-        },
-        {
-            "heading": true,
-            "text": "System"
-        },
-        {
-            "id": "accessibility",
-            "text": "Accessibility",
-            "icon": "eye",
-            "module": "phosphor"
-        },
-        {
-            "id": "session-power",
-            "text": "Session and power",
-            "icon": "power",
-            "module": "phosphor",
-            "tabs": ["Idle and lock", "Startup", "Environment"]
-        },
-        {
-            "id": "compatibility",
-            "text": "Compatibility",
-            "icon": "gpu",
-            "module": "phosphor",
-            "tabs": ["XWayland and GPU", "Plugins", "Configuration"]
-        },
-        {
-            "id": "about",
-            "text": "About",
-            "icon": "info"
-        }
-    ]
-    // The entries of the modules that the mockup has.
-    readonly property var nav: _only(tree).map(entry => entry.id === "about" && news > 0 ? Object.assign({}, entry, {
+    // The entries of the modules that the window has.
+    readonly property var nav: SettingsNav.entries(modules, modes).map(entry => entry.id === "about" && news > 0 ? Object.assign({}, entry, {
             "count": news
         }) : entry)
-
-    function _has(entry: var): bool {
-        return entry.module === undefined || modules.includes(entry.module);
-    }
-
-    function _only(entries: var): var {
-        const out = [];
-        for (const entry of entries) {
-            if (!_has(entry))
-                continue;
-            out.push(entry.children === undefined ? entry : Object.assign({}, entry, {
-                "children": _only(entry.children)
-            }));
-        }
-        return out;
-    }
 
     // The entry of the current page. `parent` is the name of its drill parent, and `module` is the
     // module that has the page.
@@ -505,7 +72,7 @@ WindowFrame {
                 "text": ""
             });
     }
-    readonly property var tabs: (entry.tabs ?? []).filter(part => typeof part === "string" || _has(part)).map(part => typeof part === "string" ? part : part.text)
+    readonly property var tabs: entry.tabs ?? []
     readonly property string moduleName: moduleNames[entry.module ?? ""] ?? "Facet"
     // A task that starts from a page has its own name, after the name of the page.
     readonly property string task: page === "rules" && variant === "wizard" ? "New rule" : page === "about" && notes ? "What is new" : ""
@@ -514,6 +81,23 @@ WindowFrame {
     // The number of apps that have a release that the user did not see. About shows it.
     property int news: 0
     readonly property string currentTab: tab !== "" ? tab : tabs[0] ?? ""
+
+    // The pages that have a picture or a list of their own. SettingsPage shows each other page.
+    readonly property string _pageFile: {
+        if (page === "rules" && variant === "wizard")
+            return "PzWizardPage.qml";
+        if (page === "about" && notes)
+            return "FcWhatsNewPage.qml";
+        const files = SettingsNav.files;
+        const id = page + "/" + currentTab;
+        return files[id] ?? files[page] ?? (SettingsModel.pages[id] ?? SettingsModel.pages[page] ? "SettingsPage.qml" : "");
+    }
+
+    // A capture is a test. It fails when a text of the window breaks a rule of the settings.
+    Component.onCompleted: {
+        if (Session.capture)
+            Qt.callLater(() => SettingsCheck.item(root).forEach(defect => console.warn(defect)));
+    }
 
     implicitWidth: 1040
     // A story that shows each row of a page sets `whole`. The window is then as high as its page.
@@ -690,60 +274,7 @@ WindowFrame {
 
                 width: bodyScroll.width
                 height: Math.max(bodyScroll.height, item ? item.implicitHeight : 0)
-                source: root.moduleState !== "" ? "" : ({
-                        "screens": root.currentTab === "Virtual screens" ? "PzVirtualScreensPage.qml" : root.currentTab === "Size and position" ? "FcScreensArrangePage.qml" : root.currentTab === "Color and HDR" ? "FcModulePage.qml" : "PzScreensPage.qml",
-                        "wallpaper": "FcWallpaperPage.qml",
-                        "style": root.currentTab === "Fonts and icons" ? "FcModulePage.qml" : "FcStylePage.qml",
-                        "bar": "FcBarPage.qml",
-                        "dock": "FcDockPage.qml",
-                        "notifications": "FcModulePage.qml",
-                        "lock-screen": "FcModulePage.qml",
-                        "night-light": "FcModulePage.qml",
-                        "keyboard": "FcModulePage.qml",
-                        "pointer": "FcModulePage.qml",
-                        "gestures": root.currentTab === "Swipes and corners" ? "FcGesturesPage.qml" : "PzSettingsPage.qml",
-                        "accessibility": "FcModulePage.qml",
-                        "session-power": "FcModulePage.qml",
-                        "compatibility": "FcModulePage.qml",
-                        "terminal-font": "FcModulePage.qml",
-                        "terminal-colors": "FcModulePage.qml",
-                        "terminal-window": "FcModulePage.qml",
-                        "terminal-behavior": "FcModulePage.qml",
-                        "terminal-keys": "FcModulePage.qml",
-                        "terminal-mouse": "FcModulePage.qml",
-                        "terminal-links": "FcModulePage.qml",
-                        "terminal-notifications": "FcModulePage.qml",
-                        "terminal-quick": "FcModulePage.qml",
-                        "tiling-general": "PzTilingPage.qml",
-                        "profiles": "PzProfilesPage.qml",
-                        "snapping-general": "PzSettingsPage.qml",
-                        "snapping-layouts": "PzGalleryPage.qml",
-                        "animations-transitions": "PzCardListPage.qml",
-                        "surfaces": "PzSurfacesPage.qml",
-                        "library": "PzLibraryPage.qml",
-                        "snapping-overlay": "PzSettingsPage.qml",
-                        "snapping-selector": "PzSettingsPage.qml",
-                        "snapping-windows": "PzSettingsPage.qml",
-                        "tiling-windows": "PzSettingsPage.qml",
-                        "scrolling-general": "PzSettingsPage.qml",
-                        "scrolling-columns": "PzSettingsPage.qml",
-                        "scrolling-tabs": "PzSettingsPage.qml",
-                        "scrolling-windows": "PzSettingsPage.qml",
-                        "scrolling-selector": "PzSettingsPage.qml",
-                        "animations-general": "PzSettingsPage.qml",
-                        "general": "PzSettingsPage.qml",
-                        "editor": "PzSettingsPage.qml",
-                        "tiling-algorithms": "PzGalleryPage.qml",
-                        "scrolling-templates": "PzGalleryPage.qml",
-                        "animations-motion": "PzCardListPage.qml",
-                        "windows": root.currentTab === "Title bars" ? "FcTitleBarsPage.qml" : root.currentTab === "Effects" || root.currentTab === "Groups and portals" || root.currentTab === "Privacy" ? "FcModulePage.qml" : "PzSettingsPage.qml",
-                        "overlays": "PzOverlaysPage.qml",
-                        "workspaces": root.currentTab === "Tags and sessions" || root.currentTab === "Scratchpads" ? "FcModulePage.qml" : "PzWorkspacesPage.qml",
-                        "about": root.notes ? "FcWhatsNewPage.qml" : "PzAboutPage.qml",
-                        "shortcuts": root.currentTab === "Commands" ? "FcCommandsPage.qml" : root.currentTab === "Mouse and switches" ? "FcModulePage.qml" : root.currentTab === "Quick slots" ? "PzSettingsPage.qml" : "PzShortcutsPage.qml",
-                        "priority": "PzPriorityPage.qml",
-                        "rules": root.variant === "wizard" ? "PzWizardPage.qml" : "PzRulesPage.qml"
-                    })[root.page] ?? ""
+                source: root.moduleState !== "" ? "" : root._pageFile
                 onLoaded: {
                     if (item.page !== undefined)
                         item.page = Qt.binding(() => root.page);
@@ -753,6 +284,8 @@ WindowFrame {
                         item.tab = Qt.binding(() => root.currentTab);
                     if (item.modules !== undefined)
                         item.modules = Qt.binding(() => root.modules);
+                    if (item.modes !== undefined)
+                        item.modes = Qt.binding(() => root.modes);
                 }
 
                 EmptyState {
@@ -775,7 +308,7 @@ WindowFrame {
                     anchors.centerIn: parent
                     visible: root.moduleState === "stopped"
                     iconName: "warning"
-                    text: "The settings of %1 stopped at the last start".arg(root.moduleName)
+                    text: "%1: the settings stopped at the last start".arg(root.moduleName)
 
                     Button {
                         text: "Try again"
@@ -787,7 +320,7 @@ WindowFrame {
                     anchors.centerIn: parent
                     visible: root.moduleState === "refused"
                     iconName: "warning"
-                    text: "The settings of %1 are for a newer version of Facet".arg(root.moduleName)
+                    text: "%1: the settings are for a newer version of Facet".arg(root.moduleName)
                 }
             }
         }

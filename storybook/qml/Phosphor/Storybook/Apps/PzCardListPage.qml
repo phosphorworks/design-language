@@ -17,35 +17,38 @@ Column {
 
     readonly property bool motion: page === "animations-motion"
 
-    // The scrolling events have no group of their own. They use the defaults of the General page.
+    property var modules: ["placement", "plasmazones"]
+    property var modes: ["snapping", "tiling", "scrolling"]
+
+    // The scrolling events have no group of their own. They use the values of the General page.
     readonly property bool grouped: !(motion && tab === "Scrolling")
     readonly property string all: (motion ? ({
-                "Windows": "All Windows",
-                "Dragging": "Dragged",
-                "Scrolling": "the global defaults",
-                "Side panels": "All Side Panels",
-                "Widgets": "All Widget Events",
-                "Editor": "All Editor Events"
+                "Windows": "All windows",
+                "Dragging": "Dragged windows",
+                "Scrolling": "General",
+                "Side panels": "All side panels",
+                "Controls": "All controls",
+                "Mullion": "All events of Mullion"
             }) : ({
-                "Windows": "All Windows",
-                "OSDs": "All OSDs",
-                "Overlays": "All Overlays",
-                "Desktop": "All Desktop Events",
-                "Shell": "All Shell Surfaces"
+                "Windows": "All windows",
+                "On-screen displays": "All on-screen displays",
+                "Overlays": "All overlays",
+                "Workspaces": "All workspaces",
+                "Shell": "All shell surfaces"
             }))[tab] ?? "All events"
     readonly property var events: (motion ? ({
-                "Windows": ["Placed", "Released", "Layout Switched"],
+                "Windows": ["Placed", "Released", "New layout"],
                 "Dragging": [],
-                "Scrolling": ["Strip Scrolled", "Tab Switched"],
-                "Side panels": ["Slide In", "Slide Out", "Fade In", "Fade Out"],
-                "Widgets": ["Hover", "Press", "Toggle On", "Toggle Off", "Show (badge)", "Hide (badge)", "Pulse (badge)", "Tint", "Dim", "Fade In", "Fade Out", "Reorder", "Expand (accordion)", "Collapse (accordion)", "Progress", "Zone Highlight", "Zone Highlight: Pop", "Zone Highlight: Border", "Zone Overlay: Layout-Switch Flash", "Cursor Hover", "Cursor Click"],
-                "Editor": ["Snap Into Zone (Fill Preview)", "Snap Out of Zone", "Snap Resize (Drag Preview)"]
+                "Scrolling": ["Strip moves", "Tab changes"],
+                "Side panels": ["Slide in", "Slide out", "Fade in", "Fade out"],
+                "Controls": ["Hover", "Press", "Switch on", "Switch off", "Badge shows", "Badge hides", "Badge pulses", "Tint", "Dim", "Fade in", "Fade out", "New order", "Row opens", "Row closes", "Progress", "Zone below the pointer", "Zone below the pointer, size", "Zone below the pointer, border", "Flash after a change of layout", "Pointer over a control", "Pointer click"],
+                "Mullion": ["Fill into a zone", "Fill out of a zone", "Drag to a new size"]
             }) : ({
                 "Windows": ["Opened", "Closed", "Minimized", "Focused"],
-                "OSDs": ["Shown", "Emphasized", "Hidden"],
-                "Overlays": ["Zone Selector Shown", "Zone Selector Hidden", "Layout Picker Shown", "Layout Picker Hidden", "Snap Assist Shown", "Snap Assist Hidden", "Shortcut Cheatsheet Shown", "Shortcut Cheatsheet Hidden"],
-                "Desktop": ["Desktop Switched", "Peeked at Desktop"],
-                "Shell": ["Applet Popup Shown", "Applet Popup Hidden"]
+                "On-screen displays": ["Shown", "Shown again", "Hidden"],
+                "Overlays": ["Drag selector shown", "Drag selector hidden", "Layout picker shown", "Layout picker hidden", "Window picker shown", "Window picker hidden", "List of the shortcuts shown", "List of the shortcuts hidden"],
+                "Workspaces": ["Workspace changes", "Desktop shows"],
+                "Shell": ["Popup of the bar shown", "Popup of the bar hidden"]
             }))[tab] ?? []
 
     spacing: Metrics.gapSection
@@ -95,11 +98,11 @@ Column {
             width: parent.width
 
             SettingRow {
-                text: "Timing mode"
+                text: "Kind of the curve"
 
                 ComboBox {
                     model: ["Easing", "Spring"]
-                    Accessible.name: "Timing mode"
+                    Accessible.name: "Kind of the curve"
                 }
             }
 
@@ -132,7 +135,7 @@ Column {
                 text: "Shader pack"
 
                 ComboBox {
-                    model: ["No effect", "Fade and scale", "Slide", "Glitch", "Burn"]
+                    model: ["None", "Fade and scale", "Slide", "Glitch", "Burn"]
                     currentIndex: 1
                     Accessible.name: "Shader pack"
                 }
@@ -163,7 +166,7 @@ Column {
                     expanded: own && root.variant !== "closed"
 
                     trailing: Text {
-                        text: event.own ? "Overshoot, 240 ms, Glitch" : "Same as " + root.all
+                        text: event.own ? "Overshoot, 240 ms, Glitch" : "As " + root.all
                         color: event.own ? Theme.text : Theme.muted
                         font.family: Metrics.fontUi
                         font.pixelSize: Metrics.textLabel
@@ -171,11 +174,11 @@ Column {
                     }
 
                     SettingRow {
-                        text: "Timing mode"
+                        text: "Kind of the curve"
 
                         ComboBox {
                             model: ["Easing", "Spring"]
-                            Accessible.name: "Timing mode of " + event.modelData
+                            Accessible.name: "Kind of the curve, " + event.modelData
                         }
                     }
 
@@ -188,7 +191,7 @@ Column {
                             y1: 0.89
                             x2: 0.32
                             y2: 1.28
-                            text: "Overshoot, out"
+                            text: "Overshoot"
                         }
                     }
 
@@ -211,7 +214,7 @@ Column {
                         modified: true
 
                         ComboBox {
-                            model: ["No effect", "Fade and scale", "Slide", "Glitch", "Burn"]
+                            model: ["None", "Fade and scale", "Slide", "Glitch", "Burn"]
                             currentIndex: 3
                             Accessible.name: "Shader pack"
                         }
@@ -232,5 +235,16 @@ Column {
                 }
             }
         }
+    }
+
+    // The Windows tab of Transitions has one more row.
+    SettingsPage {
+        width: parent.width
+        visible: sections.length > 0
+        page: root.page
+        tab: root.tab
+        variant: root.variant
+        modules: root.modules
+        modes: root.modes
     }
 }

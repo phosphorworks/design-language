@@ -22,7 +22,7 @@ Story {
         InlineMessage {
             width: 560
             kind: "warning"
-            text: "The daemon is not running. Changes apply when it starts."
+            text: "PlasmaZones does not run. The changes apply when it starts."
 
             Button {
                 text: "Start"

@@ -11,19 +11,20 @@ DialogCard {
     property string variant: "defaults"
 
     readonly property var questions: ({
-            "defaults": ["Restore Defaults", "Are you sure you want to reset all settings to their default values?", "Restore Defaults"],
-            "page": ["Reset Page to Defaults", "Reset the settings on this page to their default values? You can still review the result and Save or Discard afterwards.", "Reset Page"],
-            "area": ["Reset Page to Defaults", "Reset the settings of this feature area to their default values, including the settings on pages that are hidden now? You can still review the result and Save or Discard afterwards.", "Reset Page"],
-            "discard": ["Discard Page Changes", "Discard the unsaved changes on this page? Changes on other pages are kept.", "Discard"],
-            "daemon": ["Stop daemon?", "Stopping the PlasmaZones daemon disables window snapping, tiling, scrolling and dynamic workspaces until you start it again.", "Stop daemon"],
-            "layout": ["Delete Layout", "Are you sure you want to delete “Streaming”?", "Delete"],
-            "profile": ["Use this profile?", "You have changes you have not saved yet. Switching to “Gaming” replaces them with that profile's settings.", "Use profile"],
-            "delete-profile": ["Delete profile?", "“Gaming” will be permanently deleted. Any profiles inheriting from it will be re-based on its parent, keeping their own settings.", "Delete"],
-            "set": ["Replace set?", "“Calm” already exists. Saving replaces what it currently holds.", "Replace"],
-            "apply-set": ["Apply set?", "“Neon” will replace every per-event override it covers. The change is not saved yet, so Discard still undoes it.", "Apply"],
-            "delete-set": ["Delete set?", "“Calm” will be permanently removed.", "Delete"],
-            "rule": ["Discard unsaved changes?", "Your edits to this rule will be lost. Discard them?", "Discard"],
-            "rules": ["Overwrite daemon-side changes?", "Saving will replace the rule set that the daemon currently has on disk with your staged edits. Any rules that changed there while you were editing will be lost.", "Overwrite"]
+            "defaults": ["Reset all settings?", "Each setting gets its default value.", "Reset"],
+            "page": ["Reset this page?", "Each setting of this page gets its default value. You can discard the change before you apply it.", "Reset"],
+            "area": ["Reset Snapping?", "Each setting of Snapping gets its default value, also on pages that do not show now. You can discard the change before you apply it.", "Reset"],
+            "discard": ["Discard the changes?", "The changes of other pages stay.", "Discard"],
+            "daemon": ["Stop PlasmaZones?", "Snapping, tiling, scrolling and dynamic workspaces stop until you start it again.", "Stop"],
+            "layout": ["Delete the layout Streaming?", "You cannot get it back.", "Delete"],
+            "profile": ["Use the profile Gaming?", "It replaces the changes that you did not apply.", "Use"],
+            "delete-profile": ["Delete the profile Gaming?", "A profile that has it as its parent keeps its own settings and gets the parent of Gaming.", "Delete"],
+            "set": ["Replace the set Calm?", "A set has this name. Its values go away.", "Replace"],
+            "apply-set": ["Use the set Neon?", "It replaces the own values of each event that it has. You can discard the change before you apply it.", "Use"],
+            "delete-set": ["Delete the set Calm?", "You cannot get it back.", "Delete"],
+            "resolution": ["Keep these settings?", "The old resolution comes back in 12 seconds.", "Keep", "Go back"],
+            "rule": ["Discard the changes?", "This rule keeps its old values.", "Discard"],
+            "rules": ["Replace the rules in the file?", "The file changed while you edited. Your rules replace the changes in the file.", "Replace"]
         })
     readonly property var question: questions[variant]
 
@@ -32,4 +33,5 @@ DialogCard {
     title: question[0]
     text: question[1]
     acceptText: question[2]
+    rejectText: question[3] ?? qsTr("Cancel")
 }

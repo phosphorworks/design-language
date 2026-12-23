@@ -5,53 +5,64 @@ import QtQuick
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
-// Pointer, touchpad, tablet, and focus pages for Phosphor in Facet.
+// The pages of Phosphor for the keyboard and the pointer devices.
 Story {
     id: story
 
     readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
 
     Variant {
-        name: "Pointer, Mouse: speed, acceleration, scrolling, and per-device selection"
+        name: "Pointer, Devices: one row for each setting, with a column for each kind of device"
 
         FacetSettings {
             modules: story.desk
-            whole: true
             page: "pointer"
-            tab: "Mouse"
+            tab: "Devices"
+            whole: true
         }
     }
 
     Variant {
-        name: "Pointer, Touchpad: tap, off while you type, click method, and scrolling"
+        name: "Pointer, Devices, with no device"
 
         FacetSettings {
             modules: story.desk
-            whole: true
             page: "pointer"
-            tab: "Touchpad"
+            tab: "Devices"
+            variant: "none"
+            whole: true
         }
     }
 
     Variant {
-        name: "Pointer, Tablet and touch: screen mapping and calibration"
+        name: "Pointer, Tablet and touch"
 
         FacetSettings {
             modules: story.desk
-            whole: true
             page: "pointer"
             tab: "Tablet and touch"
+            whole: true
         }
     }
 
     Variant {
-        name: "Pointer, Look and focus: theme and focus policy. Planned: directional focus"
+        name: "Pointer, Look"
 
         FacetSettings {
             modules: story.desk
-            whole: true
             page: "pointer"
-            tab: "Look and focus"
+            tab: "Look"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Keyboard"
+
+        FacetSettings {
+            modules: story.desk
+            page: "keyboard"
+            whole: true
         }
     }
 }

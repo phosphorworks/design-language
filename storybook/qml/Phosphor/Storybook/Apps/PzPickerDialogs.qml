@@ -57,7 +57,7 @@ Item {
                     width: (parent.width - Metrics.space12) * 0.6
 
                     Repeater {
-                        model: ["Inter", "JetBrains Mono", "Noto Sans", "Noto Serif", "Source Sans 3"]
+                        model: ["Manrope", "Inter", "JetBrains Mono", "Noto Sans", "Noto Serif", "Source Sans 3"]
 
                         ListRow {
                             required property int index
@@ -183,7 +183,7 @@ Item {
 
         DialogCard {
             width: 560
-            title: "New Layout"
+            title: "New layout"
             acceptText: "Create Layout"
 
             PickerStrip {
@@ -191,7 +191,7 @@ Item {
                 current: 1
                 model: [
                     {
-                        "text": "Blank Canvas",
+                        "text": "Blank",
                         "windows": []
                     },
                     {
@@ -236,32 +236,32 @@ Item {
                 width: parent.width
 
                 SettingRow {
-                    text: "Layout Name"
+                    text: "Name"
 
                     TextField {
                         width: 240
                         height: Metrics.controlHeight
-                        text: "My Columns Layout"
-                        Accessible.name: "Layout Name"
+                        text: "My columns"
+                        Accessible.name: "Name"
                     }
                 }
 
                 SettingRow {
-                    text: "Aspect Ratio"
+                    text: "Shape of the screen"
 
                     ComboBox {
                         width: 240
                         model: ["Any", "16:9", "21:9", "32:9", "Portrait"]
-                        Accessible.name: "Aspect Ratio"
+                        Accessible.name: "Shape of the screen"
                     }
                 }
 
                 SettingRow {
-                    text: "Open in editor after creation"
+                    text: "Open in Mullion"
 
                     Switch {
                         checked: true
-                        Accessible.name: "Open in editor after creation"
+                        Accessible.name: "Open in Mullion"
                     }
                 }
             }

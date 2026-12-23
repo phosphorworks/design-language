@@ -5,19 +5,13 @@ import QtQuick
 import QtQuick.Controls
 import Phosphor.Design
 
-// The workspaces. The second tab has a list of workspaces with names. A row has the name, the
-// screen and the shortcut of one workspace, and the user moves a row by its handle.
-//
-// The page belongs to the placement module. On Plasma, the module of PlasmaZones adds the section
-// for KWin to it. The variant "broken" shows that section when it did not load.
+// The Named workspaces tab of Workspaces. A row has the name, the screen and the shortcuts of one workspace, and the
+// user moves a row by its handle.
 Column {
     id: root
 
     property string variant
     property string tab
-    property var modules: ["placement", "plasmazones"]
-
-    readonly property bool named: tab === "Named workspaces"
     readonly property var workspaces: variant === "empty" ? [] : [
         {
             "name": "Code",
@@ -43,65 +37,9 @@ Column {
 
     spacing: Metrics.gapSection
 
-    PzSettingsPage {
-        width: parent.width
-        visible: !root.named
-        variant: root.variant
-        content: PlacementPages.pages["workspaces/Behavior"]
-    }
-
-    PzSettingsPage {
-        width: parent.width
-        visible: !root.named && root.modules.includes("phosphor")
-        content: PhosphorPages.pages["workspaces/Behavior"]
-        modules: root.modules
-    }
-
-    SettingSection {
-        width: Math.min(parent.width, Metrics.pageWidth)
-        visible: !root.named && root.modules.includes("plasmazones")
-        text: "KWin"
-        source: "PlasmaZones"
-
-        SettingGroup {
-            width: parent.width
-            visible: root.variant !== "broken"
-
-            SettingRow {
-                text: "Replace KWin desktop shortcuts"
-
-                Switch {
-                    checked: true
-                    Accessible.name: "Replace KWin desktop shortcuts"
-                }
-            }
-
-            SettingRow {
-                text: "KWin gives each screen its own desktops"
-
-                Button {
-                    text: "Turn On KWin Setting"
-                    Accessible.name: "Turn on the desktops of KWin for each screen"
-                }
-            }
-        }
-
-        // The other sections of the page work when one section does not load.
-        InlineMessage {
-            width: parent.width
-            visible: root.variant === "broken"
-            kind: "error"
-            text: "These settings did not load."
-
-            Button {
-                text: "Try again"
-            }
-        }
-    }
-
     SettingGroup {
         width: Math.min(parent.width, Metrics.pageWidth)
-        visible: root.named && root.workspaces.length > 0
+        visible: root.workspaces.length > 0
 
         Repeater {
             model: root.workspaces
@@ -122,7 +60,7 @@ Column {
                     Chip {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: workspace.modelData.screen > 0
-                        text: "Pinned"
+                        text: ["", "DP-1", "DP-2"][workspace.modelData.screen]
                         iconName: "pin"
                     }
 
@@ -145,13 +83,13 @@ Column {
                 }
 
                 SettingRow {
-                    text: "Monitor"
+                    text: "Screen"
 
                     ComboBox {
                         width: 200
-                        model: ["Any monitor", "DP-1", "DP-2"]
+                        model: ["Any screen", "DP-1", "DP-2"]
                         currentIndex: workspace.modelData.screen
-                        Accessible.name: "Monitor of " + workspace.modelData.name
+                        Accessible.name: "Screen of " + workspace.modelData.name
                     }
                 }
 
@@ -169,36 +107,35 @@ Column {
                 }
 
                 SettingRow {
-                    text: "Focus shortcut"
+                    text: "Go there"
 
                     ShortcutField {
-                        label: "Focus shortcut of " + workspace.modelData.name
+                        label: "Go to " + workspace.modelData.name
                         sequence: workspace.modelData.keys
                     }
                 }
 
                 SettingRow {
-                    text: "Move window shortcut"
+                    text: "Move the window there"
 
                     ShortcutField {
-                        label: "Move window shortcut of " + workspace.modelData.name
+                        label: "Move the window to " + workspace.modelData.name
                     }
                 }
             }
         }
     }
 
-    // A new workspace starts with a name and a monitor.
+    // A new workspace starts with a name and a screen.
     SettingSection {
         width: Math.min(parent.width, Metrics.pageWidth)
-        visible: root.named
-        text: "Add named workspace"
+        text: "New workspace"
 
         SettingGroup {
             width: parent.width
 
             SettingRow {
-                text: "Workspace name"
+                text: "Name"
 
                 Row {
                     spacing: Metrics.space8
@@ -208,18 +145,18 @@ Column {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 170
                         text: root.variant === "taken" ? "Code" : ""
-                        Accessible.name: "Workspace name"
+                        Accessible.name: "Name of the new workspace"
                     }
 
                     ComboBox {
                         anchors.verticalCenter: parent.verticalCenter
-                        model: ["Any monitor", "DP-1", "DP-2"]
-                        Accessible.name: "Monitor"
+                        model: ["Any screen", "DP-1", "DP-2"]
+                        Accessible.name: "Screen"
                     }
 
                     Button {
                         anchors.verticalCenter: parent.verticalCenter
-                        enabled: root.variant === "taken" ? false : true
+                        enabled: root.variant !== "taken"
                         text: "Add"
                         Accessible.name: "Add the workspace"
                     }
@@ -231,14 +168,14 @@ Column {
             width: parent.width
             visible: root.variant === "taken"
             kind: "error"
-            text: "Another workspace already uses that name."
+            text: "A different workspace has this name"
         }
     }
 
     EmptyState {
         width: Math.min(parent.width, Metrics.pageWidth)
         height: 200
-        visible: root.named && root.workspaces.length === 0
+        visible: root.workspaces.length === 0
         iconName: "scrolling"
         text: "No named workspaces"
     }

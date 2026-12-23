@@ -5,7 +5,12 @@ import QtQuick
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
+// A list at the left and the editor of the selected item at the right. The menus have all conditions and all actions.
 Story {
+    id: story
+
+    readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
+
     Variant {
         name: "The list, and the editor of the selected rule"
 
@@ -33,13 +38,43 @@ Story {
     }
 
     Variant {
-        name: "Rules that changed on the disk during an edit"
+        name: "Rules that changed in the file during an edit"
 
         FacetSettings {
             page: "rules"
             variant: "disk"
-            whole: true
             dirty: true
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "On the Phosphor desktop: rules for the surfaces of the shell"
+
+        FacetSettings {
+            modules: story.desk
+            page: "rules"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "All conditions, by subject"
+
+        FacetSettings {
+            page: "rules"
+            variant: "conditions"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "All actions, by subject"
+
+        FacetSettings {
+            page: "rules"
+            variant: "actions"
+            whole: true
         }
     }
 }

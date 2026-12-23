@@ -5,9 +5,10 @@ import QtQuick
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
+// The General tab of Tiling, with a picture that shows the result of its rows.
 Story {
     Variant {
-        name: "The picture shows the result of the controls below it"
+        name: "The picture shows the result of the rows below it"
 
         FacetSettings {
             page: "tiling-general"
@@ -19,19 +20,29 @@ Story {
         name: "A value that is not the default"
 
         FacetSettings {
-            whole: true
             page: "tiling-general"
             variant: "changed"
             dirty: true
+            whole: true
         }
     }
 
     Variant {
-        name: "The settings of one monitor"
+        name: "The values of one screen"
 
         FacetSettings {
             page: "tiling-general"
-            variant: "monitor"
+            variant: "screen"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "The parameters that the script of an algorithm gives"
+
+        FacetSettings {
+            page: "tiling-general"
+            variant: "parameters"
             whole: true
         }
     }
