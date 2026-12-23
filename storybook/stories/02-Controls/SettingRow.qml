@@ -36,7 +36,7 @@ Story {
                 }
             }
             SettingRow {
-                text: "Size of the main area"
+                text: "Main area size"
 
                 Slider {
                     from: 50

@@ -611,12 +611,12 @@ Rectangle {
                 {
                     "id": "fill",
                     "icon": "expand",
-                    "text": "Fill the free space"
+                    "text": "Fill free space"
                 },
                 {
                     "id": "duplicate",
                     "icon": "copy",
-                    "text": "Duplicate the zone"
+                    "text": "Duplicate zone"
                 },
                 {
                     "line": true

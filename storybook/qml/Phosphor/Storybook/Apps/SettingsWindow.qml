@@ -794,7 +794,7 @@ WindowFrame {
                     }
                 }
                 SettingRow {
-                    text: "Attach panels to the bar"
+                    text: "Attach popups to bar"
 
                     Toggle {
                         key: "fused"
@@ -918,7 +918,7 @@ WindowFrame {
                     }
                 }
                 SettingRow {
-                    text: "Gap at the screen edge"
+                    text: "Gap at screen edges"
 
                     Slider {
                         width: 220

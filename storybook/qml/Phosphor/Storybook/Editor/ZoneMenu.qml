@@ -9,7 +9,7 @@ import Phosphor.Design
 Rectangle {
     id: root
 
-    readonly property var groups: [[["Split right", "Ctrl+Shift+H"], ["Split down", "Ctrl+Alt+V"], ["Fill the free space", "Ctrl+Shift+F"]], [["Copy", "Ctrl+C"], ["Cut", "Ctrl+X"], ["Paste", "Ctrl+V"], ["Duplicate", "Ctrl+D"]], [["To the front", ""], ["Forward", ""], ["Backward", ""], ["To the back", ""]], [["Delete", "Del"], ["Delete and fill", ""]]]
+    readonly property var groups: [[["Split into rows", "Ctrl+Shift+H"], ["Split into columns", "Ctrl+Alt+V"], ["Fill free space", "Ctrl+Shift+F"]], [["Copy", "Ctrl+C"], ["Cut", "Ctrl+X"], ["Paste", "Ctrl+V"], ["Duplicate", "Ctrl+D"]], [["To the front", ""], ["Forward", ""], ["Backward", ""], ["To the back", ""]], [["Delete", "Del"], ["Delete and fill", ""]]]
 
     width: 248
     height: column.height + 2 * Metrics.space6

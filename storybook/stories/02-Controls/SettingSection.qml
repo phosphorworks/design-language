@@ -93,11 +93,11 @@ Story {
                 width: parent.width
 
                 SettingRow {
-                    text: "Replace the KWin shortcuts for workspaces"
+                    text: "Replace KWin workspace shortcuts"
 
                     Switch {
                         checked: true
-                        Accessible.name: "Replace the KWin shortcuts for workspaces"
+                        Accessible.name: "Replace KWin workspace shortcuts"
                     }
                 }
             }

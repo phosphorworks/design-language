@@ -46,7 +46,7 @@ Story {
                 },
                 {
                     "depth": 2,
-                    "text": "Kind of window",
+                    "text": "Window type",
                     "pairs": [
                         {
                             "caption": "is",

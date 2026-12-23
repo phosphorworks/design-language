@@ -109,7 +109,7 @@ Column {
                     text: "Switch to workspace"
 
                     ShortcutField {
-                        label: "Go to " + workspace.modelData.name
+                        label: "Switch to " + workspace.modelData.name
                         sequence: workspace.modelData.keys
                     }
                 }

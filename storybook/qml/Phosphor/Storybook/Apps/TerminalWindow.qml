@@ -75,7 +75,7 @@ WindowFrame {
             "group": "Tabs"
         },
         {
-            "text": "Change the name of the tab",
+            "text": "Change tab title",
             "icon": "edit",
             "group": "Tabs"
         },
@@ -103,7 +103,7 @@ WindowFrame {
             "group": "Text"
         },
         {
-            "text": "Open the settings file",
+            "text": "Open settings file",
             "icon": "file",
             "keys": ["Ctrl", "Shift", ","],
             "group": "Settings"
@@ -136,11 +136,11 @@ WindowFrame {
         })[overlayVariant] ?? [150, 60]
     readonly property var _paneMenu: (_onLink ? [
             {
-                "text": "Open the link",
+                "text": "Open link",
                 "icon": "external"
             },
             {
-                "text": "Copy the address",
+                "text": "Copy address",
                 "icon": "link"
             },
             {
@@ -152,7 +152,7 @@ WindowFrame {
                 "icon": "file"
             },
             {
-                "text": "Copy the path",
+                "text": "Copy path",
                 "icon": "link"
             },
             {
@@ -160,15 +160,15 @@ WindowFrame {
             }
         ] : []).concat(_onOutput ? [
         {
-            "text": "Copy the output",
+            "text": "Copy output",
             "icon": "copy"
         },
         {
-            "text": "Select the output",
+            "text": "Select output",
             "icon": "selectAll"
         },
         {
-            "text": "Show the output in the pager",
+            "text": "Show output in pager",
             "icon": "eye"
         },
         {
@@ -213,7 +213,7 @@ WindowFrame {
             "keys": ["Ctrl", "Shift", "O"]
         },
         {
-            "text": "Close the pane",
+            "text": "Close pane",
             "icon": "close",
             "keys": ["Ctrl", "Shift", "W"]
         },
@@ -228,15 +228,15 @@ WindowFrame {
     ])
     readonly property var _tabMenu: [
         {
-            "text": "Change the name",
+            "text": "Change tab title",
             "icon": "edit"
         },
         {
-            "text": "Change the color",
+            "text": "Tab color",
             "icon": "drop"
         },
         {
-            "text": "Move to a new window",
+            "text": "Move to new window",
             "icon": "detach"
         },
         {
@@ -256,11 +256,11 @@ WindowFrame {
             "keys": ["Ctrl", "Shift", "Q"]
         },
         {
-            "text": "Close the other tabs",
+            "text": "Close other tabs",
             "icon": "closeOthers"
         },
         {
-            "text": "Close the tabs to the right",
+            "text": "Close tabs to the right",
             "icon": "closeRight"
         }
     ]
