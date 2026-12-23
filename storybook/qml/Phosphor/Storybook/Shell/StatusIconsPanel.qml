@@ -23,7 +23,7 @@ Item {
             "id": "wifi",
             "icon": "wifi",
             "title": "Wi-Fi",
-            "description": "Wireless connection and signal strength",
+            "description": "Wireless connection and signal",
             "condition": "When active",
             "visibility": "always"
         },
@@ -47,7 +47,7 @@ Item {
             "id": "bluetooth",
             "icon": "bluetooth",
             "title": "Bluetooth",
-            "description": "Connected headphones and accessories",
+            "description": "Headphones and accessories",
             "condition": "When connected",
             "visibility": "auto"
         },
