@@ -142,7 +142,7 @@ Story {
     }
 
     Variant {
-        name: "ShellSurface: default, accented, bar surface and unshadowed"
+        name: "ShellSurface: default and unshadowed"
 
         Row {
             spacing: Tokens.spacing_l
@@ -154,37 +154,6 @@ Story {
                 Text {
                     anchors.centerIn: parent
                     text: "Default surface"
-                    color: Appearance.text
-                    font.family: Tokens.font_family_ui
-                    font.pixelSize: Tokens.font_size_body_s
-                    font.weight: Design.Metrics.weightBody
-                }
-            }
-
-            ShellSurface {
-                width: 196
-                height: 88
-                accented: true
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "Accented surface"
-                    color: Appearance.text
-                    font.family: Tokens.font_family_ui
-                    font.pixelSize: Tokens.font_size_body_s
-                    font.weight: Design.Metrics.weightBody
-                }
-            }
-
-            ShellSurface {
-                width: 196
-                height: 88
-                barSurface: true
-                accented: true
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "Bar surface"
                     color: Appearance.text
                     font.family: Tokens.font_family_ui
                     font.pixelSize: Tokens.font_size_body_s

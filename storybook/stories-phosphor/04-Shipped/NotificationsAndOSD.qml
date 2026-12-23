@@ -4,6 +4,7 @@
 import QtQuick
 import Phosphor.Design as Design
 import Phosphor.Storybook
+import Phosphor.Storybook.Shell as Shell
 import Phosphor.Theme
 import Phosphor.Widgets
 import Phosphor.Bar
@@ -330,18 +331,12 @@ Story {
                 Repeater {
                     model: story.sampleDisplays
 
-                    delegate: ShellSurface {
+                    delegate: Shell.PanelFrame {
                         id: display
 
                         required property var modelData
 
-                        width: panel.implicitWidth
-                        height: panel.implicitHeight
-                        shadowed: false
-
                         OsdDrawerPanel {
-                            id: panel
-
                             kind: display.modelData.kind
                             value: display.modelData.value ?? story.sampleVolume
                             active: display.modelData.active ?? false
@@ -366,18 +361,12 @@ Story {
             Repeater {
                 model: story.sampleToasts
 
-                delegate: ShellSurface {
+                delegate: Shell.PanelFrame {
                     id: arrival
 
                     required property var modelData
 
-                    width: card.implicitWidth
-                    height: card.implicitHeight
-                    shadowed: false
-
                     ToastDrawerCard {
-                        id: card
-
                         notification: story.sampleNotifications[arrival.modelData.notification]
                         timeoutProgress: arrival.modelData.progress ?? -1
                         paused: arrival.modelData.paused ?? false
@@ -429,20 +418,20 @@ Story {
         Row {
             spacing: Tokens.spacing_xl
 
-            NotificationCenter {
-                width: 444
-                height: 480
-                backend: mockNotificationBackend
-                onCloseRequested: story.lastAction = "NotificationCenter close requested"
+            // The shell sets inDrawer: the shell body is the ground of the panel.
+            Shell.PanelFrame {
+                NotificationCenter {
+                    width: implicitWidth
+                    height: implicitHeight
+                    inDrawer: true
+                    backend: mockNotificationBackend
+                    onCloseRequested: story.lastAction = "NotificationCenter close requested"
+                }
             }
 
-            ShellSurface {
-                width: 420
-                height: 480
-                accented: true
-
+            Shell.PanelFrame {
                 NotificationRulesPanel {
-                    anchors.fill: parent
+                    width: 344
                     canGoBack: false
                     rules: [
                         {
