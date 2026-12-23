@@ -7,8 +7,9 @@ import Phosphor.Storybook
 import Phosphor.Theme
 import Phosphor.Widgets
 import Phosphor.Bar
+import Phosphor.Service.UPower
 
-// Shipped bar chrome, drawer cards, detail primitives and quick panels from Phosphor.Bar.
+// Shipped bar chrome, drawer cards, page parts and quick panels from Phosphor.Bar.
 Story {
     id: story
 
@@ -18,9 +19,10 @@ Story {
     function toolbarValues(): var {
         const scheme = polarityOverride !== "" ? polarityOverride : Session.globals.scheme;
         const light = scheme === "light" || (scheme === "system" && Qt.styleHints.colorScheme === Qt.ColorScheme.Light);
-        const material = light ? "light" : (Session.globals.material === "solid" ? "solid" : "glass");
+        const material = Session.globals.material === "solid" ? "solid" : "glass";
         const radius = Math.max(4, Math.min(24, Math.round(Session.globals.corners)));
         return {
+            "colorMode": light ? "light" : "dark",
             "material": material,
             "density": Session.globals.density === "compact" ? "compact" : "comfortable",
             "radius": radius,
@@ -59,7 +61,7 @@ Story {
         readonly property bool showBatteryPercentage: false
         readonly property var shownIcons: [
             {
-                "id": "network",
+                "id": "wifi",
                 "title": "Wi-Fi",
                 "summary": "Studio-5G",
                 "iconName": "network-wireless",
@@ -98,12 +100,13 @@ Story {
     QtObject {
         id: mockAudioNode
 
-        property var volumes: [0.68]
+        readonly property var volumes: [volumeLevel]
+        property real volumeLevel: 0.68
         property bool muted: false
 
-        function setVolume(value: real): void {
-            volumes = [Math.max(0, Math.min(1, value))];
-            story.lastAction = "Output volume set to " + Math.round(volumes[0] * 100) + "%";
+        function setVolumeLevel(value: real): void {
+            volumeLevel = value;
+            story.lastAction = "Output volume set to " + Math.round(value * 100) + "%";
         }
 
         function setMuted(value: bool): void {
@@ -151,6 +154,20 @@ Story {
         function refreshPower(): void {
             story.lastAction = "Refreshed power profiles";
         }
+    }
+
+    QtObject {
+        id: mockBattery
+
+        readonly property bool available: true
+        readonly property bool pending: false
+        readonly property var displayDevice: ({
+                "isPresent": true,
+                "percentage": 82,
+                "state": UPowerDevice.Discharging,
+                "timeToEmpty": 12000,
+                "timeToFull": 0
+            })
     }
 
     QtObject {
@@ -359,6 +376,47 @@ Story {
                         active: true
                     }
                 }
+
+                ShellSurface {
+                    width: osdKeyboard.implicitWidth
+                    height: osdKeyboard.implicitHeight
+                    shadowed: false
+
+                    OsdDrawerPanel {
+                        id: osdKeyboard
+
+                        kind: "keyboard"
+                        value: 60
+                    }
+                }
+
+                ShellSurface {
+                    width: osdProfile.implicitWidth
+                    height: osdProfile.implicitHeight
+                    shadowed: false
+
+                    OsdDrawerPanel {
+                        id: osdProfile
+
+                        kind: "profile"
+                        profile: "performance"
+                        text: "Performance"
+                    }
+                }
+
+                ShellSurface {
+                    width: osdTrack.implicitWidth
+                    height: osdTrack.implicitHeight
+                    shadowed: false
+
+                    OsdDrawerPanel {
+                        id: osdTrack
+
+                        kind: "track"
+                        text: "Quiet Frequency"
+                        subtext: "Signal Ensemble"
+                    }
+                }
             }
 
             Flow {
@@ -373,15 +431,23 @@ Story {
                     ToastDrawerCard {
                         id: toastNormal
 
+                        timeoutProgress: 0.6
                         notification: ({
                                 "id": 1,
                                 "appName": "Build Watcher",
                                 "summary": "Workspace build succeeded",
                                 "body": "All 10 shipped modules compiled cleanly.",
+                                "actions": [
+                                    {
+                                        "key": "open",
+                                        "label": "Open folder"
+                                    }
+                                ],
                                 "urgency": 1
                             })
                         onOpenInboxRequested: story.lastAction = "Opened notification inbox"
                         onDismissRequested: id => story.lastAction = "Dismissed drawer toast " + id
+                        onActionRequested: (id, key) => story.lastAction = "Activated " + key + " on drawer toast " + id
                     }
                 }
 
@@ -402,6 +468,7 @@ Story {
                             })
                         onOpenInboxRequested: story.lastAction = "Opened urgent notification"
                         onDismissRequested: id => story.lastAction = "Dismissed drawer toast " + id
+                        onActionRequested: (id, key) => story.lastAction = "Activated " + key + " on drawer toast " + id
                     }
                 }
             }
@@ -409,7 +476,7 @@ Story {
     }
 
     Variant {
-        name: "PanelFrame and detail primitives: DetailCard, DetailDeviceRow, DetailVolume, DetailSwitch and DetailNotice"
+        name: "PanelFrame and page parts: PanelCard, PanelRow, PanelVolume, PanelMessage, PanelProblem, PanelDim and DetailSwitch"
 
         Row {
             spacing: Tokens.spacing_l
@@ -425,50 +492,51 @@ Story {
                     width: parent.width
                     spacing: Tokens.spacing_m
 
-                    DetailCard {
-                        width: parent.width
+                    PanelCard {
                         title: "Studio Monitors"
-                        kicker: "DEFAULT OUTPUT"
-                        description: "48 kHz stereo optical stream."
-                        iconName: "audio-card"
-                        status: "Active"
+                        description: "48 kHz stereo optical stream"
+                        value: "Active"
+                        icon: "volume"
+                        status: "Default output"
+
+                        PanelFact {
+                            label: "Latency"
+                            value: "12 ms"
+                        }
                     }
 
-                    DetailVolume {
-                        width: parent.width
+                    PanelVolume {
                         node: mockAudioNode
+                        name: "Master output"
                         label: "Master output"
                     }
 
-                    DetailSectionHeading {
+                    Column {
                         width: parent.width
-                        title: "Devices"
-                        actionText: "Refresh"
-                        onActivated: story.lastAction = "Refreshed audio devices"
-                    }
 
-                    DetailDeviceRow {
-                        width: parent.width
-                        title: "Studio Monitors"
-                        subtitle: "USB Audio Interface"
-                        iconName: "audio-speakers"
-                        selected: true
-                        radio: true
-                    }
+                        PanelRow {
+                            icon: "volume"
+                            text: "Studio Monitors"
+                            description: "USB Audio Interface"
+                            selected: true
+                            radio: true
+                            onClicked: story.lastAction = "Selected Studio Monitors"
+                        }
 
-                    DetailDeviceRow {
-                        width: parent.width
-                        title: "Headphones"
-                        subtitle: "Front panel jack"
-                        iconName: "audio-headphones"
-                        radio: true
+                        PanelRow {
+                            icon: "headphones"
+                            text: "Headphones"
+                            description: "Front panel jack"
+                            radio: true
+                            onClicked: story.lastAction = "Selected Headphones"
+                        }
                     }
                 }
             }
 
             PanelFrame {
                 title: "Panel states"
-                subtitle: "Switch, notice and empty state"
+                subtitle: "Switch, message, problem and empty state"
                 iconName: "preferences-system"
                 panelWidth: 340
                 maxBodyHeight: 520
@@ -497,24 +565,19 @@ Story {
                         }
                     }
 
-                    DetailNotice {
-                        width: parent.width
-                        text: "Changes apply immediately across connected outputs."
-                    }
-
-                    DetailNotice {
-                        width: parent.width
+                    PanelMessage {
                         text: "Hardware radio switch prevents wireless changes."
-                        error: true
                     }
 
-                    DetailEmptyState {
-                        width: parent.width
-                        title: "No paired devices"
-                        description: "Turn on pairing mode on a nearby accessory."
-                        iconName: "network-bluetooth"
-                        actionText: "Scan again"
+                    PanelProblem {
+                        text: "The scan did not start."
+                        action: "Scan again"
                         onActivated: story.lastAction = "Started accessory scan"
+                    }
+
+                    PanelDim {
+                        icon: "bluetooth"
+                        text: "No paired devices"
                     }
                 }
             }
@@ -536,6 +599,7 @@ Story {
 
             PowerProfilesPanel {
                 controller: mockPowerProfiles
+                serviceHost: mockBattery
                 panelWidth: 390
                 onPanelRequested: panelId => story.lastAction = "Requested panel " + panelId
             }

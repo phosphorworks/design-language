@@ -185,6 +185,44 @@ private:
     bool m_attentionPromotion = true;
 };
 
+/// The device states that Phosphor.Bar's BatteryReading compares with. A story supplies the device itself.
+class UPowerDeviceStub : public QObject
+{
+    Q_OBJECT
+
+public:
+    /// The values of PhosphorServiceUPower::UPowerDevice::DeviceState.
+    enum DeviceState {
+        UnknownState = 0,
+        Charging = 1,
+        Discharging = 2,
+        Empty = 3,
+        FullyCharged = 4,
+        PendingCharge = 5,
+        PendingDischarge = 6,
+    };
+    Q_ENUM(DeviceState)
+
+    using QObject::QObject;
+};
+
+/// Offline UPower host for Phosphor.Bar's BatteryReading. It reports no battery and needs no system bus.
+class UPowerHostStub : public QObject
+{
+    Q_OBJECT
+
+    Q_PROPERTY(bool available READ available CONSTANT)
+    Q_PROPERTY(bool pending READ pending CONSTANT)
+    Q_PROPERTY(QObject* displayDevice READ displayDevice CONSTANT)
+
+public:
+    explicit UPowerHostStub(QObject* parent = nullptr);
+
+    bool available() const;
+    bool pending() const;
+    QObject* displayDevice() const;
+};
+
 /// Registers the offline Phosphor.Service.* and Phosphor.Shell stub types for shipped stories.
 void registerPhosphorStorybookTypes();
 

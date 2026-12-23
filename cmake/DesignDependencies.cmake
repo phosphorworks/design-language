@@ -41,17 +41,17 @@ endif()
 
 set(PHOSPHOR_DESIGN_DEPS phosphor-components phosphor-libs phosphor-shell-libs)
 
-set(PHOSPHOR_DESIGN_DEP_phosphor-components_VERSION "b953f44b35c0b19561b9b3d274c462c4b1c657bc")
-set(PHOSPHOR_DESIGN_DEP_phosphor-components_URL "${PHOSPHOR_FORGE}/phosphor-components/archive/b953f44b35c0b19561b9b3d274c462c4b1c657bc.tar.gz")
-set(PHOSPHOR_DESIGN_DEP_phosphor-components_SHA256 "ffe28a438bf645708b2743e12eace62a88e7895f7475c6f0cdc8bf982a65dde7")
+set(PHOSPHOR_DESIGN_DEP_phosphor-components_VERSION "89ef6bc644758a2c1b2034aa6dae5c1a1dacef97")
+set(PHOSPHOR_DESIGN_DEP_phosphor-components_URL "${PHOSPHOR_FORGE}/phosphor-components/archive/89ef6bc644758a2c1b2034aa6dae5c1a1dacef97.tar.gz")
+set(PHOSPHOR_DESIGN_DEP_phosphor-components_SHA256 "7769cf07042a2071be2b5e5e61bb5293e6d665699556025c4ee2d7e4f965b588")
 
-set(PHOSPHOR_DESIGN_DEP_phosphor-libs_VERSION "c7b2a77fc4a686bdc9c9be9f0f52289c8cf29676")
-set(PHOSPHOR_DESIGN_DEP_phosphor-libs_URL "${PHOSPHOR_FORGE}/phosphor-libs/archive/c7b2a77fc4a686bdc9c9be9f0f52289c8cf29676.tar.gz")
-set(PHOSPHOR_DESIGN_DEP_phosphor-libs_SHA256 "9f8eb1ca8ec70adab7d80c07beccb0cbe9f4f3d0a19a6e68a1a8ff0e075f1d44")
+set(PHOSPHOR_DESIGN_DEP_phosphor-libs_VERSION "c72d990d3e95f6e064ea90015006cc9fd537d4f0")
+set(PHOSPHOR_DESIGN_DEP_phosphor-libs_URL "${PHOSPHOR_FORGE}/phosphor-libs/archive/c72d990d3e95f6e064ea90015006cc9fd537d4f0.tar.gz")
+set(PHOSPHOR_DESIGN_DEP_phosphor-libs_SHA256 "0da5d0f865a278e9b21747c56055c2a3b84038facd70a23757dd5b40ce262cc8")
 
-set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_VERSION "af42c04585cbbc84748b68dc685d1d6ce8bec119")
-set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_URL "${PHOSPHOR_FORGE}/phosphor-shell-libs/archive/af42c04585cbbc84748b68dc685d1d6ce8bec119.tar.gz")
-set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_SHA256 "fa019fc4d92194ab426b2de6ef5b0e3114ba2a85cc60e852d78a0096524a8b8e")
+set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_VERSION "a6dfcba797521cabce7046bb0473d8e5dd5e2985")
+set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_URL "${PHOSPHOR_FORGE}/phosphor-shell-libs/archive/a6dfcba797521cabce7046bb0473d8e5dd5e2985.tar.gz")
+set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_SHA256 "8c8c799c04ae7e4c66a5bfb339e861110e60660f5ac0e75ef5cf322be86535c7")
 
 # CPM.cmake, the same release that phosphor-libs pins. Thus the module of phosphor-libs uses this
 # copy.

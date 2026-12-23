@@ -17,15 +17,16 @@ Story {
     property real settleProgress: 0.5
     property string polarityOverride: ""
     readonly property int focusStopChoice: Math.max(-1, Math.min(3, Appearance.settings.focusStop ?? -1))
-    readonly property list<string> paletteKeys: ["spectrum", "ember"]
+    readonly property list<string> paletteKeys: ["spectrum", "midnight", "ember", "ember-bright", "paper", "fjord"]
     readonly property list<string> focusStopLabels: ["Theme", "Stop 0", "Stop 1", "Stop 2", "Stop 3"]
 
     function toolbarValues(): var {
         const scheme = polarityOverride !== "" ? polarityOverride : Session.globals.scheme;
         const light = scheme === "light" || (scheme === "system" && Qt.styleHints.colorScheme === Qt.ColorScheme.Light);
-        const material = light ? "light" : (Session.globals.material === "solid" ? "solid" : "glass");
+        const material = Session.globals.material === "solid" ? "solid" : "glass";
         const radius = Math.max(4, Math.min(24, Math.round(Session.globals.corners)));
         return {
+            "colorMode": light ? "light" : "dark",
             "material": material,
             "density": Session.globals.density === "compact" ? "compact" : "comfortable",
             "radius": radius,
@@ -109,8 +110,13 @@ Story {
                 id: paletteCombo
 
                 Accessible.name: "Shell palette"
-                model: ["Spectrum", "Ember"]
-                onActivated: index => AppearanceStore.setValue("palette", story.paletteKeys[index])
+                model: ["Phosphor", "Midnight", "Ember preset", "Ember", "Paper", "Fjord"]
+                onActivated: index => {
+                    // Four palettes also set the mode that they are made for.
+                    AppearanceStore.choosePalette(story.paletteKeys[index]);
+                    if (!["spectrum", "ember"].includes(story.paletteKeys[index]))
+                        story.polarityOverride = Appearance.light ? "light" : "dark";
+                }
 
                 Binding {
                     target: paletteCombo

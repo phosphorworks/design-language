@@ -13,17 +13,19 @@ Story {
 
     property string polarityOverride: ""
     property string selectedSidebarScope: "tiling"
+    property bool assignedOnly: false
     property var expandedSampleRows: ({
-            "swap_window_group": true
+            "family:move_window": true
         })
     property string lastAction: "Switch scopes or select a workspace window"
 
     function toolbarValues(): var {
         const scheme = polarityOverride !== "" ? polarityOverride : Session.globals.scheme;
         const light = scheme === "light" || (scheme === "system" && Qt.styleHints.colorScheme === Qt.ColorScheme.Light);
-        const material = light ? "light" : (Session.globals.material === "solid" ? "solid" : "glass");
+        const material = Session.globals.material === "solid" ? "solid" : "glass";
         const radius = Math.max(4, Math.min(24, Math.round(Session.globals.corners)));
         return {
+            "colorMode": light ? "light" : "dark",
             "material": material,
             "density": Session.globals.density === "compact" ? "compact" : "comfortable",
             "radius": radius,
@@ -142,15 +144,13 @@ Story {
     readonly property var sampleGroup: ({
             "id": "focus",
             "label": "Focus and arrange",
-            "icon": "eye",
-            "count": 3,
             "rows": [
                 {
                     "id": "focus_master",
                     "label": "Focus master window",
                     "description": "Jump focus directly to the master slot.",
                     "triggers": ["Meta+M"],
-                    "bindings": [["Super", "M"]],
+                    "bindings": [["Meta", "M"]],
                     "assigned": true,
                     "external": false
                 },
@@ -159,17 +159,28 @@ Story {
                     "label": "Promote window to master",
                     "description": "Swap the active window into the master slot.",
                     "triggers": ["Meta+Return"],
-                    "bindings": [["Super", "Return"]],
+                    "bindings": [["Meta", "Enter"]],
                     "assigned": true,
                     "external": false
                 },
                 {
-                    "id": "swap_window_group",
+                    "id": "rotate_windows_clockwise",
+                    "label": "Rotate the windows clockwise",
+                    "description": "Move each window to the next slot.",
+                    "triggers": [],
+                    "bindings": [],
+                    "assigned": false,
+                    "external": false
+                },
+                {
+                    "id": "family:move_window",
                     "label": "Move a window",
-                    "description": "Swap the focused window with an adjacent tile.",
+                    "description": "",
                     "family": true,
-                    "triggers": ["Meta+Shift+Left"],
-                    "bindings": [["Super", "Shift", "Left"], ["Super", "Shift", "Right"]],
+                    "triggers": [],
+                    "bindings": [],
+                    "keyParts": [],
+                    "assigned": true,
                     "external": false,
                     "children": [
                         {
@@ -177,7 +188,7 @@ Story {
                             "label": "Move left",
                             "description": "Swap with the tile on the left.",
                             "triggers": ["Meta+Shift+Left"],
-                            "bindings": [["Super", "Shift", "Left"]],
+                            "bindings": [["Meta", "Shift", "←"]],
                             "assigned": true,
                             "external": false
                         },
@@ -186,7 +197,7 @@ Story {
                             "label": "Move right",
                             "description": "Swap with the tile on the right.",
                             "triggers": ["Meta+Shift+Right"],
-                            "bindings": [["Super", "Shift", "Right"]],
+                            "bindings": [["Meta", "Shift", "→"]],
                             "assigned": true,
                             "external": false
                         }
@@ -453,7 +464,11 @@ Story {
                 height: 440
                 scope: story.selectedSidebarScope
                 currentMode: "tiling"
-                workspaceName: "Desktop 1"
+                assignedOnly: story.assignedOnly
+                onAssignedOnlyToggled: only => {
+                    story.assignedOnly = only;
+                    story.lastAction = only ? "Showing only the assigned shortcuts" : "Showing all shortcuts";
+                }
                 onChosen: next => {
                     story.selectedSidebarScope = next;
                     story.lastAction = "Selected shortcut scope " + next;
@@ -469,18 +484,20 @@ Story {
 
                     ShortcutKeys {
                         width: 130
-                        bindings: [["Super", "Return"]]
+                        bindings: [["Meta", "Enter"]]
                     }
 
                     ShortcutKeys {
                         width: 240
-                        bindings: [["Super", "Left"], ["Super", "H"]]
+                        bindings: [["Meta", "←"], ["Meta", "H"]]
                     }
                 }
 
                 ShortcutGroup {
                     width: parent.width
-                    group: story.sampleGroup
+                    group: story.assignedOnly ? Object.assign({}, story.sampleGroup, {
+                        "rows": story.sampleGroup.rows.filter(row => row.assigned)
+                    }) : story.sampleGroup
                     expandedRows: story.expandedSampleRows
                     onExpansionToggled: id => {
                         const next = Object.assign({}, story.expandedSampleRows);
@@ -509,7 +526,6 @@ Story {
                 open: true
                 progress: 1
                 scope: "tiling"
-                workspaceName: "Desktop 1"
                 map: mockDesktopMap0
                 catalog: story.sampleCatalog
                 shellBindings: story.sampleShellBindings

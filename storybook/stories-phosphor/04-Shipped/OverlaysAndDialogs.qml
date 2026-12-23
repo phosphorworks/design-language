@@ -19,16 +19,17 @@ Story {
 
     property string polarityOverride: ""
     property string lastAction: "Interact with any overlay or dialog"
-    property string polkitPhase: "ready"
+    property string polkitPhase: "prompt"
     property string lockPhase: "idle"
     readonly property date fixedClock: new Date(2026, 9, 14, 14, 32, 0)
 
     function toolbarValues(): var {
         const scheme = polarityOverride !== "" ? polarityOverride : Session.globals.scheme;
         const light = scheme === "light" || (scheme === "system" && Qt.styleHints.colorScheme === Qt.ColorScheme.Light);
-        const material = light ? "light" : (Session.globals.material === "solid" ? "solid" : "glass");
+        const material = Session.globals.material === "solid" ? "solid" : "glass";
         const radius = Math.max(4, Math.min(24, Math.round(Session.globals.corners)));
         return {
+            "colorMode": light ? "light" : "dark",
             "material": material,
             "density": Session.globals.density === "compact" ? "compact" : "comfortable",
             "radius": radius,
@@ -91,7 +92,9 @@ Story {
         id: mockKeyboard
 
         property bool capsLock: false
-        property string layoutName: "US"
+        property string layoutCode: "US"
+        property string layoutName: "English (US)"
+        property int layoutCount: 2
     }
 
     QtObject {
@@ -110,11 +113,12 @@ Story {
         id: mockPolkitAgent
 
         readonly property var activeRequest: mockPolkitRequest
-        readonly property string phase: story.polkitPhase
-        readonly property bool inputReady: story.polkitPhase === "ready" || story.polkitPhase === "failed"
+        // A wrong password asks again, so the prompt stays and has an error.
+        readonly property string phase: story.polkitPhase === "wrong" ? "prompt" : story.polkitPhase
+        readonly property bool inputReady: phase === "prompt"
         readonly property bool busy: story.polkitPhase === "checking"
-        readonly property bool canRetry: story.polkitPhase === "failed"
-        readonly property string lastError: story.polkitPhase === "failed" ? "Incorrect password. Try again." : ""
+        readonly property bool canRetry: story.polkitPhase === "unavailable"
+        readonly property string lastError: story.polkitPhase === "wrong" ? "Incorrect password. Try again." : ""
         readonly property string info: ""
         readonly property string requesterProgram: "systemctl"
         readonly property string requesterResource: "phosphor-daemon.service"
@@ -128,13 +132,13 @@ Story {
         }
 
         function cancel(): void {
-            story.polkitPhase = "ready";
+            story.polkitPhase = "prompt";
             promptRequested(mockPolkitRequest.prompt, mockPolkitRequest.echo);
             story.lastAction = "Canceled polkit request";
         }
 
         function retry(): void {
-            story.polkitPhase = "ready";
+            story.polkitPhase = "prompt";
             promptRequested(mockPolkitRequest.prompt, mockPolkitRequest.echo);
             story.lastAction = "Retried polkit request";
         }
@@ -161,17 +165,6 @@ Story {
         function handleKey(event: var): bool {
             void event;
             return false;
-        }
-    }
-
-    QtObject {
-        id: mockSpectrum
-
-        readonly property list<real> samples: [0.22, 0.41, 0.65, 0.84, 0.71, 0.52, 0.78, 0.90, 0.76, 0.58, 0.44, 0.69, 0.82, 0.63, 0.47, 0.35]
-
-        function setActive(consumer: QtObject, active: bool): void {
-            void consumer;
-            void active;
         }
     }
 
@@ -208,6 +201,7 @@ Story {
         id: mockLockSession
 
         readonly property int canSuspend: 1
+        readonly property int canHibernate: 1
         readonly property int canReboot: 1
         readonly property int canPowerOff: 1
 
@@ -216,6 +210,10 @@ Story {
 
         function suspend(): void {
             story.lastAction = "LockPowerMenu invoked Sleep";
+        }
+
+        function hibernate(): void {
+            story.lastAction = "LockPowerMenu invoked Hibernate";
         }
 
         function reboot(): void {
@@ -311,9 +309,9 @@ Story {
 
                 ShellButton {
                     text: "Ready"
-                    highlighted: story.polkitPhase === "ready"
+                    highlighted: story.polkitPhase === "prompt"
                     onClicked: {
-                        story.polkitPhase = "ready";
+                        story.polkitPhase = "prompt";
                         mockPolkitAgent.promptRequested(mockPolkitRequest.prompt, mockPolkitRequest.echo);
                     }
                 }
@@ -325,9 +323,18 @@ Story {
                 }
 
                 ShellButton {
-                    text: "Failed"
-                    highlighted: story.polkitPhase === "failed"
-                    onClicked: story.polkitPhase = "failed"
+                    text: "Wrong password"
+                    highlighted: story.polkitPhase === "wrong"
+                    onClicked: {
+                        story.polkitPhase = "wrong";
+                        mockPolkitAgent.promptRequested(mockPolkitRequest.prompt, mockPolkitRequest.echo);
+                    }
+                }
+
+                ShellButton {
+                    text: "Unavailable"
+                    highlighted: story.polkitPhase === "unavailable"
+                    onClicked: story.polkitPhase = "unavailable"
                 }
 
                 ShellButton {
@@ -424,12 +431,10 @@ Story {
                             width: 360
                             now: story.fixedClock
                             timeSize: 96
-                            compact: true
                         }
 
                         LockMedia {
                             player: mockPlayer
-                            spectrum: mockSpectrum
                         }
                     }
 
@@ -453,7 +458,7 @@ Story {
     }
 
     Variant {
-        name: "Phosphor.Picker: LookCard, LookField, LookRange, LookToggle, LookScene and AppearancePalettes"
+        name: "Phosphor.Picker: LookCard, LookField, LookChoice, LookRange, LookToggle, LookPicture and AppearancePalettes"
         surface: true
 
         Column {
@@ -465,60 +470,61 @@ Story {
 
                 LookCard {
                     width: 410
-
-                    LookText {
-                        text: "SURFACE CONTROLS"
-                        kicker: true
-                    }
+                    text: "Surface"
 
                     LookField {
-                        Layout.fillWidth: true
-                        label: "Material"
+                        text: "Material"
                         setting: "material"
-                        choices: [
+                        options: [
                             {
                                 "value": "glass",
-                                "label": "Glass"
+                                "text": "Glass"
                             },
                             {
                                 "value": "solid",
-                                "label": "Solid"
-                            },
-                            {
-                                "value": "light",
-                                "label": "Light"
+                                "text": "Solid"
                             }
                         ]
-                        onChosen: val => story.lastAction = "LookField chose " + val
+                        onPicked: value => story.lastAction = "LookField picked " + value
+                    }
+
+                    LookChoice {
+                        text: "Density"
+                        setting: "density"
+                        options: [
+                            {
+                                "value": "comfortable",
+                                "text": "Comfortable"
+                            },
+                            {
+                                "value": "compact",
+                                "text": "Compact"
+                            }
+                        ]
+                        onPicked: value => story.lastAction = "LookChoice picked " + value
                     }
 
                     LookRange {
-                        Layout.fillWidth: true
-                        label: "Corner radius"
+                        text: "Corner radius"
                         setting: "radius"
                         minimum: 4
                         maximum: 24
-                        unit: " px"
                     }
 
                     LookToggle {
-                        Layout.fillWidth: true
-                        label: "Ambient glow"
-                        description: "Soft perimeter light behind accented shell surfaces."
+                        text: "Glow at the edges"
                         setting: "glow"
                         onToggled: checked => story.lastAction = "LookToggle glow=" + checked
                     }
                 }
 
-                LookScene {
+                LookPicture {
                     width: 410
-                    wallpaper: ({
-                            "name": "Obsidian Horizon",
-                            "collection": "Added",
-                            "description": "Deep slate gradient with warm edge contrast.",
-                            "path": decodeURIComponent(Qt.resolvedUrl("../../assets/cover-awake.jpg").toString().replace(/^file:\/\//, ""))
-                        })
-                    onPreviewRequested: story.lastAction = "LookScene preview requested"
+                    height: 230
+                    path: decodeURIComponent(Qt.resolvedUrl("../../assets/cover-awake.jpg").toString().replace(/^file:\/\//, ""))
+                    isCurrent: true
+                    Accessible.name: "Obsidian Horizon"
+                    onClicked: story.lastAction = "LookPicture pressed"
                 }
             }
 
