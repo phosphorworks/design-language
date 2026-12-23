@@ -5,8 +5,9 @@ import QtQuick
 import QtQuick.Controls
 import Phosphor.Design
 
-// A notification that arrives in the drawer of the bar. It uses a flat notification card, optional
-// actions and an optional timeout bar that pauses under the pointer.
+// A notification that arrives in the drawer of the bar. It uses a flat notification card, an optional
+// picture, optional actions and an optional timeout bar that pauses under the pointer. The picture is
+// small beside the text, and large above the actions.
 Item {
     id: root
 
@@ -16,6 +17,7 @@ Item {
     property string title: "Build finished"
     property string body: "All 42 tests passed in 14 s."
     property string time: "now"
+    property url picture // a picture that the notification carries: a screenshot, a cover
     property bool hidePreview: false
     // Action labels shown inside the card, for example ["Reply", "Mark read"].
     property list<string> actions
@@ -53,6 +55,7 @@ Item {
             tone: root.tone
             title: root.title
             body: root.hidePreview ? "" : root.body
+            picture: root.hidePreview ? "" : root.picture
             time: root.time
             onPressed: root.openInboxRequested()
             onDismissed: root.dismissRequested()
