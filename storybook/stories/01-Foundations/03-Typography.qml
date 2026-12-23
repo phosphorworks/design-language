@@ -40,7 +40,7 @@ Doc {
         rows: [["Interface", "Manrope", Metrics.fontUi, "All text that is not a value in a column and not a line of code."], ["Mono", "JetBrains Mono", Metrics.fontMono, "Values that change or that align in a column: a percentage, a key, a path. Also the terminal."]]
     }
     Para {
-        text: "The repository does not contain the fonts. Metrics uses the first installed font from a short list. Thus the guide shows the fonts that an app gets on this computer."
+        text: "Phosphor.Design contains both fonts, so an app looks the same on each computer. Metrics uses another installed family when the user selects one."
     }
 
     Heading {
