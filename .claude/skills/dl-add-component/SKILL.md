@@ -76,7 +76,7 @@ their uses.
 | A new color pair | Measure it with `Theme.contrast(a, b)`. Text must have 4.5 |
 | Space | Use `Metrics` by name: `gap`, `gapLoose`, `gapSection`, `pad`, `padCard`, `padControl`, `padRow`, `iconGap`. If no name applies, use a step, `space2` to `space48` |
 | A distance that is not on the ramp | It is a dimension of the component. Keep it in the component |
-| Type | `Metrics.fontUi` or `fontMono`. One of `textCaption`, `textLabel`, `textBody`, `textRow`, `textHeading`, `textTitle`. `weightBody` or `weightStrong` |
+| Type | `Metrics.fontUi` or `fontMono`. One of `textCaption`, `textLabel`, `textBody`, `textRow`, `textHeading`, `textTitle`. `weightBody`, or `weightStrong` with `fontUi` and `weightStrongMono` with `fontMono` |
 | A paragraph | Also set the `line*` height that agrees with the size, with `lineHeightMode: Text.FixedHeight` |
 | Radius | `radiusInner`, `radiusControl`, `radiusCard`, `radiusSurface`. A radius immediately inside a second radius is the outer radius minus the padding. A pill is `height / 2` |
 | Height | Use `controlHeight`, `fieldHeight`, `rowHeight`, `listRowHeight`, `navRowHeight`, `tileHeight` or `barHeight`. The compact density then applies |
