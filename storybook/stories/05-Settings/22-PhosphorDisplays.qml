@@ -67,4 +67,16 @@ Story {
             whole: true
         }
     }
+
+    Variant {
+        name: "Size and position: values that are not the default"
+
+        FacetSettings {
+            modules: story.desk
+            page: "screens"
+            tab: "Size and position"
+            variant: "changed"
+            whole: true
+        }
+    }
 }

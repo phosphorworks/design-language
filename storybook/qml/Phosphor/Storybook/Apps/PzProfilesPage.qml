@@ -10,7 +10,6 @@ import Phosphor.Design
 Item {
     id: root
 
-    property string variant
     property string selected: "Gaming"
 
     readonly property var profiles: [
@@ -65,7 +64,6 @@ Item {
         anchors.top: list.bottom
         anchors.topMargin: Metrics.space12
         text: "Save the settings of now"
-        icon.name: "plus"
     }
 
     Button {

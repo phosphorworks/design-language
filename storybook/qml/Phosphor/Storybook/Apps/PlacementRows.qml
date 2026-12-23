@@ -11,7 +11,6 @@ QtObject {
     readonly property var pages: ({
             "general/Placement": _general(),
             "general/Windows to leave alone": _exclusions(),
-            "screens/Overview": _screens(),
             "screens/Size and position": _arrange(),
             "screens/Color": _color(),
             "workspaces/Behavior": _workspaces(),
@@ -27,7 +26,7 @@ QtObject {
             "scrolling-tabs": _tabs()
         })
 
-    readonly property var _modes: ["Floating", "Snapping", "Tiling", "Scrolling"]
+    readonly property var _modes: ["Floating"].concat(SettingsSpec.modes.map(mode => mode.text))
 
     function _general(): var {
         const p = SettingsSpec.page();
@@ -49,6 +48,7 @@ QtObject {
         p.section("Workspaces");
         p.choice("Mode of a new workspace", _modes, "Floating", {
             "id": "P:Snapping.Behavior.WindowHandling.SuppressDefaultLayoutAssignment",
+            "everyMode": true,
             "changed": "Tiling"
         });
         p.toggle("Remember a changed layout", true, {
@@ -90,15 +90,6 @@ QtObject {
         return p.sections;
     }
 
-    function _screens(): var {
-        const p = SettingsSpec.page();
-        p.section("Layout");
-        p.toggle("Lock the layout", false, {
-            "id": "P:Tiling.Behavior.LockedScreens"
-        });
-        return p.sections;
-    }
-
     function _arrange(): var {
         const p = SettingsSpec.page();
         const resolutions = ["2560 × 1440, 165 Hz", "2560 × 1440, 60 Hz", "1920 × 1080, 165 Hz"];
@@ -125,7 +116,8 @@ QtObject {
             "id": "C:outputs.customModes",
             "action": "Add"
         });
-        p.slider("Scale", 50, 300, 5, 100, "%", {
+        p.slider("Scale", 45, 300, 5, 45, "%", {
+            "off": "Automatic",
             "id": "C:outputs.scale",
             "changed": 125
         });
@@ -154,7 +146,8 @@ QtObject {
         p.list("Position of a new screen", ["Right", "Left", "Above", "Below", "Same picture as the primary screen"], 0, {
             "id": "C:display.newOutputFallback.placement"
         });
-        p.slider("Scale of a new screen", 50, 300, 5, 100, "%", {
+        p.slider("Scale of a new screen", 45, 300, 5, 45, "%", {
+            "off": "Automatic",
             "id": "C:display.newOutputFallback.scale C:display.newOutputFallback.transform"
         });
         p.section("Saved arrangements", {
@@ -177,10 +170,12 @@ QtObject {
             "changedFor": "hdr"
         });
         p.slider("Brightness of normal content in HDR", 80, 600, 10, 200, "nits", {
-            "id": "C:display.sdrBrightnessNits C:outputs.sdrBrightnessNits"
+            "id": "C:display.sdrBrightnessNits C:outputs.sdrBrightnessNits",
+            "needs": "hdr"
         });
         p.numbers("Darkest and brightest value", [["Darkest", 0, 100, 1, 0, "nits"], ["Brightest", 0, 10000, 10, 600, "nits"]], {
-            "id": "C:outputs.hdrMinLuminance C:outputs.hdrMaxLuminance"
+            "id": "C:outputs.hdrMinLuminance C:outputs.hdrMaxLuminance",
+            "needs": "hdr"
         });
         p.section("Color profile", {
             "planned": true
@@ -198,7 +193,12 @@ QtObject {
         });
         p.note("info", "Dynamic workspaces need a setting of KWin that gives each screen its own workspaces.", "Change it");
         p.section("Workspaces");
+        p.toggle("Dynamic workspaces", false, {
+            "variant": "consent",
+            "id": "P:Workspaces.Behavior.Enabled"
+        });
         p.toggle("Dynamic workspaces", true, {
+            "unless": "consent",
             "id": "P:Workspaces.Behavior.Enabled C:workspaces.dynamic",
             "changed": false,
             "changedFor": "fixed"
@@ -228,7 +228,12 @@ QtObject {
             "module": "plasmazones",
             "source": "PlasmaZones"
         });
+        p.toggle("Each screen has its own workspaces", false, {
+            "variant": "consent",
+            "id": "P:Workspaces.Behavior.ManageKWinPerOutput"
+        });
         p.toggle("Each screen has its own workspaces", true, {
+            "unless": "consent",
             "id": "P:Workspaces.Behavior.ManageKWinPerOutput"
         });
         p.toggle("Replace the KWin shortcuts for workspaces", true, {
@@ -245,10 +250,10 @@ QtObject {
                 "mode": "snapping",
                 "changed": 1
             });
-            g.list("Tiling", ["Last", "After the focused window", "Main area"], 0, {
+            g.list("Tiling", ["Last", "After the focus", "Main area"], 0, {
                 "mode": "tiling"
             });
-            g.list("Scrolling", ["Right of the focused column", "Left of the focused column", "Start", "End", "In the focused column"], 0, {
+            g.list("Scrolling", ["Right of the focus", "Left of the focus", "Start", "End", "In the focused column"], 0, {
                 "mode": "scrolling"
             });
             g.list("Monocle", ["In front", "Behind"], 0, {
@@ -274,7 +279,8 @@ QtObject {
             "id": "P:Snapping.Behavior.WindowHandling.OverflowBehavior P:Tiling.Behavior.OverflowBehavior"
         });
         p.toggle("Follow a window that moves away", false, {
-            "id": "P:Snapping.Behavior.WindowHandling.OverflowFollowWindow P:Tiling.Behavior.OverflowFollowWindow"
+            "id": "P:Snapping.Behavior.WindowHandling.OverflowFollowWindow P:Tiling.Behavior.OverflowFollowWindow",
+            "mode": ["snapping", "tiling"]
         });
         p.list("Position of a floating window", ["Cascade", "Least overlap", "Center", "At the pointer"], 0, {
             "id": "C:windows.floatingPlacement",
@@ -303,7 +309,7 @@ QtObject {
             g.list("Snapping", ["Place as others", "Only restore", "Leave alone"], 0, {
                 "mode": "snapping"
             });
-            for (const mode of ["Tiling", "Scrolling"])
+            for (const mode of ["Tiling", "Scrolling", "Monocle"])
                 g.list(mode, ["Place as others", "Leave alone"], 0, {
                     "mode": mode.toLowerCase()
                 });
@@ -311,7 +317,8 @@ QtObject {
             "id": "P:Snapping.Behavior.WindowHandling.StickyWindowHandling P:Tiling.Behavior.StickyWindowHandling P:Scrolling.Behavior.StickyWindowHandling"
         });
         p.toggle("Respect the smallest size of a window", true, {
-            "id": "P:Tiling.Behavior.RespectMinimumSize P:Scrolling.Behavior.RespectMinimumSize"
+            "id": "P:Tiling.Behavior.RespectMinimumSize P:Scrolling.Behavior.RespectMinimumSize",
+            "mode": ["tiling", "scrolling"]
         });
         p.columns("Smart gaps", g => {
             g.toggle("Tiling", true, {
@@ -384,7 +391,9 @@ QtObject {
     function _selector(): var {
         const p = SettingsSpec.page();
         const id = key => `P:Snapping.ZoneSelector.${key} P:Scrolling.ZoneSelector.${key}`;
-        p.section("Drag selector");
+        p.section("Drag selector", {
+            "mode": ["snapping", "scrolling"]
+        });
         p.columns("Drag selector", g => {
             g.toggle("Snapping", true, {
                 "mode": "snapping"
@@ -396,7 +405,8 @@ QtObject {
             "id": id("Enabled")
         });
         p.section("Look", {
-            "screens": true
+            "screens": true,
+            "mode": ["snapping", "scrolling"]
         });
         p.position("Position", 1, {
             "id": id("Position")
@@ -434,6 +444,7 @@ QtObject {
         const focus = "P:Snapping.Behavior.FocusFollowsMouse P:Tiling.Behavior.FocusFollowsMouse P:Scrolling.Behavior.FocusFollowsMouse C:input.focusPolicy";
         p.choice("Focus", ["With a click", "Follows the mouse and stays"], "With a click", {
             "id": focus,
+            "changed": "Follows the mouse and stays",
             "module": "plasmazones"
         });
         p.choice("Focus", ["With a click", "Follows the mouse", "Follows the mouse and stays"], "With a click", {
@@ -690,7 +701,8 @@ QtObject {
         p.slider("Space between tabs", 0, 64, 1, 0, "px", {
             "id": id("GapsBetweenTabs")
         });
-        p.slider("Corner radius", 0, 64, 1, 0, "px", {
+        p.slider("Corner radius", -1, 64, 1, 0, "px", {
+            "off": "Round",
             "id": id("CornerRadius")
         });
         p.section("Colors and font");

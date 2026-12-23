@@ -11,7 +11,7 @@ import Phosphor.Design
 Item {
     id: root
 
-    property string variant
+    property var modules: ["placement", "plasmazones"]
     property string start: "Float an app"
 
     implicitHeight: content.y + content.height + Metrics.gapSection + buttons.height
@@ -113,7 +113,7 @@ Item {
                 spacing: Metrics.gap
 
                 Repeater {
-                    model: [["Screen", "A mode or a layout for a screen."], ["Workspace", "A mode or a layout for a workspace."], ["Activity", "A mode or a layout for an activity of Plasma."], ["App", "The place, the look or the behavior of the windows of an app."], ["Animation", "The duration, the curve or the effect of an animation."], ["Empty", "All, any or none of the conditions that you add."]]
+                    model: [["Screen", "A mode or a layout for a screen."], ["Workspace", "A mode or a layout for a workspace."], ["Activity", "A mode or a layout for an activity of Plasma."], ["App", "The place, the look or the behavior of the windows of an app."], ["Animation", "The duration, the curve or the effect of an animation."], ["Empty", "All, any or none of the conditions that you add."]].filter(start => start[0] !== "Activity" || root.modules.includes("plasmazones"))
 
                     Start {}
                 }

@@ -12,21 +12,4 @@ QtObject {
 
     // The first entry is the value for all screens.
     readonly property var screens: ["All screens", "DP-1", "DP-2", "HDMI-A-1"]
-
-    // The placement modes. A new mode is one more entry here, and one more column or line on each page that shows
-    // them. `installed` is false for a mode that comes from a package that is not there.
-    readonly property var modes: [
-        {
-            "id": "snapping",
-            "text": "Snapping"
-        },
-        {
-            "id": "tiling",
-            "text": "Tiling"
-        },
-        {
-            "id": "scrolling",
-            "text": "Scrolling"
-        }
-    ]
 }

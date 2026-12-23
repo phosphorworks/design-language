@@ -19,7 +19,7 @@ Story {
     }
 
     Variant {
-        name: "One more mode: a column in each row, and a page in the list"
+        name: "One more mode: a line or a column in the rows that it has, and a page in the list"
 
         FacetSettings {
             modes: ["snapping", "tiling", "scrolling", "monocle"]

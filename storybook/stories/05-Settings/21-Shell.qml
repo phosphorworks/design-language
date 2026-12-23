@@ -74,6 +74,17 @@ Story {
     }
 
     Variant {
+        name: "Bar: the widget of the center"
+
+        FacetSettings {
+            modules: story.desk
+            page: "bar"
+            variant: "center"
+            whole: true
+        }
+    }
+
+    Variant {
         name: "Bar: the widgets of the right part"
 
         FacetSettings {

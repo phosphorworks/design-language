@@ -6,8 +6,8 @@ pragma Singleton
 import QtQuick
 
 // The rows of the pages below Appearance, and the planned parts of Phosphor. SettingsSpec builds them, and
-// SettingsModel collects them. `id` has the keys of the configuration of the owner: P is the window placement, C is
-// Phosphor, L is the shell and A is the terminal.
+// SettingsModel collects them. `id` has the keys of the configuration of the owner. P is the window placement, and C is
+// Phosphor. L is the shell, and A is the terminal.
 QtObject {
     readonly property var pages: ({
             "wallpaper": _wallpaper(),
@@ -40,7 +40,8 @@ QtObject {
             "changedFor": "colors"
         });
         p.list("Kind of the colors", ["Automatic", "Calm", "Vivid", "One color", "True to the picture"], 0, {
-            "id": "L:wallpaperScheme"
+            "id": "L:wallpaperScheme",
+            "needs": "colors"
         });
         p.choice("Tint of the surfaces", ["Off", "Low", "Medium", "High"], "Medium", {
             "id": "L:surfaceTint"
@@ -362,7 +363,9 @@ QtObject {
 
     function _overlays(): var {
         const p = SettingsSpec.page();
-        p.section("Zones");
+        p.section("Zones", {
+            "mode": "snapping"
+        });
         p.choice("Zones while you drag", ["Full size", "Small picture"], "Full size", {
             "id": "P:Snapping.Effects.OverlayDisplayMode"
         });
@@ -386,7 +389,9 @@ QtObject {
         p.toggle("Flash after a change of layout", true, {
             "id": "P:Snapping.Effects.FlashOnSwitch"
         });
-        p.section("Zones and the drop indicator");
+        p.section("Zones and the drop indicator", {
+            "mode": ["snapping", "scrolling"]
+        });
         p.slider("Border width", 0, 10, 1, 2, "px", {
             "id": "P:Snapping.Zones.Border.Width P:Scrolling.DropIndicator.Width"
         });
@@ -395,7 +400,8 @@ QtObject {
         });
         p.section("Numbers in the zones", {
             "toggle": true,
-            "id": "P:Snapping.Effects.ShowNumbers"
+            "id": "P:Snapping.Effects.ShowNumbers",
+            "mode": "snapping"
         });
         p.font("Font of the numbers", "Manrope Bold", {
             "id": "P:Snapping.Zones.Labels.FontFamily P:Snapping.Zones.Labels.FontWeight P:Snapping.Zones.Labels.FontItalic P:Snapping.Zones.Labels.FontUnderline P:Snapping.Zones.Labels.FontStrikeout"

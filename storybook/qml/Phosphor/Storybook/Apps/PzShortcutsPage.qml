@@ -34,7 +34,7 @@ Column {
         return [].concat(phosphor ? own(ActionNames.phosphor, "Phosphor") : [], placement, modules.includes("mullion") ? own(ActionNames.mullion, "") : [], modules.includes("afterglow") ? own(ActionNames.terminal, "Terminal") : []);
     }
     readonly property var subjects: ["All subjects"].concat(phosphor ? ["Commands", "Mouse and switches"] : [], groups.filter(group => group.source !== "Terminal").map(group => group.text), modules.includes("afterglow") ? ["Terminal"] : [])
-    readonly property string subject: subjects.find(name => name.toLowerCase() === variant) ?? "All subjects"
+    property string subject: subjects.find(name => name.toLowerCase() === variant) ?? "All subjects"
     readonly property var shown: variant === "none" ? [] : groups.filter(group => subject === "All subjects" || group.text === subject || group.source === subject)
 
     function _is(name: string): bool {
@@ -61,6 +61,7 @@ Column {
             anchors.verticalCenter: search.verticalCenter
             model: root.subjects
             currentIndex: Math.max(0, root.subjects.indexOf(root.subject))
+            onActivated: root.subject = currentText
             Accessible.name: "Subject"
         }
 
@@ -69,7 +70,6 @@ Column {
             anchors.verticalCenter: search.verticalCenter
             visible: root.phosphor
             text: "New shortcut"
-            icon.name: "plus"
         }
     }
 
@@ -276,12 +276,15 @@ Column {
                 width: parent.width
 
                 // The keys that start a sequence in the terminal, for example Ctrl+A and then C.
-                SettingRow {
-                    visible: group.modelData.source === "Terminal" && root.shown.findIndex(part => part.source === "Terminal") === group.index
-                    text: "Leader"
+                Repeater {
+                    model: group.modelData.source === "Terminal" && root.shown.findIndex(part => part.source === "Terminal") === group.index ? 1 : 0
 
-                    ShortcutField {
-                        label: "Leader"
+                    SettingRow {
+                        text: "Leader"
+
+                        ShortcutField {
+                            label: "Leader"
+                        }
                     }
                 }
 

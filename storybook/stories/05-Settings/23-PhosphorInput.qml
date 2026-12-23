@@ -65,4 +65,16 @@ Story {
             whole: true
         }
     }
+
+    Variant {
+        name: "Pointer, Look: a theme that is not installed"
+
+        FacetSettings {
+            modules: story.desk
+            page: "pointer"
+            tab: "Look"
+            variant: "missing"
+            whole: true
+        }
+    }
 }

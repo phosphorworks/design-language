@@ -10,12 +10,15 @@ import Phosphor.Design
 Column {
     id: root
 
+    // The user pressed a link to a page.
+    signal opened(string name)
+
     property string variant
     property var modules: ["placement", "plasmazones"]
     property var modes: ["snapping", "tiling", "scrolling"]
 
     // The part of the bar that the list shows: left, center or right.
-    readonly property string part: variant === "right" ? "right" : variant === "center" ? "center" : "left"
+    property string part: variant === "right" ? "right" : variant === "center" ? "center" : "left"
     readonly property var widgets: ({
             "left": [
                 {
@@ -156,12 +159,12 @@ Column {
                 }
             ]
             value: root.part
+            onPicked: value => root.part = value
         }
 
         Button {
             anchors.verticalCenter: parent.verticalCenter
             text: "Add a widget"
-            icon.name: "plus"
         }
     }
 
@@ -171,6 +174,7 @@ Column {
     }
 
     SettingsPage {
+        onOpened: name => root.opened(name)
         width: parent.width
         page: "bar"
         variant: root.variant

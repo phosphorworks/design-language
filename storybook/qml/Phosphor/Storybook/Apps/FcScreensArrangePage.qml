@@ -8,8 +8,10 @@ import Phosphor.Design
 Column {
     id: root
 
+    // The user pressed a link to a page.
+    signal opened(string name)
+
     property string variant
-    property string tab
     property var modules: ["placement", "plasmazones"]
     property var modes: ["snapping", "tiling", "scrolling"]
     property string selected: "DP-1"
@@ -45,7 +47,7 @@ Column {
         },
         {
             "name": "DP-1",
-            "mode": "1440p, 144 Hz",
+            "mode": "1440p, 165 Hz",
             "x": 0.3,
             "y": 0,
             "w": 0.42,
@@ -88,6 +90,7 @@ Column {
     }
 
     SettingsPage {
+        onOpened: name => root.opened(name)
         width: parent.width
         page: "screens"
         tab: "Size and position"
@@ -95,5 +98,21 @@ Column {
         modules: root.modules
         modes: root.modes
         screen: root.selected
+        screens: ["All screens"].concat(root.screens.map(screen => screen.name))
+        onScreenPicked: name => root.selected = name
+        values: {
+            const screen = root.screens.find(screen => screen.name === root.selected);
+            const small = screen.mode.startsWith("1080p");
+            return {
+                "Resolution and refresh rate": {
+                    // A screen with one mode has no other value.
+                    "changed": small ? undefined : 1,
+                    "options": small ? ["1920 × 1080, " + screen.mode.split(", ")[1]] : ["2560 × 1440, 165 Hz", "2560 × 1440, 60 Hz", "1920 × 1080, 165 Hz"]
+                },
+                "Shows": {
+                    "options": ["Its own picture"].concat(root.screens.filter(other => other !== screen).map(other => "The picture of " + other.name))
+                }
+            };
+        }
     }
 }

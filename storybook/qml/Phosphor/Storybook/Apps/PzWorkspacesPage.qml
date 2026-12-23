@@ -11,7 +11,6 @@ Column {
     id: root
 
     property string variant
-    property string tab
     readonly property var workspaces: variant === "empty" ? [] : [
         {
             "name": "Code",

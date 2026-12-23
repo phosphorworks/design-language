@@ -31,6 +31,16 @@ Column {
     property string screen
     // A number of a row that the user changed. A picture above the rows follows it.
     signal edited(string setting, real value)
+    // The user pressed a link to a page, or the switch of a placement mode.
+    signal opened(string name)
+    signal turned(string mode, bool on)
+    // The user selected a different screen above the rows of a section.
+    signal screenPicked(string name)
+
+    // The screens of the lists above the sections. The first entry is the value for all screens.
+    property var screens: SettingsModel.screens
+    // Other values for a row, by the name of the row, for example the resolutions of the selected screen.
+    property var values: ({})
 
     property var content: SettingsModel.pages[page + "/" + tab] ?? SettingsModel.pages[page] ?? []
     readonly property var sections: content.filter(part => _shows(part)).map(part => Object.assign({}, part, {
@@ -38,7 +48,7 @@ Column {
         })).filter(part => part.rows.length > 0 || part.note !== undefined || part.empty !== undefined)
 
     function _shows(part: var): bool {
-        return (part.module === undefined || modules.includes(part.module)) && (part.variant === undefined || [].concat(part.variant).includes(variant)) && part.unless !== variant && (part.mode === undefined || modes.includes(part.mode));
+        return SettingsSpec.shows(part, modules, modes, variant);
     }
 
     // The rows that show now. A group with no line goes away, and a group with one line becomes that line.
@@ -48,7 +58,16 @@ Column {
             if (!_shows(row))
                 continue;
             if (row.rows === undefined) {
-                out.push(row);
+                const more = Object.assign({}, values[row.text]);
+                if (row.needs !== undefined && row.needs !== variant)
+                    more.disabled = true;
+                // A list of the placement modes has only the modes that are on.
+                if (row.everyMode === true)
+                    more.options = row.options.filter(option => !SettingsSpec.modes.some(mode => mode.text === option && !modes.includes(mode.id)));
+                // There is nothing to select with no mode.
+                if (more.options?.length < 2 && row.everyMode === true)
+                    continue;
+                out.push(Object.assign({}, row, more));
                 continue;
             }
             const lines = _rows(row.rows);
@@ -58,10 +77,25 @@ Column {
                 }));
             else if (lines.length === 1)
                 out.push(Object.assign({}, lines[0], {
-                    "text": row.text
+                    "text": row.text,
+                    "keys": lines[0].keys ?? row.keys,
+                    "disabled": lines[0].disabled ?? row.disabled
                 }));
         }
         return out;
+    }
+
+    // The state "changed" shows each changed value, and the state of `changedFor` shows only its own.
+    function _isChanged(spec: var): bool {
+        return spec.changed !== undefined && (spec.changedFor === undefined ? variant === "changed" : variant === spec.changedFor);
+    }
+
+    function _changed(spec: var): var {
+        return Object.assign({}, spec, {
+            "value": spec.changed,
+            "index": spec.changed,
+            "on": spec.changed
+        });
     }
 
     spacing: Metrics.gapSection
@@ -118,8 +152,12 @@ Column {
 
                         anchors.verticalCenter: parent.verticalCenter
                         visible: section.modelData.screens === true
-                        model: section.modelData.only === true ? SettingsModel.screens.slice(1) : SettingsModel.screens
-                        currentIndex: section.modelData.only === true ? Math.max(0, SettingsModel.screens.indexOf(root.screen) - 1) : root.variant === "screen" ? 1 : 0
+                        model: section.modelData.only === true ? root.screens.slice(1) : root.screens
+                        currentIndex: section.modelData.only === true ? Math.max(0, root.screens.indexOf(root.screen) - 1) : root.variant === "screen" ? 1 : 0
+                        onActivated: {
+                            if (section.modelData.only === true)
+                                root.screenPicked(currentText);
+                        }
                         Accessible.name: "Screen of " + section.modelData.text
                     }
 
@@ -209,6 +247,9 @@ Column {
         required property int index
         required property var modelData
 
+        // Four lists do not fit side by side, so such a setting has a line for each part.
+        readonly property bool crowded: modelData.kind === "columns" && modelData.rows.length > 3 && modelData.rows.some(part => part.kind === "list")
+
         width: parent ? parent.width : 0
         implicitHeight: kind.implicitHeight
 
@@ -216,7 +257,7 @@ Column {
             id: kind
 
             width: parent.width
-            sourceComponent: entry.modelData.kind === "group" ? partsRow : entry.modelData.kind === "columns" ? columnsRow : oneRow
+            sourceComponent: entry.modelData.kind === "group" || entry.crowded ? partsRow : entry.modelData.kind === "columns" ? columnsRow : oneRow
         }
 
         // The line above each row. The rows have no line of their own here, because each one is the first in its item.
@@ -249,7 +290,7 @@ Column {
             ExpandRow {
                 text: entry.modelData.text
                 enabled: entry.modelData.disabled !== true
-                expanded: entry.modelData.open || root.variant === "open"
+                expanded: entry.modelData.open ?? true
 
                 Repeater {
                     model: entry.modelData.rows
@@ -271,20 +312,33 @@ Column {
         required property var spec
         // The name of the setting that this line is a part of.
         property string group
-        readonly property bool changed: (root.variant === "changed" || root.variant !== "" && spec.changedFor === root.variant) && (spec.changed !== undefined || spec.changedKeys !== undefined)
+        property bool changed: root._isChanged(spec)
 
         text: spec.text
         enabled: spec.disabled !== true
-        modified: changed || spec.modified === true
+        modified: changed
+        onReset: {
+            changed = false;
+            if (spec.kind === "slider")
+                root.edited(spec.text, spec.value);
+        }
 
-        Control {
-            spec: row.changed ? Object.assign({}, row.spec, {
-                "value": row.spec.changed,
-                "index": row.spec.changed,
-                "on": row.spec.changed,
-                "keys": row.spec.changedKeys
-            }) : row.spec
-            label: row.group !== "" ? row.group + ", " + row.spec.text : row.spec.text
+        Row {
+            spacing: Metrics.space8
+
+            Control {
+                anchors.verticalCenter: parent.verticalCenter
+                spec: row.changed ? root._changed(row.spec) : row.spec
+                label: row.group !== "" ? row.group + ", " + row.spec.text : row.spec.text
+            }
+
+            // The user sorts these rows. The grip moves the row.
+            IconButton {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: row.spec.sorted === true
+                iconName: "grip"
+                text: "Move " + row.spec.text
+            }
         }
     }
 
@@ -296,7 +350,7 @@ Column {
         required property var spec
         readonly property bool wide: spec.rows.some(part => part.kind === "list")
         readonly property int count: spec.rows.length
-        readonly property real cellWidth: wide ? (width - (count - 1) * Metrics.space12) / count : 108
+        readonly property real cellWidth: wide ? (width - (count - 1) * Metrics.space12) / count : 120
 
         width: parent ? parent.width : 0
         implicitHeight: (wide ? Math.max(name.implicitHeight, spec.keys !== undefined ? Metrics.controlHeight : 0) + Metrics.space8 : 0) + cells.implicitHeight + 2 * Metrics.space12
@@ -340,23 +394,40 @@ Column {
                     id: cell
 
                     required property var modelData
+                    property bool changed: root._isChanged(modelData)
 
                     width: columns.cellWidth
                     spacing: Metrics.space4
                     enabled: modelData.disabled !== true
 
-                    Text {
-                        anchors.right: columns.wide ? undefined : parent.right
-                        text: cell.modelData.text
-                        color: Theme.muted
-                        font.family: Metrics.fontUi
-                        font.pixelSize: Metrics.textLabel
-                        font.weight: Metrics.weightBody
+                    Item {
+                        width: parent.width
+                        height: caption.height
+
+                        Text {
+                            id: caption
+
+                            x: columns.wide ? 0 : parent.width - width
+                            text: cell.modelData.text
+                            color: Theme.muted
+                            font.family: Metrics.fontUi
+                            font.pixelSize: Metrics.textLabel
+                            font.weight: Metrics.weightBody
+                        }
+
+                        IconButton {
+                            anchors.verticalCenter: caption.verticalCenter
+                            x: columns.wide ? caption.width + Metrics.space4 : caption.x - width - Metrics.space4
+                            visible: cell.changed
+                            iconName: "restart"
+                            text: "Reset " + columns.spec.text + ", " + cell.modelData.text
+                            onClicked: cell.changed = false
+                        }
                     }
 
                     Control {
                         anchors.right: columns.wide ? undefined : parent.right
-                        spec: cell.modelData
+                        spec: cell.changed ? root._changed(cell.modelData) : cell.modelData
                         label: columns.spec.text + ", " + cell.modelData.text
                         cellWidth: columns.wide ? cell.width : 0
                     }
@@ -388,7 +459,8 @@ Column {
                 "curve": curveControl,
                 "field": fieldControl,
                 "chips": chipsControl,
-                "position": positionControl
+                "position": positionControl,
+                "area": areaControl
             })[spec.kind]
     }
 
@@ -397,6 +469,11 @@ Column {
 
         Switch {
             checked: parent.spec.turns !== undefined ? root.modes.includes(parent.spec.turns) : parent.spec.on
+            onToggled: {
+                // The rows change with the modes, so the switch must end its press first.
+                if (parent.spec.turns !== undefined)
+                    Qt.callLater(root.turned, parent.spec.turns, checked);
+            }
             Accessible.name: parent.label
         }
     }
@@ -512,8 +589,14 @@ Column {
         id: choiceControl
 
         Segmented {
+            id: choice
+
+            readonly property var spec: parent.spec
+
+            // The control writes its value, so a new value of the row connects it again.
+            onSpecChanged: value = Qt.binding(() => choice.spec.value)
             label: parent.label
-            options: parent.spec.options.map(option => ({
+            options: spec.options.map(option => ({
                         "value": option,
                         "text": option
                     }))
@@ -541,6 +624,8 @@ Column {
             readonly property var spec: parent.spec
 
             spacing: Metrics.space16
+            Accessible.role: Accessible.Grouping
+            Accessible.name: parent.label
 
             Chip {
                 anchors.verticalCenter: parent.verticalCenter
@@ -562,8 +647,18 @@ Column {
         Button {
             flat: true
             text: parent.spec.target
-            icon.name: "chevronRight"
+            rightPadding: Metrics.padControl + Metrics.iconSmall + Metrics.space4
             Accessible.name: "Open " + parent.spec.target + ", " + parent.label
+            onClicked: Qt.callLater(root.opened, parent.spec.target)
+
+            Icon {
+                anchors.right: parent.right
+                anchors.rightMargin: Metrics.padControl
+                anchors.verticalCenter: parent.verticalCenter
+                name: "chevronRight"
+                size: Metrics.iconSmall
+                color: Theme.muted
+            }
         }
     }
 
@@ -604,6 +699,7 @@ Column {
             id: buttons
 
             readonly property var spec: parent.spec
+            readonly property string label: parent.label
 
             spacing: Metrics.space8
 
@@ -614,7 +710,7 @@ Column {
                     required property string modelData
 
                     text: modelData
-                    Accessible.name: buttons.spec.text + ", " + modelData
+                    Accessible.name: buttons.label + ", " + modelData
                 }
             }
         }
@@ -727,6 +823,50 @@ Column {
         }
     }
 
+    // The part of a tablet that draws on the screen. A handle at each corner changes its size.
+    Component {
+        id: areaControl
+
+        Rectangle {
+            id: tablet
+
+            readonly property var part: parent.spec.part
+
+            width: 152
+            height: 98
+            radius: Metrics.radiusControl
+            color: Theme.field
+            Accessible.role: Accessible.Grouping
+            Accessible.name: parent.label + ", " + part.map(value => value + "%").join(", ")
+
+            Rectangle {
+                x: parent.width * tablet.part[0] / 100
+                y: parent.height * tablet.part[1] / 100
+                width: parent.width * tablet.part[2] / 100
+                height: parent.height * tablet.part[3] / 100
+                radius: Metrics.radiusInner
+                color: Theme.selected
+                border.width: Metrics.focusWidth
+                border.color: Theme.accent
+
+                Repeater {
+                    model: [[0, 0], [1, 0], [0, 1], [1, 1]]
+
+                    Rectangle {
+                        required property var modelData
+
+                        x: modelData[0] * parent.width - width / 2
+                        y: modelData[1] * parent.height - height / 2
+                        width: 10
+                        height: 10
+                        radius: 5
+                        color: Theme.accent
+                    }
+                }
+            }
+        }
+    }
+
     Component {
         id: curveControl
 
@@ -734,6 +874,7 @@ Column {
             id: curve
 
             readonly property var spec: parent.spec
+            readonly property string label: parent.label
 
             spacing: Metrics.space12
 
@@ -762,7 +903,7 @@ Column {
             Button {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Customize…"
-                Accessible.name: "Customize the curve"
+                Accessible.name: "Customize, " + curve.label
             }
         }
     }
@@ -774,6 +915,7 @@ Column {
             id: field
 
             readonly property var spec: parent.spec
+            readonly property string label: parent.label
 
             spacing: Metrics.space8
 
@@ -783,21 +925,21 @@ Column {
                 width: 230
                 text: field.spec.value ?? ""
                 placeholderText: field.spec.placeholder ?? ""
-                Accessible.name: field.spec.text
+                Accessible.name: field.label
             }
 
             Button {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: field.spec.action !== undefined
                 text: field.spec.action ?? ""
-                Accessible.name: field.spec.action + ", " + field.spec.text
+                Accessible.name: field.spec.action + ", " + field.label
             }
 
             IconButton {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: field.spec.play === true
                 iconName: "play"
-                text: "Play " + field.spec.text
+                text: "Play " + field.label
             }
         }
     }

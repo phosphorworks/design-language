@@ -4,6 +4,7 @@
 pragma Singleton
 
 import QtQuick
+import QtQuick.Controls
 import Phosphor.Design
 
 // The check of the words, the units and the keys of the settings. The render tests fail when a story prints a warning,
@@ -13,8 +14,8 @@ QtObject {
     // A word on the left is not for the user. The word on the right takes its place.
     readonly property var _words: [[/\bmonitors?\b/i, "screen"], [/(?<!sound |default )\boutputs?\b(?! of a command)/i, "screen"], [/(?<!on-screen )\bdisplays?\b/i, "screen"], [/\btitlebars?\b/i, "title bar"], [/\bOSDs?\b/, "on-screen display"], [/\bSuper\b/, "Meta"], [/\bmaster\b/i, "main area"], [/\bsticky\b/i, "on all workspaces"], [/\bautotil/i, "tiling"], [/\bvirtual desktops?\b/i, "workspace"], [/\bun(snap|tile|float)/i, "floating"], [/\bserver-side|client-side\b/i, "who draws the title bar"], [/\bfocus[- ]follows[- ]mouse\b/i, "focus follows the mouse"], [/\b(rounding|roundness)\b/i, "corner radius"], [/\btransient\b/i, "dialog"], [/\bcompositor\b/i, "Phosphor or KWin"], [/\bdaemon\b/i, "the name of the app"], [/\.\.\.$/, "…"]]
     // A capital letter after the first word is correct in these words only.
-    readonly property var _names: ["Afterglow", "Agent", "Alt", "Asian", "Bluetooth", "CPU", "Ctrl", "Discord", "Do", "DP-1", "DP-2", "East", "Facet", "Fleet", "GPU", "HDMI-A-1", "HDR", "HTML", "ICC", "ID", "IP", "JSON", "KDE", "KWin", "Lambent", "Lock", "Luau", "Meta", "Monstercat", "Mullion", "Num", "Phosphor", "Plasma", "PlasmaZones", "RGB", "SSH", "Sample", "Shift", "Steam", "Trackball", "URL", "US", "Unicode", "VRR", "Wi-Fi", "X11", "XKB"]
-    readonly property var _units: ["", "%", "px", "px/s", "ms", "s", "min", "pt", "K", "Hz", "/s", "fps", "nits", "°", "MiB", "lines", "X", "Y"]
+    readonly property var _names: ["Afterglow", "Agent", "Alt", "Asian", "Bluetooth", "Bold", "CPU", "Ctrl", "Discord", "Do", "DP-1", "DP-2", "East", "Facet", "Fleet", "GPU", "HDMI-A-1", "HDR", "HTML", "ICC", "ID", "IP", "JSON", "KDE", "KWin", "Lambent", "Lock", "Luau", "Manrope", "Meta", "Monstercat", "Mullion", "Num", "Phosphor", "Plasma", "PlasmaZones", "RGB", "SSH", "Sample", "Shift", "Steam", "Trackball", "URL", "US", "Unicode", "VRR", "Wi-Fi", "X11", "XKB"]
+    readonly property var _units: ["", "%", "px", "px/s", "ms", "s", "min", "pt", "K", "Hz", "/s", "fps", "nits", "°", "MiB", "lines", "columns", "rows", "X", "Y"]
 
     // The defects in one text for the user. A text of the user, for example a name of a layout, is not checked.
     function text(value: string): var {
@@ -50,14 +51,50 @@ QtObject {
         return out;
     }
 
-    // The defects in the data of the pages. `pages` has the sections of each page.
-    function rows(pages: var): var {
+    // A list and a choice show one of their options. The state "changed" shows one more value.
+    function _values(row: var): var {
+        const out = [];
+        const bad = value => row.kind === "list" ? !(Number.isInteger(value) && value >= 0 && value < row.options.length) : row.kind === "choice" ? !row.options.includes(value) : row.kind === "switch" ? typeof value !== "boolean" : row.kind === "slider" ? !(value >= row.from && value <= row.to) : false;
+        const value = row.kind === "list" ? row.index : row.kind === "switch" ? row.on : row.value;
+        if (row.kind !== "slider" && row.turns === undefined && bad(value))
+            out.push(`"${row.text}" has the value ${value}, which it cannot have`);
+        if (row.changed !== undefined && (bad(row.changed) || row.changed === value))
+            out.push(`"${row.text}" changes to ${row.changed}, which it cannot have or already has`);
+        for (const [name, from, to, step, number, suffix] of row.kind === "numbers" ? row.fields : [])
+            out.push(..._unit({
+                "text": row.text === name ? name : `${row.text}, ${name}`,
+                "from": from,
+                "to": to,
+                "value": number,
+                "suffix": suffix
+            }));
+        return out;
+    }
+
+    // The defects in the data of the pages. `pages` has the sections of each page, and `targets` has the names of the
+    // pages that a link can open.
+    function rows(pages: var, targets: var): var {
         const out = [];
         const labels = {};
         for (const [page, sections] of Object.entries(pages)) {
             const say = defects => defects.forEach(defect => out.push(`${page}: ${defect}`));
             const seen = {};
-            const visit = (row, section, parent) => {
+            const keys = (id, name, module) => {
+                for (const key of (id ?? "").split(" ").filter(key => key !== "")) {
+                    // A key has one place. Two rows of one page can share a key that has more than one value. The
+                    // same row can also be in a tab for each desktop.
+                    const other = labels[key];
+                    const apart = other !== undefined && other.module !== undefined && module !== undefined && other.module !== module;
+                    if (other !== undefined && !apart && other.page !== page && !(other.name === name && other.page.split("/")[0] === page.split("/")[0]))
+                        say([`the key ${key} is also in ${other.page}`]);
+                    labels[key] = {
+                        "page": page,
+                        "name": name,
+                        "module": module
+                    };
+                }
+            };
+            const visit = (row, section, parent, inherited) => {
                 const name = parent === "" ? row.text : `${parent}, ${row.text}`;
                 if (row.kind !== "item")
                     say(text(row.text));
@@ -66,8 +103,11 @@ QtObject {
                     say([`"${row.text}" is the name of a switch and starts with a verb`]);
                 if (row.kind === "choice" && (row.options.length < 2 || row.options.length > 5))
                     say([`"${row.text}" is a choice of ${row.options.length} values`]);
-                if (row.kind === "choice" && !row.options.includes(row.value))
-                    say([`"${row.text}" has the value ${row.value}, which is not in its choices`]);
+                say(_values(row));
+                for (const word of [row.target, row.action].concat(row.kind === "buttons" ? row.actions : []).filter(word => word !== undefined))
+                    say(text(word));
+                if (row.kind === "link" && !targets.includes(row.target))
+                    say([`"${row.text}" opens ${row.target}, which is not in the sidebar`]);
                 if (row.kind === "slider")
                     say(_unit(row));
                 // The same name can be in two sections, and in two states of the page.
@@ -76,24 +116,41 @@ QtObject {
                     say([`"${name}" is there two times`]);
                 seen[place] = true;
                 const isSetting = !["item", "link", "state", "buttons", "group"].includes(row.kind);
-                if (isSetting && parent === "" && row.id === undefined && !(row.rows ?? []).some(line => line.id !== undefined) && section.planned !== true && section.id === undefined)
+                // The parts of a setting can share the key of the setting.
+                const covered = row.id !== undefined || inherited || (row.kind === "columns" && row.rows.every(line => line.id !== undefined));
+                if (isSetting && !covered && section.planned !== true)
                     say([`"${name}" has no key`]);
-                for (const key of (row.id ?? "").split(" ").filter(key => key !== "")) {
-                    // A key has one place. Two rows of one page can share a key that has more than one value, and the
-                    // same row can be in a tab for each desktop.
-                    const other = labels[key];
-                    if (other !== undefined && other.page !== page && !(other.name === name && other.page.split("/")[0] === page.split("/")[0]))
-                        say([`the key ${key} is also in ${other.page}`]);
-                    labels[key] = {
-                        "page": page,
-                        "name": name
-                    };
-                }
-                (row.rows ?? []).forEach(line => visit(line, section, row.text));
+                keys(row.id, name, row.module ?? section.module);
+                (row.rows ?? []).forEach(line => visit(line, section, row.text, row.id !== undefined || inherited));
             };
             for (const section of sections) {
                 say(text(section.text));
-                section.rows.forEach(row => visit(row, section, ""));
+                keys(section.id, section.text, section.module);
+                section.rows.forEach(row => visit(row, section, "", section.id !== undefined && section.toggle === undefined));
+            }
+        }
+        return out;
+    }
+
+    // The pages and the tabs that have no row on a desktop with some of the modes. `special` has the pages that have a
+    // file of their own.
+    function blank(entries: var, pages: var, special: var): var {
+        const out = [];
+        const sets = SettingsSpec.modes.map(mode => mode.id).reduce((all, mode) => all.concat(all.map(set => set.concat(mode))), [[]]);
+        for (const modules of [["placement", "plasmazones", "mullion", "afterglow"], ["placement", "phosphor", "lambent", "mullion", "afterglow"]]) {
+            for (const modes of sets) {
+                const has = part => SettingsSpec.shows(part, modules, modes, "") && (part.rows === undefined || part.rows.length === 0 || part.rows.some(has));
+                const visit = entry => {
+                    (entry.children ?? []).forEach(visit);
+                    for (const tab of entry.id === undefined ? [] : entry.tabs ?? [""]) {
+                        const id = `${entry.id}/${tab}`;
+                        if (special.includes(id) || special.includes(entry.id))
+                            continue;
+                        if (!(pages[id] ?? pages[entry.id] ?? []).some(has))
+                            out.push(`${id} is blank with ${modules[1]} and the modes ${modes.join(", ") || "none"}`);
+                    }
+                };
+                entries(modules, modes).forEach(visit);
             }
         }
         return out;
@@ -175,6 +232,34 @@ QtObject {
             "a value out of its range": page(Object.assign({}, slider, {
                 "value": 501
             })),
+            "a value that a list does not have": page({
+                "kind": "list",
+                "text": "Edge",
+                "options": ["Top", "Bottom"],
+                "index": 2,
+                "id": "a.e"
+            }),
+            "a changed value that is the default": page(Object.assign({}, toggle, {
+                "changed": true
+            })),
+            "a wrong unit of a number": page({
+                "kind": "numbers",
+                "text": "Outer gap",
+                "fields": [["Top", 0, 50, 1, 8, "%"]],
+                "id": "a.f"
+            }),
+            "a link to no page": page({
+                "kind": "link",
+                "text": "Animation",
+                "target": "Nowhere"
+            }),
+            "a part with no key": page({
+                "kind": "group",
+                "text": "Shadow",
+                "rows": [Object.assign({}, toggle, {
+                        "id": undefined
+                    })]
+            }),
             "no key": page({
                 "kind": "switch",
                 "text": "Blur",
@@ -194,15 +279,29 @@ QtObject {
                 ]
             })
         };
-        const out = Object.keys(faults).filter(name => rows(faults[name]).length === 0).map(name => `the check does not find ${name}`);
-        return out.concat(rows(page([toggle, slider])).map(defect => `the check finds a defect in a correct page: ${defect}`));
+        const out = Object.keys(faults).filter(name => rows(faults[name], []).length === 0).map(name => `the check does not find ${name}`);
+        const entries = () => [
+                {
+                    "id": "a"
+                }
+            ];
+        if (blank(entries, {
+            "a": [
+                {
+                    "mode": "snapping",
+                    "rows": []
+                }
+            ]
+        }, []).length === 0)
+            out.push("the check does not find a blank page");
+        return out.concat(rows(page([toggle, slider]), []).map(defect => `the check finds a defect in a correct page: ${defect}`));
     }
 
     // The defects in the names of the rows, the sections and the buttons that an item shows.
     function item(root: Item): var {
         const out = [];
         const visit = child => {
-            if (child instanceof SettingRow || child instanceof ExpandRow || child instanceof SettingSection || child instanceof InlineMessage || child instanceof EmptyState)
+            if (child instanceof SettingRow || child instanceof ExpandRow || child instanceof SettingSection || child instanceof InlineMessage || child instanceof Button || child instanceof EmptyState)
                 out.push(...text(child.text));
             for (const next of child.children)
                 visit(next);

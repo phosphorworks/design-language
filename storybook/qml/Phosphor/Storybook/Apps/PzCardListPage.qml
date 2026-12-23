@@ -11,6 +11,9 @@ import Phosphor.Design
 Column {
     id: root
 
+    // The user pressed a link to a page.
+    signal opened(string name)
+
     property string variant
     property string tab
     property string page
@@ -59,6 +62,8 @@ Column {
         property alias x2: thumb.x2
         property alias y2: thumb.y2
         property string text
+        // The event of the curve.
+        property string event
 
         spacing: Metrics.space12
 
@@ -85,7 +90,7 @@ Column {
         Button {
             anchors.verticalCenter: parent.verticalCenter
             text: "Customize…"
-            Accessible.name: "Customize the curve"
+            Accessible.name: "Customize the curve, " + parent.event
         }
     }
 
@@ -115,6 +120,7 @@ Column {
                     x2: 0.36
                     y2: 1
                     text: "Custom"
+                    event: root.all
                 }
             }
 
@@ -192,6 +198,7 @@ Column {
                             x2: 0.32
                             y2: 1.28
                             text: "Overshoot"
+                            event: event.modelData
                         }
                     }
 
@@ -205,7 +212,7 @@ Column {
                             stepSize: 10
                             value: 240
                             suffix: "ms"
-                            Accessible.name: "Duration"
+                            Accessible.name: "Duration, " + event.modelData
                         }
                     }
 
@@ -216,7 +223,7 @@ Column {
                         ComboBox {
                             model: ["None", "Fade and scale", "Slide", "Glitch", "Burn"]
                             currentIndex: 3
-                            Accessible.name: "Shader pack"
+                            Accessible.name: "Shader pack, " + event.modelData
                         }
                     }
 
@@ -229,7 +236,7 @@ Column {
                             stepSize: 0.01
                             value: 0.35
                             decimals: 2
-                            Accessible.name: "Glitch strength"
+                            Accessible.name: "Glitch strength, " + event.modelData
                         }
                     }
                 }
@@ -239,6 +246,7 @@ Column {
 
     // The Windows tab of Transitions has one more row.
     SettingsPage {
+        onOpened: name => root.opened(name)
         width: parent.width
         visible: sections.length > 0
         page: root.page

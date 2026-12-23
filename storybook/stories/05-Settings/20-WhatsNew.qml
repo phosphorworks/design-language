@@ -131,4 +131,15 @@ Story {
             }
         }
     }
+
+    Variant {
+        name: "A module for a different version of Facet, in the list of About"
+
+        FacetSettings {
+            modules: ["placement", "plasmazones", "afterglow"]
+            page: "about"
+            variant: "refused"
+            whole: true
+        }
+    }
 }
