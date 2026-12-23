@@ -120,6 +120,7 @@ Item {
     readonly property string _bluetoothFilter: bluetoothQuery.trim().toLowerCase()
     readonly property var _filteredDevices: _bluetoothFilter === "" ? devices : devices.filter(item => String(item.name).toLowerCase().includes(_bluetoothFilter))
     readonly property Item _current: page === "wifi" ? wifiPage : page === "bluetooth" ? bluetoothPage : page === "sound" ? soundPage : page === "night" ? nightPage : page === "darkmode" ? darkModePage : page === "airplane" ? airplanePage : page === "battery" ? batteryPage : page === "power" ? powerPage : page === "wallpaper" ? wallpaperPage : mainPage
+    readonly property string _batteryTime: charging ? "Full in 40 min" : battery < 0.2 ? "25 min" : "3 h 20 min"
     readonly property bool _bluetooth: bluetoothState !== "unavailable"
 
     width: 400
@@ -393,7 +394,7 @@ Item {
                 opacity: root.hasBattery ? 1 : 0
                 enabled: root.hasBattery
                 text: Math.round(root.battery * 100) + "%"
-                value: root.charging ? "Full in 40 min" : "3 h 20 min"
+                value: root._batteryTime
                 onClicked: root.page = "battery"
             }
 
@@ -1060,7 +1061,7 @@ Item {
                         id: left
 
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root.charging ? "Full in 40 min" : root.battery < 0.2 ? "25 min" : "3 h 20 min"
+                        text: root._batteryTime
                         color: Theme.muted
                         font.family: Metrics.fontUi
                         font.pixelSize: Metrics.textLabel
@@ -1286,7 +1287,7 @@ Item {
 
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: root.charging ? "Full in 40 min" : root.battery < 0.2 ? "25 min" : "3 h 20 min"
+                                    text: root._batteryTime
                                     textFormat: Text.PlainText
                                     color: Theme.muted
                                     font.family: Metrics.fontUi
@@ -1315,8 +1316,10 @@ Item {
 
                             // The percentage counts against the full charge of today, not the design capacity.
                             // The full charge is 55.1 Wh: 94% of the design capacity of 58.6 Wh.
+                            // The power draw is the energy that remains, divided by the time at the top of the card.
+                            // While the battery charges, the rate is the energy that is missing, divided by that time.
                             Repeater {
-                                model: [["Battery health", "94% of design capacity"], [root.charging ? "Charging rate" : "Power draw", root.charging ? "42.0 W" : "11.4 W"], ["Energy remaining", (root.battery * 55.1).toFixed(1) + " of 55.1 Wh"]]
+                                model: [["Battery health", "94% of design capacity"], [root.charging ? "Charging rate" : "Power draw", root.charging ? "29.8 W" : root.battery < 0.2 ? "18.5 W" : "13.6 W"], ["Energy remaining", (root.battery * 55.1).toFixed(1) + " of 55.1 Wh"]]
 
                                 Item {
                                     required property var modelData
