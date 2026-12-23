@@ -81,7 +81,7 @@ Story {
                     "x": [0.5],
                     "y": [0.1]
                 })
-            readout: "50 %, 10 %"
+            readout: "50%, 10%"
             dirty: true
         }
     }
@@ -160,7 +160,7 @@ Story {
             ]
             selection: [1]
             ghost: Qt.rect(0.5, 0, 0.5, 1)
-            readout: "50 % × 100 %"
+            readout: "50% × 100%"
             dirty: true
         }
     }

@@ -453,7 +453,7 @@ Item {
                                         required property int modelData
 
                                         anchors.verticalCenter: parent.verticalCenter
-                                        text: modelData + " %"
+                                        text: modelData + "%"
                                     }
                                 }
 

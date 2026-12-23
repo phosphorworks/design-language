@@ -119,7 +119,7 @@ Column {
             to: 200
             stepSize: 10
             value: 140
-            format: value => value <= 100 ? "Off" : Math.round(value) + " %"
+            format: value => value <= 100 ? "Off" : Math.round(value) + "%"
         }
 
         Choice {

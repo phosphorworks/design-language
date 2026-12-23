@@ -244,7 +244,7 @@ Item {
                     Text {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        text: Math.round(region.modelData.w * 100) + (root.grid ? " × " + Math.round(region.modelData.h * 100) : "") + " %"
+                        text: Math.round(region.modelData.w * 100) + (root.grid ? " × " + Math.round(region.modelData.h * 100) : "") + "%"
                         color: Theme.muted
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textBody

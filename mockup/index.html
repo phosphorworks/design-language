@@ -620,7 +620,7 @@ const stateSeg=(k,opts,label,commit)=>{const d=seg(opts,state[k],v=>setState(k,v
 function paint(i){const f=(i.value-i.min)/(i.max-i.min),lo=i.closest('.big')?13:0;i.style.setProperty('--p',lo+f*(100-lo)+'%')}
 function toggle(k,label){const b=h('button','tog','<i></i>');b.setAttribute('role','switch');b.setAttribute('aria-label',label);const set=v=>b.setAttribute('aria-checked',v);set(state[k]);bind(k,set);b.onclick=()=>setState(k,!state[k]);return b}
 function slider(k,label,min,max,unit){const d=h('div','sld',`<input type="range" id="s-${k}" min="${min}" max="${max}" aria-label="${label}"><output></output>`),i=d.firstChild,o=d.lastChild;
-  const set=v=>{i.value=v;paint(i);o.textContent=v+' '+unit};set(state[k]);bind(k,set);
+  const set=v=>{i.value=v;paint(i);o.textContent=v+(unit==='%'?'':' ')+unit};set(state[k]);bind(k,set);
   i.oninput=()=>setState(k,+i.value,{live:true});i.onchange=()=>effect(k,+i.value);return d}
 function swatches(k,label){const d=h('div','swatches',Object.keys(ACC).map(n=>`<button data-v="${n}" style="--c:${ACC[n]}" aria-label="${n}"></button>`).join(''));d.setAttribute('role','group');d.setAttribute('aria-label',label);
   const set=v=>$$('button',d).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));set(state[k]);bind(k,set);d.onclick=e=>{const b=e.target.closest('button');if(b)setState(k,b.dataset.v)};return d}
