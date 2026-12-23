@@ -68,7 +68,7 @@ QtObject {
         });
         p.slider("Spectrum bars", 16, 256, 2, 64, "");
         p.section("Audio Analysis");
-        p.slider("Noise reduction", 0, 100, 1, 77, "%");
+        p.slider("Noise reduction", 0, 100, 1, 77, "");
         p.slider("Extra smoothing", 0, 95, 1, 50, "%");
         p.toggle("Automatic gain", true);
         p.slider("Sensitivity", 10, 500, 1, 100, "%", {

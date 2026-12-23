@@ -17,7 +17,7 @@ Story {
     }
 
     Variant {
-        name: "On the Phosphor desktop: Phosphor, Lambent and the terminal add their pages"
+        name: "On the Phosphor desktop: Phosphor, Lambent and the terminal add their pages. Planned: the Look tab of Style"
 
         FacetSettings {
             modules: ["placement", "phosphor", "lambent", "afterglow"]
@@ -35,7 +35,7 @@ Story {
     }
 
     Variant {
-        name: "An app that is one subject has one row, and a list of its own"
+        name: "An app that is one subject has one row, and a list of its own. Planned: the page Font"
 
         FacetSettings {
             modules: ["placement", "phosphor", "lambent", "afterglow"]

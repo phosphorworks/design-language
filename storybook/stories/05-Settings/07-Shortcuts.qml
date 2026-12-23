@@ -37,7 +37,7 @@ Story {
     }
 
     Variant {
-        name: "On the Phosphor desktop: the filter also has the shell and the terminal"
+        name: "On the Phosphor desktop. Planned: the filter also has the shell and the terminal"
 
         FacetSettings {
             modules: ["placement", "phosphor", "lambent", "afterglow", "mullion"]

@@ -45,7 +45,7 @@ Story {
     }
 
     Variant {
-        name: "Pointer, Look and focus: theme and focus policy"
+        name: "Pointer, Look and focus: theme and focus policy. Planned: directional focus"
 
         FacetSettings {
             modules: story.desk

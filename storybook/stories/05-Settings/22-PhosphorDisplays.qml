@@ -23,7 +23,7 @@ Story {
     }
 
     Variant {
-        name: "Screens, Color and HDR: HDR output and SDR brightness"
+        name: "Screens, Color and HDR: HDR output and SDR brightness. Planned: bit depth and color profile"
 
         FacetSettings {
             modules: story.desk
