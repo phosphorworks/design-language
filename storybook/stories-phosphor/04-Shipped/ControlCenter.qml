@@ -358,7 +358,6 @@ Story {
             ShellSurface {
                 width: 360
                 height: 220
-                accented: true
 
                 DetailPanel {
                     id: detailPreview

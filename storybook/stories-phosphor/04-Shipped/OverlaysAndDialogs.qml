@@ -271,7 +271,6 @@ Story {
             ShellSurface {
                 width: powerFull.implicitWidth + Tokens.spacing_l * 2
                 height: powerFull.implicitHeight + Tokens.spacing_l * 2
-                accented: true
 
                 PowerMenu {
                     id: powerFull
@@ -285,7 +284,6 @@ Story {
             ShellSurface {
                 width: powerDesktop.implicitWidth + Tokens.spacing_l * 2
                 height: powerDesktop.implicitHeight + Tokens.spacing_l * 2
-                accented: true
 
                 PowerMenu {
                     id: powerDesktop

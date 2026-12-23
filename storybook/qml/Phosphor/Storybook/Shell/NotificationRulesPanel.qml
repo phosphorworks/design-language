@@ -8,7 +8,7 @@ import Phosphor.Design
 
 // Rules for notifications of each app. Opens from the notification drawer as a sub-view, or sits
 // inside a settings page with `canGoBack` off. Each rule controls popup suppression and popup
-// duration, matching the contract of `ToastHost.rules.evaluate(toast)`.
+// duration, as `NotificationRulesModel` does in the shipped shell.
 Column {
     id: root
 

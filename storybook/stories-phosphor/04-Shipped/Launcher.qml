@@ -601,7 +601,6 @@ Story {
         ShellSurface {
             width: 620
             height: resultColumn.implicitHeight + Tokens.spacing_xl * 2
-            accented: true
 
             Column {
                 id: resultColumn
@@ -682,7 +681,6 @@ Story {
         ShellSurface {
             width: 560
             height: 320
-            accented: true
 
             LauncherEmojiGrid {
                 anchors.fill: parent
