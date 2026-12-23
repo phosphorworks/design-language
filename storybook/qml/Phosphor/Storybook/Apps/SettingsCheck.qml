@@ -15,14 +15,14 @@ QtObject {
     readonly property var _words: [[/\bmonitors?\b/i, "screen"], [/\boutputs?\b/i, "screen"], [/\bdisplays?\b/i, "screen"], [/\btitlebars?\b/i, "title bar"], [/\bOSDs?\b/, "on-screen display"], [/\bSuper\b/, "Meta"], [/\bmaster\b/i, "main area"], [/\bsticky\b/i, "on all workspaces"], [/\bautotil/i, "tiling"], [/\bvirtual desktops?\b/i, "workspace"], [/\bun(snap|tile|float)/i, "floating"], [/\bserver-side|client-side\b/i, "who draws the title bar"], [/\bfocus-follows-mouse\b/i, "focus follows mouse"], [/\b(rounding|roundness)\b/i, "corner radius"], [/\btransient\b/i, "dialog"], [/\bcompositor\b/i, "Phosphor or KWin"], [/\bdaemon\b/i, "the name of the app"], [/\.\.\.$/, "…"]]
     // In these phrases, a word of the list is correct. The engine of QML finds no match for a lookbehind, so the check
     // removes the phrases first.
-    readonly property var _phrases: /\b(sound|default|command|on) outputs?\b|\bon-screen displays?\b|\bout of\b/gi
+    readonly property var _phrases: /\b(sound|default|command) outputs?\b|\bbottom on output\b|\bon-screen displays?\b|\bout of\b/gi
     // A capital letter after the first word is correct in these words only.
     readonly property var _names: ["Afterglow", "Agent", "Alt", "Asian", "Bluetooth", "Bold", "CPU", "Ctrl", "Discord", "Do", "DP-1", "DP-2", "East", "Facet", "Fleet", "GPU", "HDMI-A-1", "HDR", "HTML", "ICC", "ID", "IP", "JSON", "KDE", "KWin", "Lambent", "Lock", "Luau", "Manrope", "Meta", "Monstercat", "Mullion", "Num", "Phosphor", "Plasma", "PlasmaZones", "RGB", "SDR", "SSH", "Sample", "Shift", "Steam", "Trackball", "URL", "US", "Unicode", "VRR", "Wi-Fi", "X11", "XKB"]
     // A label is a short noun phrase in the normal order: "Blur quality", not "Quality of the blur". These labels are
     // clearer with "of".
     readonly property var _of: ["Number of workspaces", "Number of tiled windows", "Next window of same app", "Previous window of same app", "Names of other windows", "Color of other zones", "Opacity of other zones"]
     // A word on the left has a known word in the settings of other desktops.
-    readonly property var _known: [[/\bown\b/i, "Custom, or the name of the thing"], [/\bof now\b/i, "Current"], [/^(Smallest|Lowest|Shortest)\b(?! window)/, "Minimum"], [/^(Largest|Highest|Longest|Most)\b(?! window)/, "Maximum"], [/\bwheel (up|down)\b/i, "Scroll up or Scroll down"], [/\bwhile you\b/i, "while …ing"]]
+    readonly property var _known: [[/\bown\b/i, "Custom, or the name of the thing"], [/\bof now\b/i, "Current"], [/^(Smallest|Lowest|Shortest)\b(?! window$)/, "Minimum"], [/^(Largest|Highest|Longest|Most)\b(?! window$)/, "Maximum"], [/\bwheel (up|down)\b/i, "Scroll up or Scroll down"], [/\bwhile you\b/i, "while …ing"]]
     readonly property var _units: ["", "%", "px", "px/s", "ms", "s", "min", "pt", "K", "Hz", "/s", "fps", "nits", "°", "MiB", "lines", "columns", "rows", "X", "Y"]
 
     // The defects in one text for the user. A text of the user, for example a name of a layout, is not checked.
@@ -107,6 +107,9 @@ QtObject {
             const seen = {};
             const keys = (id, name, module) => {
                 for (const key of (id ?? "").split(" ").filter(key => key !== "")) {
+                    // The first letter is the owner of the key: placement, compositor, Lambent or Afterglow.
+                    if (!/^(P|C|L|A|new):[\w.\/-]+$/.test(key))
+                        say([`"${name}" has the key ${key}, which is not correct`]);
                     // A key has one place. Two rows of one page can share a key that has more than one value. The
                     // same row can also be in a tab for each desktop.
                     const other = labels[key];
@@ -232,7 +235,7 @@ QtObject {
             "kind": "switch",
             "text": "Blur",
             "on": true,
-            "id": "a.b"
+            "id": "P:a.b"
         };
         const slider = {
             "kind": "slider",
@@ -241,7 +244,7 @@ QtObject {
             "to": 500,
             "value": 10,
             "suffix": "ms",
-            "id": "a.c"
+            "id": "P:a.c"
         };
         const faults = {
             "a forbidden word": page(Object.assign({}, toggle, {
@@ -276,7 +279,7 @@ QtObject {
                 "text": "Edge",
                 "options": ["Top", "Bottom"],
                 "index": 2,
-                "id": "a.e"
+                "id": "P:a.e"
             }),
             "a changed value that is the default": page(Object.assign({}, toggle, {
                 "changed": true
@@ -285,7 +288,7 @@ QtObject {
                 "kind": "numbers",
                 "text": "Outer gap",
                 "fields": [["Top", 0, 50, 1, 8, "%"]],
-                "id": "a.f"
+                "id": "P:a.f"
             }),
             "a link to no page": page({
                 "kind": "link",
@@ -304,8 +307,11 @@ QtObject {
                 "text": "Blur",
                 "on": true
             }),
+            "a key with a space": page(Object.assign({}, toggle, {
+                "id": "P:a.b c"
+            })),
             "a row two times": page([toggle, Object.assign({}, toggle, {
-                    "id": "a.d"
+                    "id": "P:a.d"
                 })]),
             "a key on two pages": Object.assign(page(toggle), {
                 "b": [

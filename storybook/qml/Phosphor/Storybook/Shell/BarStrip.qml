@@ -136,7 +136,7 @@ Item {
         {
             "id": "numbers",
             "icons": ["chip"],
-            "text": "System numbers"
+            "text": "System usage"
         },
         {
             "id": "status",

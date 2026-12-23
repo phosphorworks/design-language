@@ -528,9 +528,9 @@ QtObject {
             });
         });
         p.more("Bar shape", g => {
-            for (const shape of ["Reverse", "Monstercat smoothing", "Waves"])
-                g.toggle(shape, false, {
-                    "id": "P:Shaders.Audio." + shape
+            for (const [name, key] of [["Reverse", "Reverse"], ["Monstercat smoothing", "Monstercat"], ["Waves", "Waves"]])
+                g.toggle(name, false, {
+                    "id": "P:Shaders.Audio." + key
                 });
         });
         return p.sections;

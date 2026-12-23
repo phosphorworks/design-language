@@ -77,7 +77,7 @@ Item {
             "zones": [[0, 0, 0.2, 1], [0.2, 0, 0.6, 1], [0.8, 0, 0.2, 1]]
         }
     ]
-    readonly property var _keys: [["Add a zone", ["Double click"]], ["Select more zones", ["Ctrl", "Click"]], ["Select with a frame", ["Alt", "Drag"]], ["Move with no stop", ["Shift", "Drag"]], ["Save", ["Ctrl", "S"]], ["Close", ["Esc"]], ["Undo", ["Ctrl", "Z"]], ["Redo", ["Ctrl", "Shift", "Z"]], ["Select all zones", ["Ctrl", "A"]], ["Next zone", ["Ctrl", "Tab"]], ["Move the zone", ["Arrows"]], ["Change the size", ["Shift", "Arrows"]], ["Split right", ["Ctrl", "Shift", "H"]], ["Split down", ["Ctrl", "Alt", "V"]], ["Fill the free space", ["Ctrl", "Shift", "F"]], ["Duplicate", ["Ctrl", "D"]], ["Delete", ["Del"]], ["Hide the bar", ["F11"]]]
+    readonly property var _keys: [["Add a zone", ["Double click"]], ["Select more zones", ["Ctrl", "Click"]], ["Select with a frame", ["Alt", "Drag"]], ["Move with no stop", ["Shift", "Drag"]], ["Save", ["Ctrl", "S"]], ["Close", ["Esc"]], ["Undo", ["Ctrl", "Z"]], ["Redo", ["Ctrl", "Shift", "Z"]], ["Select all zones", ["Ctrl", "A"]], ["Next zone", ["Ctrl", "Tab"]], ["Move the zone", ["Arrows"]], ["Change the size", ["Shift", "Arrows"]], ["Split into rows", ["Ctrl", "Shift", "H"]], ["Split into columns", ["Ctrl", "Alt", "V"]], ["Fill free space", ["Ctrl", "Shift", "F"]], ["Duplicate", ["Ctrl", "D"]], ["Delete", ["Del"]], ["Hide the bar", ["F11"]]]
 
     width: slot.item ? slot.item.width : 0
     implicitHeight: slot.item ? slot.item.height : 0
@@ -247,14 +247,14 @@ Item {
                 }
 
                 SettingRow {
-                    text: "Gap at the edges"
+                    text: "Gap at screen edges"
                     visible: !root.eachSide
 
                     SpinBox {
                         to: 64
                         value: 8
                         suffix: "px"
-                        Accessible.name: "Gap at the edges"
+                        Accessible.name: "Gap at screen edges"
                     }
                 }
 
@@ -304,10 +304,10 @@ Item {
                 }
 
                 SettingRow {
-                    text: "Shape of the screen"
+                    text: "Screen shape"
 
                     Segmented {
-                        label: "Shape of the screen"
+                        label: "Screen shape"
                         options: ["Any", "16:9", "21:9", "32:9", "9:16"].map(name => ({
                                     "value": name,
                                     "text": name

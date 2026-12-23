@@ -110,7 +110,7 @@ Story {
                     y: Metrics.pad
                     width: parent.width - 2 * Metrics.pad
                     canGoBack: false
-                    text: "What is new"
+                    text: "What's new"
 
                     IconButton {
                         iconName: "close"

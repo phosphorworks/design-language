@@ -72,7 +72,7 @@ Item {
         },
         {
             "icon": "tune",
-            "name": "Float the window",
+            "name": "Float window",
             "kind": "Action"
         }
     ]

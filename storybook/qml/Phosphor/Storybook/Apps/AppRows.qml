@@ -118,7 +118,7 @@ QtObject {
             g.color("Background", "surface", {
                 "id": "A:Colors.background"
             });
-            g.color("Cursor", "accent", {
+            g.color("Cursor", "text", {
                 "id": "A:Colors.cursor"
             });
             g.color("Text under cursor", "surface", {
@@ -309,7 +309,7 @@ QtObject {
             "id": "A:Terminal.bellSound"
         });
         p.more("Flash and sound options", g => {
-            g.color("Flash color", "accent", {
+            g.color("Flash color", "text", {
                 "id": "A:Colors.visualBell"
             });
             g.slider("Flash opacity", 0, 100, 1, 18, "%", {
@@ -419,7 +419,7 @@ QtObject {
         p.choice("Upload files from this computer", ["Ask", "Deny"], "Ask", {
             "id": "A:Terminal.uploads"
         });
-        p.toggle("Run commands on remote hosts", false, {
+        p.toggle("Remote hosts can run script commands", false, {
             "id": "A:Terminal.sshRemoteCommands"
         });
         p.toggle("Read screen contents", false, {
@@ -579,7 +579,7 @@ QtObject {
         p.field("Text", "agent", "", {
             "id": "A:Mux.agentLabel"
         });
-        p.color("Color", "accent", {
+        p.color("Color", "purple", {
             "id": "A:Mux.agentColor"
         });
         return p.sections;

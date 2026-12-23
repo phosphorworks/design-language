@@ -60,7 +60,7 @@ QtObject {
         },
         {
             "text": "Drop indicator",
-            "rows": [["SetDropIndicatorEnabled", "Drop indicator"], ["SetDropIndicatorColor", "Indicator fill"], ["SetDropIndicatorBorderColor", "Indicator border"], ["SetDropIndicatorOpacity", "Opacity"], ["SetDropIndicatorBorderWidth", "Indicator border width"], ["SetDropIndicatorBorderRadius", "Indicator corner radius"]]
+            "rows": [["SetDropIndicatorEnabled", "Drop indicator"], ["SetDropIndicatorColor", "Indicator fill"], ["SetDropIndicatorBorderColor", "Indicator border"], ["SetDropIndicatorOpacity", "Indicator opacity"], ["SetDropIndicatorBorderWidth", "Indicator border width"], ["SetDropIndicatorBorderRadius", "Indicator corner radius"]]
         },
         {
             "text": "Zones",
@@ -112,7 +112,7 @@ QtObject {
         },
         {
             "text": "Snapping",
-            "rows": [["SpanWindowLeft", "Extend window left", "Ctrl+Alt+Left"], ["SpanWindowRight", "Extend window right", "Ctrl+Alt+Right"], ["SpanWindowUp", "Extend window up", "Ctrl+Alt+Up"], ["SpanWindowDown", "Extend window down", "Ctrl+Alt+Down"], ["PushToEmptyZone", "Move window to empty zone", "Meta+Alt+Return"], ["SnapAllWindows", "Move all windows to zones", "Meta+Ctrl+S"]]
+            "rows": [["SpanWindowLeft", "Span window left", "Ctrl+Alt+Left"], ["SpanWindowRight", "Span window right", "Ctrl+Alt+Right"], ["SpanWindowUp", "Span window up", "Ctrl+Alt+Up"], ["SpanWindowDown", "Span window down", "Ctrl+Alt+Down"], ["PushToEmptyZone", "Move window to empty zone", "Meta+Alt+Return"], ["SnapAllWindows", "Move all windows to zones", "Meta+Ctrl+S"]]
         },
         {
             "text": "Tiling",

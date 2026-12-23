@@ -220,7 +220,7 @@ QtObject {
             "id": "P:Workspaces.Behavior.SnapBackOsdHint"
         });
         p.section("Dedicated workspace");
-        for (const [name, key] of [["Fullscreen windows", "Fullscreen"], ["Borderless windows", "Borderless windows"], ["Maximized windows", "Maximized"]])
+        for (const [name, key] of [["Fullscreen windows", "Fullscreen"], ["Borderless windows", "Borderless"], ["Maximized windows", "Maximized"]])
             p.toggle(name, false, {
                 "id": `P:Workspaces.Behavior.${key}OwnWorkspace`
             });
