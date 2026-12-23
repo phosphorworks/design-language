@@ -35,7 +35,7 @@ Story {
     }
 
     Variant {
-        name: "A bar that is not wide keeps the icon and hides the name"
+        name: "A bar that is not wide hides the name of the app, and widgets go into one chip"
 
         BarStrip {
             implicitWidth: 750
@@ -44,7 +44,7 @@ Story {
     }
 
     Variant {
-        name: "More widgets than the bar holds: the last ones go into one chip"
+        name: "More widgets than the bar holds: the ones that do not fit go into one chip"
 
         BarStrip {
             implicitWidth: 560
@@ -80,6 +80,15 @@ Story {
                     app: modelData > 1 ? "Afterglow" : ""
                 }
             }
+        }
+    }
+
+    Variant {
+        name: "12 workspaces in a bar that is not wide: the clock moves, and the space between the parts stays"
+
+        BarStrip {
+            workspaces: SamplePlacement.sample(12)
+            app: "Afterglow"
         }
     }
 
