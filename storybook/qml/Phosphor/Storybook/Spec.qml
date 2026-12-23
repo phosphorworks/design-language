@@ -89,7 +89,7 @@ Column {
                             color: cell.index === 0 ? Theme.text : Theme.muted
                             font.family: cell.modelData.mono === true ? Metrics.fontMono : Metrics.fontUi
                             font.pixelSize: cell.modelData.mono === true ? Metrics.textLabel : Metrics.textBody
-                            font.weight: cell.index === 0 ? Metrics.weightStrong : Metrics.weightBody
+                            font.weight: cell.index > 0 ? Metrics.weightBody : cell.modelData.mono === true ? Metrics.weightStrongMono : Metrics.weightStrong
                         }
                     }
                 }

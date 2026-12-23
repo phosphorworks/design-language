@@ -270,7 +270,7 @@ Item {
                                         color: band.modelData.mutedColor
                                         font.family: Metrics.fontMono
                                         font.pixelSize: Metrics.textCaption
-                                        font.weight: Metrics.weightStrong
+                                        font.weight: Metrics.weightStrongMono
                                     }
 
                                     Flow {

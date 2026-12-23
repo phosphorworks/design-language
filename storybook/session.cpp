@@ -51,6 +51,9 @@ QVariantMap defaultGlobals()
         {QStringLiteral("slow"), 1},
         {QStringLiteral("glow"), true},
         {QStringLiteral("material"), QStringLiteral("glass")},
+        // Empty: the fonts of the design.
+        {QStringLiteral("uiFont"), QString()},
+        {QStringLiteral("monoFont"), QString()},
     };
 }
 

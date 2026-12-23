@@ -45,7 +45,7 @@ Rectangle {
             color: Theme.accent
             font.family: Metrics.fontMono
             font.pixelSize: Metrics.textBody
-            font.weight: Metrics.weightStrong
+            font.weight: Metrics.weightStrongMono
         }
 
         Repeater {
