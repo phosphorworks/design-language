@@ -139,7 +139,7 @@ QtObject {
         const sets = SettingsSpec.modes.map(mode => mode.id).reduce((all, mode) => all.concat(all.map(set => set.concat(mode))), [[]]);
         for (const modules of [["placement", "plasmazones", "mullion", "afterglow"], ["placement", "phosphor", "lambent", "mullion", "afterglow"]]) {
             for (const modes of sets) {
-                const has = part => SettingsSpec.shows(part, modules, modes, "") && (part.rows === undefined || part.rows.length === 0 || part.rows.some(has));
+                const has = part => SettingsSpec.shows(part, modules, modes, "") && (part.rows === undefined || part.note !== undefined || part.empty !== undefined || part.rows.some(has));
                 const visit = entry => {
                     (entry.children ?? []).forEach(visit);
                     for (const tab of entry.id === undefined ? [] : entry.tabs ?? [""]) {

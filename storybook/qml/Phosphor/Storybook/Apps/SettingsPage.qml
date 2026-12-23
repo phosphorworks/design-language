@@ -64,6 +64,8 @@ Column {
                 // A list of the placement modes has only the modes that are on.
                 if (row.everyMode === true)
                     more.options = row.options.filter(option => !SettingsSpec.modes.some(mode => mode.text === option && !modes.includes(mode.id)));
+                if (row.everyMode === true && !more.options.includes(row.changed))
+                    more.changed = undefined;
                 // There is nothing to select with no mode.
                 if (more.options?.length < 2 && row.everyMode === true)
                     continue;
