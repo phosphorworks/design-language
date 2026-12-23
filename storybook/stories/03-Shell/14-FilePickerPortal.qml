@@ -456,6 +456,7 @@ Story {
                         color: index === 0 || index === 3 ? Theme.text : Theme.muted
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textBody
+                        font.weight: Metrics.weightBody
                     }
                 }
             }

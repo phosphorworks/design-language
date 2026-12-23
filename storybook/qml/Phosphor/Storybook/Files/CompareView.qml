@@ -74,6 +74,7 @@ Item {
                 color: Theme.text
                 font.family: Metrics.fontUi
                 font.pixelSize: Metrics.textBody
+                font.weight: Metrics.weightBody
             }
 
             Switch {
@@ -185,6 +186,7 @@ Item {
                                 color: Theme.text
                                 font.family: Metrics.fontUi
                                 font.pixelSize: Metrics.textBody
+                                font.weight: Metrics.weightBody
                             }
 
                             Text {
@@ -197,6 +199,7 @@ Item {
                                 color: Theme.muted
                                 font.family: Metrics.fontMono
                                 font.pixelSize: Metrics.textLabel
+                                font.weight: Metrics.weightBody
                             }
                         }
                     }
@@ -285,6 +288,7 @@ Item {
                         color: Theme.text
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textBody
+                        font.weight: Metrics.weightBody
                     }
                 }
             }

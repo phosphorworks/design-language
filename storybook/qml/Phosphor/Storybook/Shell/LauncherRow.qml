@@ -48,6 +48,7 @@ T.AbstractButton {
         }
 
         Text {
+            // No weight: an emoji has none.
             id: emojiLead
 
             x: Metrics.padRow

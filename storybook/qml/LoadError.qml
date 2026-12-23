@@ -15,6 +15,7 @@ Rectangle {
         color: "#F43F5E"
         font.family: "monospace"
         font.pixelSize: 13
+        font.weight: Font.Medium
         wrapMode: Text.Wrap
     }
 }

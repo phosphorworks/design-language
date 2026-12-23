@@ -164,6 +164,7 @@ Column {
                         color: Theme.text
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
                 }
 
@@ -248,6 +249,7 @@ Column {
                             color: Theme.muted
                             font.family: Metrics.fontUi
                             font.pixelSize: Metrics.textLabel
+                            font.weight: Metrics.weightBody
                         }
 
                         Text {
@@ -256,6 +258,7 @@ Column {
                             color: Theme.text
                             font.family: Metrics.fontMono
                             font.pixelSize: Metrics.textLabel
+                            font.weight: Metrics.weightBody
                         }
                     }
                 }
@@ -266,6 +269,7 @@ Column {
                     color: Theme.muted
                     font.family: Metrics.fontMono
                     font.pixelSize: Metrics.textLabel
+                    font.weight: Metrics.weightBody
                 }
             }
         }

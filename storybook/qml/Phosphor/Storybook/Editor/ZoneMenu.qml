@@ -75,6 +75,7 @@ Rectangle {
                             color: Theme.text
                             font.family: Metrics.fontUi
                             font.pixelSize: Metrics.textBody
+                            font.weight: Metrics.weightBody
                         }
 
                         Text {
@@ -85,6 +86,7 @@ Rectangle {
                             color: Theme.muted
                             font.family: Metrics.fontMono
                             font.pixelSize: Metrics.textCaption
+                            font.weight: Metrics.weightBody
                         }
                     }
                 }

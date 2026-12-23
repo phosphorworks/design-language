@@ -74,6 +74,7 @@ Column {
             color: Theme.text
             font.family: Metrics.fontUi
             font.pixelSize: Metrics.textBody
+            font.weight: Metrics.weightBody
         }
 
         Button {
@@ -150,6 +151,7 @@ Column {
                         color: event.own ? Theme.text : Theme.muted
                         font.family: Metrics.fontUi
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
 
                     SettingRow {

@@ -305,6 +305,7 @@ Rectangle {
                     color: Theme.muted
                     font.family: Metrics.fontUi
                     font.pixelSize: Metrics.textBody
+                    font.weight: Metrics.weightBody
                 }
             }
 
@@ -494,6 +495,7 @@ Rectangle {
                                         color: Theme.muted
                                         font.family: Metrics.fontUi
                                         font.pixelSize: Metrics.textCaption
+                                        font.weight: Metrics.weightBody
                                     }
                                 }
                             }
@@ -943,6 +945,7 @@ Rectangle {
             color: Theme.muted
             font.family: Metrics.fontUi
             font.pixelSize: Metrics.textBody
+            font.weight: Metrics.weightBody
         }
 
         Row {

@@ -130,6 +130,7 @@ Item {
                             color: Theme.muted
                             font.family: Metrics.fontMono
                             font.pixelSize: Metrics.textLabel
+                            font.weight: Metrics.weightBody
                         }
                     }
                 }
@@ -248,6 +249,7 @@ Item {
                         color: Theme.muted
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textBody
+                        font.weight: Metrics.weightBody
                     }
                 }
             }

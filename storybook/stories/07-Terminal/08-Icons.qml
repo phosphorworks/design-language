@@ -53,6 +53,7 @@ Story {
                     color: Theme.text
                     font.family: Metrics.fontUi
                     font.pixelSize: Metrics.textBody
+                    font.weight: Metrics.weightBody
                 }
 
                 // The name in the set. An icon that is new has the accent color.
@@ -63,6 +64,7 @@ Story {
                     color: entry.fresh ? Theme.accent : Theme.muted
                     font.family: Metrics.fontMono
                     font.pixelSize: Metrics.textLabel
+                    font.weight: Metrics.weightBody
                 }
 
                 Text {
@@ -74,6 +76,7 @@ Story {
                     color: Theme.muted
                     font.family: Metrics.fontMono
                     font.pixelSize: Metrics.textLabel
+                    font.weight: Metrics.weightBody
                 }
             }
         }
@@ -123,6 +126,7 @@ Story {
                         color: Theme.muted
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textCaption
+                        font.weight: Metrics.weightBody
                     }
                 }
             }

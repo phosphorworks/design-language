@@ -147,6 +147,7 @@ Rectangle {
                                 color: Theme.muted
                                 font.family: Metrics.fontUi
                                 font.pixelSize: Metrics.textLabel
+                                font.weight: Metrics.weightBody
                             }
                         }
                     }
@@ -187,6 +188,7 @@ Rectangle {
                                 color: Theme.muted
                                 font.family: Metrics.fontMono
                                 font.pixelSize: Metrics.textLabel
+                                font.weight: Metrics.weightBody
                             }
 
                             Icon {
@@ -206,6 +208,7 @@ Rectangle {
                                 color: change.bad ? Theme.danger : Theme.text
                                 font.family: Metrics.fontMono
                                 font.pixelSize: Metrics.textLabel
+                                font.weight: Metrics.weightBody
                             }
                         }
                     }

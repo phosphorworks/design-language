@@ -337,6 +337,7 @@ Item {
                     color: Theme.muted
                     font.family: Metrics.fontMono
                     font.pixelSize: Metrics.textLabel
+                    font.weight: Metrics.weightBody
                 }
             }
         }

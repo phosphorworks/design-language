@@ -445,9 +445,11 @@ WindowFrame {
                     color: Theme.text
                     font.family: Metrics.fontMono
                     font.pixelSize: Metrics.textRow
+                    font.weight: Metrics.weightBody
                 }
 
                 Text {
+                    // No weight: a symbol has none.
                     anchors.verticalCenter: parent.verticalCenter
                     text: "⌘"
                     color: Theme.text
@@ -587,6 +589,7 @@ WindowFrame {
                     color: Theme.text
                     font.family: Metrics.fontMono
                     font.pixelSize: Metrics.textLabel
+                    font.weight: Metrics.weightBody
                     lineHeight: Metrics.lineBody
                     lineHeightMode: Text.FixedHeight
                 }

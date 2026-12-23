@@ -164,6 +164,7 @@ Item {
                                 color: Theme.muted
                                 font.family: Metrics.fontUi
                                 font.pixelSize: Metrics.textLabel
+                                font.weight: Metrics.weightBody
                             }
 
                             Chip {
@@ -261,6 +262,7 @@ Item {
                 color: Theme.muted
                 font.family: Metrics.fontMono
                 font.pixelSize: Metrics.textLabel
+                font.weight: Metrics.weightBody
             }
 
             CurveEditor {
@@ -353,6 +355,7 @@ Item {
                             color: Theme.muted
                             font.family: Metrics.fontUi
                             font.pixelSize: Metrics.textLabel
+                            font.weight: Metrics.weightBody
                         }
 
                         Chip {

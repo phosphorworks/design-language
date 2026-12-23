@@ -751,6 +751,7 @@ Column {
                 color: Theme.text
                 font.family: Metrics.fontUi
                 font.pixelSize: Metrics.textBody
+                font.weight: Metrics.weightBody
             }
 
             Button {

@@ -52,12 +52,14 @@ Doc {
                         color: Theme.text
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
                     Text {
                         text: parent.parent.modelData[2]
                         color: Theme.muted
                         font.family: Metrics.fontUi
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
                 }
             }
@@ -114,6 +116,7 @@ Doc {
                     color: Theme.muted
                     font.family: Metrics.fontMono
                     font.pixelSize: Metrics.textCaption
+                    font.weight: Metrics.weightBody
                 }
             }
         }

@@ -322,6 +322,7 @@ Item {
                         color: Theme.muted
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
 
                     Text {
@@ -332,6 +333,7 @@ Item {
                         color: Theme.success
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
 
                     Text {
@@ -342,6 +344,7 @@ Item {
                         color: Theme.success
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
 
                     Text {
@@ -352,6 +355,7 @@ Item {
                         color: Theme.success
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
 
                     Text {
@@ -362,6 +366,7 @@ Item {
                         color: Theme.success
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
                 }
 
@@ -385,6 +390,7 @@ Item {
                         color: Theme.text
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
 
                     Rectangle {
@@ -439,6 +445,7 @@ Item {
                             color: Theme.tint(Theme.muted, 0.55)
                             font.family: Metrics.fontMono
                             font.pixelSize: Metrics.textCaption
+                            font.weight: Metrics.weightBody
                         }
 
                         Text {
@@ -449,6 +456,7 @@ Item {
                             color: index === 0 ? Theme.accent : (scene.activeWindow === 1 ? Theme.text : Theme.muted)
                             font.family: Metrics.fontMono
                             font.pixelSize: Metrics.textLabel
+                            font.weight: Metrics.weightBody
                         }
                     }
                 }
@@ -543,6 +551,7 @@ Item {
                                 color: Theme.muted
                                 font.family: Metrics.fontMono
                                 font.pixelSize: Metrics.textCaption
+                                font.weight: Metrics.weightBody
                             }
                         }
                     }
@@ -570,6 +579,7 @@ Item {
                         color: Theme.muted
                         font.family: Metrics.fontUi
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
                 }
             }
