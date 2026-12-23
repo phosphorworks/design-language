@@ -6,17 +6,17 @@ import Phosphor.Design as Design
 import Phosphor.Storybook
 import Phosphor.Theme
 import Phosphor.Widgets
-import Phosphor.OSD
+import Phosphor.Bar
 import Phosphor.Notifications
 
-// Shipped OSD cards from Phosphor.OSD and notifications, toasts and rules from Phosphor.Notifications.
+// Shipped OSD and toast panels of the bar drawer from Phosphor.Bar, and the notification cards, center
+// and rules from Phosphor.Notifications.
 Story {
     id: story
 
     property string polarityOverride: ""
-    property real sampleVolume: 72
-    property real sampleBrightness: 85
-    property string lastAction: "Adjust an OSD card or review notifications"
+    property int sampleVolume: 72
+    property string lastAction: "Change the volume or review notifications"
 
     function toolbarValues(): var {
         const scheme = polarityOverride !== "" ? polarityOverride : Session.globals.scheme;
@@ -58,6 +58,75 @@ Story {
     }
 
     ThemeSync {}
+
+    // The states of story 03-Shell/06-OsdDrawer, in the same sequence. The first display has no
+    // value, so it follows the buttons.
+    readonly property var sampleDisplays: [
+        {
+            "kind": "volume"
+        },
+        {
+            "kind": "volume",
+            "value": 0
+        },
+        {
+            "kind": "brightness",
+            "value": 80
+        },
+        {
+            "kind": "keyboard",
+            "value": 50
+        },
+        {
+            "kind": "mic",
+            "active": false
+        },
+        {
+            "kind": "mic",
+            "active": true
+        },
+        {
+            "kind": "caps",
+            "active": true
+        },
+        {
+            "kind": "profile",
+            "profile": "performance",
+            "text": "Performance"
+        },
+        {
+            "kind": "profile",
+            "profile": "power-saver",
+            "text": "Power saver"
+        },
+        {
+            "kind": "track",
+            "text": "Halcyon",
+            "subtext": "Orbital"
+        }
+    ]
+
+    // The toast states of the same story. The number is the index in sampleNotifications. A toast
+    // without a progress stays until the user closes it.
+    readonly property var sampleToasts: [
+        {
+            "notification": 2,
+            "progress": 0.68
+        },
+        {
+            "notification": 1
+        },
+        {
+            "notification": 0,
+            "progress": 0.42,
+            "paused": true
+        },
+        {
+            "notification": 2,
+            "progress": 0.8,
+            "hidePreview": true
+        }
+    ]
 
     readonly property var sampleNotifications: [
         {
@@ -232,7 +301,7 @@ Story {
     }
 
     Variant {
-        name: "Phosphor.OSD: VolumeOSD, BrightnessOSD, KeyboardOSD, MicOSD, CapsLockOSD and OSDCard"
+        name: "OsdDrawerPanel: levels, states, power profile and track"
         surface: true
 
         Column {
@@ -241,81 +310,45 @@ Story {
             Row {
                 spacing: Tokens.spacing_s
 
-                ShellButton {
-                    text: "Volume 25%"
-                    highlighted: story.sampleVolume === 25
-                    onClicked: story.sampleVolume = 25
-                }
+                Repeater {
+                    model: [0, 25, 72, 100]
 
-                ShellButton {
-                    text: "Volume 72%"
-                    highlighted: story.sampleVolume === 72
-                    onClicked: story.sampleVolume = 72
-                }
+                    delegate: ShellButton {
+                        required property int modelData
 
-                ShellButton {
-                    text: "Volume 100%"
-                    highlighted: story.sampleVolume === 100
-                    onClicked: story.sampleVolume = 100
+                        text: "Volume " + modelData + "%"
+                        highlighted: story.sampleVolume === modelData
+                        onClicked: story.sampleVolume = modelData
+                    }
                 }
             }
 
-            Row {
-                spacing: Tokens.spacing_xl
+            Flow {
+                width: 820
+                spacing: Tokens.spacing_m
 
-                Column {
-                    spacing: Tokens.spacing_l
+                Repeater {
+                    model: story.sampleDisplays
 
-                    VolumeOSD {
-                        value: story.sampleVolume
-                    }
+                    delegate: ShellSurface {
+                        id: display
 
-                    VolumeOSD {
-                        value: 0
-                    }
+                        required property var modelData
 
-                    MicOSD {
-                        active: false
-                    }
+                        width: panel.implicitWidth
+                        height: panel.implicitHeight
+                        shadowed: false
 
-                    MicOSD {
-                        active: true
-                    }
+                        OsdDrawerPanel {
+                            id: panel
 
-                    CapsLockOSD {
-                        active: true
-                    }
-
-                    OSDCard {
-                        label: "Copy progress"
-                        progress: 0.6
-                        showProgress: true
-                    }
-                }
-
-                Item {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 124
-                    height: brightnessOsd.implicitHeight
-
-                    BrightnessOSD {
-                        id: brightnessOsd
-
-                        anchors.right: parent.right
-                        value: story.sampleBrightness
-                    }
-                }
-
-                Item {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 160
-                    height: keyboardOsd.implicitHeight
-
-                    KeyboardOSD {
-                        id: keyboardOsd
-
-                        anchors.right: parent.right
-                        value: 60
+                            kind: display.modelData.kind
+                            value: display.modelData.value ?? story.sampleVolume
+                            active: display.modelData.active ?? false
+                            profile: display.modelData.profile ?? ""
+                            text: display.modelData.text ?? ""
+                            subtext: display.modelData.subtext ?? ""
+                        }
                     }
                 }
             }
@@ -323,7 +356,43 @@ Story {
     }
 
     Variant {
-        name: "NotificationCard and Toast: unread, urgent, hidden preview and arrival banner"
+        name: "ToastDrawerCard: arrival, urgent, paused under the pointer and hidden preview"
+        surface: true
+
+        Flow {
+            width: 820
+            spacing: Tokens.spacing_m
+
+            Repeater {
+                model: story.sampleToasts
+
+                delegate: ShellSurface {
+                    id: arrival
+
+                    required property var modelData
+
+                    width: card.implicitWidth
+                    height: card.implicitHeight
+                    shadowed: false
+
+                    ToastDrawerCard {
+                        id: card
+
+                        notification: story.sampleNotifications[arrival.modelData.notification]
+                        timeoutProgress: arrival.modelData.progress ?? -1
+                        paused: arrival.modelData.paused ?? false
+                        hidePreview: arrival.modelData.hidePreview ?? false
+                        onOpenInboxRequested: story.lastAction = "Opened notification inbox"
+                        onDismissRequested: id => story.lastAction = "Dismissed drawer toast " + id
+                        onActionRequested: (id, key) => story.lastAction = "Activated " + key + " on drawer toast " + id
+                    }
+                }
+            }
+        }
+    }
+
+    Variant {
+        name: "NotificationCard: unread, urgent and hidden preview"
 
         Flow {
             width: 840
@@ -350,15 +419,6 @@ Story {
                 backend: mockNotificationBackend
                 previews: false
                 onDismissRequested: story.lastAction = "Dismissed hidden-preview card"
-            }
-
-            Toast {
-                width: 396
-                notification: story.sampleNotifications[0]
-                backend: mockNotificationBackend
-                timeout: 0
-                onDismissed: story.lastAction = "Dismissed arrival toast"
-                onOpenCenterRequested: story.lastAction = "Opened notification center from toast"
             }
         }
     }
