@@ -234,7 +234,7 @@ Story {
 
         ShellBody {
             width: 720
-            height: Math.max(204, anchoredToast.implicitHeight + Metrics.barHeight + Metrics.space24)
+            height: anchoredToast.implicitHeight + Metrics.barHeight + Metrics.space24
             open: true
             source: bellAnchor
             contentWidth: anchoredToast.width
@@ -272,7 +272,7 @@ Story {
                 title: "Screenshot saved"
                 body: "Pictures/Screenshots/2026-12-22.png"
                 time: "now"
-                actions: ["Open", "Copy"]
+                picture: Qt.resolvedUrl("../../assets/cover-a-walk.jpg")
                 timeoutProgress: 0.55
             }
         }
