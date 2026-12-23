@@ -101,13 +101,16 @@ Column {
         screens: ["All screens"].concat(root.screens.map(screen => screen.name))
         onScreenPicked: name => root.selected = name
         values: {
-            const screen = root.screens.find(screen => screen.name === root.selected);
+            const screen = root.screens.find(screen => screen.name === root.selected) ?? root.screens[0];
             const small = screen.mode.startsWith("1080p");
             return {
                 "Resolution and refresh rate": {
                     // A screen with one mode has no other value.
                     "changed": small ? undefined : 1,
                     "options": small ? ["1920 × 1080, " + screen.mode.split(", ")[1]] : ["2560 × 1440, 165 Hz", "2560 × 1440, 60 Hz", "1920 × 1080, 165 Hz"]
+                },
+                "Primary screen": {
+                    "options": ["DP-1"].concat(root.screens.map(screen => screen.name).filter(name => name !== "DP-1"))
                 },
                 "Shows": {
                     "options": ["Its own picture"].concat(root.screens.filter(other => other !== screen).map(other => "The picture of " + other.name))
