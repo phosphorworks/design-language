@@ -6,8 +6,8 @@ import Phosphor.Design
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
-// The panes of one tab. The pane that takes the keys has the accent edge and the other panes are dim. A
-// line is between two panes.
+// The panes of one tab. The pane that takes the keys has the accent edge and the other panes are
+// dim. A line is between two panes.
 Story {
     Variant {
         name: "Two panes. The left pane takes the keys and has the accent edge."
