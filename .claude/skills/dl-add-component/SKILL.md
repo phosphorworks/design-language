@@ -111,7 +111,8 @@ for its kind. Do not write a literal value.
 
 - A control that shows no text sets `Accessible.name`. `IconButton` uses its `text`.
 - For keyboard focus, put a `FocusRing` in the background. Set `around` to the radius of the background.
-- A control that does not use a template sets `Accessible.role` and handles its keys. `Segmented` is an example.
+- A control with no fitting template uses `T.Control`, so that `visualFocus` follows the reason of the focus. It sets
+  `Accessible.role` and handles its keys. `Segmented` is an example.
 
 ## Words
 
