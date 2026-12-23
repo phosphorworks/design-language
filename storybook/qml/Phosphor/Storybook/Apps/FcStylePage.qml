@@ -150,19 +150,19 @@ Column {
         visible: root.presets
 
         SettingRow {
-            text: "Style of now"
+            text: "Current style"
 
             Button {
-                text: "Save as a preset"
+                text: "Save as preset"
             }
         }
 
         SettingRow {
-            text: "Preset from a file"
+            text: "Preset from file"
 
             Button {
                 text: "Import"
-                Accessible.name: "Import a preset"
+                Accessible.name: "Import preset"
             }
         }
 

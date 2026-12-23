@@ -51,7 +51,7 @@ Column {
             id: search
 
             width: 240
-            placeholderText: "Search an action or a key"
+            placeholderText: "Search actions or keys"
             text: root.variant === "none" ? "Meta+F19" : ""
         }
 
@@ -109,7 +109,7 @@ Column {
             Button {
                 highlighted: true
                 text: "Add"
-                Accessible.name: "Add the shortcut"
+                Accessible.name: "Add shortcut"
             }
         }
 
@@ -117,15 +117,15 @@ Column {
             width: parent.width
 
             SettingRow {
-                text: "Starts"
+                text: "Type"
 
                 Segmented {
-                    label: "Starts"
-                    options: ["An action", "A command"].map(name => ({
+                    label: "Type"
+                    options: ["Action", "Command"].map(name => ({
                                 "value": name,
                                 "text": name
                             }))
-                    value: "A command"
+                    value: "Command"
                 }
             }
 
@@ -162,7 +162,7 @@ Column {
         width: parent ? parent.width : 0
 
         Repeater {
-            model: ["Also on the lock screen", "Repeat while you hold it", "When you release the keys", "Before the app gets the keys"]
+            model: ["Works on the lock screen", "Repeat while held", "Run on release", "Take priority over apps"]
 
             SettingRow {
                 required property string modelData
@@ -177,11 +177,11 @@ Column {
         }
 
         SettingRow {
-            text: "Only in the mode of the keys"
+            text: "Only in key mode"
 
             ComboBox {
                 model: ["Normal", "Resize"]
-                Accessible.name: "Only in the mode of the keys"
+                Accessible.name: "Only in key mode"
             }
         }
     }
@@ -196,7 +196,7 @@ Column {
             width: parent.width
 
             Repeater {
-                model: [["Afterglow", "Meta+Return", []], ["grim - | wl-copy", "Print", ["Also on the lock screen"]], ["Mode of the keys: Resize", "Meta+R", []]]
+                model: [["Afterglow", "Meta+Return", []], ["grim - | wl-copy", "Print", ["Works on the lock screen"]], ["Key mode: Resize", "Meta+R", []]]
 
                 ExpandRow {
                     id: command
@@ -241,7 +241,7 @@ Column {
             width: parent.width
 
             Repeater {
-                model: [["Move the window", "Meta+Left"], ["Change the size of the window", "Meta+Right"], ["Next workspace", "Meta+Wheel down"], ["Previous workspace", "Meta+Wheel up"], ["Turn off the screen of the laptop", "Lid closed"]]
+                model: [["Move window", "Meta+Left click"], ["Resize window", "Meta+Right click"], ["Next workspace", "Meta+Scroll down"], ["Previous workspace", "Meta+Scroll up"], ["Turn off laptop screen", "Lid closed"]]
 
                 SettingRow {
                     id: mouse

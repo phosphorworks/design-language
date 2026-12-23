@@ -26,7 +26,7 @@ Item {
             "active": false
         }
     ]
-    readonly property var changes: [["Screens", "Layout of DP-1", "Wide left", "Focus"], ["Windows", "Gap between windows", "8 px", "0 px"], ["Animations", "Duration", "320 ms", "200 ms"], ["Rules", "Steam friends", "Float the window", "Open on a screen"]]
+    readonly property var changes: [["Screens", "DP-1 layout", "Wide left", "Focus"], ["Windows", "Gap between windows", "8 px", "0 px"], ["Animations", "Duration", "320 ms", "200 ms"], ["Rules", "Steam friends", "Float window", "Open on screen"]]
 
     Rectangle {
         id: list
@@ -63,14 +63,14 @@ Item {
     Button {
         anchors.top: list.bottom
         anchors.topMargin: Metrics.space12
-        text: "Save the settings of now"
+        text: "Save current settings"
     }
 
     Button {
         anchors.top: list.bottom
         anchors.topMargin: Metrics.space12 + Metrics.controlHeight + Metrics.space8
         flat: true
-        text: "Import a profile"
+        text: "Import profile"
     }
 
     Column {
@@ -143,7 +143,7 @@ Item {
                 spacing: Metrics.space4
 
                 Repeater {
-                    model: [["sync", "Update from the settings of now"], ["edit", "Rename"], ["copy", "Duplicate"], ["layers", "Change the parent"], ["send", "Export"], ["trash", "Delete"]]
+                    model: [["sync", "Update from current settings"], ["edit", "Rename"], ["copy", "Duplicate"], ["layers", "Change parent"], ["send", "Export"], ["trash", "Delete"]]
 
                     IconButton {
                         required property var modelData

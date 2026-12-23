@@ -100,7 +100,7 @@ Rectangle {
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Curve of all windows"
+                text: "Curve for all windows"
                 color: Theme.text
                 font.family: Metrics.fontUi
                 font.pixelSize: Metrics.textHeading
@@ -111,7 +111,7 @@ Rectangle {
                 id: mode
 
                 anchors.right: parent.right
-                label: "Kind of curve"
+                label: "Curve type"
                 options: [
                     {
                         "value": "easing",
@@ -307,7 +307,7 @@ Rectangle {
 
             Button {
                 flat: true
-                text: "Save as a preset"
+                text: "Save as preset"
             }
 
             Row {

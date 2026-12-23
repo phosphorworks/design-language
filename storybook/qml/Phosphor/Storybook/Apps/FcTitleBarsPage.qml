@@ -109,8 +109,8 @@ Column {
 
     Button {
         visible: root.modules.includes("phosphor")
-        text: "Add a folder"
-        Accessible.name: "Add a folder with themes"
+        text: "Add folder"
+        Accessible.name: "Add theme folder"
     }
 
     SettingsPage {

@@ -112,8 +112,8 @@ Column {
                 "Primary screen": {
                     "options": ["DP-1"].concat(root.screens.map(screen => screen.name).filter(name => name !== "DP-1"))
                 },
-                "Shows": {
-                    "options": ["Its own picture"].concat(root.screens.filter(other => other !== screen).map(other => "The picture of " + other.name))
+                "Mirroring": {
+                    "options": ["None"].concat(root.screens.filter(other => other !== screen).map(other => other.name))
                 }
             };
         }

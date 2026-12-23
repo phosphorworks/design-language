@@ -35,7 +35,7 @@ Column {
         text: "Pinned apps"
 
         trailing: Button {
-            text: "Pin an app"
+            text: "Pin app"
         }
 
         ReorderList {

@@ -42,7 +42,7 @@ Item {
 
         DialogCard {
             width: 520
-            title: "Font of the zone numbers"
+            title: "Zone number font"
             acceptText: "Select"
 
             SearchField {
@@ -127,10 +127,10 @@ Item {
 
         DialogCard {
             width: 460
-            title: "Select the app of a window"
+            title: "Select window"
             acceptText: "Select"
 
-            extraText: "Read the windows again"
+            extraText: "Refresh windows"
 
             SearchField {
                 width: parent.width
@@ -247,12 +247,12 @@ Item {
                 }
 
                 SettingRow {
-                    text: "Shape of the screen"
+                    text: "Screen shape"
 
                     ComboBox {
                         width: 240
                         model: ["Any", "16:9", "21:9", "32:9", "Portrait"]
-                        Accessible.name: "Shape of the screen"
+                        Accessible.name: "Screen shape"
                     }
                 }
 
@@ -273,8 +273,8 @@ Item {
 
         DialogCard {
             width: 560
-            title: "Changes that the profile Work makes"
-            acceptText: "Use the profile"
+            title: "Changes in profile Work"
+            acceptText: "Use profile"
 
             Rectangle {
                 width: parent.width
@@ -310,7 +310,7 @@ Item {
                         },
                         {
                             "depth": 1,
-                            "text": "Layout of DP-1",
+                            "text": "DP-1 layout",
                             "pairs": [
                                 {
                                     "caption": "from",
@@ -332,7 +332,7 @@ Item {
                         },
                         {
                             "depth": 2,
-                            "text": "Color of the glow",
+                            "text": "Glow color",
                             "pairs": [
                                 {
                                     "caption": "from",

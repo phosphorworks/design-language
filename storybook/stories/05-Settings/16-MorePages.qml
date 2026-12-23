@@ -17,7 +17,7 @@ Story {
     }
 
     Variant {
-        name: "Windows, Borders and gaps, with an own gap for each edge"
+        name: "Windows, Borders and gaps, with a custom gap for each edge"
 
         FacetSettings {
             page: "windows"

@@ -146,7 +146,7 @@ Column {
         Repeater {
             model: [
                 {
-                    "text": "What is new",
+                    "text": "What's new",
                     "action": "Read"
                 },
                 {

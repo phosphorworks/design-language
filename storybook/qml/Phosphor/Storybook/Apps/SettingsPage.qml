@@ -612,7 +612,7 @@ Column {
         ColorButton {
             text: parent.label
             automatic: parent.spec.auto === true
-            color: parent.spec.color ?? Theme.accent
+            color: Theme[parent.spec.theme]
         }
     }
 

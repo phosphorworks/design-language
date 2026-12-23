@@ -18,11 +18,11 @@ Story {
     }
 
     Variant {
-        name: "General, Windows to leave alone"
+        name: "General, Excluded windows"
 
         FacetSettings {
             page: "general"
-            tab: "Windows to leave alone"
+            tab: "Excluded windows"
             whole: true
         }
     }

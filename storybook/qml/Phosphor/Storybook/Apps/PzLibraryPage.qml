@@ -174,7 +174,7 @@ Item {
             Button {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Add a pack"
+                text: "Add pack"
             }
         }
 
@@ -430,7 +430,7 @@ Item {
             width: parent.width
 
             SettingRow {
-                text: "Settings of now"
+                text: "Current settings"
 
                 Row {
                     spacing: Metrics.space8
@@ -439,7 +439,7 @@ Item {
                         width: 170
                         height: Metrics.controlHeight
                         placeholderText: "Name"
-                        Accessible.name: "Name of the set"
+                        Accessible.name: "Set name"
                     }
 
                     Button {
@@ -516,10 +516,10 @@ Item {
 
         DropZone {
             width: parent.width
-            text: "Drop the file of a set"
+            text: "Drop set file here"
 
             Button {
-                text: "Select a file"
+                text: "Select file"
             }
         }
     }

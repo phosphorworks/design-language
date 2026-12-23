@@ -106,7 +106,7 @@ Column {
                 }
 
                 SettingRow {
-                    text: "Go there"
+                    text: "Switch to workspace"
 
                     ShortcutField {
                         label: "Go to " + workspace.modelData.name
@@ -115,10 +115,10 @@ Column {
                 }
 
                 SettingRow {
-                    text: "Move the window there"
+                    text: "Move window to workspace"
 
                     ShortcutField {
-                        label: "Move the window to " + workspace.modelData.name
+                        label: "Move window to " + workspace.modelData.name
                     }
                 }
             }
@@ -144,7 +144,7 @@ Column {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 170
                         text: root.variant === "taken" ? "Code" : ""
-                        Accessible.name: "Name of the new workspace"
+                        Accessible.name: "New workspace name"
                     }
 
                     ComboBox {
@@ -157,7 +157,7 @@ Column {
                         anchors.verticalCenter: parent.verticalCenter
                         enabled: root.variant !== "taken"
                         text: "Add"
-                        Accessible.name: "Add the workspace"
+                        Accessible.name: "Add workspace"
                     }
                 }
             }

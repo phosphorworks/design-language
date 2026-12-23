@@ -156,10 +156,10 @@ Column {
 
             SettingRow {
                 visible: root.mode !== "Floating"
-                text: "Lock the layout"
+                text: "Lock layout"
 
                 Switch {
-                    Accessible.name: "Lock the layout"
+                    Accessible.name: "Lock layout"
                 }
             }
         }

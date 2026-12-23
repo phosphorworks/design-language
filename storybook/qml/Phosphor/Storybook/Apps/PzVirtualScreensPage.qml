@@ -139,7 +139,7 @@ Item {
             SplitHandle {
                 x: (root.grid ? 0.5 : 0.6) * monitor.width - width / 2
                 anchors.verticalCenter: parent.verticalCenter
-                label: "Divider between the columns"
+                label: "Column divider"
             }
 
             SplitHandle {
@@ -147,7 +147,7 @@ Item {
                 orientation: Qt.Horizontal
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 0.5 * monitor.height - height / 2
-                label: "Divider between the rows"
+                label: "Row divider"
             }
         }
 
@@ -259,12 +259,12 @@ Item {
             spacing: Metrics.gap
 
             Button {
-                text: "Equal parts"
+                text: "Share evenly"
             }
 
             Button {
                 flat: true
-                text: "One part"
+                text: "Remove split"
             }
         }
     }

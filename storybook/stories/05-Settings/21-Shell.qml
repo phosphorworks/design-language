@@ -107,12 +107,12 @@ Story {
     }
 
     Variant {
-        name: "Bar, System numbers"
+        name: "Bar, System usage"
 
         FacetSettings {
             modules: story.desk
             page: "bar"
-            tab: "System numbers"
+            tab: "System usage"
             whole: true
         }
     }

@@ -79,11 +79,11 @@ Column {
         width: Math.min(parent.width, Metrics.pageWidth)
 
         SettingRow {
-            text: "Picture from a file"
+            text: "Picture from file"
 
             Button {
                 text: "Select"
-                Accessible.name: "Select a picture from a file"
+                Accessible.name: "Select picture from file"
             }
         }
 

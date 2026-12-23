@@ -75,7 +75,7 @@ WindowFrame {
     readonly property var tabs: entry.tabs ?? []
     readonly property string moduleName: moduleNames[entry.module ?? ""] ?? "Facet"
     // A task that starts from a page has its own name, after the name of the page.
-    readonly property string task: page === "rules" && variant === "wizard" ? "New rule" : page === "about" && notes ? "What is new" : ""
+    readonly property string task: page === "rules" && variant === "wizard" ? "New rule" : page === "about" && notes ? "What's new" : ""
     // The release notes are a page that opens from About.
     readonly property bool notes: ["whatsnew", "search", "fixed", "none", "failed"].includes(variant)
     // The number of apps that have a release that the user did not see. About shows it.

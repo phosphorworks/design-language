@@ -12,17 +12,26 @@ import Phosphor.Design
 // texts that one window shows.
 QtObject {
     // A word on the left is not for the user. The word on the right takes its place.
-    readonly property var _words: [[/\bmonitors?\b/i, "screen"], [/(?<!sound |default )\boutputs?\b(?! of a command)/i, "screen"], [/(?<!on-screen )\bdisplays?\b/i, "screen"], [/\btitlebars?\b/i, "title bar"], [/\bOSDs?\b/, "on-screen display"], [/\bSuper\b/, "Meta"], [/\bmaster\b/i, "main area"], [/\bsticky\b/i, "on all workspaces"], [/\bautotil/i, "tiling"], [/\bvirtual desktops?\b/i, "workspace"], [/\bun(snap|tile|float)/i, "floating"], [/\bserver-side|client-side\b/i, "who draws the title bar"], [/\bfocus[- ]follows[- ]mouse\b/i, "focus follows the mouse"], [/\b(rounding|roundness)\b/i, "corner radius"], [/\btransient\b/i, "dialog"], [/\bcompositor\b/i, "Phosphor or KWin"], [/\bdaemon\b/i, "the name of the app"], [/\.\.\.$/, "…"]]
+    readonly property var _words: [[/\bmonitors?\b/i, "screen"], [/\boutputs?\b/i, "screen"], [/\bdisplays?\b/i, "screen"], [/\btitlebars?\b/i, "title bar"], [/\bOSDs?\b/, "on-screen display"], [/\bSuper\b/, "Meta"], [/\bmaster\b/i, "main area"], [/\bsticky\b/i, "on all workspaces"], [/\bautotil/i, "tiling"], [/\bvirtual desktops?\b/i, "workspace"], [/\bun(snap|tile|float)/i, "floating"], [/\bserver-side|client-side\b/i, "who draws the title bar"], [/\bfocus-follows-mouse\b/i, "focus follows mouse"], [/\b(rounding|roundness)\b/i, "corner radius"], [/\btransient\b/i, "dialog"], [/\bcompositor\b/i, "Phosphor or KWin"], [/\bdaemon\b/i, "the name of the app"], [/\.\.\.$/, "…"]]
+    // In these phrases, a word of the list is correct. The engine of QML finds no match for a lookbehind, so the check
+    // removes the phrases first.
+    readonly property var _phrases: /\b(sound|default|command|on) outputs?\b|\bon-screen displays?\b|\bout of\b/gi
     // A capital letter after the first word is correct in these words only.
-    readonly property var _names: ["Afterglow", "Agent", "Alt", "Asian", "Bluetooth", "Bold", "CPU", "Ctrl", "Discord", "Do", "DP-1", "DP-2", "East", "Facet", "Fleet", "GPU", "HDMI-A-1", "HDR", "HTML", "ICC", "ID", "IP", "JSON", "KDE", "KWin", "Lambent", "Lock", "Luau", "Manrope", "Meta", "Monstercat", "Mullion", "Num", "Phosphor", "Plasma", "PlasmaZones", "RGB", "SSH", "Sample", "Shift", "Steam", "Trackball", "URL", "US", "Unicode", "VRR", "Wi-Fi", "X11", "XKB"]
+    readonly property var _names: ["Afterglow", "Agent", "Alt", "Asian", "Bluetooth", "Bold", "CPU", "Ctrl", "Discord", "Do", "DP-1", "DP-2", "East", "Facet", "Fleet", "GPU", "HDMI-A-1", "HDR", "HTML", "ICC", "ID", "IP", "JSON", "KDE", "KWin", "Lambent", "Lock", "Luau", "Manrope", "Meta", "Monstercat", "Mullion", "Num", "Phosphor", "Plasma", "PlasmaZones", "RGB", "SDR", "SSH", "Sample", "Shift", "Steam", "Trackball", "URL", "US", "Unicode", "VRR", "Wi-Fi", "X11", "XKB"]
+    // A label is a short noun phrase in the normal order: "Blur quality", not "Quality of the blur". These labels are
+    // clearer with "of".
+    readonly property var _of: ["Number of workspaces", "Number of tiled windows", "Next window of same app", "Previous window of same app", "Names of other windows", "Color of other zones", "Opacity of other zones"]
+    // A word on the left has a known word in the settings of other desktops.
+    readonly property var _known: [[/\bown\b/i, "Custom, or the name of the thing"], [/\bof now\b/i, "Current"], [/^(Smallest|Lowest|Shortest)\b(?! window)/, "Minimum"], [/^(Largest|Highest|Longest|Most)\b(?! window)/, "Maximum"], [/\bwheel (up|down)\b/i, "Scroll up or Scroll down"], [/\bwhile you\b/i, "while …ing"]]
     readonly property var _units: ["", "%", "px", "px/s", "ms", "s", "min", "pt", "K", "Hz", "/s", "fps", "nits", "°", "MiB", "lines", "columns", "rows", "X", "Y"]
 
     // The defects in one text for the user. A text of the user, for example a name of a layout, is not checked.
     function text(value: string): var {
         const out = [];
+        const rest = value.replace(_phrases, "");
         for (const [bad, good] of _words) {
-            if (bad.test(value))
-                out.push(`"${value}" has ${value.match(bad)[0]}. Use: ${good}`);
+            if (bad.test(rest))
+                out.push(`"${value}" has ${rest.match(bad)[0]}. Use: ${good}`);
         }
         const words = value.replace(/"[^"]*"/g, "").replace(/[(),]/g, "").split(/[\s+/]+/).slice(1);
         const capital = words.find(word => /^[A-Z]/.test(word) && word.length > 1 && !_names.includes(word));
@@ -31,6 +40,23 @@ QtObject {
         if (/[^.]\.$/.test(value) && !/[.] /.test(value) && value.split(" ").length < 6)
             out.push(`"${value}" ends with a full stop`);
         return out;
+    }
+
+    // The defects in a label: the name of a row, a section, a page or an action.
+    function label(value: string): var {
+        const out = text(value);
+        if (/ of /.test(value.replace(_phrases, "")) && !_of.includes(value))
+            out.push(`"${value}" is not in the normal order. Write the noun last, for example Blur quality`);
+        for (const [bad, good] of _known) {
+            if (bad.test(value))
+                out.push(`"${value}" has ${value.match(bad)[0]}. Use: ${good}`);
+        }
+        return out;
+    }
+
+    // A row that has the title of its section says nothing new.
+    function _repeats(value: string, section: string): var {
+        return value !== "" && value.toLowerCase() === section.toLowerCase() ? [`"${value}" repeats the title of its section`] : [];
     }
 
     function _unit(row: var): var {
@@ -97,9 +123,10 @@ QtObject {
             const visit = (row, section, parent, inherited) => {
                 const name = parent === "" ? row.text : `${parent}, ${row.text}`;
                 if (row.kind !== "item")
-                    say(text(row.text));
+                    say(label(row.text).concat(_repeats(row.text, section.text)));
                 (row.kind === "choice" || row.kind === "list" ? row.options : []).forEach(option => say(text(option).filter(defect => !defect.includes("sentence case"))));
-                if (row.kind === "switch" && /^(Enable|Disable|Show|Hide|Allow|Use|Don't|No|Turn)\b/.test(row.text))
+                // "Enable" is the switch of a section. "Hide while typing" is the known name of a behavior.
+                if (row.kind === "switch" && /^(Enable .|(Disable|Hide)\b(?!.* (while|when|after|from) )|(Show|Allow|Use|Don't|No|Turn)\b)/.test(row.text))
                     say([`"${row.text}" is the name of a switch and starts with a verb`]);
                 if (row.kind === "choice" && (row.options.length < 2 || row.options.length > 5))
                     say([`"${row.text}" is a choice of ${row.options.length} values`]);
@@ -124,7 +151,7 @@ QtObject {
                 (row.rows ?? []).forEach(line => visit(line, section, row.text, row.id !== undefined || inherited));
             };
             for (const section of sections) {
-                say(text(section.text));
+                say(label(section.text));
                 keys(section.id, section.text, section.module);
                 section.rows.forEach(row => visit(row, section, "", section.id !== undefined && section.toggle === undefined));
             }
@@ -162,14 +189,14 @@ QtObject {
         const out = [];
         const open = [];
         const visit = entry => {
-            out.push(...text(entry.text));
+            out.push(...label(entry.text));
             (entry.children ?? []).forEach(visit);
             if (entry.id === undefined)
                 return;
             for (const tab of entry.tabs ?? [""]) {
                 const name = tab.text ?? tab;
                 const id = name === "" ? entry.id : `${entry.id}/${name}`;
-                out.push(...text(name));
+                out.push(...label(name));
                 open.push(id, entry.id);
                 if (![id, entry.id].some(key => pages[key] !== undefined || special.includes(key)))
                     out.push(`${id} has no page`);
@@ -180,9 +207,9 @@ QtObject {
         for (const list of lists) {
             const ids = [];
             for (const group of list) {
-                out.push(...text(group.text));
+                out.push(...label(group.text));
                 for (const [id, name] of group.rows) {
-                    out.push(...text(name));
+                    out.push(...label(name));
                     if (ids.includes(id))
                         out.push(`${id} is there two times`);
                     ids.push(id);
@@ -220,11 +247,23 @@ QtObject {
             "a forbidden word": page(Object.assign({}, toggle, {
                 "text": "Blur on this monitor"
             })),
+            "a forbidden word that is correct in a phrase": page(Object.assign({}, toggle, {
+                "text": "Blur on each output"
+            })),
             "a capital letter": page(Object.assign({}, toggle, {
                 "text": "Blur The Window"
             })),
             "a verb": page(Object.assign({}, toggle, {
                 "text": "Enable blur"
+            })),
+            "a label that is not in the normal order": page(Object.assign({}, toggle, {
+                "text": "Quality of the blur"
+            })),
+            "a word that has a known word": page(Object.assign({}, toggle, {
+                "text": "Own colors"
+            })),
+            "a row with the title of its section": page(Object.assign({}, toggle, {
+                "text": "Section"
             })),
             "a wrong unit": page(Object.assign({}, slider, {
                 "suffix": "px"
@@ -300,13 +339,18 @@ QtObject {
     // The defects in the names of the rows, the sections and the buttons that an item shows.
     function item(root: Item): var {
         const out = [];
-        const visit = child => {
-            if (child instanceof SettingRow || child instanceof ExpandRow || child instanceof SettingSection || child instanceof InlineMessage || child instanceof Button || child instanceof EmptyState)
+        const visit = (child, section) => {
+            const named = child instanceof SettingSection ? child.text : section;
+            if (child instanceof SettingRow || child instanceof ExpandRow)
+                out.push(...label(child.text), ..._repeats(child.text, section));
+            else if (child instanceof SettingSection)
+                out.push(...label(child.text));
+            else if (child instanceof InlineMessage || child instanceof Button || child instanceof EmptyState)
                 out.push(...text(child.text));
             for (const next of child.children)
-                visit(next);
+                visit(next, named);
         };
-        visit(root);
+        visit(root, "");
         return out;
     }
 }

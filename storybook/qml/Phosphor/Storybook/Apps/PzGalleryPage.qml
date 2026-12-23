@@ -60,7 +60,7 @@ Item {
             "windows": [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.25, 0.5], [0.75, 0.5, 0.25, 0.5]]
         },
         {
-            "name": "Main in the center",
+            "name": "Centered main area",
             "mine": false,
             "windows": [[0, 0, 0.25, 1], [0.25, 0, 0.5, 1], [0.75, 0, 0.25, 1]]
         },
@@ -155,8 +155,8 @@ Item {
         id: arrange
 
         readonly property var groups: ({
-                "layout": ["Shape of the screen", "Number of zones", "Automatic or by hand", "Source", "Hidden or not", "None"],
-                "algorithm": ["Capability", "Source", "Hidden or not", "None"],
+                "layout": ["Screen shape", "Number of zones", "Automatic or manual", "Source", "Visibility", "None"],
+                "algorithm": ["Capability", "Source", "Visibility", "None"],
                 "template": ["Source", "None"]
             })[root.noun]
 
@@ -199,7 +199,7 @@ Item {
         IconButton {
             anchors.verticalCenter: parent.verticalCenter
             iconName: "filter"
-            text: root.noun === "algorithm" ? "Filter of the algorithms" : root.noun === "template" ? "Filter of the templates" : "Filter of the layouts"
+            text: root.noun === "algorithm" ? "Filter algorithms" : root.noun === "template" ? "Filter templates" : "Filter layouts"
             color: root.variant === "filter" ? Theme.accent : Theme.muted
         }
     }
@@ -304,7 +304,7 @@ Item {
             }
 
             Button {
-                text: "Open the folder"
+                text: "Open folder"
             }
         }
     }
@@ -330,7 +330,7 @@ Item {
                 "line": true
             },
             {
-                "text": "Open in the text editor"
+                "text": "Open in text editor"
             },
             {
                 "line": true
@@ -339,14 +339,14 @@ Item {
                 "text": "Set as default"
             },
             {
-                "text": "Not in the drag selector",
+                "text": "Hide from drag selector",
                 "icon": "eyeOff"
             },
             {
-                "text": "New windows go to an empty zone"
+                "text": "Open new windows in empty zones"
             },
             {
-                "text": "Shape of the screen"
+                "text": "Screen shape"
             },
             {
                 "line": true
@@ -411,7 +411,7 @@ Item {
                 "checked": true
             },
             {
-                "text": "By hand",
+                "text": "Manual",
                 "checked": true
             },
             {
