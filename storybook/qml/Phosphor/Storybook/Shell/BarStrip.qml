@@ -9,8 +9,8 @@ import Phosphor.Design
 //
 // `edge` is the edge of the screen: at the bottom, a panel opens above the bar. `panel` opens the
 // quick settings. `app` is the name of the app that has the focus, and it shows in a chip of its
-// own. A bar that is not wide hides the name of the app first. The widgets that do not
-// fit go behind one chip. With `hidden` set, `panel` opens them from that chip.
+// own. A bar that is not wide hides the name of the app and the small bars of the media chip. The
+// widgets that do not fit go behind one chip. With `hidden` set, `panel` opens them from that chip.
 //
 // `apps` is the widget for the apps: the apps that the user pinned and the apps that run, in one
 // row of icons (AppStrip). An app is { icon, name, running, focused, attention, windows }. The
@@ -38,6 +38,9 @@ Item {
     // The widgets of the right part that a story puts behind the overflow chip. The bar adds the
     // widgets that it has no space for.
     property var hidden: []
+    // With nothing to play, the bar has no media chip.
+    property bool hasMedia: true
+    property bool playing: true
     property var apps: []
     property string appOpen
     property bool appsCenter: false
@@ -61,9 +64,10 @@ Item {
 
     // The three parts of the bar keep this space between them. The clock is in the center. When the
     // left part needs the center, the name of the app goes away first, and then the clock moves to
-    // the right. The widgets that do not fit beside the clock go behind the overflow chip. When
-    // that is not sufficient, the chip of the app goes away. The left part, the center, the status,
-    // the power button and the overflow chip always stay. A bar must have at least their width.
+    // the right. When the widgets do not fit beside the clock, the small bars of the media chip go
+    // away first. Then the widgets that do not fit go behind the overflow chip. When that is not
+    // sufficient, the chip of the app goes away. The left part, the center, the status, the power
+    // button and the overflow chip always stay. A bar must have at least their width.
     readonly property real _partGap: Metrics.space12
     readonly property Item _center: appsCenter ? centerApps : clock
     readonly property real _centerX: (_center.parent.width - _center.width) / 2
@@ -71,12 +75,15 @@ Item {
     readonly property bool _nameFits: _nameEnd + _partGap <= _centerX
     readonly property real _leftEnd: leftPart.x + leftPart.width
     readonly property real _appEnd: appChip.x + _chipWidth(1)
-    readonly property var _canHide: ["media", "tray", "numbers", "bell"]
+    readonly property var _canHide: ["media", "tray", "numbers", "bell"].filter(id => id !== "media" || hasMedia)
     readonly property bool _appFits: app !== "" && _rightWidth(hidden.concat(_canHide.filter(id => !hidden.includes(id)))) <= _rightRoom(_appEnd)
     readonly property real _centerMin: (_appFits ? _appEnd : _leftEnd) + _partGap
+    readonly property bool _barsFit: _rightWidth(hidden) + (hasMedia && !hidden.includes("media") ? mediaChip.barsWidth : 0) <= _rightRoom(_appFits ? _appEnd : _leftEnd)
     readonly property var _hidden: {
         const room = _rightRoom(_appFits ? _appEnd : _leftEnd);
         const gone = Array.from(hidden);
+        if (_barsFit)
+            return gone;
         for (const id of _canHide) {
             if (_rightWidth(gone) <= room)
                 break;
@@ -96,9 +103,10 @@ Item {
         return count * Metrics.iconSize + (count - 1) * Metrics.iconGap + 2 * Metrics.space10;
     }
 
-    // The width of the right part when the widgets in `gone` are behind the overflow chip.
+    // The width of the right part when the widgets in `gone` are behind the overflow chip and the
+    // media chip has no small bars.
     function _rightWidth(gone: var): real {
-        const chips = widgets.filter(widget => !gone.includes(widget.id)).map(widget => widget.id === "numbers" ? statsChip.implicitWidth : _chipWidth(widget.icons.length));
+        const chips = widgets.filter(widget => !gone.includes(widget.id)).map(widget => widget.id === "media" ? mediaChip.coverWidth : widget.id === "numbers" ? statsChip.implicitWidth : _chipWidth(widget.icons.length));
         if (gone.length > 0)
             chips.push(_chipWidth(1));
         return chips.reduce((sum, width) => sum + width, 0) + (chips.length - 1) * Metrics.space4;
@@ -113,7 +121,8 @@ Item {
         font.weight: Metrics.weightStrong
     }
 
-    readonly property var widgets: [
+    readonly property var widgets: _allWidgets.filter(widget => widget.id !== "media" || hasMedia)
+    readonly property var _allWidgets: [
         {
             "id": "media",
             "icons": ["music"],
@@ -310,8 +319,17 @@ Item {
                 height: parent.height
                 spacing: Metrics.space4
 
+                MediaChip {
+                    id: mediaChip
+
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: root.hasMedia && !root._hidden.includes("media")
+                    bars: root._barsFit
+                    playing: root.playing
+                }
+
                 Repeater {
-                    model: root.widgets.filter(widget => !root._hidden.includes(widget.id) && ["media", "tray"].includes(widget.id))
+                    model: root.widgets.filter(widget => !root._hidden.includes(widget.id) && widget.id === "tray")
 
                     BarChip {
                         required property var modelData

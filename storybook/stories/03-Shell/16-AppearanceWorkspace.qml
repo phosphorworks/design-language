@@ -6,7 +6,7 @@ import Phosphor.Design
 import Phosphor.Storybook
 import Phosphor.Storybook.Shell
 
-// Shell appearance workspace for style, palettes and presets. Wallpaper browsing lives in the
+// Shell appearance workspace for style, palettes, the dock and presets. Wallpaper browsing lives in the
 // Wallpaper stories. The shell has this window until the settings app exists.
 Story {
     Variant {
@@ -53,6 +53,23 @@ Story {
         AppearanceWorkspacePanel {
             page: "palettes"
             paletteQuery: "solar"
+        }
+    }
+
+    Variant {
+        name: "Dock and apps page: the dock, and the apps in the bar and in the dock"
+
+        AppearanceWorkspacePanel {
+            page: "dock"
+        }
+    }
+
+    Variant {
+        name: "Dock and apps page with the dock off: its other rows have no effect"
+
+        AppearanceWorkspacePanel {
+            page: "dock"
+            dock: false
         }
     }
 
