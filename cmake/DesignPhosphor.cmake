@@ -90,7 +90,6 @@ include("${phosphor-shell-libs_SOURCE_DIR}/cmake/PhosphorShellLibsQml.cmake")
 design_add_phosphor_libs(phosphor-shell-libs
     phosphor-theme
     phosphor-shell-widgets
-    phosphor-shell-osd
     phosphor-shell-notifications
     phosphor-shell-control-center
     phosphor-shell-launcher
@@ -166,8 +165,6 @@ function(design_link_phosphor target)
         PhosphorThemeQmlplugin
         PhosphorAnimation::PhosphorAnimationQml
         PhosphorAnimationQmlplugin
-        PhosphorShellOsd::PhosphorShellOsdQml
-        PhosphorShellOsdQmlplugin
         PhosphorShellNotifications::PhosphorShellNotificationsQml
         PhosphorShellNotificationsQmlplugin
         PhosphorShellControlCenter::PhosphorShellControlCenterQml
