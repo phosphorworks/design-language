@@ -46,6 +46,15 @@ Story {
     }
 
     Variant {
+        name: "A list that is wider than its maximum width goes on below"
+
+        TriggerList {
+            label: "Triggers"
+            triggers: [["Meta", "Ctrl", "Shift"], ["Ctrl", "Alt", "Right"], ["Alt", "Middle"]]
+        }
+    }
+
+    Variant {
         name: "In a row"
 
         SettingGroup {

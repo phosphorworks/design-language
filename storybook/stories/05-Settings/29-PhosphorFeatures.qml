@@ -5,16 +5,16 @@ import QtQuick
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
-// The settings tabs that Phosphor adds to Workspaces and Windows in Facet. They cover
-// workspace modes, tags, sessions, scratchpads, window groups, picture-in-picture (PiP)
-// portals and capture privacy.
+// The settings tabs that are a plan for Phosphor in Workspaces and Windows. Only the list of
+// apps that a screencast does not show is in the app now. The tabs cover workspace modes, tags,
+// sessions, scratchpads, window groups, picture-in-picture (PiP) portals and capture privacy.
 Story {
     id: story
 
     readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
 
     Variant {
-        name: "Workspaces, Tags and sessions: per-workspace modes, tags and project sessions"
+        name: "Planned. Workspaces, Tags and sessions: per-workspace modes, tags and project sessions"
 
         FacetSettings {
             modules: story.desk
@@ -25,7 +25,7 @@ Story {
     }
 
     Variant {
-        name: "Workspaces, Scratchpads: scope precedence, dropdown size and named bindings"
+        name: "Planned. Workspaces, Scratchpads: scope precedence, dropdown size and named bindings"
 
         FacetSettings {
             modules: story.desk
@@ -36,7 +36,7 @@ Story {
     }
 
     Variant {
-        name: "Windows, Groups and portals: universal window groups and live picture-in-picture portals"
+        name: "Planned. Windows, Groups and portals: universal window groups and live picture-in-picture portals"
 
         FacetSettings {
             modules: story.desk
@@ -47,7 +47,7 @@ Story {
     }
 
     Variant {
-        name: "Windows, Privacy: per-window and per-tag screen capture redaction"
+        name: "Windows, Privacy: apps that a screencast does not show. Planned: screen capture redaction"
 
         FacetSettings {
             modules: story.desk

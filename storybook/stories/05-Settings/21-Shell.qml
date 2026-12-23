@@ -14,7 +14,7 @@ Story {
     readonly property var desk: ["placement", "phosphor", "lambent", "afterglow"]
 
     Variant {
-        name: "Wallpaper: the user selects a screen, then a picture"
+        name: "Planned. Wallpaper: the user selects a screen, then a picture"
 
         FacetSettings {
             modules: story.desk
@@ -23,7 +23,7 @@ Story {
     }
 
     Variant {
-        name: "Wallpaper: the same picture on each screen"
+        name: "Planned. Wallpaper: the same picture on each screen"
 
         FacetSettings {
             modules: story.desk
@@ -33,7 +33,7 @@ Story {
     }
 
     Variant {
-        name: "Style: a palette is a picture of its colors"
+        name: "Planned. Style: a palette is a picture of its colors"
 
         FacetSettings {
             modules: story.desk
@@ -42,7 +42,7 @@ Story {
     }
 
     Variant {
-        name: "Style, Presets: a preset is a small picture of the desktop"
+        name: "Planned. Style, Presets: a preset is a small picture of the desktop"
 
         FacetSettings {
             modules: story.desk
@@ -52,7 +52,7 @@ Story {
     }
 
     Variant {
-        name: "Style, Presets: a preset of the user has its two actions"
+        name: "Planned. Style, Presets: a preset of the user has its two actions"
 
         FacetSettings {
             modules: story.desk
@@ -63,7 +63,7 @@ Story {
     }
 
     Variant {
-        name: "Bar: the widgets of the left part, in their order"
+        name: "Planned. Bar: the widgets of the left part, in their order"
 
         FacetSettings {
             implicitHeight: 860
@@ -73,7 +73,7 @@ Story {
     }
 
     Variant {
-        name: "Bar: the right part, with the tray and the system numbers"
+        name: "Planned. Bar: the right part, with the tray and the system numbers"
 
         FacetSettings {
             modules: story.desk
@@ -83,7 +83,7 @@ Story {
     }
 
     Variant {
-        name: "Dock and apps: the dock, the apps that show and the pinned apps"
+        name: "Planned. Dock and apps: the dock, the apps that show and the pinned apps"
 
         FacetSettings {
             modules: story.desk
@@ -92,7 +92,7 @@ Story {
     }
 
     Variant {
-        name: "The dock is off. The apps of the bar keep their settings."
+        name: "Planned. The dock is off. The apps of the bar keep their settings."
 
         FacetSettings {
             modules: story.desk

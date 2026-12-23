@@ -23,7 +23,7 @@ Story {
     }
 
     Variant {
-        name: "Shortcuts, Mouse and switches: drag modifiers and lid or tablet triggers"
+        name: "Planned. Shortcuts, Mouse and switches: drag modifiers and lid or tablet triggers"
 
         FacetSettings {
             modules: story.desk

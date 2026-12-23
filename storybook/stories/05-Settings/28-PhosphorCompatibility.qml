@@ -23,7 +23,7 @@ Story {
     }
 
     Variant {
-        name: "Compatibility, Plugins: Luau compositor plugins"
+        name: "Compatibility, Plugins: Luau compositor plugins. Planned: the switches for the API v2 hooks"
 
         FacetSettings {
             modules: story.desk
@@ -34,7 +34,7 @@ Story {
     }
 
     Variant {
-        name: "Compatibility, Configuration: live reload and validation"
+        name: "Compatibility, Configuration: live reload and validation. Planned: JSON Schema export"
 
         FacetSettings {
             modules: story.desk

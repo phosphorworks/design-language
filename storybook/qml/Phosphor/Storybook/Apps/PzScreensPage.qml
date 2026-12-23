@@ -18,7 +18,8 @@ Column {
     property var picked: ({})
     readonly property string mode: screens.find(screen => screen.name === selected)?.mode ?? ""
     // The layout of the screen is not in the list of layouts.
-    readonly property bool missing: variant === "missing" && selected === "DP-1" && mode === "Snapping"
+    readonly property bool missing: variant === "missing" && !replaced && selected === "DP-1" && mode === "Snapping"
+    property bool replaced: false
 
     // x, y, w and h are parts of the map, from 0 to 1.
     readonly property var screens: _screens.map(screen => Object.assign({}, screen, {
@@ -140,6 +141,7 @@ Column {
                     model: root.mode === "Tiling" ? ["Master + Stack", "Binary Split", "Spiral"] : root.mode === "Scrolling" ? ["Thirds", "Halves", "None"] : ["Wide left", "Columns", "Focus", "Grid"]
                     // A layout that is not in the list leaves the control with no text.
                     displayText: root.missing ? "" : currentText
+                    onActivated: root.replaced = root.replaced || root.missing
                     Accessible.name: parent.parent.text
                 }
             }

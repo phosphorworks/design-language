@@ -6,11 +6,11 @@ import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
 // The pages that the other apps of the suite add to Facet. They show where the settings of each
-// app go. The rows of Lambent and Afterglow are from the settings that these apps have. The rows
-// of Phosphor are examples, because no document lists its settings.
+// app go. The pages of Lambent and Afterglow are a plan, because these apps have no module for
+// Facet yet. The pages of Phosphor have its real settings.
 Story {
     Variant {
-        name: "Lambent: Notifications"
+        name: "Planned. Lambent: Notifications"
 
         FacetSettings {
             modules: ["placement", "phosphor", "lambent", "afterglow"]
@@ -19,7 +19,7 @@ Story {
     }
 
     Variant {
-        name: "Lambent: Lock screen"
+        name: "Planned. Lambent: Lock screen"
 
         FacetSettings {
             modules: ["placement", "phosphor", "lambent", "afterglow"]
@@ -28,7 +28,7 @@ Story {
     }
 
     Variant {
-        name: "Lambent: Night light"
+        name: "Planned. Lambent: Night light"
 
         FacetSettings {
             modules: ["placement", "phosphor", "lambent", "afterglow"]
@@ -55,7 +55,7 @@ Story {
     }
 
     Variant {
-        name: "Afterglow: Font"
+        name: "Planned. Afterglow: Font"
 
         FacetSettings {
             modules: ["placement", "phosphor", "lambent", "afterglow"]
@@ -64,7 +64,7 @@ Story {
     }
 
     Variant {
-        name: "Afterglow: Colors"
+        name: "Planned. Afterglow: Colors"
 
         FacetSettings {
             modules: ["placement", "phosphor", "lambent", "afterglow"]
@@ -73,7 +73,7 @@ Story {
     }
 
     Variant {
-        name: "Afterglow: Window"
+        name: "Planned. Afterglow: Window"
 
         FacetSettings {
             modules: ["placement", "phosphor", "lambent", "afterglow"]
@@ -82,7 +82,7 @@ Story {
     }
 
     Variant {
-        name: "Afterglow: Behavior"
+        name: "Planned. Afterglow: Behavior"
 
         FacetSettings {
             modules: ["placement", "phosphor", "lambent", "afterglow"]
@@ -91,7 +91,7 @@ Story {
     }
 
     Variant {
-        name: "Afterglow: Keys"
+        name: "Planned. Afterglow: Keys"
 
         FacetSettings {
             modules: ["placement", "phosphor", "lambent", "afterglow"]
@@ -100,7 +100,7 @@ Story {
     }
 
     Variant {
-        name: "Afterglow: Mouse"
+        name: "Planned. Afterglow: Mouse"
 
         FacetSettings {
             modules: ["placement", "phosphor", "lambent", "afterglow"]
@@ -109,7 +109,7 @@ Story {
     }
 
     Variant {
-        name: "Afterglow: Links"
+        name: "Planned. Afterglow: Links"
 
         FacetSettings {
             modules: ["placement", "phosphor", "lambent", "afterglow"]
@@ -118,7 +118,7 @@ Story {
     }
 
     Variant {
-        name: "Afterglow: Notifications"
+        name: "Planned. Afterglow: Notifications"
 
         FacetSettings {
             modules: ["placement", "phosphor", "lambent", "afterglow"]
@@ -127,7 +127,7 @@ Story {
     }
 
     Variant {
-        name: "Afterglow: Quick terminal"
+        name: "Planned. Afterglow: Quick terminal"
 
         FacetSettings {
             modules: ["placement", "phosphor", "lambent", "afterglow"]

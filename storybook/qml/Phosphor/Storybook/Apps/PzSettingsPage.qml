@@ -197,7 +197,9 @@ Column {
             value: spec.value
             decimals: spec.decimals ?? 0
             suffix: spec.suffix ?? ""
-            format: spec.off === true && value === 0 ? (value => "Off") : null
+            // The slider also measures the ends of its range with this function. Thus the track
+            // keeps almost the same length at zero.
+            format: spec.off === true && value === 0 ? (number => number === 0 ? "Off" : number.toLocaleString(locale, "f", decimals) + (suffix === "%" ? "" : " ") + suffix) : null
             Accessible.name: spec.text
         }
     }

@@ -7,6 +7,7 @@ import QtQuick
 
 // The rows of the pages that Phosphor adds. Each name, range and default is the one of the settings module of
 // Phosphor. One page of that module can be on many pages here, because Facet sorts its pages by subject.
+// A comment above a function names the rows that are only a plan.
 QtObject {
     id: root
 
@@ -71,6 +72,7 @@ QtObject {
         return p.sections;
     }
 
+    // The color profile and the bit depth are a plan. The app does not have them now.
     function _color(): var {
         const p = SettingsSpec.page();
         p.section("Display policy");
@@ -80,6 +82,15 @@ QtObject {
         p.toggle("Per-output HDR", false);
         p.spin("Per-output SDR brightness", 80, 600, 10, 200, "nits");
         p.toggle("Allow night light on DP-1", true);
+        p.choice("Bit depth", ["Auto", "8 bit", "10 bit"], "Auto");
+        p.section("Color profile");
+        p.choice("Color accuracy", ["Standard", "Wide gamut", "ICC profile"], "Standard");
+        p.field("ICC profile file", "", "/usr/share/color/icc/display.icc", {
+            "disabled": true
+        });
+        p.buttons("Pick a profile file", ["Browse"], {
+            "disabled": true
+        });
         return p.sections;
     }
 
@@ -89,8 +100,8 @@ QtObject {
         p.field("XKB layout", "us");
         p.field("XKB variant", "");
         p.field("XKB options", "");
-        p.field("XKB model", "");
-        p.field("XKB rules", "");
+        p.field("XKB model", "", "pc105");
+        p.field("XKB rules", "", "evdev");
         p.combo("Layout toggle shortcut", ["None", "Alt + Shift", "Ctrl + Shift", "Super + Space", "Caps Lock"], 0);
         p.combo("Compose key", ["None", "Right Alt", "Right Super", "Menu", "Right Ctrl", "Caps Lock"], 0);
         p.toggle("Enable NumLock on startup", false);
@@ -153,6 +164,7 @@ QtObject {
         return p.sections;
     }
 
+    // The section Directional focus is a plan. The app does not have it now.
     function _pointer(): var {
         const p = SettingsSpec.page();
         p.section("Cursor appearance");
@@ -171,6 +183,8 @@ QtObject {
         p.spin("Focus-follows-mouse delay", 0, 2000, 25, 0, "ms");
         p.toggle("Middle-click paste", true);
         p.combo("Focus-stealing prevention", ["None", "Low", "Medium", "High", "Extreme"], 1);
+        p.section("Directional focus");
+        p.toggle("Accept edge focus handoff from terminal panes", true);
         return p.sections;
     }
 
@@ -357,10 +371,10 @@ QtObject {
     function _environment(): var {
         const p = SettingsSpec.page();
         p.section("Session environment");
-        p.item("QT_QPA_PLATFORM = wayland");
+        p.item("MOZ_ENABLE_WAYLAND = 1");
         p.item("SDL_VIDEODRIVER = wayland");
-        p.field("Name", "", "XCURSOR_SIZE");
-        p.entry("Value", "24", "Set");
+        p.field("Name", "", "QT_SCALE_FACTOR");
+        p.entry("Value", "1", "Set");
         return p.sections;
     }
 
@@ -378,6 +392,7 @@ QtObject {
         return p.sections;
     }
 
+    // The section Luau API v2 hooks is a plan. The app calls each hook and has no switch for it now.
     function _plugins(): var {
         const p = SettingsSpec.page();
         p.section("Luau plugin host");
@@ -392,15 +407,21 @@ QtObject {
         p.toggle("Focus history", false);
         p.entry("Plugin ID", "plugin-id", "Disable");
         p.buttons("Live plugins", ["Reload plugins"]);
+        p.section("Luau API v2 hooks");
+        p.toggle("Output profile and tag hooks", true);
+        p.toggle("Tab group and scratchpad hooks", true);
+        p.toggle("Window rule match hook", true);
         return p.sections;
     }
 
+    // The JSON Schema row is a plan. The app gives the schema only over IPC now.
     function _configuration(): var {
         const p = SettingsSpec.page();
         p.section("Configuration management");
         p.toggle("Live file-watcher reload", true);
         p.buttons("Validate configuration", ["Validate"]);
         p.buttons("Import or export JSON", ["Export...", "Import..."]);
+        p.buttons("JSON Schema", ["Export"]);
         return p.sections;
     }
 }

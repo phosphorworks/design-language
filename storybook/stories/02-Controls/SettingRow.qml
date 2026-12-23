@@ -56,6 +56,37 @@ Story {
     }
 
     Variant {
+        name: "Sliders with values of different lengths: the tracks have the same two ends"
+
+        SettingGroup {
+            width: 560
+
+            SettingRow {
+                text: "Release grace period"
+
+                Slider {
+                    from: 0
+                    to: 5000
+                    value: 150
+                    suffix: "ms"
+                    Accessible.name: "Release grace period"
+                }
+            }
+            SettingRow {
+                text: "Edge threshold"
+
+                Slider {
+                    from: 0
+                    to: 80
+                    value: 20
+                    suffix: "px"
+                    Accessible.name: "Edge threshold"
+                }
+            }
+        }
+    }
+
+    Variant {
         name: "One setting"
 
         SettingGroup {

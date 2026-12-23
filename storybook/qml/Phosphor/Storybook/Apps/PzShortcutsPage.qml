@@ -40,49 +40,60 @@ Column {
         spacing: Metrics.gap
 
         SearchField {
+            id: search
+
             width: 240
             placeholderText: "Search shortcuts"
         }
 
-        Segmented {
-            label: "Show"
-            options: [
-                {
-                    "value": "all",
-                    "text": "All"
-                },
-                {
-                    "value": "layouts",
-                    "text": "Layouts"
-                },
-                {
-                    "value": "snapping",
-                    "text": "Snapping"
-                },
-                {
-                    "value": "tiling",
-                    "text": "Tiling"
-                },
-                {
-                    "value": "scrolling",
-                    "text": "Scrolling"
-                },
-                {
-                    "value": "workspaces",
-                    "text": "Workspaces"
-                }
-            ].concat(root.modules.includes("lambent") ? [
-                {
-                    "value": "shell",
-                    "text": "Shell"
-                }
-            ] : []).concat(root.modules.includes("afterglow") ? [
-                {
-                    "value": "terminal",
-                    "text": "Terminal"
-                }
-            ] : [])
-            value: "all"
+        // A Flow puts its items at the top of the line, so this item centers the filter.
+        Item {
+            width: filter.width
+            height: search.height
+
+            Segmented {
+                id: filter
+
+                anchors.verticalCenter: parent.verticalCenter
+                label: "Show"
+                options: [
+                    {
+                        "value": "all",
+                        "text": "All"
+                    },
+                    {
+                        "value": "layouts",
+                        "text": "Layouts"
+                    },
+                    {
+                        "value": "snapping",
+                        "text": "Snapping"
+                    },
+                    {
+                        "value": "tiling",
+                        "text": "Tiling"
+                    },
+                    {
+                        "value": "scrolling",
+                        "text": "Scrolling"
+                    },
+                    {
+                        "value": "workspaces",
+                        "text": "Workspaces"
+                    }
+                ].concat(root.modules.includes("lambent") ? [
+                    {
+                        "value": "shell",
+                        "text": "Shell"
+                    }
+                ] : []).concat(root.modules.includes("afterglow") ? [
+                    {
+                        "value": "terminal",
+                        "text": "Terminal"
+                    }
+                ] : [])
+                value: "all"
+            }
         }
     }
 
