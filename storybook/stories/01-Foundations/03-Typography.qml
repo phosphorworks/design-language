@@ -90,7 +90,7 @@ Doc {
                     Text {
                         id: sample
 
-                        width: 250
+                        width: 270
                         text: step.modelData[4]
                         color: Theme.text
                         font.family: Metrics.fontUi
