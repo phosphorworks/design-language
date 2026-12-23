@@ -37,4 +37,12 @@ if(BUILD_TESTING)
                  COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/tests/render_stories.py"
                          "$<TARGET_FILE:phosphor-storybook>" --set scheme=${scheme})
     endforeach()
+
+    # Each text has a weight of 500 or more. The check is in phosphor-components, beside the type scale.
+    # The storybook sets the style Phosphor.Style, which gives a Label and a TextField their weight.
+    include("${PHOSPHOR_DESIGN_COMPONENTS_DIR}/libs/phosphor-design/tests/TextWeightTest.cmake")
+    phosphor_add_text_weight_test(text-weight STYLED_CONTROLS
+        "${CMAKE_CURRENT_SOURCE_DIR}/qml"
+        "${CMAKE_CURRENT_SOURCE_DIR}/stories"
+        "${CMAKE_CURRENT_SOURCE_DIR}/stories-phosphor")
 endif()

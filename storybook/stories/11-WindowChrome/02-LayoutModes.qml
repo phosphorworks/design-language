@@ -78,6 +78,7 @@ Item {
                 color: Theme.muted
                 font.family: Metrics.fontUi
                 font.pixelSize: Metrics.textLabel
+                font.weight: Metrics.weightBody
             }
         }
 
@@ -127,6 +128,7 @@ Item {
                     color: Theme.muted
                     font.family: Metrics.fontUi
                     font.pixelSize: Metrics.textLabel
+                    font.weight: Metrics.weightBody
                 }
 
                 Segmented {
@@ -159,6 +161,7 @@ Item {
                     color: Theme.muted
                     font.family: Metrics.fontUi
                     font.pixelSize: Metrics.textLabel
+                    font.weight: Metrics.weightBody
                 }
 
                 Segmented {
@@ -191,6 +194,7 @@ Item {
                     color: Theme.muted
                     font.family: Metrics.fontUi
                     font.pixelSize: Metrics.textLabel
+                    font.weight: Metrics.weightBody
                 }
 
                 Segmented {
@@ -219,6 +223,7 @@ Item {
                     color: Theme.muted
                     font.family: Metrics.fontUi
                     font.pixelSize: Metrics.textLabel
+                    font.weight: Metrics.weightBody
                 }
 
                 Segmented {
@@ -281,6 +286,7 @@ Item {
                             color: Theme.muted
                             font.family: Metrics.fontUi
                             font.pixelSize: Metrics.textLabel
+                            font.weight: Metrics.weightBody
                         }
 
                         Rectangle {
@@ -325,6 +331,7 @@ Item {
                             color: Theme.accent
                             font.family: Metrics.fontMono
                             font.pixelSize: Metrics.textLabel
+                            font.weight: Metrics.weightBody
                         }
                         Text {
                             width: parent.width
@@ -333,6 +340,7 @@ Item {
                             color: Theme.success
                             font.family: Metrics.fontMono
                             font.pixelSize: Metrics.textLabel
+                            font.weight: Metrics.weightBody
                         }
                         Text {
                             width: parent.width
@@ -341,6 +349,7 @@ Item {
                             color: Theme.muted
                             font.family: Metrics.fontUi
                             font.pixelSize: Metrics.textLabel
+                            font.weight: Metrics.weightBody
                         }
                     }
                 }
@@ -441,6 +450,7 @@ Item {
                                 color: Theme.success
                                 font.family: Metrics.fontMono
                                 font.pixelSize: Metrics.textCaption
+                                font.weight: Metrics.weightBody
                             }
                             Rectangle {
                                 width: parent.width * 0.7
@@ -477,6 +487,7 @@ Item {
                                 color: Theme.muted
                                 font.family: Metrics.fontMono
                                 font.pixelSize: Metrics.textCaption
+                                font.weight: Metrics.weightBody
                             }
                             Rectangle {
                                 width: parent.width * 0.62
@@ -563,6 +574,7 @@ Item {
                                     color: Theme.text
                                     font.family: Metrics.fontMono
                                     font.pixelSize: Metrics.textLabel
+                                    font.weight: Metrics.weightBody
                                 }
                             }
 
@@ -573,6 +585,7 @@ Item {
                                 color: Theme.muted
                                 font.family: Metrics.fontUi
                                 font.pixelSize: Metrics.textLabel
+                                font.weight: Metrics.weightBody
                             }
                         }
                     }
@@ -745,6 +758,7 @@ Item {
                             color: Theme.muted
                             font.family: Metrics.fontUi
                             font.pixelSize: Metrics.textLabel
+                            font.weight: Metrics.weightBody
                         }
                     }
                 }

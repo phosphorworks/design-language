@@ -85,6 +85,7 @@ Doc {
                         color: Theme.muted
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
                     Text {
                         id: sample
@@ -104,6 +105,7 @@ Doc {
                         color: Theme.muted
                         font.family: Metrics.fontUi
                         font.pixelSize: Metrics.textBody
+                        font.weight: Metrics.weightBody
                     }
                 }
             }

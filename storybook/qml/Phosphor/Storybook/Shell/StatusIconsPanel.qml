@@ -196,6 +196,7 @@ Item {
                                         color: Theme.text
                                         font.family: Metrics.fontMono
                                         font.pixelSize: Metrics.textCaption
+                                        font.weight: Metrics.weightBody
                                     }
                                 }
                             }
@@ -342,6 +343,7 @@ Item {
                                 color: Theme.muted
                                 font.family: Metrics.fontUi
                                 font.pixelSize: Metrics.textCaption
+                                font.weight: Metrics.weightBody
                             }
                         }
 

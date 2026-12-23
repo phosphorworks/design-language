@@ -165,6 +165,7 @@ WindowFrame {
                         color: root.overlay === "queue" ? Theme.accent : Theme.text
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
                 }
 
@@ -758,6 +759,7 @@ WindowFrame {
                                             color: Theme.muted
                                             font.family: Metrics.fontMono
                                             font.pixelSize: Metrics.textLabel
+                                            font.weight: Metrics.weightBody
                                         }
                                     }
                                 }

@@ -109,6 +109,7 @@ DialogCard {
             color: Theme.text
             font.family: Metrics.fontMono
             font.pixelSize: Metrics.textLabel
+            font.weight: Metrics.weightBody
         }
 
         Text {
@@ -121,6 +122,7 @@ DialogCard {
             color: Theme.muted
             font.family: root.variant === "unknown" ? Metrics.fontUi : Metrics.fontMono
             font.pixelSize: Metrics.textLabel
+            font.weight: Metrics.weightBody
         }
     }
 

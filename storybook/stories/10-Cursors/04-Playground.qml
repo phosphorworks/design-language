@@ -91,6 +91,7 @@ Item {
                 color: Theme.muted
                 font.family: Metrics.fontMono
                 font.pixelSize: Metrics.textCaption
+                font.weight: Metrics.weightBody
             }
         }
 
@@ -138,6 +139,7 @@ Item {
                 color: Theme.muted
                 font.family: Metrics.fontUi
                 font.pixelSize: Metrics.textBody
+                font.weight: Metrics.weightBody
             }
 
             Flow {
@@ -153,6 +155,7 @@ Item {
                         color: Theme.muted
                         font.family: Metrics.fontUi
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
 
                     Segmented {
@@ -181,6 +184,7 @@ Item {
                         color: Theme.muted
                         font.family: Metrics.fontUi
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
 
                     Segmented {
@@ -309,6 +313,7 @@ Item {
                                         color: Theme.muted
                                         font.family: Metrics.fontMono
                                         font.pixelSize: Metrics.textCaption
+                                        font.weight: Metrics.weightBody
                                     }
                                 }
                             }

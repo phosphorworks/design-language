@@ -77,6 +77,7 @@ Doc {
                     color: Theme.muted
                     font.family: Metrics.fontMono
                     font.pixelSize: Metrics.textLabel
+                    font.weight: Metrics.weightBody
                 }
             }
         }
@@ -146,6 +147,7 @@ Doc {
                     color: Theme.muted
                     font.family: Metrics.fontMono
                     font.pixelSize: Metrics.textCaption
+                    font.weight: Metrics.weightBody
                 }
             }
         }

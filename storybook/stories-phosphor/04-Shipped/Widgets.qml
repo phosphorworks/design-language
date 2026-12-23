@@ -3,6 +3,7 @@
 
 import QtQuick
 import QtQuick.Controls
+import Phosphor.Design as Design
 import Phosphor.Storybook
 import Phosphor.Theme
 import Phosphor.Widgets
@@ -154,6 +155,7 @@ Story {
                     color: Appearance.text
                     font.family: Tokens.font_family_ui
                     font.pixelSize: Tokens.font_size_body_s
+                    font.weight: Design.Metrics.weightBody
                 }
             }
 
@@ -168,6 +170,7 @@ Story {
                     color: Appearance.text
                     font.family: Tokens.font_family_ui
                     font.pixelSize: Tokens.font_size_body_s
+                    font.weight: Design.Metrics.weightBody
                 }
             }
 
@@ -183,6 +186,7 @@ Story {
                     color: Appearance.text
                     font.family: Tokens.font_family_ui
                     font.pixelSize: Tokens.font_size_body_s
+                    font.weight: Design.Metrics.weightBody
                 }
             }
 
@@ -197,6 +201,7 @@ Story {
                     color: Appearance.text
                     font.family: Tokens.font_family_ui
                     font.pixelSize: Tokens.font_size_body_s
+                    font.weight: Design.Metrics.weightBody
                 }
             }
         }
@@ -281,6 +286,7 @@ Story {
                 color: Appearance.muted
                 font.family: Tokens.font_family_mono
                 font.pixelSize: Tokens.font_size_label_s
+                font.weight: Design.Metrics.weightBody
             }
         }
     }
@@ -416,6 +422,7 @@ Story {
                         color: Appearance.text
                         font.family: Tokens.font_family_ui
                         font.pixelSize: Tokens.font_size_label_s
+                        font.weight: Design.Metrics.weightBody
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
@@ -539,6 +546,7 @@ Story {
                         color: Appearance.text
                         font.family: Tokens.font_family_ui
                         font.pixelSize: Tokens.font_size_label_s
+                        font.weight: Design.Metrics.weightBody
                     }
                 }
 

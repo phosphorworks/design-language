@@ -570,6 +570,7 @@ Item {
                                                 color: Theme.muted
                                                 font.family: Metrics.fontUi
                                                 font.pixelSize: Metrics.textLabel
+                                                font.weight: Metrics.weightBody
                                             }
 
                                             Text {
@@ -578,6 +579,7 @@ Item {
                                                 color: Theme.text
                                                 font.family: Metrics.fontMono
                                                 font.pixelSize: Metrics.textLabel
+                                                font.weight: Metrics.weightBody
                                             }
                                         }
                                     }
@@ -1055,6 +1057,7 @@ Item {
                         color: Theme.text
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
 
                     Text {
@@ -1065,6 +1068,7 @@ Item {
                         color: Theme.muted
                         font.family: Metrics.fontUi
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
                 }
 
@@ -1292,6 +1296,7 @@ Item {
                                     color: Theme.muted
                                     font.family: Metrics.fontUi
                                     font.pixelSize: Metrics.textLabel
+                                    font.weight: Metrics.weightBody
                                 }
 
                                 Icon {
@@ -1333,6 +1338,7 @@ Item {
                                         color: Theme.muted
                                         font.family: Metrics.fontUi
                                         font.pixelSize: Metrics.textLabel
+                                        font.weight: Metrics.weightBody
                                     }
 
                                     Text {
@@ -1342,6 +1348,7 @@ Item {
                                         color: Theme.text
                                         font.family: Metrics.fontMono
                                         font.pixelSize: Metrics.textLabel
+                                        font.weight: Metrics.weightBody
                                     }
                                 }
                             }

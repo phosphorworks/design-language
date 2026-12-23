@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
 import QtQuick
+import Phosphor.Design as Design
 import Phosphor.Storybook
 import Phosphor.Theme
 import Phosphor.Widgets
@@ -223,6 +224,7 @@ Story {
                 color: Appearance.muted
                 font.family: Tokens.font_family_mono
                 font.pixelSize: Tokens.font_size_label_s
+                font.weight: Design.Metrics.weightBody
             }
         }
     }

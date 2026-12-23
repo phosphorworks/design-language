@@ -64,7 +64,8 @@ The repository is not released and installs nothing.
   the pinned phosphor-components archive into `.cache/cpm`.
 - The `standalone` preset shows the pinned components. To change a component, use the `components` preset. It loads
   the two modules from `../phosphor-components`, so a saved file there shows at once.
-- The tests are `prose` (the text checker) and `stories-render-dark` and `stories-render-light`. The render tests
+- The tests are `prose` (the text checker), `text-weight` (each text has a weight of 500 or more), and
+  `stories-render-dark`, `stories-render-light` and `stories-render-system`. The render tests
   load each story without a display and fail on a QML error or a warning.
 - CI is the shared C++ CI of the workspace repository (`cpp-ci.yml`), with the `standalone` preset on Arch. No job
   builds the `dev` preset. There is no flake, so the Nix jobs are off.

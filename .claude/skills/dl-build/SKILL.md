@@ -41,11 +41,12 @@ ctest --preset dev
 
 The `--workflow` command configures, builds and runs the tests. A build preset uses 3 jobs. CI is the shared C++
 CI of the workspace repository, with the `standalone` preset in an Arch container (`.github/workflows/ci.yml`).
-There are three tests:
+The tests:
 
 | Test | What it checks |
 | --- | --- |
-| `stories-render-dark`, `stories-render-light` | Each story loads and prints no warning (`storybook/tests/render_stories.py`) |
+| `stories-render-dark`, `stories-render-light`, `stories-render-system` | Each story loads and prints no warning (`storybook/tests/render_stories.py`) |
+| `text-weight` | Each text has a weight of 500 or more. The check comes from phosphor-components (`check_text_weight.cpp`), and `text-weight_selftest` tests it |
 | `prose` | The text has no error from the checker of `dl-write` |
 
 Each preset sets `BUILD_TESTING=ON`. Without a preset, the default is `OFF`, and CTest then finds no tests.

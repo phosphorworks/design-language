@@ -145,6 +145,7 @@ Surface {
                 color: Theme.text
                 font.family: Metrics.fontMono
                 font.pixelSize: Metrics.textLabel
+                font.weight: Metrics.weightBody
             }
         }
 
@@ -177,6 +178,7 @@ Surface {
                         color: Theme.text
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
                 }
             }

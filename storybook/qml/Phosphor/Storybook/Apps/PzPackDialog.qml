@@ -65,6 +65,7 @@ DialogCard {
                 color: Theme.text
                 font.family: Metrics.fontUi
                 font.pixelSize: Metrics.textBody
+                font.weight: Metrics.weightBody
                 lineHeight: Metrics.lineBody
                 lineHeightMode: Text.FixedHeight
             }
@@ -74,6 +75,7 @@ DialogCard {
                 color: Theme.muted
                 font.family: Metrics.fontUi
                 font.pixelSize: Metrics.textLabel
+                font.weight: Metrics.weightBody
             }
 
             SettingGroup {
@@ -166,6 +168,7 @@ DialogCard {
                 color: Theme.muted
                 font.family: Metrics.fontUi
                 font.pixelSize: Metrics.textCaption
+                font.weight: Metrics.weightBody
             }
         }
     }

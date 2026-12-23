@@ -157,6 +157,7 @@ Column {
                         color: layout.own ? Theme.text : Theme.muted
                         font.family: Metrics.fontUi
                         font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightBody
                     }
 
                     SettingRow {

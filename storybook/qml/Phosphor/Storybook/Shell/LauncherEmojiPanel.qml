@@ -893,6 +893,7 @@ Item {
                         }
 
                         contentItem: Text {
+                            // No weight: an emoji has none.
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                             text: tab.modelData.glyph
@@ -1087,6 +1088,7 @@ Item {
                     color: Theme.field
 
                     Text {
+                        // No weight: an emoji has none.
                         anchors.centerIn: parent
                         text: root._renderGlyph(root._selectedEmoji, root.tone)
                         renderType: Text.NativeRendering
@@ -1250,6 +1252,7 @@ Item {
                                 }
 
                                 contentItem: Text {
+                                    // No weight: an emoji has none.
                                     horizontalAlignment: Text.AlignHCenter
                                     verticalAlignment: Text.AlignVCenter
                                     text: root._renderGlyph(root._selectedEmoji, toneButton.index)
@@ -1364,6 +1367,7 @@ Item {
         }
 
         contentItem: Text {
+            // No weight: an emoji has none.
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             text: root._renderGlyph(cell.entry, root.tone)

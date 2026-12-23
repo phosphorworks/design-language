@@ -58,6 +58,7 @@ Rectangle {
                         color: Theme[modelData[0]] ?? Theme.text
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textBody
+                        // No weight: the user sets the font of the grid, and its default is 400.
                         font.underline: (root.hints && modelData[2] !== undefined) || modelData[3] === "link"
 
                         // The text that the user selected.

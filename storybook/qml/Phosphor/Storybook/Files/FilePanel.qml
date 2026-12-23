@@ -281,6 +281,7 @@ Rectangle {
                 color: Theme.muted
                 font.family: Metrics.fontUi
                 font.pixelSize: Metrics.textCaption
+                font.weight: Metrics.weightBody
             }
 
             Icon {
@@ -300,6 +301,7 @@ Rectangle {
             color: Theme.muted
             font.family: Metrics.fontUi
             font.pixelSize: Metrics.textCaption
+            font.weight: Metrics.weightBody
         }
 
         Text {
@@ -311,6 +313,7 @@ Rectangle {
             color: Theme.muted
             font.family: Metrics.fontUi
             font.pixelSize: Metrics.textCaption
+            font.weight: Metrics.weightBody
         }
     }
 
@@ -391,6 +394,7 @@ Rectangle {
                             color: row.mark ? Theme.accent : Theme.muted
                             font.family: Metrics.fontMono
                             font.pixelSize: Metrics.textLabel
+                            font.weight: Metrics.weightBody
                         }
 
                         Text {
@@ -402,6 +406,7 @@ Rectangle {
                             color: Theme.muted
                             font.family: Metrics.fontMono
                             font.pixelSize: Metrics.textLabel
+                            font.weight: Metrics.weightBody
                         }
                     }
                 }
@@ -596,6 +601,7 @@ Rectangle {
                             color: tile.mark ? Theme.accent : Theme.text
                             font.family: Metrics.fontUi
                             font.pixelSize: Metrics.textLabel
+                            font.weight: Metrics.weightBody
                         }
                     }
                 }
@@ -669,6 +675,7 @@ Rectangle {
                                         color: Theme.text
                                         font.family: Metrics.fontUi
                                         font.pixelSize: Metrics.textBody
+                                        font.weight: Metrics.weightBody
                                     }
 
                                     Icon {
@@ -754,6 +761,7 @@ Rectangle {
                                 color: Theme.muted
                                 font.family: Metrics.fontUi
                                 font.pixelSize: Metrics.textBody
+                                font.weight: Metrics.weightBody
                             }
 
                             Text {
@@ -763,6 +771,7 @@ Rectangle {
                                 color: Theme.text
                                 font.family: Metrics.fontMono
                                 font.pixelSize: Metrics.textLabel
+                                font.weight: Metrics.weightBody
                             }
                         }
                     }
@@ -850,6 +859,7 @@ Rectangle {
             color: lead.text === "" ? Theme.text : Theme.muted
             font.family: Metrics.fontUi
             font.pixelSize: Metrics.textLabel
+            font.weight: Metrics.weightBody
         }
 
         Row {
@@ -874,6 +884,7 @@ Rectangle {
                 color: root.full ? Theme.warning : Theme.muted
                 font.family: Metrics.fontUi
                 font.pixelSize: Metrics.textLabel
+                font.weight: Metrics.weightBody
             }
         }
     }
@@ -946,6 +957,7 @@ Rectangle {
                             color: Theme.text
                             font.family: Metrics.fontUi
                             font.pixelSize: Metrics.textBody
+                            font.weight: Metrics.weightBody
                         }
 
                         Slider {
