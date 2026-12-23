@@ -1313,8 +1313,10 @@ Item {
                             width: parent.width
                             spacing: Metrics.space4
 
+                            // The percentage counts against the full charge of today, not the design capacity.
+                            // The full charge is 55.1 Wh: 94% of the design capacity of 58.6 Wh.
                             Repeater {
-                                model: [["Battery health", "94 % of design capacity"], [root.charging ? "Charging rate" : "Power draw", root.charging ? "42.0 W" : "11.4 W"], ["Energy remaining", root.battery < 0.2 ? "7.0 of 58.6 Wh" : "48.2 of 58.6 Wh"]]
+                                model: [["Battery health", "94 % of design capacity"], [root.charging ? "Charging rate" : "Power draw", root.charging ? "42.0 W" : "11.4 W"], ["Energy remaining", (root.battery * 55.1).toFixed(1) + " of 55.1 Wh"]]
 
                                 Item {
                                     required property var modelData
