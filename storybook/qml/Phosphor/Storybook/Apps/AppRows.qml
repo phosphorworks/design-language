@@ -22,18 +22,18 @@ QtObject {
         })
 
     readonly property var _modifiers: ["Shift", "Ctrl", "Alt", "Meta"]
-    readonly property var _fonts: ["As the desktop", "JetBrains Mono", "Fira Code", "Iosevka"]
+    readonly property var _fonts: ["Follow desktop", "JetBrains Mono", "Fira Code", "Iosevka"]
     readonly property var _ask: ["Allow", "Ask", "Deny"]
 
     function _font(): var {
         const p = SettingsSpec.page();
         p.section("Font");
-        p.list("Font", _fonts, 0, {
+        p.list("Family", _fonts, 0, {
             "id": "A:Font.family",
             "changed": 1
         });
         p.slider("Size", 3, 96, 1, 3, "pt", {
-            "off": "As the desktop",
+            "off": "Follow desktop",
             "id": "A:Font.size",
             "changed": 12
         });
@@ -41,53 +41,53 @@ QtObject {
             "id": "A:Font.features"
         });
         p.more("Weight and shape", g => {
-            g.slider("Weight of the text", 100, 900, 100, 400, "", {
+            g.slider("Text weight", 100, 900, 100, 400, "", {
                 "id": "A:Font.weight"
             });
-            g.slider("Weight of bold text", 100, 900, 100, 700, "", {
+            g.slider("Bold text weight", 100, 900, 100, 700, "", {
                 "id": "A:Font.boldWeight"
             });
-            g.slider("Width of a letter", 50, 200, 5, 100, "%", {
+            g.slider("Letter width", 50, 200, 5, 100, "%", {
                 "id": "A:Font.width"
             });
-            g.slider("Slant of italic text", -90, 90, 1, -11, "°", {
+            g.slider("Italic slant", -90, 90, 1, -11, "°", {
                 "id": "A:Font.italicSlant"
             });
         });
         p.more("Other fonts", g => {
-            g.list("Bold text", ["As the text"].concat(_fonts.slice(1)), 0, {
+            g.list("Bold text", ["Same as text"].concat(_fonts.slice(1)), 0, {
                 "id": "A:Font.boldFamily"
             });
-            g.list("Italic text", ["As the text"].concat(_fonts.slice(1)), 0, {
+            g.list("Italic text", ["Same as text"].concat(_fonts.slice(1)), 0, {
                 "id": "A:Font.italicFamily"
             });
-            g.list("Bold italic text", ["As the text"].concat(_fonts.slice(1)), 0, {
+            g.list("Bold italic text", ["Same as text"].concat(_fonts.slice(1)), 0, {
                 "id": "A:Font.boldItalicFamily"
             });
-            g.buttons("Symbols", ["Add"], {
+            g.buttons("Symbol fonts", ["Add"], {
                 "id": "A:Font.symbolMap"
             });
-            g.buttons("Missing characters", ["Add"], {
+            g.buttons("Fallback fonts", ["Add"], {
                 "id": "A:Font.fallbackFamilies"
             });
         });
-        p.section("Drawing");
-        p.slider("Height of a cell", 50, 300, 5, 100, "%", {
+        p.section("Rendering");
+        p.slider("Cell height", 50, 300, 5, 100, "%", {
             "id": "A:Font.cellHeight"
         });
-        p.slider("Width of a cell", 50, 300, 5, 100, "%", {
+        p.slider("Cell width", 50, 300, 5, 100, "%", {
             "id": "A:Font.cellWidth"
         });
-        p.list("Smooth edges", ["As the desktop", "Gray", "RGB", "BGR", "Off"], 0, {
+        p.list("Font smoothing", ["Follow desktop", "Grayscale", "RGB", "BGR", "Off"], 0, {
             "id": "A:Font.antialiasing"
         });
-        p.choice("Hinting", ["As the desktop", "Off", "Light", "Full"], "As the desktop", {
+        p.choice("Hinting", ["Follow desktop", "Off", "Light", "Full"], "Follow desktop", {
             "id": "A:Font.hinting"
         });
-        p.slider("Weight of light text", 50, 300, 5, 100, "%", {
+        p.slider("Text gamma", 50, 300, 5, 100, "%", {
             "id": "A:Font.gamma"
         });
-        p.numbers("Step of the text size", [["Step", 1, 12, 1, 1, "pt"]], {
+        p.numbers("Text size step", [["Step", 1, 12, 1, 1, "pt"]], {
             "id": "A:Font.sizeStep"
         });
         return p.sections;
@@ -95,15 +95,15 @@ QtObject {
 
     function _colors(): var {
         const p = SettingsSpec.page();
-        p.section("Theme");
-        p.list("Theme", ["As the desktop", "Phosphor Dark", "Phosphor Light", "Ember"], 0, {
+        p.section("Appearance");
+        p.list("Theme", ["Follow desktop", "Phosphor Dark", "Phosphor Light", "Ember"], 0, {
             "id": "A:Colors.theme",
             "changed": 3
         });
-        p.choice("Dark mode", ["As the desktop", "As the theme", "On", "Off"], "As the theme", {
+        p.choice("Dark mode", ["Follow desktop", "Follow theme", "On", "Off"], "Follow theme", {
             "id": "A:Window.colorScheme"
         });
-        p.slider("Smallest contrast", 1, 21, 0.5, 1, "", {
+        p.slider("Minimum contrast", 1, 21, 0.5, 1, "", {
             "id": "A:Colors.minimumContrast",
             "off": "Off",
             "decimals": 1
@@ -111,35 +111,35 @@ QtObject {
         p.toggle("Bright colors for bold text", false, {
             "id": "A:Colors.boldIsBright"
         });
-        p.more("Own colors", g => {
-            g.color("Text", undefined, {
+        p.more("Custom colors", g => {
+            g.color("Text", "text", {
                 "id": "A:Colors.foreground"
             });
-            g.color("Background", undefined, {
+            g.color("Background", "surface", {
                 "id": "A:Colors.background"
             });
-            g.color("Cursor", undefined, {
+            g.color("Cursor", "accent", {
                 "id": "A:Colors.cursor"
             });
-            g.color("Text below the cursor", undefined, {
+            g.color("Text under cursor", "surface", {
                 "id": "A:Colors.cursorText"
             });
-            g.color("Selection", undefined, {
+            g.color("Selection", "selected", {
                 "id": "A:Colors.selectionBackground"
             });
-            g.color("Selected text", undefined, {
+            g.color("Selected text", "text", {
                 "id": "A:Colors.selectionForeground"
             });
-            g.color("Search result", undefined, {
+            g.color("Search result", "warning", {
                 "id": "A:Colors.searchMatch"
             });
-            g.color("Current search result", undefined, {
+            g.color("Current search result", "accent", {
                 "id": "A:Colors.searchCurrentMatch"
             });
-            g.color("Text of a search result", undefined, {
+            g.color("Search result text", "surface", {
                 "id": "A:Colors.searchMatchText"
             });
-            g.buttons("The 16 colors of programs", ["Change"], {
+            g.buttons("16-color palette", ["Change"], {
                 "id": "A:Colors.palette"
             });
         });
@@ -149,88 +149,88 @@ QtObject {
     function _window(): var {
         const p = SettingsSpec.page();
         p.section("Window");
-        p.slider("Opacity of the background", 5, 100, 1, 100, "%", {
+        p.slider("Background opacity", 5, 100, 1, 100, "%", {
             "id": "A:Window.backgroundOpacity",
             "changed": 90
         });
-        p.toggle("Blur", false, {
+        p.toggle("Background blur", false, {
             "id": "A:Window.blur",
             "disabled": true
         });
         p.toggle("Title bar", true, {
             "id": "A:Window.decorations"
         });
-        p.slider("Space around the text", 0, 200, 1, 6, "px", {
+        p.slider("Padding", 0, 200, 1, 6, "px", {
             "id": "A:Window.padding"
         });
-        p.toggle("Equal space at opposite edges", false, {
+        p.toggle("Balanced padding", false, {
             "id": "A:Window.balancePadding"
         });
         p.section("Tabs and panes");
         p.choice("Tab bar", ["Automatic", "Always", "Never"], "Automatic", {
             "id": "A:Window.tabBar"
         });
-        p.slider("Height of the tab bar", 20, 64, 1, 38, "px", {
+        p.slider("Tab bar height", 20, 64, 1, 38, "px", {
             "id": "A:Window.tabBarHeight"
         });
-        p.toggle("Names of the panes", false, {
+        p.toggle("Pane titles", false, {
             "id": "A:Window.paneTitles"
         });
-        p.slider("Frame of the active pane", 0, 20, 1, 2, "px", {
+        p.slider("Active pane frame width", 0, 20, 1, 2, "px", {
             "id": "A:Window.focusFrameWidth",
             "off": "Off"
         });
-        p.slider("Fade of the other panes", 0, 100, 1, 0, "%", {
+        p.slider("Inactive pane dimming", 0, 100, 1, 0, "%", {
             "id": "A:Colors.unfocusedDim",
-            "off": "As the theme"
+            "off": "Follow theme"
         });
         p.more("Colors and popups", g => {
-            g.color("Frame of the active pane", undefined, {
+            g.color("Active pane frame color", "accent", {
                 "id": "A:Colors.focusFrame"
             });
-            g.color("Line between panes", undefined, {
+            g.color("Pane divider", "line", {
                 "id": "A:Colors.divider"
             });
-            g.choice("Corners of a popup", ["Round", "Square"], "Round", {
+            g.choice("Popup corners", ["Round", "Square"], "Round", {
                 "id": "A:Window.popupCorners"
             });
-            g.color("Border of a popup", undefined, {
+            g.color("Popup border", "line", {
                 "id": "A:Colors.popupBorder"
             });
-            g.slider("Shade around a popup", 0, 100, 1, 35, "%", {
+            g.slider("Popup background dimming", 0, 100, 1, 35, "%", {
                 "id": "A:Colors.popupDim",
                 "off": "Off"
             });
         });
         p.section("Scrollbar");
-        p.choice("Scrollbar", ["Automatic", "Always", "Never"], "Automatic", {
+        p.choice("Visibility", ["Automatic", "Always", "Never"], "Automatic", {
             "id": "A:Window.scrollbar"
         });
-        p.slider("Width of the scrollbar", 4, 48, 1, 12, "px", {
+        p.slider("Width", 4, 48, 1, 12, "px", {
             "id": "A:Window.scrollbarWidth"
         });
-        p.slider("Delay before it goes away", 0, 60, 0.1, 1.2, "s", {
+        p.slider("Hide delay", 0, 60, 0.1, 1.2, "s", {
             "id": "A:Window.scrollbarHideDelay",
             "decimals": 1
         });
         p.section("New windows");
-        p.choice("A new window opens", ["Normal", "Maximized", "Fullscreen"], "Normal", {
+        p.choice("Open as", ["Normal", "Maximized", "Fullscreen"], "Normal", {
             "id": "A:Window.startMode"
         });
         p.numbers("Size", [["Columns", 10, 1000, 1, 100, "columns"], ["Rows", 4, 500, 1, 30, "rows"]], {
             "id": "A:Window.initialColumns A:Window.initialRows"
         });
-        p.list("Folder", ["As the current pane", "Home", "Select a folder…"], 0, {
+        p.list("Starting folder", ["Same as current pane", "Home", "Select folder…"], 0, {
             "id": "A:Window.workingDirectory"
         });
         p.list("Profile", ["None", "Work", "Demo"], 0, {
             "id": "A:Window.profile",
             "action": "Edit profiles"
         });
-        p.toggle("Windows come back after a login", false, {
+        p.toggle("Restore windows after login", false, {
             "id": "A:Window.restoreAfterLogout"
         });
-        p.numbers("Lines that come back", [["Lines", 0, 1000000, 1000, 10000, "lines"]], {
+        p.numbers("Restored scrollback", [["Lines", 0, 1000000, 1000, 10000, "lines"]], {
             "id": "A:Window.restoreScrollback",
             "disabled": true
         });
@@ -240,10 +240,10 @@ QtObject {
     function _behavior(): var {
         const p = SettingsSpec.page();
         p.section("Shell");
-        p.list("Shell", ["From the account", "bash", "fish", "zsh", "Command…"], 0, {
+        p.list("Program", ["Account default", "bash", "fish", "zsh", "Command…"], 0, {
             "id": "A:Terminal.shell"
         });
-        p.numbers("History", [["Lines", 0, 1000000, 1000, 10000, "lines"]], {
+        p.numbers("Scrollback", [["Lines", 0, 1000000, 1000, 10000, "lines"]], {
             "id": "A:Terminal.scrollback"
         });
         p.toggle("Shell integration", true, {
@@ -252,23 +252,23 @@ QtObject {
         p.toggle("SSH integration", true, {
             "id": "A:Terminal.sshIntegration"
         });
-        p.choice("Terminal type on a new host", ["Install", "Use a known type"], "Install", {
+        p.choice("Terminal type on new hosts", ["Install", "Use known type"], "Install", {
             "id": "A:Terminal.sshTerminfo"
         });
-        p.field("Name of the terminal type", "xterm-256color", "", {
+        p.field("Terminal type", "xterm-256color", "", {
             "id": "A:Terminal.term"
         });
         p.field("Pager", "less -R", "", {
             "id": "A:Terminal.pager"
         });
         p.section("Cursor and text");
-        p.choice("Cursor", ["Block", "Line below", "Bar"], "Block", {
+        p.choice("Cursor shape", ["Block", "Underline", "Bar"], "Block", {
             "id": "A:Terminal.cursorShape"
         });
         p.toggle("Blinking cursor", true, {
             "id": "A:Terminal.cursorBlink"
         });
-        p.more("Speed of the blinking", g => {
+        p.more("Blink speed", g => {
             g.slider("Cursor", 100, 5000, 10, 530, "ms", {
                 "id": "A:Terminal.cursorBlinkInterval"
             });
@@ -276,54 +276,54 @@ QtObject {
                 "id": "A:Terminal.textBlinkInterval"
             });
         });
-        p.choice("Direction of the text", ["Off", "Automatic", "Left to right", "Right to left"], "Off", {
+        p.choice("Bidirectional text", ["Off", "Automatic", "Left to right", "Right to left"], "Off", {
             "id": "A:Terminal.bidi"
         });
         p.toggle("Wide East Asian characters", false, {
             "id": "A:Terminal.ambiguousWide"
         });
         p.section("Scroll, copy and close");
-        p.toggle("Scroll down after input", true, {
+        p.toggle("Scroll to bottom on input", true, {
             "id": "A:Terminal.scrollOnInput"
         });
-        p.toggle("Scroll down after new text", false, {
+        p.toggle("Scroll to bottom on output", false, {
             "id": "A:Terminal.scrollOnOutput"
         });
-        p.choice("Copy a selection", ["To the selection", "To the clipboard", "Off"], "To the selection", {
+        p.choice("Copy on select", ["To primary selection", "To clipboard", "Off"], "To primary selection", {
             "id": "A:Terminal.copyOnSelect"
         });
-        p.toggle("Question before a program closes", true, {
+        p.toggle("Confirm before closing a running program", true, {
             "id": "A:Terminal.confirmClose"
         });
-        p.toggle("Question before a paste with more than one line", true, {
+        p.toggle("Confirm multi-line paste", true, {
             "id": "A:Terminal.confirmUnsafePaste"
         });
         p.numbers("Notification after silence", [["Time", 1, 86400, 1, 10, "s"]], {
             "id": "A:Terminal.silenceSeconds"
         });
         p.section("Bell");
-        p.list("Bell", ["As the desktop", "Mark the window", "Flash", "Mark and flash", "Off"], 1, {
+        p.list("Style", ["Follow desktop", "Mark window", "Flash", "Mark and flash", "Off"], 1, {
             "id": "A:Terminal.bell"
         });
-        p.path("Sound", "", "No sound", {
+        p.path("Sound file", "", "No sound", {
             "id": "A:Terminal.bellSound"
         });
-        p.more("Flash and interval", g => {
-            g.color("Color of the flash", undefined, {
+        p.more("Flash and sound options", g => {
+            g.color("Flash color", "accent", {
                 "id": "A:Colors.visualBell"
             });
-            g.slider("Opacity of the flash", 0, 100, 1, 18, "%", {
+            g.slider("Flash opacity", 0, 100, 1, 18, "%", {
                 "id": "A:Colors.visualBellIntensity"
             });
-            g.slider("Shortest time between two sounds", 0, 10000, 50, 250, "ms", {
+            g.slider("Minimum time between sounds", 0, 10000, 50, 250, "ms", {
                 "id": "A:Terminal.bellSoundInterval"
             });
         });
-        p.section("Variables", {
+        p.section("Environment variables", {
             "id": "A:Terminal.env"
         });
         p.item("EDITOR = nano");
-        p.buttons("New variable", ["Add"], {
+        p.buttons("Add variable", ["Add"], {
             "id": "A:Terminal.env"
         });
         return p.sections;
@@ -332,65 +332,65 @@ QtObject {
     function _mouse(): var {
         const p = SettingsSpec.page();
         p.section("Mouse");
-        p.choice("Right click", ["Menu", "Paste", "Copy or paste", "Extend"], "Menu", {
+        p.choice("Right-click action", ["Menu", "Paste", "Copy or paste", "Extend selection"], "Menu", {
             "id": "A:Mouse.rightClick"
         });
-        p.choice("Middle click pastes", ["The selection", "The clipboard", "Nothing"], "The selection", {
+        p.choice("Middle-click paste", ["Primary selection", "Clipboard", "Off"], "Primary selection", {
             "id": "A:Mouse.middleClick"
         });
-        p.toggle("Click moves the cursor", true, {
+        p.toggle("Click to move cursor", true, {
             "id": "A:Mouse.clickMovesCursor"
         });
-        p.toggle("Drag of the selected text", false, {
+        p.toggle("Drag selected text", false, {
             "id": "A:Mouse.dragSelection"
         });
-        p.toggle("Hidden pointer while you type", false, {
+        p.toggle("Hide pointer while typing", false, {
             "id": "A:Terminal.hideMouseWhileTyping",
             "module": "plasmazones"
         });
-        p.choice("Right click on the output of a command", ["Opens the pager", "Selects it", "No action"], "Opens the pager", {
+        p.choice("Right-click on command output", ["Open in pager", "Select", "Do nothing"], "Open in pager", {
             "id": "A:Mouse.commandOutputClick"
         });
-        p.triggers("Key for this click", [["Ctrl", "Shift"]], {
+        p.triggers("Key for command output click", [["Ctrl", "Shift"]], {
             "id": "A:Mouse.commandOutputModifier"
         });
-        p.field("Characters that end a word", "`\"'│|:;,()[]{}<>", "", {
+        p.field("Word separators", "`\"'│|:;,()[]{}<>", "", {
             "id": "A:Terminal.wordSeparators"
         });
         p.section("Scroll");
-        p.slider("One step of the wheel", 1, 50, 1, 3, "lines", {
+        p.slider("Lines per wheel step", 1, 50, 1, 3, "lines", {
             "id": "A:Terminal.scrollLines"
         });
-        p.slider("Speed on a touchpad", -1000, 1000, 10, 100, "%", {
+        p.slider("Touchpad scroll speed", -1000, 1000, 10, 100, "%", {
             "id": "A:Mouse.touchScrollMultiplier"
         });
-        p.slider("Glide after the fingers lift", 0, 100, 1, 96, "%", {
+        p.slider("Scroll momentum", 0, 100, 1, 96, "%", {
             "id": "A:Mouse.momentumScroll",
             "off": "Off"
         });
         p.section("Links");
-        p.toggle("Web addresses", true, {
+        p.toggle("Detect web addresses", true, {
             "id": "A:Links.detectUrls"
         });
-        p.toggle("File paths", true, {
+        p.toggle("Detect file paths", true, {
             "id": "A:Links.detectPaths"
         });
-        p.list("Key to open a link", ["Ctrl", "Shift", "Alt", "Meta", "None"], 0, {
+        p.list("Key to open links", ["Ctrl", "Shift", "Alt", "Meta", "None"], 0, {
             "id": "A:Links.modifier"
         });
-        p.list("Links open in", ["As the desktop", "Firefox", "Command…"], 0, {
+        p.list("Open links in", ["Follow desktop", "Firefox", "Command…"], 0, {
             "id": "A:Links.openWith"
         });
-        p.list("Files open in", ["As the desktop", "Kate", "Command…"], 0, {
+        p.list("Open files in", ["Follow desktop", "Kate", "Command…"], 0, {
             "id": "A:Links.openFilesWith"
         });
-        p.list("Search on the web", ["DuckDuckGo", "Startpage", "Own address…"], 0, {
+        p.list("Web search engine", ["DuckDuckGo", "Startpage", "Custom address…"], 0, {
             "id": "A:Links.searchUrl"
         });
-        p.chips("Links that open directly", ["http", "https", "mailto", "ftp", "file"], {
+        p.chips("Link types to open directly", ["http", "https", "mailto", "ftp", "file"], {
             "id": "A:Links.schemes"
         });
-        p.more("Hints", g => {
+        p.more("Link hints", g => {
             g.field("Letters", "asdfjklghqweruiopzxcvbnmty", "", {
                 "id": "A:Hints.alphabet"
             });
@@ -404,29 +404,29 @@ QtObject {
     function _permissions(): var {
         const p = SettingsSpec.page();
         p.section("Programs in the terminal");
-        p.choice("Read the clipboard", _ask, "Ask", {
+        p.choice("Read clipboard", _ask, "Ask", {
             "id": "A:Terminal.clipboardRead"
         });
-        p.choice("Write the clipboard", _ask, "Allow", {
+        p.choice("Write clipboard", _ask, "Allow", {
             "id": "A:Terminal.clipboardWrite"
         });
-        p.choice("Send a file to this computer", _ask, "Ask", {
+        p.choice("Download files to this computer", _ask, "Ask", {
             "id": "A:Terminal.downloads"
         });
-        p.path("Folder for these files", "", "Downloads", {
+        p.path("Download folder", "", "Downloads", {
             "id": "A:Terminal.downloadDirectory"
         });
-        p.choice("Get a file from this computer", ["Ask", "Deny"], "Ask", {
+        p.choice("Upload files from this computer", ["Ask", "Deny"], "Ask", {
             "id": "A:Terminal.uploads"
         });
-        p.toggle("Commands on a different host", false, {
+        p.toggle("Run commands on remote hosts", false, {
             "id": "A:Terminal.sshRemoteCommands"
         });
-        p.toggle("A program reads the screen back", false, {
+        p.toggle("Read screen contents", false, {
             "id": "A:Terminal.allowScreenReadback"
         });
         p.section("Images");
-        p.toggle("Images in the terminal", true, {
+        p.toggle("Inline images", true, {
             "id": "A:Media.enabled"
         });
         p.toggle("Images over SSH", true, {
@@ -435,44 +435,44 @@ QtObject {
         p.toggle("Images from files", true, {
             "id": "A:Terminal.graphicsFileTransfer"
         });
-        p.section("Notifications from programs", {
+        p.section("Program notifications", {
             "toggle": true,
             "id": "A:Notifications.enabled"
         });
         p.item("Build finished, from make");
-        p.buttons("Notifications that do not show", ["Add"], {
+        p.buttons("Blocked notifications", ["Add"], {
             "id": "A:Notifications.filters"
         });
         p.section("Control by other programs", {
             "toggle": true,
             "id": "A:Control.enabled"
         });
-        p.toggle("Text of the panes", false, {
+        p.toggle("Read pane text", false, {
             "id": "A:Control.allowReadText"
         });
-        p.toggle("Text of the panes from a different computer", false, {
+        p.toggle("Other computers can read pane text", false, {
             "id": "A:Control.allowRemoteReadText"
         });
-        p.toggle("Agents in your sessions", false, {
+        p.toggle("Agents can join sessions", false, {
             "id": "A:Control.allowAdopt"
         });
-        p.section("Private text", {
+        p.section("Redact private text", {
             "toggle": false,
             "id": "A:Privacy.enabled"
         });
         p.choice("Style", ["Block", "Blur", "Mask"], "Block", {
             "id": "A:Privacy.mode A:Privacy.maskChar"
         });
-        p.chips("Kinds of text", ["User name", "Home", "Email", "IP", "Tokens"], {
+        p.chips("Text types", ["User name", "Home", "Email", "IP", "Tokens"], {
             "id": "A:Privacy.presets"
         });
-        p.buttons("Own patterns", ["Add"], {
+        p.buttons("Custom patterns", ["Add"], {
             "id": "A:Privacy.patterns"
         });
-        p.toggle("Private titles and tabs", true, {
+        p.toggle("Redact titles and tabs", true, {
             "id": "A:Privacy.redactTitles"
         });
-        p.toggle("Private script docks", true, {
+        p.toggle("Redact script docks", true, {
             "id": "A:Privacy.redactChrome"
         });
         p.section("Scripts", {
@@ -485,13 +485,13 @@ QtObject {
         p.toggle("Git status", false, {
             "id": "A:Scripts.packages A:Scripts.config"
         });
-        p.toggle("Text of the panes for scripts", true, {
+        p.toggle("Scripts can read pane text", true, {
             "id": "A:Scripts.allowReadText"
         });
-        p.toggle("Agent sessions from scripts", false, {
+        p.toggle("Scripts can start agent sessions", false, {
             "id": "A:Scripts.allowAgentSessions"
         });
-        p.buttons("Sources of packages", ["Edit"], {
+        p.buttons("Package sources", ["Edit"], {
             "id": "A:Scripts.packageIndexes"
         });
         return p.sections;
@@ -517,7 +517,7 @@ QtObject {
         p.list("Window", none, 0, {
             "id": "A:Shaders.window"
         });
-        p.buttons("Parameters of the effects", ["Edit"], {
+        p.buttons("Effect parameters", ["Edit"], {
             "id": "A:Shaders.params"
         });
         p.section("Transitions");
@@ -555,11 +555,11 @@ QtObject {
         motion("Overview", "A:Animation.overview", "Spring", 450);
         motion("Overlays", "A:Animation.overlay", "Standard", 180);
         motion("Bell", "A:Animation.bell", "Spring", 150);
-        p.more("Effects of the panes", g => {
-            g.slider("Duration of open and close", 16, 5000, 10, 420, "ms", {
+        p.more("Pane effects", g => {
+            g.slider("Open and close duration", 16, 5000, 10, 420, "ms", {
                 "id": "A:Animation.paneEffectDuration"
             });
-            g.slider("Duration of a change of the host", 16, 5000, 10, 1000, "ms", {
+            g.slider("Host change duration", 16, 5000, 10, 1000, "ms", {
                 "id": "A:Animation.contextDuration"
             });
         });
@@ -569,17 +569,17 @@ QtObject {
     function _sessions(): var {
         const p = SettingsSpec.page();
         p.section("Sessions");
-        p.choice("A session after its window closes", ["Ends", "Goes on"], "Ends", {
+        p.choice("When a window closes", ["End session", "Keep session running"], "End session", {
             "id": "A:Mux.onClose"
         });
-        p.toggle("Name of the session in the title", true, {
+        p.toggle("Session name in title", true, {
             "id": "A:Mux.sessionInTitle"
         });
-        p.section("Badge of an agent session");
+        p.section("Agent session badge");
         p.field("Text", "agent", "", {
             "id": "A:Mux.agentLabel"
         });
-        p.color("Color", undefined, {
+        p.color("Color", "accent", {
             "id": "A:Mux.agentColor"
         });
         return p.sections;
@@ -591,13 +591,13 @@ QtObject {
         p.link("Shortcut", "Shortcuts", {
             "id": "A:QuickTerminal.shortcut"
         });
-        p.choice("Edge of the screen", ["Top", "Bottom"], "Top", {
+        p.choice("Screen edge", ["Top", "Bottom"], "Top", {
             "id": "A:QuickTerminal.position"
         });
         p.slider("Height", 10, 100, 1, 40, "%", {
             "id": "A:QuickTerminal.height"
         });
-        p.list("Screen", ["Primary screen", "Screen of the pointer", "DP-1", "DP-2", "HDMI-A-1"], 0, {
+        p.list("Screen", ["Primary screen", "Screen with pointer", "DP-1", "DP-2", "HDMI-A-1"], 0, {
             "id": "A:QuickTerminal.screen"
         });
         p.list("Profile", ["None", "Work", "Demo"], 0, {
@@ -626,27 +626,27 @@ QtObject {
         p.slider("Vertical step", 1, 50, 1, 10, "%", {
             "id": "P:Editor.Snapping.IntervalY"
         });
-        p.section("Moving a zone");
-        p.toggle("Edges of the other zones attract", true, {
+        p.section("Moving zones");
+        p.toggle("Snap to zone edges", true, {
             "id": "P:Editor.Snapping.EdgeEnabled"
         });
-        p.choice("Key to move freely", _modifiers, "Shift", {
+        p.choice("Key to bypass snapping", _modifiers, "Shift", {
             "id": "P:Editor.Snapping.OverrideModifier"
         });
-        p.toggle("A zone fills the free space on a drop", true, {
+        p.toggle("Fill free space on drop", true, {
             "id": "P:Editor.FillOnDrop.Enabled"
         });
-        p.choice("Key to fill the free space", _modifiers, "Ctrl", {
+        p.choice("Key to fill free space", _modifiers, "Ctrl", {
             "id": "P:Editor.FillOnDrop.Modifier"
         });
         p.section("View");
-        p.slider("Opacity of the background", 0, 100, 1, 70, "%", {
+        p.slider("Background opacity", 0, 100, 1, 70, "%", {
             "id": "P:Editor.Background.Opacity"
         });
-        p.link("Font of the numbers", "Overlays", {
+        p.link("Zone number font", "Overlays", {
             "mode": "snapping"
         });
-        p.link("Shortcuts of Mullion", "Shortcuts");
+        p.link("Mullion shortcuts", "Shortcuts");
         return p.sections;
     }
 }

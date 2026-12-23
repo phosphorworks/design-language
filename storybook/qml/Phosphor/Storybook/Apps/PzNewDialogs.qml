@@ -106,7 +106,7 @@ Item {
                     width: parent.width
 
                     Repeater {
-                        model: ["Windows in the main area", "Size of the main area", "Zones on top of each other", "Memory between sessions", "State of the script", "Lone window", "Follows the focus"]
+                        model: ["Windows in main area", "Main area size", "Overlapping zones", "Persistent memory", "Script state", "Single window", "Follows focus"]
 
                         SettingRow {
                             id: capability
@@ -129,11 +129,11 @@ Item {
                 width: parent.width
 
                 SettingRow {
-                    text: "Open in the text editor"
+                    text: "Open in text editor"
 
                     Switch {
                         checked: true
-                        Accessible.name: "Open in the text editor"
+                        Accessible.name: "Open in text editor"
                     }
                 }
             }
@@ -196,7 +196,7 @@ Item {
         id: renameDialog
 
         DialogCard {
-            title: "New name"
+            title: "Rename profile"
             acceptText: "Rename"
 
             SettingGroup {
@@ -219,7 +219,7 @@ Item {
         id: setParentDialog
 
         DialogCard {
-            title: "Parent of the profile"
+            title: "Parent profile"
             text: "The profile keeps only the settings that differ from its parent."
             acceptText: "Apply"
 

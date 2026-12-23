@@ -113,7 +113,7 @@ Column {
                     expanded: own
 
                     trailing: Text {
-                        text: layout.own ? "Sonic ripple" : "As all layouts"
+                        text: layout.own ? "Sonic ripple" : "Same as all layouts"
                         color: layout.own ? Theme.text : Theme.muted
                         font.family: Metrics.fontUi
                         font.pixelSize: Metrics.textLabel

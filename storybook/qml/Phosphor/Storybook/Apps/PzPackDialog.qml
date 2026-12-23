@@ -30,7 +30,7 @@ DialogCard {
         IconButton {
             anchors.verticalCenter: parent.verticalCenter
             iconName: "plus"
-            text: "Save as a new preset"
+            text: "Save as new preset"
         }
     }
 
@@ -108,7 +108,7 @@ DialogCard {
                 }
 
                 ParamRow {
-                    text: "Color of the edge"
+                    text: "Edge color"
 
                     ColorButton {
                         color: Theme.accent

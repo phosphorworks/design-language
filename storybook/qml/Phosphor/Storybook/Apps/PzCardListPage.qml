@@ -31,7 +31,7 @@ Column {
                 "Scrolling": "General",
                 "Side panels": "All side panels",
                 "Controls": "All controls",
-                "Mullion": "All events of Mullion"
+                "Mullion": "All Mullion events"
             }) : ({
                 "Windows": "All windows",
                 "On-screen displays": "All on-screen displays",
@@ -44,14 +44,14 @@ Column {
                 "Dragging": [],
                 "Scrolling": ["Strip moves", "Tab changes"],
                 "Side panels": ["Slide in", "Slide out", "Fade in", "Fade out"],
-                "Controls": ["Hover", "Press", "Switch on", "Switch off", "Badge shows", "Badge hides", "Badge pulses", "Tint", "Dim", "Fade in", "Fade out", "New order", "Row opens", "Row closes", "Progress", "Zone below the pointer", "Zone below the pointer, size", "Zone below the pointer, border", "Flash after a change of layout", "Pointer over a control", "Pointer click"],
+                "Controls": ["Hover", "Press", "Switch on", "Switch off", "Badge shows", "Badge hides", "Badge pulses", "Tint", "Dim", "Fade in", "Fade out", "New order", "Row opens", "Row closes", "Progress", "Color under pointer", "Size under pointer", "Border under pointer", "Flash on layout change", "Pointer over a control", "Pointer click"],
                 "Mullion": ["Fill into a zone", "Fill out of a zone", "Drag to a new size"]
             }) : ({
                 "Windows": ["Opened", "Closed", "Minimized", "Focused"],
                 "On-screen displays": ["Shown", "Shown again", "Hidden"],
-                "Overlays": ["Drag selector shown", "Drag selector hidden", "Layout picker shown", "Layout picker hidden", "Window picker shown", "Window picker hidden", "List of the shortcuts shown", "List of the shortcuts hidden"],
+                "Overlays": ["Drag selector shown", "Drag selector hidden", "Layout picker shown", "Layout picker hidden", "Window picker shown", "Window picker hidden", "Shortcut list shown", "Shortcut list hidden"],
                 "Workspaces": ["Workspace changes", "Desktop shows"],
-                "Shell": ["Popup of the bar shown", "Popup of the bar hidden"]
+                "Shell": ["Bar popup shown", "Bar popup hidden"]
             }))[tab] ?? []
 
     spacing: Metrics.gapSection
@@ -103,11 +103,11 @@ Column {
             width: parent.width
 
             SettingRow {
-                text: "Kind of the curve"
+                text: "Curve type"
 
                 ComboBox {
                     model: ["Easing", "Spring"]
-                    Accessible.name: "Kind of the curve"
+                    Accessible.name: "Curve type"
                 }
             }
 
@@ -172,7 +172,7 @@ Column {
                     expanded: own && root.variant !== "closed"
 
                     trailing: Text {
-                        text: event.own ? "Overshoot, 240 ms, Glitch" : "As " + root.all
+                        text: event.own ? "Overshoot, 240 ms, Glitch" : "Same as " + root.all[0].toLowerCase() + root.all.slice(1)
                         color: event.own ? Theme.text : Theme.muted
                         font.family: Metrics.fontUi
                         font.pixelSize: Metrics.textLabel
@@ -180,11 +180,11 @@ Column {
                     }
 
                     SettingRow {
-                        text: "Kind of the curve"
+                        text: "Curve type"
 
                         ComboBox {
                             model: ["Easing", "Spring"]
-                            Accessible.name: "Kind of the curve, " + event.modelData
+                            Accessible.name: "Curve type, " + event.modelData
                         }
                     }
 

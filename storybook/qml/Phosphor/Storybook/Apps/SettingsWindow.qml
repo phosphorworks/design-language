@@ -730,7 +730,7 @@ WindowFrame {
                     }
                 }
                 SettingRow {
-                    text: "Colors from the wallpaper"
+                    text: "Colors from wallpaper"
 
                     Row {
                         spacing: Metrics.gapLoose
@@ -794,7 +794,7 @@ WindowFrame {
                     }
                 }
                 SettingRow {
-                    text: "Panels join the bar"
+                    text: "Attach panels to the bar"
 
                     Toggle {
                         key: "fused"
@@ -893,7 +893,7 @@ WindowFrame {
             }
 
             Button {
-                text: "Save the current style as a preset"
+                text: "Save current style as preset"
             }
         }
     }

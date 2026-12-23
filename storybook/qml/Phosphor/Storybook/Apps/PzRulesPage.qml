@@ -48,7 +48,7 @@ Item {
         text: "The file of the rules changed while you edited. Apply replaces the changes in the file."
 
         Button {
-            text: "Read the file again"
+            text: "Reload file"
         }
     }
 
@@ -68,7 +68,7 @@ Item {
             x: Metrics.space12
             y: Metrics.space12
             width: parent.width - 2 * Metrics.space12
-            placeholderText: "Search the rules"
+            placeholderText: "Search rules"
         }
 
         Segmented {
@@ -168,7 +168,7 @@ Item {
             IconButton {
                 anchors.verticalCenter: parent.verticalCenter
                 iconName: "close"
-                text: "Remove the condition"
+                text: "Remove condition"
             }
         }
     }
@@ -186,7 +186,7 @@ Item {
 
             Segmented {
                 anchors.verticalCenter: parent.verticalCenter
-                label: "The conditions that must be true"
+                label: "Conditions to match"
                 options: [
                     {
                         "value": "all",
@@ -255,7 +255,7 @@ Item {
                     Switch {
                         anchors.verticalCenter: parent.verticalCenter
                         checked: true
-                        Accessible.name: "The rule is on"
+                        Accessible.name: "Rule enabled"
                     }
                 }
             }
@@ -306,7 +306,7 @@ Item {
                             }
 
                             Condition {
-                                field: "Kind of window"
+                                field: "Window type"
                                 value: "Utility"
                                 choice: true
                             }
@@ -356,7 +356,7 @@ Item {
                         ComboBox {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 236
-                            model: ["Float the window"]
+                            model: ["Float window"]
                             Accessible.name: "Action"
                         }
 
@@ -364,7 +364,7 @@ Item {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
                             iconName: "close"
-                            text: "Remove the action"
+                            text: "Remove action"
                         }
                     }
 
@@ -377,7 +377,7 @@ Item {
 
                             anchors.verticalCenter: parent.verticalCenter
                             width: 236
-                            model: ["Border of the focused window"]
+                            model: ["Focused border color"]
                             Accessible.name: "Action"
                         }
 
@@ -387,7 +387,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             // The color that the sample rule sets. It is content, so it names a
                             // brand color.
-                            text: "Border of the focused window"
+                            text: "Focused border color"
                             color: Theme.purple
                         }
 
@@ -395,7 +395,7 @@ Item {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
                             iconName: "close"
-                            text: "Remove the action"
+                            text: "Remove action"
                         }
                     }
 
@@ -455,7 +455,7 @@ Item {
         anchors.left: editor.left
         anchors.right: editor.right
         visible: root.modules.includes("phosphor") && root.rules.length > 0
-        text: "Surfaces of the shell"
+        text: "Shell surfaces"
         source: "Phosphor"
 
         SettingGroup {
@@ -471,19 +471,19 @@ Item {
                 }
 
                 SettingRow {
-                    text: "Behind the overview"
+                    text: "Behind overview"
 
                     Switch {
                         checked: true
-                        Accessible.name: "Behind the overview, waybar"
+                        Accessible.name: "Behind overview, waybar"
                     }
                 }
 
                 SettingRow {
-                    text: "Not in the overview"
+                    text: "Hidden in overview"
 
                     Switch {
-                        Accessible.name: "Not in the overview, waybar"
+                        Accessible.name: "Hidden in overview, waybar"
                     }
                 }
             }
@@ -510,7 +510,7 @@ Item {
 
             SearchField {
                 width: parent.width
-                placeholderText: root.variant === "actions" ? "Search the actions" : "Search the conditions"
+                placeholderText: root.variant === "actions" ? "Search actions" : "Search conditions"
             }
 
             Repeater {

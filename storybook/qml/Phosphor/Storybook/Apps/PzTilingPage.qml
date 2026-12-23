@@ -103,11 +103,11 @@ Column {
         modules: root.modules
         modes: root.modes
         onEdited: (setting, value) => {
-            if (setting === "Size of the main area")
+            if (setting === "Main area size")
                 root.main = value;
-            else if (setting === "Windows in the main area")
+            else if (setting === "Windows in main area")
                 root.mainCount = value;
-            else if (setting === "Most windows")
+            else if (setting === "Maximum windows")
                 root.count = value;
         }
     }

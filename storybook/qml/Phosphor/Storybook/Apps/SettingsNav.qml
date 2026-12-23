@@ -19,7 +19,7 @@ QtObject {
             "text": "General",
             "icon": "tune",
             "module": "placement",
-            "tabs": ["Placement", "Windows to leave alone"]
+            "tabs": ["Placement", "Excluded windows"]
         },
         {
             "id": "screens",
@@ -280,7 +280,7 @@ QtObject {
             "text": "Bar",
             "icon": "bar",
             "module": "lambent",
-            "tabs": ["Bar", "Tray and status", "System numbers", "Media"]
+            "tabs": ["Bar", "Tray and status", "System usage", "Media"]
         },
         {
             "id": "dock",

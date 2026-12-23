@@ -109,7 +109,7 @@ WindowFrame {
             "group": "Settings"
         },
         {
-            "text": "What is new",
+            "text": "What's new",
             "icon": "info",
             "detail": root.unseenUpdate ? "New" : "",
             "group": "Settings"
@@ -148,7 +148,7 @@ WindowFrame {
             }
         ] : overlayVariant === "path" ? [
             {
-                "text": "Open the file",
+                "text": "Open file",
                 "icon": "file"
             },
             {
@@ -611,7 +611,7 @@ WindowFrame {
             y: Math.round(parent.height * 0.08)
             visible: root.overlay === "whatsnew"
             width: Math.min(600, parent.width - 2 * Metrics.space16)
-            title: "What is new"
+            title: "What's new"
             acceptText: "Close"
             rejectText: ""
 
@@ -638,7 +638,7 @@ WindowFrame {
             shown: root.overlay === "update"
             duration: 0
             text: "Updated to 1.6.1"
-            actionText: "What is new"
+            actionText: "What's new"
         }
 
         TaskRow {

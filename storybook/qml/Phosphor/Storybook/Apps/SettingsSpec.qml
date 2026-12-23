@@ -101,10 +101,10 @@ QtObject {
                     "options": options,
                     "index": index
                 }, more),
-            // A color of the theme when there is no value.
-            "color": (text, value, more) => add("color", text, {
-                    "auto": value === undefined,
-                    "color": value
+            // Automatic takes the color `theme` of the theme.
+            "color": (text, theme, more) => add("color", text, {
+                    "auto": true,
+                    "theme": theme
                 }, more),
             "font": (text, value, more) => add("buttons", text, {
                     "actions": [value]

@@ -33,7 +33,7 @@ Column {
                 },
                 {
                     "id": "layout",
-                    "text": "Map of the windows",
+                    "text": "Window map",
                     "icon": "tiling"
                 },
                 {
@@ -62,7 +62,7 @@ Column {
                 },
                 {
                     "id": "numbers",
-                    "text": "System numbers",
+                    "text": "System usage",
                     "icon": "chip"
                 },
                 {
@@ -143,7 +143,7 @@ Column {
         spacing: Metrics.gap
 
         Segmented {
-            label: "Part of the bar"
+            label: "Bar section"
             options: [
                 {
                     "value": "left",
@@ -164,7 +164,7 @@ Column {
 
         Button {
             anchors.verticalCenter: parent.verticalCenter
-            text: "Add a widget"
+            text: "Add widget"
         }
     }
 

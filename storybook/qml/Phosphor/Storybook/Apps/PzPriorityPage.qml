@@ -54,6 +54,6 @@ Column {
     }
 
     Button {
-        text: "Reset the order"
+        text: "Reset order"
     }
 }

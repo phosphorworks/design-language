@@ -80,7 +80,7 @@ Story {
         name: "In a dialog, for an app that has its own window"
 
         DialogCard {
-            title: "What is new"
+            title: "What's new"
             acceptText: "Close"
             rejectText: ""
             width: 600

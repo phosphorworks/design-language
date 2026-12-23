@@ -30,20 +30,20 @@ QtObject {
     function _wallpaper(): var {
         const p = SettingsSpec.page();
         p.section("Picture");
-        p.choice("Position of the picture", ["Fill", "Fit", "Stretch", "Center"], "Fill", {
+        p.choice("Scaling", ["Fill", "Fit", "Stretch", "Center"], "Fill", {
             "id": "L:wallpapers"
         });
         p.section("Colors");
-        p.toggle("Colors from the wallpaper", false, {
+        p.toggle("Colors from wallpaper", false, {
             "id": "L:palette L:wallpaperColors",
             "changed": true,
             "changedFor": "colors"
         });
-        p.list("Kind of the colors", ["Automatic", "Calm", "Vivid", "One color", "True to the picture"], 0, {
+        p.list("Color style", ["Automatic", "Calm", "Vivid", "One color", "True to picture"], 0, {
             "id": "L:wallpaperScheme",
             "needs": "colors"
         });
-        p.choice("Tint of the surfaces", ["Off", "Low", "Medium", "High"], "Medium", {
+        p.choice("Surface tint", ["Off", "Low", "Medium", "High"], "Medium", {
             "id": "L:surfaceTint"
         });
         return p.sections;
@@ -52,27 +52,27 @@ QtObject {
     function _style(): var {
         const p = SettingsSpec.page();
         p.section("Colors");
-        p.swatches("Accent", {
+        p.swatches("Accent color", {
             "id": "L:accent"
         });
-        p.swatches("Color of the focus frame", {
+        p.swatches("Focus frame color", {
             "id": "L:focusStop",
             "auto": true
         });
-        p.choice("Dark mode", ["On", "Off", "As the system"], "On", {
+        p.choice("Dark mode", ["On", "Off", "Follow system"], "On", {
             "id": "L:colorMode L:followSystemColorScheme C:appearance.portalColorScheme"
         });
         p.section("Surfaces");
         p.choice("Material", ["Glass", "Solid"], "Glass", {
             "id": "L:material"
         });
-        p.toggle("Glow at the edges", true, {
+        p.toggle("Edge glow", true, {
             "id": "L:glow"
         });
         p.choice("Density", ["Comfortable", "Compact"], "Comfortable", {
             "id": "L:density C:decorations.compact"
         });
-        p.slider("Corner radius of the shell", 4, 30, 1, 18, "px", {
+        p.slider("Shell corner radius", 4, 30, 1, 18, "px", {
             "id": "L:radius"
         });
         return p.sections;
@@ -90,13 +90,13 @@ QtObject {
         p.list("Fixed-width font", ["JetBrains Mono", "Fira Code", "Iosevka"], 0, {
             "id": "C:appearance.fixedWidthFont L:monoFont"
         });
-        p.slider("Size of the fixed-width font", 6, 36, 1, 10, "pt", {
+        p.slider("Fixed-width font size", 6, 36, 1, 10, "pt", {
             "id": "C:appearance.fixedWidthFontSize"
         });
-        p.section("Drawing", {
+        p.section("Rendering", {
             "module": "phosphor"
         });
-        p.choice("Smooth edges", ["Gray", "RGB", "BGR", "Off"], "Gray", {
+        p.choice("Font smoothing", ["Grayscale", "RGB", "BGR", "Off"], "Grayscale", {
             "id": "C:appearance.subpixelRendering"
         });
         p.choice("Hinting", ["Off", "Light", "Medium", "Full"], "Light", {
@@ -105,7 +105,7 @@ QtObject {
         p.section("Icons", {
             "module": "phosphor"
         });
-        p.list("Icons", ["Breeze Dark", "Breeze", "Papirus"], 0, {
+        p.list("Icon theme", ["Breeze Dark", "Breeze", "Papirus"], 0, {
             "id": "C:appearance.iconTheme"
         });
         return p.sections;
@@ -125,19 +125,19 @@ QtObject {
             });
         p.section("Borders");
         const scopes = ["Placed windows", "Normal windows", "All windows", "Off"];
-        p.choice("Borders", scopes, "Placed windows", {
+        p.choice("Show on", scopes, "Placed windows", {
             "id": "P:Windows.ShowBorder P:Windows.BorderScope",
             "module": "plasmazones"
         });
-        p.choice("Borders", scopes, "All windows", {
+        p.choice("Show on", scopes, "All windows", {
             "id": "C:decorations.enabled",
             "module": "phosphor"
         });
         two("Width", 0, 20, 1, 2, "P:Windows.Width C:decorations.borderWidth C:decorations.inactiveBorderWidth");
         two("Corner radius", 0, 50, 14, 10, "P:Windows.Radius C:decorations.cornerRadii");
         p.columns("Color", g => {
-            g.color("Focused");
-            g.color("Others");
+            g.color("Focused", "accent");
+            g.color("Unfocused", "muted");
         }, {
             "id": "P:Windows.BorderColorActive P:Windows.BorderColorInactive C:decorations.activeBorderColor C:decorations.inactiveBorderColor"
         });
@@ -148,15 +148,15 @@ QtObject {
             "id": "P:Gaps.Inner L:gap",
             "changed": 12
         });
-        p.slider("Gap at the edges", 0, 200, 1, 8, "px", {
+        p.slider("Gap at screen edges", 0, 200, 1, 8, "px", {
             "id": "P:Gaps.Outer"
         });
-        p.toggle("Own gap for each edge", false, {
+        p.toggle("Custom gap for each edge", false, {
             "id": "P:Gaps.UsePerSide",
             "changed": true,
             "changedFor": "edges"
         });
-        p.columns("Edges", g => {
+        p.columns("Edge gaps", g => {
             for (const edge of ["Top", "Bottom", "Left", "Right"])
                 g.count(edge, 0, 200, 8, {
                     "unit": "px"
@@ -170,45 +170,45 @@ QtObject {
 
     function _titleBars(): var {
         const p = SettingsSpec.page();
-        const actions = ["None", "Maximize", "Roll up", "Minimize", "Close", "Pin", "Lower", "Fullscreen"];
+        const actions = ["None", "Maximize", "Roll up", "Minimize", "Close", "On all workspaces", "Lower", "Fullscreen"];
         p.section("Title bars");
-        p.choice("Title bars", ["All windows", "Floating windows", "Only dialogs", "No windows"], "All windows", {
+        p.choice("Show on", ["All windows", "Floating windows", "Dialogs only", "Off"], "All windows", {
             "id": "P:Windows.HideTitleBars P:Windows.TitleBarScope"
         });
-        p.section("Look", {
+        p.section("Appearance", {
             "module": "phosphor"
         });
-        p.choice("Who draws the title bar", ["The desktop", "The app", "Automatic"], "The desktop", {
+        p.choice("Drawn by", ["Desktop", "App", "Automatic"], "Desktop", {
             "id": "C:decorations.mode"
         });
         p.slider("Height", 0, 128, 1, 36, "px", {
             "id": "C:decorations.titleBarHeight"
         });
         p.columns("Color", g => {
-            g.color("Focused");
-            g.color("Others");
+            g.color("Focused", "card");
+            g.color("Unfocused", "surface");
         }, {
             "id": "C:decorations.activeTitleColor C:decorations.inactiveTitleColor"
         });
         p.section("Buttons", {
             "module": "phosphor"
         });
-        p.chips("Buttons at the left", [], {
+        p.chips("Left buttons", [], {
             "id": "C:decorations.leftButtons"
         });
-        p.chips("Buttons at the right", ["Minimize", "Maximize", "Close"], {
+        p.chips("Right buttons", ["Minimize", "Maximize", "Close"], {
             "id": "C:decorations.rightButtons"
         });
-        p.section("Mouse on the title bar", {
+        p.section("Title bar mouse actions", {
             "module": "phosphor"
         });
-        p.list("Double click", actions, 1, {
+        p.list("Double-click", actions, 1, {
             "id": "C:windows.titlebarDoubleClick"
         });
-        p.list("Middle click", actions, 6, {
+        p.list("Middle-click", actions, 6, {
             "id": "C:windows.titlebarMiddleClick"
         });
-        p.columns("Wheel", g => {
+        p.columns("Scroll wheel", g => {
             g.list("Up", actions, 0);
             g.list("Down", actions, 0);
         }, {
@@ -220,14 +220,14 @@ QtObject {
     function _effects(): var {
         const p = SettingsSpec.page();
         p.section("Blur");
-        p.toggle("Blur", true, {
+        p.toggle("Enable", true, {
             "id": "C:effects.blurEnabled",
             "module": "phosphor"
         });
-        p.choice("Quality of the blur", ["Low", "Balanced", "High"], "Balanced", {
+        p.choice("Blur quality", ["Low", "Balanced", "High"], "Balanced", {
             "id": "P:Decorations.Performance.BlurScaleMultiplier"
         });
-        p.slider("Strength of the blur", 0, 64, 1, 12, "px", {
+        p.slider("Blur strength", 0, 64, 1, 12, "px", {
             "id": "C:effects.blurRadiusPx C:effects.blurStrength",
             "module": "phosphor",
             "off": "Off"
@@ -257,38 +257,38 @@ QtObject {
             "id": "C:decorations.shadowRadius"
         });
         p.more("Position and color", g => {
-            g.slider("From left to right", -64, 64, 1, 0, "px", {
+            g.slider("Horizontal offset", -64, 64, 1, 0, "px", {
                 "id": "C:decorations.shadowOffsetX"
             });
-            g.slider("From top to bottom", -64, 64, 1, 4, "px", {
+            g.slider("Vertical offset", -64, 64, 1, 4, "px", {
                 "id": "C:decorations.shadowOffsetY"
             });
-            g.color("Color", undefined, {
+            g.color("Color", "shade", {
                 "id": "C:decorations.shadowColor"
             });
         });
-        p.section("Fade and tint", {
+        p.section("Opacity and tint", {
             "module": "plasmazones"
         });
-        p.choice("Fade and tint", ["Placed windows", "Normal windows", "All windows", "Off"], "Off", {
+        p.choice("Apply to", ["Placed windows", "Normal windows", "All windows", "Off"], "Off", {
             "id": "P:Windows.ShowOpacityTint P:Windows.OpacityTintScope"
         });
         p.slider("Opacity", 10, 100, 1, 100, "%", {
             "id": "P:Windows.Opacity",
             "disabled": true
         });
-        p.slider("Strength of the tint", 0, 100, 1, 0, "%", {
+        p.slider("Tint strength", 0, 100, 1, 0, "%", {
             "id": "P:Windows.TintStrength",
             "disabled": true
         });
-        p.color("Color of the tint", undefined, {
+        p.color("Tint color", "accent", {
             "id": "P:Windows.TintColor",
             "disabled": true
         });
-        p.section("Windows without the focus", {
+        p.section("Unfocused windows", {
             "module": "phosphor"
         });
-        p.slider("Dim windows without the focus", 0, 85, 5, 0, "%", {
+        p.slider("Dimming", 0, 85, 5, 0, "%", {
             "id": "C:windows.inactiveDimStrength",
             "off": "Off"
         });
@@ -308,21 +308,21 @@ QtObject {
 
     function _privacy(): var {
         const p = SettingsSpec.page();
-        p.section("Apps that screen capture does not show", {
+        p.section("Hidden from screen capture", {
             "id": "C:privacy.screencastBlockAppIds",
             "unless": "empty"
         });
         p.item("Password safe");
         p.item("Bank");
-        p.buttons("New app", ["Select a window"]);
-        p.section("Apps that screen capture does not show", {
+        p.buttons("Add app", ["Select window"]);
+        p.section("Hidden from screen capture", {
             "variant": "empty"
         });
-        p.empty("eyeOff", "No apps", "Select a window");
+        p.empty("eyeOff", "No apps", "Select window");
         p.section("Private windows", {
             "planned": true
         });
-        p.choice("Picture in a capture", ["Black", "Blur", "Icon of the app"], "Black");
+        p.choice("Shown in captures as", ["Black", "Blur", "App icon"], "Black");
         p.toggle("Notifications", true);
         return p.sections;
     }
@@ -332,29 +332,29 @@ QtObject {
         p.section("Window groups", {
             "planned": true
         });
-        p.choice("Tabs of a group", ["Automatic", "Always", "Never"], "Automatic");
-        p.toggle("Wheel changes the tab", true);
-        p.toggle("A locked group stays locked", false);
+        p.choice("Tab bar", ["Automatic", "Always", "Never"], "Automatic");
+        p.toggle("Scroll to switch tabs", true);
+        p.toggle("Keep new windows out of locked groups", false);
         p.section("Picture in picture", {
             "planned": true
         });
         p.choice("Corner", ["Top left", "Top right", "Bottom left", "Bottom right"], "Bottom right");
         p.slider("Width", 15, 45, 1, 24, "%");
         p.toggle("On all workspaces", true);
-        p.toggle("Clicks go through with the key Meta", true);
+        p.toggle("Click through with Meta", true);
         return p.sections;
     }
 
     function _surfaces(): var {
         const p = SettingsSpec.page();
-        p.section("Movement of the decorations");
-        p.toggle("Animate only the focused window", true, {
+        p.section("Decoration animation");
+        p.toggle("Animate focused window only", true, {
             "id": "P:Decorations.Performance.AnimateFocusedOnly"
         });
-        p.toggle("Stop below a fullscreen window", true, {
+        p.toggle("Pause while a window is fullscreen", true, {
             "id": "P:Decorations.Performance.SuppressWhileFullscreen"
         });
-        p.slider("Stop after a time with no input", 5, 3600, 5, 30, "s", {
+        p.slider("Pause after inactivity", 5, 3600, 5, 30, "s", {
             "id": "P:Decorations.Performance.PauseWhenIdle P:Decorations.Performance.IdleTimeoutSec",
             "last": "Never"
         });
@@ -366,18 +366,18 @@ QtObject {
         p.section("Zones", {
             "mode": "snapping"
         });
-        p.choice("Zones while you drag", ["Full size", "Small picture"], "Full size", {
+        p.choice("Zone style", ["Full zones", "Compact preview"], "Full zones", {
             "id": "P:Snapping.Effects.OverlayDisplayMode"
         });
         p.columns("Color", g => {
-            g.color("Below the pointer");
-            g.color("Other zones");
-            g.color("Border");
+            g.color("Under pointer", "accent");
+            g.color("Other zones", "muted");
+            g.color("Border", "accent");
         }, {
             "id": "P:Snapping.Zones.Colors.Highlight P:Snapping.Zones.Colors.Inactive P:Snapping.Zones.Colors.Border"
         });
         p.columns("Opacity", g => {
-            g.count("Below the pointer", 0, 100, 30, {
+            g.count("Under pointer", 0, 100, 30, {
                 "unit": "%"
             });
             g.count("Other zones", 0, 100, 45, {
@@ -386,10 +386,10 @@ QtObject {
         }, {
             "id": "P:Snapping.Zones.Opacity.Active P:Snapping.Zones.Opacity.Inactive"
         });
-        p.toggle("Flash after a change of layout", true, {
+        p.toggle("Flash on layout change", true, {
             "id": "P:Snapping.Effects.FlashOnSwitch"
         });
-        p.section("Zones and the drop indicator", {
+        p.section("Zones and drop indicator", {
             "mode": ["snapping", "scrolling"]
         });
         p.slider("Border width", 0, 10, 1, 2, "px", {
@@ -398,32 +398,32 @@ QtObject {
         p.slider("Corner radius", 0, 50, 1, 10, "px", {
             "id": "P:Snapping.Zones.Border.Radius P:Scrolling.DropIndicator.Radius"
         });
-        p.section("Numbers in the zones", {
+        p.section("Zone numbers", {
             "toggle": true,
             "id": "P:Snapping.Effects.ShowNumbers",
             "mode": "snapping"
         });
-        p.font("Font of the numbers", "Manrope Bold", {
+        p.font("Number font", "Manrope Bold", {
             "id": "P:Snapping.Zones.Labels.FontFamily P:Snapping.Zones.Labels.FontWeight P:Snapping.Zones.Labels.FontItalic P:Snapping.Zones.Labels.FontUnderline P:Snapping.Zones.Labels.FontStrikeout"
         });
-        p.slider("Size of the numbers", 25, 300, 5, 100, "%", {
+        p.slider("Number size", 25, 300, 5, 100, "%", {
             "id": "P:Snapping.Zones.Labels.FontSizeScale"
         });
-        p.color("Color of the numbers", undefined, {
+        p.color("Number color", "text", {
             "id": "P:Snapping.Zones.Labels.FontColor"
         });
-        p.section("Drop indicator of the strip", {
+        p.section("Drop indicator", {
             "toggle": true,
             "id": "P:Scrolling.DropIndicator.Enabled",
             "mode": "scrolling"
         });
-        p.columns("Color of the indicator", g => {
-            g.color("Fill");
-            g.color("Border");
+        p.columns("Color", g => {
+            g.color("Fill", "accent");
+            g.color("Border", "accent");
         }, {
             "id": "P:Scrolling.DropIndicator.Color P:Scrolling.DropIndicator.BorderColor"
         });
-        p.slider("Opacity of the indicator", 0, 100, 1, 25, "%", {
+        p.slider("Opacity", 0, 100, 1, 25, "%", {
             "id": "P:Scrolling.DropIndicator.Opacity"
         });
         return p.sections;
@@ -435,16 +435,16 @@ QtObject {
             "toggle": true,
             "id": "P:Snapping.Effects.ShowOsd"
         });
-        p.toggle("A new layout", true, {
+        p.toggle("Layout change", true, {
             "id": "P:Snapping.Effects.OsdOnLayoutSwitch"
         });
-        p.toggle("A new workspace", true, {
+        p.toggle("Workspace change", true, {
             "id": "P:Snapping.Effects.OsdOnDesktopSwitch"
         });
-        p.toggle("A move with the keyboard", true, {
+        p.toggle("Keyboard navigation", true, {
             "id": "P:Snapping.Effects.NavigationOsd"
         });
-        p.section("Animation and look");
+        p.section("Appearance");
         p.link("Animation", "Transitions");
         p.link("Decorations", "Surfaces");
         return p.sections;
@@ -463,11 +463,11 @@ QtObject {
             "id": "C:effects.layoutTransitionMs C:effects.workspaceSwitchMs C:effects.windowAnimMs",
             "changed": 200
         });
-        p.slider("Duration of the focus fade", 0, 1000, 10, 160, "ms", {
+        p.slider("Focus fade duration", 0, 1000, 10, 160, "ms", {
             "id": "P:Windows.FocusFadeDuration C:windows.inactiveDimDurationMs",
             "off": "Off"
         });
-        p.section("More than one window");
+        p.section("Multiple windows");
         p.choice("Order", ["All at once", "One by one"], "One by one", {
             "id": "P:Animations.Profile"
         });
@@ -480,7 +480,7 @@ QtObject {
     function _focused(): var {
         const p = SettingsSpec.page();
         p.section("Focus");
-        p.choice("Animation of the focus", ["Always", "When covered", "Only the revealed part"], "Always", {
+        p.choice("Focus animation", ["Always", "When covered", "Revealed part only"], "Always", {
             "id": "P:Animations.FocusedMode"
         });
         return p.sections;
@@ -496,7 +496,7 @@ QtObject {
             "toggle": false,
             "id": "P:Shaders.Audio.Enabled A:Audio.enabled"
         });
-        p.list("Source of the audio", ["Default output", "Speakers", "Headphones", "Microphone"], 0, {
+        p.list("Audio source", ["Default output", "Speakers", "Headphones", "Microphone"], 0, {
             "id": "P:Shaders.Audio.InputSource A:Audio.inputSource"
         });
         p.slider("Bars", 16, 256, 8, 64, "", {
@@ -512,23 +512,23 @@ QtObject {
             "id": "P:Shaders.Audio.ChannelMode"
         });
         p.more("Smoothing", g => {
-            g.slider("Noise", 0, 100, 1, 77, "%", {
+            g.slider("Noise reduction", 0, 100, 1, 77, "%", {
                 "id": "P:Shaders.Audio.NoiseReduction A:Audio.smoothing"
             });
-            g.slider("Extra", 0, 95, 1, 50, "%", {
+            g.slider("Extra smoothing", 0, 95, 1, 50, "%", {
                 "id": "P:Shaders.Audio.ExtraSmoothing A:Audio.extraSmoothing"
             });
         });
-        p.more("Frequencies", g => {
-            g.slider("Lowest", 20, 500, 10, 50, "Hz", {
+        p.more("Frequency range", g => {
+            g.slider("Minimum", 20, 500, 10, 50, "Hz", {
                 "id": "P:Shaders.Audio.LowerCutoffHz A:Audio.lowerCutoff"
             });
-            g.slider("Highest", 1000, 20000, 100, 10000, "Hz", {
+            g.slider("Maximum", 1000, 20000, 100, 10000, "Hz", {
                 "id": "P:Shaders.Audio.HigherCutoffHz A:Audio.higherCutoff"
             });
         });
-        p.more("Shape of the bars", g => {
-            for (const shape of ["Reverse", "Monstercat", "Waves"])
+        p.more("Bar shape", g => {
+            for (const shape of ["Reverse", "Monstercat smoothing", "Waves"])
                 g.toggle(shape, false, {
                     "id": "P:Shaders.Audio." + shape
                 });
@@ -542,23 +542,23 @@ QtObject {
         p.section("Tags", {
             "planned": true
         });
-        p.choice("Windows that show", ["Any active tag", "All active tags"], "Any active tag");
-        p.toggle("Active tags in the bar", true);
-        p.chips("Tags of a new workspace", ["code", "review", "docs"]);
+        p.choice("Visible windows", ["With any active tag", "With all active tags"], "With any active tag");
+        p.toggle("Active tags in bar", true);
+        p.chips("Default tags", ["code", "review", "docs"]);
         p.section("Project sessions", {
             "planned": true
         });
         p.list("Active project", ["Phosphor", "Lambent", "Afterglow"], 0);
-        p.toggle("Modes and tags in the session", true);
-        p.buttons("Session of now", ["Save"]);
+        p.toggle("Include modes and tags", true);
+        p.buttons("Current session", ["Save"]);
         p.section("Scratchpads", {
             "planned": true
         });
-        p.choice("First match", ["Project", "Workspace", "Everywhere"], "Project");
-        p.choice("Edge of the screen", ["Top", "Bottom"], "Top");
+        p.choice("Search first in", ["Project", "Workspace", "Everywhere"], "Project");
+        p.choice("Screen edge", ["Top", "Bottom"], "Top");
         p.slider("Width", 30, 100, 1, 72, "%");
         p.slider("Height", 20, 80, 1, 48, "%");
-        p.toggle("Hidden after the focus moves away", false);
+        p.toggle("Hide when focus is lost", false);
         p.shortcut("Terminal", "Meta+`");
         p.shortcut("Notes", "Meta+N");
         return p.sections;

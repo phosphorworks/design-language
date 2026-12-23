@@ -49,8 +49,8 @@ Item {
     readonly property var surfaces: ({
             "Windows": ["All windows", "Tiled", "In a zone", "Floating"],
             "On-screen displays": ["On-screen display"],
-            "Popups": ["All popups", "Window picker", "Drag selector", "Layout picker", "List of the shortcuts"],
-            "Shell": ["All shell surfaces", "Panels", "Popups of the bar"],
+            "Popups": ["All popups", "Window picker", "Drag selector", "Layout picker", "Shortcut list"],
+            "Shell": ["All shell surfaces", "Panels", "Bar popups"],
             "Pointer": ["Pointer"]
         })[tab !== "" ? tab : "Windows"]
 
@@ -127,7 +127,7 @@ Item {
                             IconButton {
                                 anchors.verticalCenter: parent.verticalCenter
                                 iconName: "plus"
-                                text: "Save as a new preset"
+                                text: "Save as new preset"
                             }
                         }
                     }
@@ -144,7 +144,7 @@ Item {
 
                         Segmented {
                             anchors.verticalCenter: parent.verticalCenter
-                            label: "Group of parameters"
+                            label: "Parameter group"
                             options: [
                                 {
                                     "value": "Shape",
@@ -169,12 +169,12 @@ Item {
 
                             IconButton {
                                 iconName: "sync"
-                                text: "Make the values random"
+                                text: "Randomize values"
                             }
 
                             IconButton {
                                 iconName: "restart"
-                                text: "Reset the parameters"
+                                text: "Reset parameters"
                             }
                         }
                     }
@@ -223,10 +223,10 @@ Item {
 
                     ParamRow {
                         visible: root.group === "Shape"
-                        text: "Inside the window"
+                        text: "Inside window"
 
                         Switch {
-                            Accessible.name: "Inside the window"
+                            Accessible.name: "Inside window"
                         }
                     }
 
@@ -253,10 +253,10 @@ Item {
 
                     ParamRow {
                         visible: root.group === "Colors"
-                        text: "Use the accent color"
+                        text: "Use accent color"
 
                         Switch {
-                            Accessible.name: "Use the accent color"
+                            Accessible.name: "Use accent color"
                         }
                     }
 
@@ -278,11 +278,11 @@ Item {
             width: parent.width
             visible: root.layers.length === 0
             iconName: "drop"
-            text: root.pointer ? "No pack for the pointer" : "No pack for this surface"
+            text: root.pointer ? "No pointer pack" : "No pack for this surface"
         }
 
         Button {
-            text: root.pointer ? "Add a pointer pack" : "Add a decoration pack"
+            text: root.pointer ? "Add pointer pack" : "Add decoration pack"
         }
     }
 
@@ -374,11 +374,11 @@ Item {
             visible: root.tab === "" || root.tab === "Windows"
 
             SettingRow {
-                text: "Preview of the focused window"
+                text: "Preview as focused"
 
                 Switch {
                     checked: true
-                    Accessible.name: "Preview of the focused window"
+                    Accessible.name: "Preview as focused"
                 }
             }
         }
