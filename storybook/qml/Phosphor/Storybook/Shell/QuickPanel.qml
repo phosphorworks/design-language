@@ -1280,7 +1280,7 @@ Item {
                                 color: Theme.text
                                 font.family: Metrics.fontMono
                                 font.pixelSize: Metrics.textTitle
-                                font.weight: Metrics.weightStrong
+                                font.weight: Metrics.weightStrongMono
                             }
 
                             // The icon tells that the battery charges, and its color that it is low.

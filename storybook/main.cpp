@@ -3,6 +3,8 @@
 
 #include "session.h"
 
+#include <DesignFonts.h>
+
 #include <QByteArrayView>
 #include <QCommandLineParser>
 #include <QDir>
@@ -182,6 +184,9 @@ int main(int argc, char* argv[])
         }
         session.setGlobal(key, value);
     }
+
+    // The one C++ type that Phosphor.Design needs here: the fonts of the design and their weights.
+    qmlRegisterType<PhosphorDesign::DesignFonts>("Phosphor.Design", 1, 0, "DesignFonts");
 
     // The style is a module of phosphor-components. The import paths below find it.
     QQuickStyle::setStyle(QStringLiteral("Phosphor.Style"));

@@ -87,6 +87,16 @@ Rectangle {
     }
     Binding {
         target: Metrics
+        property: "uiFont"
+        value: Session.globals.uiFont
+    }
+    Binding {
+        target: Metrics
+        property: "monoFont"
+        value: Session.globals.monoFont
+    }
+    Binding {
+        target: Metrics
         property: "density"
         value: Session.globals.density
     }
@@ -278,6 +288,18 @@ Rectangle {
             ]
             value: Session.globals.density
             onPicked: value => Session.setGlobal("density", value)
+        }
+
+        ComboBox {
+            // The first choice is the font of the design. The user of an app can select each other font.
+            readonly property string bundled: "Font of the design"
+
+            width: 190
+            model: [bundled].concat(Qt.fontFamilies())
+            currentIndex: Math.max(0, model.indexOf(Session.globals.uiFont))
+            onActivated: index => Session.setGlobal("uiFont", index > 0 ? model[index] : "")
+
+            Accessible.name: "Interface font"
         }
 
         Segmented {

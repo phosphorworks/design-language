@@ -81,7 +81,7 @@ Doc {
                     Text {
                         width: 130
                         anchors.baseline: sample.baseline
-                        text: step.modelData[1] + " / " + step.modelData[2] + "   " + (step.modelData[3] === Metrics.weightStrong ? "600" : "500")
+                        text: step.modelData[1] + " / " + step.modelData[2] + "   " + step.modelData[3]
                         color: Theme.muted
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textLabel

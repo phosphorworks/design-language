@@ -183,7 +183,7 @@ Item {
                             color: Theme.muted
                             font.family: Metrics.fontMono
                             font.pixelSize: Metrics.textCaption
-                            font.weight: Metrics.weightStrong
+                            font.weight: Metrics.weightStrongMono
                         }
                     }
 
@@ -272,7 +272,7 @@ Item {
                                     color: Theme.text
                                     font.family: Metrics.fontMono
                                     font.pixelSize: Metrics.textLabel
-                                    font.weight: Metrics.weightStrong
+                                    font.weight: Metrics.weightStrongMono
                                 }
 
                                 Text {

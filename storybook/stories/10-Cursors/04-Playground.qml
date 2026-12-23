@@ -272,7 +272,7 @@ Item {
                                 color: Theme.text
                                 font.family: Metrics.fontMono
                                 font.pixelSize: Metrics.textCaption
-                                font.weight: Metrics.weightStrong
+                                font.weight: Metrics.weightStrongMono
                             }
                         }
 

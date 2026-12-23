@@ -25,7 +25,9 @@ Story {
             "material": material,
             "density": Session.globals.density === "compact" ? "compact" : "comfortable",
             "radius": radius,
-            "glow": Session.globals.glow === true
+            "glow": Session.globals.glow === true,
+            "uiFont": Session.globals.uiFont,
+            "monoFont": Session.globals.monoFont
         };
     }
 

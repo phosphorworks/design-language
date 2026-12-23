@@ -22,6 +22,11 @@ target_link_libraries(phosphor-storybook PRIVATE
     Qt6::QuickControls2
 )
 
+# The bundled fonts, and the C++ type that gives them to Metrics. The storybook does not link the
+# module, so it compiles them itself, and main.cpp registers the type.
+include("${PHOSPHOR_DESIGN_COMPONENTS_DIR}/cmake/PhosphorDesignFonts.cmake")
+phosphor_design_add_fonts(phosphor-storybook SOURCES)
+
 if(PHOSPHOR_DESIGN_WITH_PHOSPHOR)
     target_sources(phosphor-storybook PRIVATE
         phosphor_stubs.cpp
