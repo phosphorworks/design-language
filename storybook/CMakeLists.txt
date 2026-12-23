@@ -43,7 +43,7 @@ if(BUILD_TESTING)
                          "$<TARGET_FILE:phosphor-storybook>" --set scheme=${scheme})
     endforeach()
 
-    # Each text has a weight of 500 or more. The check is in phosphor-components, beside the type scale.
+    # Each text has weight 500 or 600. The check is in phosphor-components, beside the type scale.
     # The storybook sets the style Phosphor.Style, which gives a Label and a TextField their weight.
     include("${PHOSPHOR_DESIGN_COMPONENTS_DIR}/libs/phosphor-design/tests/TextWeightTest.cmake")
     phosphor_add_text_weight_test(text-weight STYLED_CONTROLS
