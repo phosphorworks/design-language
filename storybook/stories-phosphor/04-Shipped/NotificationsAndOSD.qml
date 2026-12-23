@@ -20,9 +20,10 @@ Story {
     function toolbarValues(): var {
         const scheme = polarityOverride !== "" ? polarityOverride : Session.globals.scheme;
         const light = scheme === "light" || (scheme === "system" && Qt.styleHints.colorScheme === Qt.ColorScheme.Light);
-        const material = light ? "light" : (Session.globals.material === "solid" ? "solid" : "glass");
+        const material = Session.globals.material === "solid" ? "solid" : "glass";
         const radius = Math.max(4, Math.min(24, Math.round(Session.globals.corners)));
         return {
+            "colorMode": light ? "light" : "dark",
             "material": material,
             "density": Session.globals.density === "compact" ? "compact" : "comfortable",
             "radius": radius,
@@ -64,7 +65,6 @@ Story {
             "appIcon": "checkmark",
             "urgency": 1,
             "unread": true,
-            "colorIndex": 0,
             "actions": [
                 {
                     "key": "open",
@@ -80,7 +80,6 @@ Story {
             "appIcon": "dialog-warning",
             "urgency": 2,
             "unread": true,
-            "colorIndex": 3,
             "actions": [
                 {
                     "key": "rotate",
@@ -96,7 +95,16 @@ Story {
             "appIcon": "mail-unread",
             "urgency": 1,
             "unread": false,
-            "colorIndex": 1,
+            "actions": []
+        },
+        {
+            "id": 104,
+            "appName": "Build Watcher",
+            "summary": "Nightly build started",
+            "body": "Six presets are in the queue.",
+            "appIcon": "checkmark",
+            "urgency": 1,
+            "unread": false,
             "actions": []
         }
     ]
@@ -107,14 +115,13 @@ Story {
         property bool serverActive: true
         property bool doNotDisturb: false
         property bool canUndo: false
-        property int count: 3
+        property int count: 4
         property int unreadCount: 2
 
         signal entriesChanged
 
         function presentation(unreadOnly: bool, byApp: bool, expandedGroups: var): var {
             void byApp;
-            void expandedGroups;
             const list = story.sampleNotifications.filter(n => !unreadOnly || n.unread);
             const rows = [
                 {
@@ -126,12 +133,25 @@ Story {
                     }
                 }
             ];
-            for (let i = 0; i < list.length; ++i) {
-                rows.push({
-                    "key": "notif-" + list[i].id,
-                    "kind": "notification",
-                    "payload": list[i]
-                });
+            // The cards of one app are a stack. The first card has the ids, and the others follow
+            // it directly while the stack is open.
+            const row = (card, group) => ({
+                        "key": "notif-" + card.id,
+                        "kind": "notification",
+                        "payload": Object.assign({}, card, group)
+                    });
+            for (const name of new Set(list.map(card => card.appName))) {
+                const [first, ...others] = list.filter(card => card.appName === name);
+                if (others.length === 0) {
+                    rows.push(row(first, {}));
+                    continue;
+                }
+                rows.push(row(first, {
+                    "groupKey": name,
+                    "groupIds": [first, ...others].map(card => card.id)
+                }));
+                if (expandedGroups.includes(name))
+                    rows.push(...others.map(card => row(card, {})));
             }
             return rows;
         }
@@ -151,8 +171,8 @@ Story {
             story.lastAction = "Cleared notifications";
         }
 
-        function clearGroup(appName: string): void {
-            story.lastAction = "Cleared group " + appName;
+        function clearGroup(ids: var): void {
+            story.lastAction = "Cleared a stack of " + ids.length;
         }
 
         function undoClear(): void {
@@ -208,7 +228,7 @@ Story {
     }
 
     Variant {
-        name: "Phosphor.OSD: VolumeOSD, BrightnessOSD, MicOSD, CapsLockOSD and OSDCard"
+        name: "Phosphor.OSD: VolumeOSD, BrightnessOSD, KeyboardOSD, MicOSD, CapsLockOSD and OSDCard"
         surface: true
 
         Column {
@@ -239,10 +259,8 @@ Story {
             Row {
                 spacing: Tokens.spacing_xl
 
-                Grid {
-                    columns: 2
-                    rowSpacing: Tokens.spacing_l
-                    columnSpacing: Tokens.spacing_l
+                Column {
+                    spacing: Tokens.spacing_l
 
                     VolumeOSD {
                         value: story.sampleVolume
@@ -265,7 +283,7 @@ Story {
                     }
 
                     OSDCard {
-                        label: "Keyboard backlight"
+                        label: "Copy progress"
                         progress: 0.6
                         showProgress: true
                     }
@@ -283,6 +301,19 @@ Story {
                         value: story.sampleBrightness
                     }
                 }
+
+                Item {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 160
+                    height: keyboardOsd.implicitHeight
+
+                    KeyboardOSD {
+                        id: keyboardOsd
+
+                        anchors.right: parent.right
+                        value: 60
+                    }
+                }
             }
         }
     }
@@ -298,7 +329,6 @@ Story {
                 width: 396
                 notification: story.sampleNotifications[0]
                 backend: mockNotificationBackend
-                showApp: true
                 onDismissRequested: story.lastAction = "Dismissed unread card"
             }
 
@@ -306,7 +336,6 @@ Story {
                 width: 396
                 notification: story.sampleNotifications[1]
                 backend: mockNotificationBackend
-                showApp: true
                 expanded: true
                 onDismissRequested: story.lastAction = "Dismissed urgent card"
             }
@@ -315,7 +344,6 @@ Story {
                 width: 396
                 notification: story.sampleNotifications[2]
                 backend: mockNotificationBackend
-                showApp: true
                 previews: false
                 onDismissRequested: story.lastAction = "Dismissed hidden-preview card"
             }

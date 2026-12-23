@@ -17,15 +17,15 @@ Story {
     property bool wifiActive: true
     property bool bluetoothActive: false
     property real volumeLevel: 68
-    property bool volumeMuted: false
     property real brightnessLevel: 82
 
     function toolbarValues(): var {
         const scheme = polarityOverride !== "" ? polarityOverride : Session.globals.scheme;
         const light = scheme === "light" || (scheme === "system" && Qt.styleHints.colorScheme === Qt.ColorScheme.Light);
-        const material = light ? "light" : (Session.globals.material === "solid" ? "solid" : "glass");
+        const material = Session.globals.material === "solid" ? "solid" : "glass";
         const radius = Math.max(4, Math.min(24, Math.round(Session.globals.corners)));
         return {
+            "colorMode": light ? "light" : "dark",
             "material": material,
             "density": Session.globals.density === "compact" ? "compact" : "comfortable",
             "radius": radius,
@@ -62,15 +62,16 @@ Story {
         id: wifiTileComponent
 
         Tile {
-            iconName: "network-wireless"
+            iconName: story.wifiActive ? "wifi" : "wifiOff"
             label: "Wi-Fi"
-            sublabel: story.wifiActive ? "Studio-5G" : "Disconnected"
+            value: story.wifiActive ? "Studio-5G" : ""
+            sublabel: story.wifiActive ? "Connected" : "Off"
             active: story.wifiActive
             detailPanelId: "network"
             controlGroup: "connections"
             onToggled: {
                 story.wifiActive = !story.wifiActive;
-                story.lastAction = story.wifiActive ? "Wi-Fi connected" : "Wi-Fi disconnected";
+                story.lastAction = story.wifiActive ? "Wi-Fi turned on" : "Wi-Fi turned off";
             }
         }
     }
@@ -79,9 +80,10 @@ Story {
         id: bluetoothTileComponent
 
         Tile {
-            iconName: "network-bluetooth"
+            iconName: "bluetooth"
             label: "Bluetooth"
-            sublabel: story.bluetoothActive ? "Headphones" : "Off"
+            value: story.bluetoothActive ? "Headphones" : ""
+            sublabel: story.bluetoothActive ? "Connected to Headphones" : "Off"
             active: story.bluetoothActive
             detailPanelId: "bluetooth"
             controlGroup: "connections"
@@ -96,23 +98,15 @@ Story {
         id: volumeSliderComponent
 
         SliderTile {
-            iconName: story.volumeMuted || story.volumeLevel <= 0 ? "audio-volume-muted" : "audio-volume-high"
+            iconName: story.volumeLevel <= 0 ? "volumeMute" : story.volumeLevel < 50 ? "volumeLow" : "volume"
             label: "Volume"
-            deviceName: "Studio Monitors"
             value: story.volumeLevel
-            readout: story.volumeMuted ? "Muted" : Math.round(story.volumeLevel) + "%"
-            muted: story.volumeMuted
-            hasIconAction: true
+            readout: Math.round(story.volumeLevel) + "%"
             detailPanelId: "audio"
             controlGroup: "levels"
             onMoved: next => {
                 story.volumeLevel = Math.round(next);
-                story.volumeMuted = false;
                 story.lastAction = "Volume set to " + story.volumeLevel + "%";
-            }
-            onIconActivated: {
-                story.volumeMuted = !story.volumeMuted;
-                story.lastAction = story.volumeMuted ? "Volume muted" : "Volume unmuted";
             }
         }
     }
@@ -121,9 +115,8 @@ Story {
         id: brightnessSliderComponent
 
         SliderTile {
-            iconName: "brightness-high"
+            iconName: "sun"
             label: "Brightness"
-            deviceName: "Built-in display"
             value: story.brightnessLevel
             readout: Math.round(story.brightnessLevel) + "%"
             detailEnabled: false
@@ -132,6 +125,28 @@ Story {
                 story.brightnessLevel = Math.round(next);
                 story.lastAction = "Brightness set to " + story.brightnessLevel + "%";
             }
+        }
+    }
+
+    QtObject {
+        id: mockPlayer
+
+        property bool isPlaying: true
+        readonly property bool canControl: true
+        readonly property bool canPlay: true
+        readonly property bool canPause: true
+        readonly property bool canGoNext: true
+        readonly property string trackTitle: "Quiet Frequency"
+        readonly property string trackArtist: "Signal Ensemble"
+        readonly property string trackArtUrl: Qt.resolvedUrl("../../assets/cover-awake.jpg")
+
+        function togglePlaying(): void {
+            isPlaying = !isPlaying;
+            story.lastAction = isPlaying ? "Resumed the track" : "Paused the track";
+        }
+
+        function next(): void {
+            story.lastAction = "Skipped to the next track";
         }
     }
 
@@ -184,7 +199,7 @@ Story {
     }
 
     Variant {
-        name: "Tile: active, inactive, pending and unavailable states"
+        name: "Tile: active, inactive, without details and unavailable"
         surface: true
 
         Grid {
@@ -194,11 +209,11 @@ Story {
 
             Tile {
                 width: 320
-                iconName: "network-wireless"
+                iconName: "wifi"
                 label: "Wi-Fi"
-                sublabel: "Studio-5G"
+                value: "Studio-5G"
+                sublabel: "Connected"
                 active: true
-                railT: 0.15
                 detailPanelId: "network"
                 onToggled: story.lastAction = "Toggled active Wi-Fi tile"
                 onDetailRequested: story.lastAction = "Opened Wi-Fi details"
@@ -206,11 +221,10 @@ Story {
 
             Tile {
                 width: 320
-                iconName: "network-bluetooth"
+                iconName: "bluetooth"
                 label: "Bluetooth"
                 sublabel: "Off"
                 active: false
-                railT: 0.4
                 detailPanelId: "bluetooth"
                 onToggled: story.lastAction = "Toggled inactive Bluetooth tile"
                 onDetailRequested: story.lastAction = "Opened Bluetooth details"
@@ -218,23 +232,20 @@ Story {
 
             Tile {
                 width: 320
-                iconName: "network-vpn"
+                iconName: "shield"
                 label: "Work VPN"
-                sublabel: "Connecting"
+                sublabel: "Not connected"
                 active: false
-                pending: true
-                railT: 0.65
                 detailEnabled: false
-                onToggled: story.lastAction = "Toggled pending VPN tile"
+                onToggled: story.lastAction = "Toggled VPN tile"
             }
 
             Tile {
                 width: 320
-                iconName: "network-mobile-100"
+                iconName: "phone"
                 label: "Cellular"
                 sublabel: "No modem detected"
                 available: false
-                railT: 0.85
                 detailEnabled: false
             }
         }
@@ -251,42 +262,32 @@ Story {
 
             SliderTile {
                 width: 340
-                iconName: "audio-volume-high"
+                iconName: "volume"
                 label: "Output"
-                deviceName: "Studio Monitors"
                 value: story.volumeLevel
                 readout: Math.round(story.volumeLevel) + "%"
-                hasIconAction: true
-                railT: 0.25
                 detailPanelId: "audio"
                 onMoved: next => {
                     story.volumeLevel = Math.round(next);
                     story.lastAction = "SliderTile volume set to " + story.volumeLevel + "%";
                 }
-                onIconActivated: story.lastAction = "Mute button pressed on SliderTile"
             }
 
             SliderTile {
                 width: 340
-                iconName: "audio-volume-muted"
+                iconName: "volumeMute"
                 label: "Output"
-                deviceName: "Headphones"
                 value: 45
                 readout: "Muted"
-                muted: true
-                hasIconAction: true
-                railT: 0.5
                 detailPanelId: "audio"
             }
 
             SliderTile {
                 width: 340
-                iconName: "brightness-high"
+                iconName: "sun"
                 label: "Brightness"
-                deviceName: "Built-in display"
                 value: story.brightnessLevel
                 readout: Math.round(story.brightnessLevel) + "%"
-                railT: 0.72
                 detailEnabled: false
                 onMoved: next => {
                     story.brightnessLevel = Math.round(next);
@@ -296,13 +297,11 @@ Story {
 
             SliderTile {
                 width: 340
-                iconName: "display-brightness"
+                iconName: "screen"
                 label: "External monitor"
-                deviceName: "DDC unavailable"
                 value: 50
                 readout: "Unavailable"
                 available: false
-                railT: 0.9
                 detailEnabled: false
             }
         }
@@ -324,20 +323,29 @@ Story {
                 nightLightAvailable: true
                 nightLightEnabled: true
                 darkModeEnabled: !Appearance.light
-                darkModeSummary: Appearance.light ? "Light" : "Dark"
                 airplaneEnabled: false
-                airplaneSummary: "Off"
-                batterySummary: "84% charging"
-                powerSummary: "Balanced"
-                notificationSummary: "3 unread"
+                batteryAvailable: true
+                batteryCharging: true
+                batterySummary: "84%"
+                batteryTime: "Full in 40 min"
+                powerProfile: "balanced"
+                mediaPlayer: mockPlayer
                 wallpaperSummary: "Obsidian Horizon"
                 onFocusToggled: {
                     focusEnabled = !focusEnabled;
-                    story.lastAction = focusEnabled ? "Focus mode enabled" : "Focus mode disabled";
+                    story.lastAction = focusEnabled ? "Do not disturb is on" : "Do not disturb is off";
                 }
                 onNightLightToggled: {
                     nightLightEnabled = !nightLightEnabled;
                     story.lastAction = nightLightEnabled ? "Night light enabled" : "Night light disabled";
+                }
+                onDarkModeToggled: {
+                    story.polarityOverride = Appearance.light ? "dark" : "light";
+                    story.syncFromToolbar();
+                }
+                onAirplaneToggled: {
+                    airplaneEnabled = !airplaneEnabled;
+                    story.lastAction = airplaneEnabled ? "Airplane mode enabled" : "Airplane mode disabled";
                 }
                 onPanelRequested: panelId => story.lastAction = "ControlCenter requested panel " + panelId
                 onCloseRequested: story.lastAction = "ControlCenter close requested"

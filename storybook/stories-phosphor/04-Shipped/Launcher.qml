@@ -7,8 +7,7 @@ import Phosphor.Theme
 import Phosphor.Widgets
 import Phosphor.Launcher
 
-// Shipped launcher icons, result rows and emoji grid from Phosphor.Launcher.
-// This story omits the root Launcher surface at pin 98dec8bd because its homeColumns RowLayout warns on rearrange.
+// Shipped launcher, with its icons, result rows and emoji grid, from Phosphor.Launcher.
 Story {
     id: story
 
@@ -18,9 +17,10 @@ Story {
     function toolbarValues(): var {
         const scheme = polarityOverride !== "" ? polarityOverride : Session.globals.scheme;
         const light = scheme === "light" || (scheme === "system" && Qt.styleHints.colorScheme === Qt.ColorScheme.Light);
-        const material = light ? "light" : (Session.globals.material === "solid" ? "solid" : "glass");
+        const material = Session.globals.material === "solid" ? "solid" : "glass";
         const radius = Math.max(4, Math.min(24, Math.round(Session.globals.corners)));
         return {
+            "colorMode": light ? "light" : "dark",
             "material": material,
             "density": Session.globals.density === "compact" ? "compact" : "comfortable",
             "radius": radius,
@@ -76,7 +76,7 @@ Story {
             {
                 "id": "objects",
                 "name": "Objects",
-                "glyph": "⚙"
+                "glyph": "💡"
             }
         ]
         readonly property var recentItems: [
@@ -273,16 +273,129 @@ Story {
         ]
 
         function isPinned(appId: string): bool {
-            return appId === "app-afterglow";
+            return pinnedApplications.some(app => app.id === appId);
         }
 
-        function launchPinned(appId: string): void {
+        function launchPinned(appId: string): bool {
             story.lastAction = "Launched pinned app " + appId;
+            return true;
         }
 
         function togglePinned(appId: string): void {
             story.lastAction = "Toggled pin for " + appId;
         }
+    }
+
+    QtObject {
+        id: mockMap
+
+        readonly property var windows: [
+            {
+                "windowId": "win-term",
+                "title": "Workspace build",
+                "appId": "org.phosphor.afterglow.terminal"
+            },
+            {
+                "windowId": "win-docs",
+                "title": "Phosphor design language",
+                "appId": "org.phosphor.browser"
+            }
+        ]
+
+        function activateNavigationWindow(windowId: string): void {
+            story.lastAction = "Activated window " + windowId;
+        }
+    }
+
+    // The results of the full launcher. The real model also filters them itself.
+    ListModel {
+        id: mockLauncherResults
+
+        property string query: ""
+        property string providerFilter: ""
+        property bool active: true
+        property QtObject emojiProvider: mockEmojiProvider
+        readonly property var providers: [
+            {
+                "id": "apps",
+                "name": "Apps"
+            },
+            {
+                "id": "windows",
+                "name": "Windows"
+            },
+            {
+                "id": "shell-actions",
+                "name": "Actions"
+            }
+        ]
+        readonly property var entries: [
+            {
+                "title": "Afterglow",
+                "resultId": "org.phosphor.afterglow",
+                "iconName": "utilities-terminal",
+                "providerId": "apps",
+                "providerName": "Apps"
+            },
+            {
+                "title": "Files",
+                "resultId": "org.phosphor.files",
+                "iconName": "folder",
+                "providerId": "apps",
+                "providerName": "Apps"
+            },
+            {
+                "title": "Phosphor design language",
+                "iconName": "internet-web-browser",
+                "providerId": "windows",
+                "providerName": "Windows"
+            },
+            {
+                "title": "Lock the screen",
+                "iconName": "object-locked",
+                "providerId": "shell-actions",
+                "providerName": "Actions"
+            }
+        ]
+
+        function rebuild(): void {
+            clear();
+            const words = query.trim().toLowerCase();
+            for (const entry of entries) {
+                const wanted = providerFilter === "" || entry.providerId.endsWith(providerFilter);
+                if (wanted && entry.title.toLowerCase().includes(words))
+                    append(Object.assign({
+                        "subtitle": "",
+                        "primaryActionLabel": "Open",
+                        "alternateActionLabel": "",
+                        "hasAlternateAction": false,
+                        "resultId": entry.title
+                    }, entry));
+            }
+        }
+
+        function activate(index: int, alternate: bool): bool {
+            void alternate;
+            if (index < 0 || index >= count)
+                return false;
+            story.lastAction = "Activated " + get(index).title;
+            return true;
+        }
+
+        function alternateIsRepeatable(index: int): bool {
+            void index;
+            return false;
+        }
+
+        function cycleProviderFilter(delta: int): void {
+            const ids = ["", ...providers.map(provider => provider.id)];
+            const current = Math.max(0, ids.indexOf(providerFilter));
+            providerFilter = ids[(current + delta + ids.length) % ids.length];
+        }
+
+        onQueryChanged: rebuild()
+        onProviderFilterChanged: rebuild()
+        Component.onCompleted: rebuild()
     }
 
     ListModel {
@@ -336,7 +449,7 @@ Story {
             primaryActionLabel: "Open"
             alternateActionLabel: "New window"
             hasAlternateAction: true
-            resultId: "app-afterglow"
+            resultId: "org.phosphor.afterglow"
             providerId: "apps"
             providerName: "Apps"
         }
@@ -372,7 +485,7 @@ Story {
             primaryActionLabel: "Open"
             alternateActionLabel: ""
             hasAlternateAction: false
-            resultId: "app-files"
+            resultId: "org.phosphor.files"
             providerId: "apps"
             providerName: "Apps"
         }
@@ -451,7 +564,7 @@ Story {
                 width: parent.width
                 index: 0
                 title: "Afterglow Terminal"
-                subtitle: "Selected result with alternate action"
+                subtitle: "GPU-accelerated workspace terminal"
                 iconName: "utilities-terminal"
                 primaryActionLabel: "Open"
                 alternateActionLabel: "New window"
@@ -465,7 +578,7 @@ Story {
             LauncherResultRow {
                 width: parent.width
                 index: 1
-                title: "Compact window entry"
+                title: "Window entry"
                 subtitle: "Desktop 2 · Background window"
                 iconName: "internet-web-browser"
                 primaryActionLabel: "Focus"
@@ -473,8 +586,7 @@ Story {
                 hasAlternateAction: false
                 providerId: "windows"
                 providerName: "Windows"
-                compact: true
-                onClicked: story.lastAction = "Clicked compact result row"
+                onClicked: story.lastAction = "Clicked window result row"
             }
         }
     }
@@ -542,6 +654,21 @@ Story {
                     }
                 }
             }
+        }
+    }
+
+    Variant {
+        name: "Launcher: wide start page with the pinned apps and the windows"
+
+        Launcher {
+            width: 760
+            height: 460
+            results: mockLauncherResults
+            catalog: mockCatalog
+            map: mockMap
+            wide: true
+            onActivated: story.lastAction += " (the launcher asked to close)"
+            onDismissed: story.lastAction = "Dismissed the launcher"
         }
     }
 

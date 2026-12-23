@@ -302,12 +302,35 @@ QVariantMap TrayItemsStub::itemByInstanceKey(const QString&) const
     return {};
 }
 
+UPowerHostStub::UPowerHostStub(QObject* parent)
+    : QObject(parent)
+{
+}
+
+bool UPowerHostStub::available() const
+{
+    return false;
+}
+
+bool UPowerHostStub::pending() const
+{
+    return false;
+}
+
+QObject* UPowerHostStub::displayDevice() const
+{
+    return nullptr;
+}
+
 void registerPhosphorStorybookTypes()
 {
     qmlRegisterType<SessionHostStub>("Phosphor.Service.Session", 1, 0, "SessionHost");
     qmlRegisterType<StatusNotifierHostStub>("Phosphor.Service.Sni", 1, 0, "StatusNotifierHost");
     qmlRegisterType<StatusNotifierItemModelStub>("Phosphor.Service.Sni", 1, 0, "StatusNotifierItemModel");
     qmlRegisterType<TrayItemsStub>("Phosphor.Service.Sni", 1, 0, "TrayItems");
+    qmlRegisterType<UPowerHostStub>("Phosphor.Service.UPower", 1, 0, "UPowerHost");
+    qmlRegisterUncreatableType<UPowerDeviceStub>("Phosphor.Service.UPower", 1, 0, "UPowerDevice",
+                                                 QStringLiteral("A UPowerHost supplies the devices"));
     qmlRegisterSingletonType<SystemStatsStub>("Phosphor.Shell", 1, 0, "SystemStats",
                                               [](QQmlEngine* engine, QJSEngine*) -> QObject* {
                                                   return new SystemStatsStub(engine);
