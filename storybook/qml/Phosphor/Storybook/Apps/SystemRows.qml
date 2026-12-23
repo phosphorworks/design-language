@@ -638,10 +638,10 @@ QtObject {
                 });
             });
         p.section("When idle");
-        time("Dim screens", "dim", 4, 2);
-        time("Lock screen", "lock", 5, 3, " C:session.idleLockTimeoutSec");
+        time("Dim screens", "dim", 5, 2);
+        time("Lock screen", "lock", 5, 5, " C:session.idleLockTimeoutSec");
         time("Turn off screens", "dpms", 10, 5, " C:session.idleDpmsTimeoutSec");
-        time("Suspend", "suspend", 0, 10);
+        time("Suspend", "suspend", 15, 10);
         p.section("Lock");
         p.toggle("Lock before suspend", true, {
             "id": "C:session.lockBeforeSleep"
