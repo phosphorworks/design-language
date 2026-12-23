@@ -372,6 +372,7 @@ WindowFrame {
                 lines: root.overlay === "hints" ? root._links : index !== 0 ? root.lines.slice(3) : root._shown
                 hints: root.overlay === "hints"
                 active: index === root.pane && root.focused
+                framed: root._boxes.length > 1
                 title: root.paneTitles && root._boxes.length > 1 ? root._paneNames[index].title : ""
                 status: root._paneNames[index].status
                 chip: root._paneNames[index].chip ?? ""

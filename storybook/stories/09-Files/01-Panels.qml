@@ -10,7 +10,7 @@ import Phosphor.Storybook.Files
 // takes the files of the panel with the keyboard, and the other panel is the target.
 Story {
     Variant {
-        name: "The two panels. The left panel has the keyboard: its edge has the text color, and its cursor has the plate."
+        name: "The two panels. The left panel has the keyboard: its edge has the accent color, and its cursor has the plate."
 
         FilesWindow {}
     }
