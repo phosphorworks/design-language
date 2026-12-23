@@ -45,7 +45,7 @@ Rectangle {
         if (!Session.capture)
             return;
         const lists = [ActionNames.conditions, ActionNames.actions, ActionNames.placement, ActionNames.phosphor, ActionNames.mullion, ActionNames.terminal];
-        const defects = [].concat(SettingsCheck.misses(), SettingsCheck.rows(SettingsModel.pages), SettingsCheck.names(SettingsNav.tree, SettingsModel.pages, Object.keys(SettingsNav.files), lists));
+        const defects = [].concat(SettingsCheck.misses(), SettingsCheck.rows(SettingsModel.pages, SettingsNav.targets), SettingsCheck.blank(SettingsNav.entries, SettingsModel.pages, Object.keys(SettingsNav.files)), SettingsCheck.names(SettingsNav.tree, SettingsModel.pages, Object.keys(SettingsNav.files), lists));
         defects.forEach(defect => console.warn(defect));
     }
 

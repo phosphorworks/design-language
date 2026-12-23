@@ -13,28 +13,29 @@ Item {
     property var modules: ["placement", "plasmazones"]
     property var modes: ["snapping", "tiling", "scrolling"]
 
+    // Phosphor has no activities and no tint of a window.
+    readonly property var _plasmaOnly: ["Activity", "SetOpacityTintVisible", "SetTintStrength", "SetTintColor"]
     // The menu of the conditions, or of the actions. The two lists have more items than a menu can show, so the menu has
     // a search and a heading for each group.
-    readonly property var menu: variant === "conditions" ? ActionNames.conditions : variant === "actions" ? ActionNames.actions : []
+    readonly property var menu: (variant === "conditions" ? ActionNames.conditions : variant === "actions" ? ActionNames.actions : []).map(group => ({
+                "text": group.text,
+                "rows": group.rows.filter(row => modules.includes("plasmazones") || !_plasmaOnly.includes(row[0]))
+            }))
 
     implicitHeight: rules.length > 0 ? Math.max(editor.y + editor.height + (modules.includes("phosphor") ? Metrics.gapSection + 200 : 0), menu.length > 0 ? names.implicitHeight + 2 * Metrics.space12 : 0) : 0
 
     readonly property var rules: variant === "empty" ? [] : [
         {
-            "name": "Steam friends",
-            "action": "Float the window"
+            "name": "Steam friends"
         },
         {
-            "name": "Terminals",
-            "action": "Zones of the window"
+            "name": "Terminals"
         },
         {
-            "name": "Video calls",
-            "action": "Open on a screen"
+            "name": "Video calls"
         },
         {
-            "name": "Picture in picture",
-            "action": "Leave the window alone"
+            "name": "Picture in picture"
         }
     ]
 
@@ -110,7 +111,6 @@ Item {
 
                     width: parent.width
                     text: modelData.name
-                    value: modelData.action
                     selected: index === 0
                 }
             }
@@ -121,7 +121,6 @@ Item {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Metrics.space12
             text: "New rule"
-            icon.name: "plus"
         }
     }
 
@@ -388,6 +387,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             // The color that the sample rule sets. It is content, so it names a
                             // brand color.
+                            text: "Border of the focused window"
                             color: Theme.purple
                         }
 

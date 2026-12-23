@@ -37,4 +37,35 @@ Story {
             whole: true
         }
     }
+
+    Variant {
+        name: "General: values that are not the default"
+
+        FacetSettings {
+            page: "general"
+            variant: "changed"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Focus: values that are not the default"
+
+        FacetSettings {
+            page: "window-behavior"
+            tab: "Focus"
+            variant: "changed"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Animations: values that are not the default"
+
+        FacetSettings {
+            page: "animations-general"
+            variant: "changed"
+            whole: true
+        }
+    }
 }

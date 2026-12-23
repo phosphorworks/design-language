@@ -12,6 +12,9 @@ import Phosphor.Design
 Column {
     id: root
 
+    // The user pressed a link to a page.
+    signal opened(string name)
+
     property string variant
     property var modules: ["placement", "plasmazones"]
     property var modes: ["snapping", "tiling", "scrolling"]
@@ -19,6 +22,7 @@ Column {
     spacing: Metrics.gapSection
 
     SettingsPage {
+        onOpened: name => root.opened(name)
         width: parent.width
         page: "dock"
         variant: root.variant
@@ -32,7 +36,6 @@ Column {
 
         trailing: Button {
             text: "Pin an app"
-            icon.name: "plus"
         }
 
         ReorderList {

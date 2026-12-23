@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
 import QtQuick
+import QtQuick.Controls
 import Phosphor.Design
 
 // The Title bars tab of Windows. On the Phosphor desktop, a picture of each theme is above the rows. KWin draws the
@@ -9,8 +10,10 @@ import Phosphor.Design
 Column {
     id: root
 
+    // The user pressed a link to a page.
+    signal opened(string name)
+
     property string variant
-    property string tab
     property var modules: ["placement", "plasmazones"]
     property var modes: ["snapping", "tiling", "scrolling"]
 
@@ -104,7 +107,14 @@ Column {
         }
     }
 
+    Button {
+        visible: root.modules.includes("phosphor")
+        text: "Add a folder"
+        Accessible.name: "Add a folder with themes"
+    }
+
     SettingsPage {
+        onOpened: name => root.opened(name)
         width: parent.width
         page: "windows"
         tab: "Title bars"

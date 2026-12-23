@@ -32,7 +32,8 @@ QtObject {
             "id": "A:Font.family",
             "changed": 1
         });
-        p.slider("Size", 4, 96, 1, 10, "pt", {
+        p.slider("Size", 3, 96, 1, 3, "pt", {
+            "off": "As the desktop",
             "id": "A:Font.size",
             "changed": 12
         });
@@ -344,7 +345,8 @@ QtObject {
             "id": "A:Mouse.dragSelection"
         });
         p.toggle("Hidden pointer while you type", false, {
-            "id": "A:Terminal.hideMouseWhileTyping"
+            "id": "A:Terminal.hideMouseWhileTyping",
+            "module": "plasmazones"
         });
         p.choice("Right click on the output of a command", ["Opens the pager", "Selects it", "No action"], "Opens the pager", {
             "id": "A:Mouse.commandOutputClick"
@@ -385,7 +387,7 @@ QtObject {
         p.list("Search on the web", ["DuckDuckGo", "Startpage", "Own address…"], 0, {
             "id": "A:Links.searchUrl"
         });
-        p.chips("Links that open with no question", ["http", "https", "mailto", "ftp", "file"], {
+        p.chips("Links that open directly", ["http", "https", "mailto", "ftp", "file"], {
             "id": "A:Links.schemes"
         });
         p.more("Hints", g => {
@@ -480,7 +482,9 @@ QtObject {
         p.toggle("Agent Fleet", true, {
             "id": "A:Scripts.packages A:Scripts.config"
         });
-        p.toggle("Git status", false);
+        p.toggle("Git status", false, {
+            "id": "A:Scripts.packages A:Scripts.config"
+        });
         p.toggle("Text of the panes for scripts", true, {
             "id": "A:Scripts.allowReadText"
         });
@@ -538,9 +542,11 @@ QtObject {
                 g.curve("Curve", curve, {
                     "id": keys + "Curve"
                 });
-                g.slider("Duration", 16, 5000, 10, ms, "ms", {
-                    "id": keys + "Duration"
-                });
+                // A spring has no duration.
+                if (curve !== "Spring")
+                    g.slider("Duration", 16, 5000, 10, ms, "ms", {
+                        "id": keys + "Duration"
+                    });
             });
         motion("Cursor", "A:Animation.cursor", "Spring", 150, "A:Animation.cursor");
         motion("Scroll", "A:Animation.scroll", "Spring", 150, "A:Animation.scroll");
@@ -582,9 +588,8 @@ QtObject {
     function _quick(): var {
         const p = SettingsSpec.page();
         p.section("Quick terminal");
-        p.shortcut("Shortcut", "Meta+`", {
-            "id": "A:QuickTerminal.shortcut",
-            "changedKeys": "F12"
+        p.link("Shortcut", "Shortcuts", {
+            "id": "A:QuickTerminal.shortcut"
         });
         p.choice("Edge of the screen", ["Top", "Bottom"], "Top", {
             "id": "A:QuickTerminal.position"
@@ -601,11 +606,9 @@ QtObject {
         p.toggle("Animation", true, {
             "id": "A:QuickTerminal.animate"
         });
+        // The slider for the duration shows only for a curve that is not a spring.
         p.curve("Curve", "Spring", {
-            "id": "A:QuickTerminal.curve"
-        });
-        p.slider("Duration", 16, 5000, 10, 150, "ms", {
-            "id": "A:QuickTerminal.duration"
+            "id": "A:QuickTerminal.curve A:QuickTerminal.duration"
         });
         return p.sections;
     }
@@ -640,7 +643,9 @@ QtObject {
         p.slider("Opacity of the background", 0, 100, 1, 70, "%", {
             "id": "P:Editor.Background.Opacity"
         });
-        p.link("Font of the numbers", "Overlays");
+        p.link("Font of the numbers", "Overlays", {
+            "mode": "snapping"
+        });
         p.link("Shortcuts of Mullion", "Shortcuts");
         return p.sections;
     }

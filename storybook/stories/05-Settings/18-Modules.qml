@@ -12,20 +12,22 @@ Story {
     readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
 
     Variant {
-        name: "A section from a different app shows the name of that app"
+        name: "Workspaces on the Phosphor desktop has the rows of Phosphor, and no section for KWin"
 
         FacetSettings {
+            modules: story.desk
             page: "workspaces"
             whole: true
         }
     }
 
     Variant {
-        name: "The same page on the Phosphor desktop has the rows of Phosphor, and no section for KWin"
+        name: "Workspaces with a fixed number"
 
         FacetSettings {
             modules: story.desk
             page: "workspaces"
+            variant: "fixed"
             whole: true
         }
     }

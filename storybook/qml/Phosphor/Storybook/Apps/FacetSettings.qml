@@ -93,6 +93,14 @@ WindowFrame {
         return files[id] ?? files[page] ?? (SettingsModel.pages[id] ?? SettingsModel.pages[page] ? "SettingsPage.qml" : "");
     }
 
+    // The state of a story is for one page, so it goes away with the page.
+    function open(id: string) {
+        variant = "";
+        moduleState = "";
+        tab = "";
+        page = id;
+    }
+
     // A capture is a test. It fails when a text of the window breaks a rule of the settings.
     Component.onCompleted: {
         if (Session.capture)
@@ -161,8 +169,7 @@ WindowFrame {
                 current: root.page
                 model: root.nav
                 onPicked: id => {
-                    root.page = id;
-                    root.tab = "";
+                    root.open(id);
                 }
                 onCurrentItemChanged: Qt.callLater(listView.reveal)
                 onHeightChanged: Qt.callLater(listView.reveal)
@@ -275,6 +282,18 @@ WindowFrame {
                 width: bodyScroll.width
                 height: Math.max(bodyScroll.height, item ? item.implicitHeight : 0)
                 source: root.moduleState !== "" ? "" : root._pageFile
+
+                Connections {
+                    target: body.item
+                    ignoreUnknownSignals: true
+                    function onOpened(name) {
+                        root.open(SettingsNav.idOf(name));
+                    }
+                    function onTurned(mode, on) {
+                        root.modes = root.modes.filter(other => other !== mode).concat(on ? [mode] : []);
+                    }
+                }
+
                 onLoaded: {
                     if (item.page !== undefined)
                         item.page = Qt.binding(() => root.page);

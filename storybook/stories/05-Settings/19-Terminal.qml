@@ -98,4 +98,34 @@ Story {
             whole: true
         }
     }
+
+    Variant {
+        name: "Colors: values that are not the default"
+
+        FacetSettings {
+            page: "terminal-colors"
+            variant: "changed"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Window: values that are not the default"
+
+        FacetSettings {
+            page: "terminal-window"
+            variant: "changed"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Effects: values that are not the default"
+
+        FacetSettings {
+            page: "terminal-effects"
+            variant: "changed"
+            whole: true
+        }
+    }
 }

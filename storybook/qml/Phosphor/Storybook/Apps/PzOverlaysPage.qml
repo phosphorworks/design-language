@@ -11,6 +11,9 @@ import Phosphor.Design
 Column {
     id: root
 
+    // The user pressed a link to a page.
+    signal opened(string name)
+
     property string variant
     property string tab
     property var modules: ["placement", "plasmazones"]
@@ -57,6 +60,7 @@ Column {
     }
 
     SettingsPage {
+        onOpened: name => root.opened(name)
         width: parent.width
         page: "overlays"
         tab: "Look"

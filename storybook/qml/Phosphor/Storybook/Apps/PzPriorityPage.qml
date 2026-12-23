@@ -10,8 +10,9 @@ import Phosphor.Design
 Column {
     id: root
 
-    property string variant
-    property string mode: "snapping"
+    property var modes: ["snapping", "tiling", "scrolling"]
+    readonly property var _lists: SettingsSpec.modes.filter(mode => modes.includes(mode.id) && orders[mode.id] !== undefined)
+    property string mode: _lists[0]?.id ?? ""
 
     readonly property var orders: ({
             "snapping": ["Wide left", "Columns", "Focus", "Grid", "Streaming"],
@@ -23,20 +24,10 @@ Column {
 
     Segmented {
         label: "Mode"
-        options: [
-            {
-                "value": "snapping",
-                "text": "Snapping"
-            },
-            {
-                "value": "tiling",
-                "text": "Tiling"
-            },
-            {
-                "value": "scrolling",
-                "text": "Scrolling"
-            }
-        ]
+        options: root._lists.map(mode => ({
+                    "value": mode.id,
+                    "text": mode.text
+                }))
         value: root.mode
         onPicked: value => root.mode = value
     }
@@ -54,7 +45,7 @@ Column {
             y: Metrics.space8
             width: parent.width - 2 * Metrics.space8
             numbered: true
-            model: root.orders[root.mode].map(name => ({
+            model: (root.orders[root.mode] ?? []).map(name => ({
                         "id": name,
                         "text": name,
                         "icon": root.mode === "snapping" ? "zones" : root.mode

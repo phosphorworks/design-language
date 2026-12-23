@@ -13,6 +13,9 @@ import Phosphor.Storybook.Cursors
 Item {
     id: root
 
+    // The user pressed a link to a page.
+    signal opened(string name)
+
     property string variant
     property string tab
     property var modules: ["placement", "plasmazones"]
@@ -232,6 +235,7 @@ Item {
                         text: "Color"
 
                         ColorButton {
+                            text: "Color"
                             color: root._color
                         }
                     }
@@ -242,6 +246,7 @@ Item {
                         locked: true
 
                         ColorButton {
+                            text: "Second color"
                             color: root._secondColor
                         }
                     }
@@ -278,7 +283,6 @@ Item {
 
         Button {
             text: root.pointer ? "Add a pointer pack" : "Add a decoration pack"
-            icon.name: "plus"
         }
     }
 
@@ -382,6 +386,7 @@ Item {
 
     SettingsPage {
         id: performance
+        onOpened: name => root.opened(name)
 
         y: Math.max(left.height, right.height) + Metrics.gapSection
         width: parent.width

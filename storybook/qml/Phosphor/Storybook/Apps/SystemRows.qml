@@ -69,7 +69,9 @@ QtObject {
         });
         p.group("Icons of the apps", g => {
             for (const app of ["Steam", "Discord", "Syncthing"])
-                g.list(app, ["Automatic", "Pinned", "Drawer", "Hidden"], app === "Steam" ? 1 : 0);
+                g.list(app, ["Automatic", "Pinned", "Drawer", "Hidden"], app === "Steam" ? 1 : 0, {
+                    "sorted": true
+                });
         }, {
             "id": "L:trayOrder L:trayVisibility"
         });
@@ -82,7 +84,9 @@ QtObject {
         });
         p.group("Icons", g => {
             for (const [name, value] of [["Wi-Fi", 0], ["Sound", 0], ["Bluetooth", 2], ["Battery", 1], ["Microphone", 1], ["Night light", 2], ["Focus", 1], ["Airplane mode", 1], ["Power", 2]])
-                g.choice(name, show, show[value]);
+                g.choice(name, show, show[value], {
+                    "sorted": true
+                });
         }, {
             "id": "L:statusOrder L:statusVisibility"
         });
@@ -284,8 +288,7 @@ QtObject {
                         "mode": mode
                     });
             }, {
-                "keys": "Meta+Alt+" + slot,
-                "closed": slot > 2
+                "keys": "Meta+Alt+" + slot
             });
         }
         // Phosphor has its own shortcuts for the workspaces, in the table.
@@ -311,8 +314,12 @@ QtObject {
         p.section("Layouts", {
             "id": "C:input.xkbLayout C:input.xkbVariant"
         });
-        p.item("English (US)");
-        p.item("German");
+        p.item("English (US)", {
+            "sorted": true
+        });
+        p.item("German", {
+            "sorted": true
+        });
         p.buttons("New layout", ["Add"]);
         p.list("Shortcut to change the layout", ["None", "Alt+Shift", "Ctrl+Shift", "Meta+Space", "Caps Lock"], 0, {
             "id": "C:input.layoutToggleShortcut"
@@ -364,7 +371,9 @@ QtObject {
 
     function _devices(): var {
         const p = SettingsSpec.page();
-        p.section("All devices");
+        p.section("All devices", {
+            "unless": "none"
+        });
         _device(p, ["Mouse", "Touchpad", "Trackpoint"], "");
         p.columns("Button that scrolls", g => {
             g.list("Mouse", ["None", "Middle", "Back", "Forward"], 0, {
@@ -382,7 +391,9 @@ QtObject {
                 "id": "C:trackpoint.scrollButtonLock"
             });
         });
-        p.section("Touchpad");
+        p.section("Touchpad", {
+            "unless": "none"
+        });
         p.choice("Touchpad", ["On", "Off with a mouse", "Off"], "On", {
             "id": "C:touchpad.sendEventsMode"
         });
@@ -405,6 +416,7 @@ QtObject {
             "id": "C:touchpad.disableWhileTyping"
         });
         p.section("Own settings for one device", {
+            "unless": "none",
             "id": "C:devices"
         });
         p.item("Sample Trackball");
@@ -434,11 +446,8 @@ QtObject {
         p.toggle("Pen moves as a mouse", false, {
             "id": "C:tablet.relativeMode"
         });
-        p.numbers("Position of the area", [["Left", 0, 90, 5, 0, "%"], ["Top", 0, 90, 5, 0, "%"]], {
-            "id": "C:tablet.regionX C:tablet.regionY"
-        });
-        p.numbers("Size of the area", [["Width", 10, 100, 5, 100, "%"], ["Height", 10, 100, 5, 100, "%"]], {
-            "id": "C:tablet.regionW C:tablet.regionH"
+        p.area("Area of the tablet", [0, 0, 100, 100], {
+            "id": "C:tablet.regionX C:tablet.regionY C:tablet.regionW C:tablet.regionH"
         });
         p.group("Pressure of the pen", g => {
             g.slider("Smallest", 0, 95, 1, 0, "%", {
@@ -462,13 +471,20 @@ QtObject {
         const p = SettingsSpec.page();
         p.section("Pointer");
         p.list("Theme", ["Phosphor", "Breeze", "Adwaita"], 0, {
-            "id": "C:cursor.theme"
+            "id": "C:cursor.theme",
+            "unless": "missing"
+        });
+        p.list("Theme", ["Sunset", "Phosphor", "Breeze", "Adwaita"], 0, {
+            "id": "C:cursor.theme",
+            "missing": true,
+            "variant": "missing"
         });
         p.slider("Size", 16, 96, 4, 24, "px", {
             "id": "C:cursor.size"
         });
         p.toggle("Hidden while you type", false, {
-            "id": "C:cursor.hideWhenTyping"
+            "id": "C:cursor.hideWhenTyping A:Terminal.hideMouseWhileTyping",
+            "module": "phosphor"
         });
         p.slider("Hidden after", 0, 600, 5, 0, "s", {
             "id": "C:cursor.hideAfterInactiveMs",
@@ -486,11 +502,12 @@ QtObject {
     function _gestures(): var {
         const p = SettingsSpec.page();
         const any = ["None", "Change workspace", "Overview"];
-        const snap = ["As the row", "Focus the next zone", "Move to the next zone", "Swap with the next zone", "Change the layout"];
-        const tile = ["As the row", "Focus the next tile", "Swap with the next tile", "Change the algorithm", "Turn the layout"];
-        const strip = ["As the row", "Move the strip", "Focus the next column", "Move the column", "Swap the column"];
+        const snap = ["No own action", "Focus the next zone", "Move to the next zone", "Swap with the next zone", "Change the layout"];
+        const tile = ["No own action", "Focus the next tile", "Swap with the next tile", "Change the algorithm", "Turn the layout"];
+        const strip = ["No own action", "Move the strip", "Focus the next column", "Move the column", "Swap the column"];
         p.section("", {
-            "variant": "conflict"
+            "module": "plasmazones",
+            "variant": "modes"
         });
         p.note("warning", "KWin also uses swipes with 3 and 4 fingers. Your gestures go before the gestures of KWin.");
         p.section("Gestures", {
@@ -551,7 +568,8 @@ QtObject {
             "id": "P:Gestures.PinchThreshold C:gestures.pinchThreshold"
         });
         p.slider("Speed of the strip", 20, 400, 5, 100, "%", {
-            "id": "P:Gestures.PanSensitivity"
+            "id": "P:Gestures.PanSensitivity",
+            "mode": "scrolling"
         });
         p.section("More gestures", {
             "module": "phosphor",
@@ -729,10 +747,14 @@ QtObject {
         const p = SettingsSpec.page();
         p.section("Plugins", {
             "toggle": true,
-            "id": "C:plugins.enabled C:plugins.disabled"
+            "id": "C:plugins.paths"
         });
-        p.toggle("Window tags", true);
-        p.toggle("Focus history", false);
+        p.toggle("Window tags", true, {
+            "id": "C:plugins.enabled"
+        });
+        p.toggle("Focus history", false, {
+            "id": "C:plugins.disabled"
+        });
         p.more("Limits of a plugin", g => {
             g.slider("Time", 10, 5000, 10, 100, "ms", {
                 "id": "C:plugins.timeoutMs"

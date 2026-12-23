@@ -207,16 +207,6 @@ Story {
     }
 
     Variant {
-        name: "Gestures that KWin also uses"
-
-        FacetSettings {
-            page: "gestures"
-            variant: "conflict"
-            whole: true
-        }
-    }
-
-    Variant {
         name: "Compatibility on Plasma"
 
         FacetSettings {

@@ -11,7 +11,7 @@ Column {
     id: root
 
     property string variant
-    property string tab
+    property var modes: ["snapping", "tiling", "scrolling"]
     property string selected: variant === "tiling" ? "DP-2" : variant === "scrolling" ? "HDMI-A-1" : "DP-1"
 
     // The mode that the user selected for a screen, by the name of the screen.
@@ -23,7 +23,7 @@ Column {
 
     // x, y, w and h are parts of the map, from 0 to 1.
     readonly property var screens: _screens.map(screen => Object.assign({}, screen, {
-            "mode": picked[screen.name] ?? screen.mode
+            "mode": picked[screen.name] ?? (modes.includes(screen.mode.toLowerCase()) ? screen.mode : "Floating")
         }))
     readonly property var _screens: [
         {
@@ -112,20 +112,11 @@ Column {
                         {
                             "value": "floating",
                             "text": "Floating"
-                        },
-                        {
-                            "value": "snapping",
-                            "text": "Snapping"
-                        },
-                        {
-                            "value": "tiling",
-                            "text": "Tiling"
-                        },
-                        {
-                            "value": "scrolling",
-                            "text": "Scrolling"
                         }
-                    ]
+                    ].concat(SettingsSpec.modes.filter(mode => root.modes.includes(mode.id)).map(mode => ({
+                                "value": mode.id,
+                                "text": mode.text
+                            })))
                     value: root.mode.toLowerCase()
                     onPicked: value => {
                         const mode = options.find(option => option.value === value).text;

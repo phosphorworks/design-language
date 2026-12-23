@@ -98,7 +98,7 @@ Column {
                     required property int index
                     required property var modelData
                     // The last module is the example of a module that has a problem.
-                    readonly property bool faulty: root.variant !== "" && root.variant !== "update" && index === root.parts.length - 1
+                    readonly property bool faulty: ["stopped", "refused"].includes(root.variant) && index === root.parts.length - 1
 
                     text: modelData.text
 

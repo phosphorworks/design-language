@@ -12,18 +12,20 @@ import QtQuick
 // The last argument of each function is optional. A row can have:
 //   id           the keys of the setting in the configuration of its owner, with a space between two keys
 //   module       the module that must be in the window
-//   mode         the placement mode of a row, a column or a line. It goes away when that mode is off
+//   mode         the placement mode of a row, a column or a line, or a list of modes. It goes away when each is off
+//   everyMode    true for a list of the placement modes. It has only the modes that are on
 //   turns        the placement mode that the switch of the row turns on
 //   disabled     true for a row that does not apply now
-//   modified     true for a value that is not the default
-//   changed      the value, or `changedKeys` the shortcut, that the "changed" state shows
-//   changedFor   one more state that shows the changed value
+//   changed      the value that the "changed" state shows
+//   changedFor   the state that shows the changed value, in place of "changed"
 //   variant      the state of the page that shows the row, or a list of states
 //   unless       the state of the page that hides the row
 //   action       the text of a button after the control
 //   missing      true for a value that is not installed
 //   off          the text for the lowest value of a slider, for example "Off"
 //   last         the text for the highest value of a slider, for example "Never"
+//   needs        the state of the page that enables the row, because it needs a different setting. Not for a row with rows
+//   sorted       true for a row that the user moves in its list
 // A section can have:
 //   toggle   the state of the switch in its heading. `id` has its key
 //   screens  true for a section that has values for each screen
@@ -34,6 +36,32 @@ import QtQuick
 //   variant  the state of the page that shows the section
 //   unless   the state of the page that hides the section
 QtObject {
+    // The placement modes. A new mode is one more entry here, and one more column on each page where it has a value.
+    // Monocle is the example of a mode from a package of its own.
+    readonly property var modes: [
+        {
+            "id": "snapping",
+            "text": "Snapping"
+        },
+        {
+            "id": "tiling",
+            "text": "Tiling"
+        },
+        {
+            "id": "scrolling",
+            "text": "Scrolling"
+        },
+        {
+            "id": "monocle",
+            "text": "Monocle"
+        }
+    ]
+
+    // True when a window with these modules, modes and state has the row or the section.
+    function shows(part: var, apps: var, active: var, state: string): bool {
+        return (part.module === undefined || apps.includes(part.module)) && (part.variant === undefined || [].concat(part.variant).includes(state)) && part.unless !== state && (part.mode === undefined || [].concat(part.mode).some(mode => active.includes(mode)));
+    }
+
     // The functions that add rows to `rows`.
     function _rows(rows: var): var {
         const add = (kind, text, spec, more) => {
@@ -63,7 +91,7 @@ QtObject {
             "numbers": (text, fields, more) => add("numbers", text, {
                     "fields": fields
                 }, more),
-            // Two to four fixed values.
+            // Two to four fixed values, or five with one more placement mode.
             "choice": (text, options, value, more) => add("choice", text, {
                     "options": options,
                     "value": value
@@ -118,6 +146,10 @@ QtObject {
             // The nine positions on a screen, by row. `index` is the current one.
             "position": (text, index, more) => add("position", text, {
                     "index": index
+                }, more),
+            // A part of a tablet: left, top, width and height, in percent.
+            "area": (text, part, more) => add("area", text, {
+                    "part": part
                 }, more),
             // One setting that has a value for each part, for example for each placement mode. `lines` gets the same
             // functions, and adds one column for each part.

@@ -6,7 +6,7 @@ pragma Singleton
 import QtQuick
 
 // The pages of the settings, in the order of the sidebar. An entry with a `module` is there only when the window has
-// that module, and an entry with a `mode` is there only when that placement mode is on. A new mode adds its pages with
+// that module. An entry with a `mode` is there only when that placement mode is on. A new mode adds its pages with
 // one entry. A tab is a text, or an entry of the same kind.
 QtObject {
     readonly property var tree: [
@@ -54,7 +54,12 @@ QtObject {
             "text": "Window behavior",
             "icon": "window",
             "module": "placement",
-            "tabs": ["New windows", "Dragging", "Drag selector", "Focus"]
+            "tabs": ["New windows", "Dragging",
+                {
+                    "text": "Drag selector",
+                    "mode": ["snapping", "scrolling"]
+                },
+                "Focus"]
         },
         {
             "text": "Snapping",
@@ -145,6 +150,7 @@ QtObject {
         },
         {
             "id": "priority",
+            "mode": ["snapping", "tiling", "scrolling"],
             "text": "Priority",
             "icon": "tune",
             "module": "placement"
@@ -206,7 +212,16 @@ QtObject {
             "text": "Overlays",
             "icon": "drop",
             "module": "placement",
-            "tabs": ["Look", "Layouts", "On-screen displays"]
+            "tabs": [
+                {
+                    "text": "Look",
+                    "mode": ["snapping", "scrolling"]
+                },
+                {
+                    "text": "Layouts",
+                    "mode": "snapping"
+                },
+                "On-screen displays"]
         },
         {
             "text": "Animations",
@@ -229,7 +244,12 @@ QtObject {
                     "id": "animations-motion",
                     "text": "Motion",
                     "icon": "sync",
-                    "tabs": ["Windows", "Dragging", "Scrolling", "Side panels", "Controls",
+                    "tabs": ["Windows", "Dragging",
+                        {
+                            "text": "Scrolling",
+                            "mode": "scrolling"
+                        },
+                        "Side panels", "Controls",
                         {
                             "text": "Mullion",
                             "module": "mullion"
@@ -296,7 +316,17 @@ QtObject {
             "text": "Shortcuts",
             "icon": "key",
             "module": "placement",
-            "tabs": ["Shortcuts", "Quick slots"]
+            "tabs": ["Shortcuts",
+                {
+                    "text": "Quick slots",
+                    "module": "plasmazones"
+                },
+                {
+                    "text": "Quick slots",
+                    "module": "phosphor",
+                    "mode": ["snapping", "tiling", "scrolling"]
+                }
+            ]
         },
         {
             "id": "keyboard",
@@ -460,7 +490,19 @@ QtObject {
         })
 
     function _has(entry: var, modules: var, modes: var): bool {
-        return (entry.module === undefined || modules.includes(entry.module)) && (entry.mode === undefined || modes.includes(entry.mode));
+        return (entry.module === undefined || modules.includes(entry.module)) && (entry.mode === undefined || [].concat(entry.mode).some(mode => modes.includes(mode)));
+    }
+
+    // The names of the pages that a link can open.
+    readonly property var targets: _pages(tree).map(entry => entry.text)
+
+    function _pages(list: var): var {
+        return list.reduce((out, entry) => out.concat(entry.id !== undefined ? entry : [], _pages(entry.children ?? [])), []);
+    }
+
+    // The page with this name in the sidebar.
+    function idOf(name: string): string {
+        return _pages(tree).find(entry => entry.text === name)?.id ?? "";
     }
 
     // The entries that a desktop has. The tabs of an entry are their names. A heading with no entry goes away.

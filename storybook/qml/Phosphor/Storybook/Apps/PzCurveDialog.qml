@@ -308,7 +308,6 @@ Rectangle {
             Button {
                 flat: true
                 text: "Save as a preset"
-                icon.name: "plus"
             }
 
             Row {

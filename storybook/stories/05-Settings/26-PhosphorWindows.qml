@@ -67,11 +67,35 @@ Story {
     }
 
     Variant {
+        name: "Windows, Privacy: no apps"
+
+        FacetSettings {
+            modules: story.desk
+            page: "windows"
+            tab: "Privacy"
+            variant: "empty"
+            whole: true
+        }
+    }
+
+    Variant {
         name: "Fonts and icons"
 
         FacetSettings {
             modules: story.desk
             page: "fonts"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Borders and gaps: values that are not the default"
+
+        FacetSettings {
+            modules: story.desk
+            page: "windows"
+            tab: "Borders and gaps"
+            variant: "changed"
             whole: true
         }
     }
