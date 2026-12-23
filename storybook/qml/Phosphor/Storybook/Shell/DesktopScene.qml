@@ -16,6 +16,9 @@ import Phosphor.Storybook.Chrome as Chrome
 // and the shortcuts key, and they ask for a password. "Lock" in the power panel shows the lock
 // screen.
 //
+// The scene is for a wide bar, so it has no overflow chip. In a small window, only the small bars of
+// the media chip go away. BarStrip shows the other steps of a bar with less space.
+//
 // `firstStart` is a new computer: no window, no pinned app, nothing in the lists, no player and no
 // adapters. The shell then shows only what is there, and no text explains an empty place.
 Item {
@@ -267,31 +270,25 @@ Item {
                 height: parent.height
                 spacing: Metrics.space4
 
-                BarChip {
+                MediaChip {
                     id: mediaChip
+
+                    // The space between the clock and the other chips, with the gap that BarStrip
+                    // keeps beside the clock.
+                    readonly property real _room: {
+                        const others = [trayChip, statsChip, statusChip, bellChip, powerChip].filter(chip => chip !== trayChip || !scene.firstStart);
+                        const used = others.reduce((sum, chip) => sum + chip.implicitWidth + Metrics.space4, 0);
+                        return (scene.width - clockChip.implicitWidth) / 2 - Metrics.space12 - Metrics.space8 - used;
+                    }
 
                     anchors.verticalCenter: parent.verticalCenter
                     visible: media.hasMedia
-                    text: "Media"
+                    bars: _room >= coverWidth + barsWidth
+                    art: media.art
+                    tone: media.tone
+                    playing: media.playing
                     active: scene.panel === "media"
                     onClicked: scene.toggle("media")
-
-                    Artwork {
-                        anchors.verticalCenter: parent.verticalCenter
-                        size: 20
-                        radius: Metrics.radiusInner
-                        source: media.art
-                        tone: media.tone
-                        asynchronous: !Session.capture
-                    }
-                    Visualizer {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 44
-                        height: 16
-                        count: 10
-                        running: media.playing
-                        animated: !Session.capture
-                    }
                 }
                 BarChip {
                     id: trayChip

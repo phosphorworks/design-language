@@ -20,6 +20,8 @@ Story {
         property alias draggingAsTab: overview.draggingAsTab
         property alias dropTarget: overview.dropTarget
         property alias renamingWorkspace: overview.renamingWorkspace
+        // With nothing to play, the bar has no media chip.
+        property bool hasMedia: true
 
         width: 1120
         height: 440
@@ -48,6 +50,7 @@ Story {
             layoutMode: overview.mode
             app: focused?.app ?? ""
             appIcon: focused?.icon ?? ""
+            hasMedia: screen.hasMedia
         }
     }
 
@@ -75,7 +78,7 @@ Story {
     }
 
     Variant {
-        name: "One workspace, 6 and 12 workspaces: one row that scrolls. Only a name of the user shows."
+        name: "One workspace, 6 and 12 workspaces: one row that scrolls. Only a name of the user shows. With nothing playing, the bar has no media chip."
 
         Column {
             spacing: Metrics.gap
@@ -88,6 +91,8 @@ Story {
 
                     workspaces: SamplePlacement.sample(modelData)
                     current: modelData === 12 ? 5 : 0
+                    // Nothing runs on an empty workspace, so nothing plays.
+                    hasMedia: modelData > 1
                 }
             }
         }

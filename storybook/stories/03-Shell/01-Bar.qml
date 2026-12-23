@@ -78,8 +78,52 @@ Story {
                     implicitWidth: 1120
                     workspaces: SamplePlacement.sample(modelData)
                     app: modelData > 1 ? "Afterglow" : ""
+                    // Nothing runs on an empty workspace, so nothing plays.
+                    hasMedia: modelData > 1
                 }
             }
+        }
+    }
+
+    Variant {
+        name: "The media chip has the cover and small bars of the sound. The bars are low while the track is paused."
+
+        Column {
+            spacing: Metrics.gap
+
+            BarStrip {
+                implicitWidth: 1120
+            }
+
+            BarStrip {
+                implicitWidth: 1120
+                playing: false
+            }
+        }
+    }
+
+    Variant {
+        name: "With less space, the small bars go away first, and then the media chip goes behind the overflow chip"
+
+        Column {
+            spacing: Metrics.gap
+
+            BarStrip {
+                implicitWidth: 860
+            }
+
+            BarStrip {
+                implicitWidth: 720
+            }
+        }
+    }
+
+    Variant {
+        name: "Nothing plays: the bar has no media chip"
+
+        BarStrip {
+            implicitWidth: 1120
+            hasMedia: false
         }
     }
 

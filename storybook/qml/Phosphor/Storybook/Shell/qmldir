@@ -6,6 +6,8 @@ singleton SamplePlacement 1.0 SamplePlacement.qml
 AppIconSample 1.0 AppIconSample.qml
 AppOverflowPanel 1.0 AppOverflowPanel.qml
 AppWindowsPanel 1.0 AppWindowsPanel.qml
+AppearanceCard 1.0 AppearanceCard.qml
+AppearanceDockPage 1.0 AppearanceDockPage.qml
 AppearanceWorkspacePanel 1.0 AppearanceWorkspacePanel.qml
 AuthDialog 1.0 AuthDialog.qml
 BarStrip 1.0 BarStrip.qml
@@ -19,6 +21,7 @@ LauncherPanel 1.0 LauncherPanel.qml
 LauncherRow 1.0 LauncherRow.qml
 LayoutChip 1.0 LayoutChip.qml
 LockScreen 1.0 LockScreen.qml
+MediaChip 1.0 MediaChip.qml
 MediaPanel 1.0 MediaPanel.qml
 NotificationRulesPanel 1.0 NotificationRulesPanel.qml
 OsdPanel 1.0 OsdPanel.qml

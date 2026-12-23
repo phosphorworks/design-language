@@ -6,12 +6,12 @@ import QtQuick.Controls
 import QtQuick.Templates as T
 import Phosphor.Design
 
-// Shell appearance workspace covering style polarity, material, density, motion, palette library
-// and saved look presets. Wallpaper browsing lives in its own story.
+// Shell appearance workspace covering style polarity, material, density, motion, palette library,
+// the dock with its apps, and saved look presets. Wallpaper browsing lives in its own story.
 Rectangle {
     id: root
 
-    property string page: "style" // style, palettes, presets
+    property string page: "style" // style, palettes, dock, presets
     property string colorMode: "dark" // dark, light, system
     property string paletteSource: "library" // library, wallpaper, custom
     property string accent: "blue"
@@ -20,6 +20,7 @@ Rectangle {
     property string motionMode: "fluid" // fluid, reduced
     property string visualizer: "bars"
     property bool notificationPreviews: true
+    property bool dock: true
     property bool dirty: false
 
     property string paletteFilter: "all" // all, included, saved
@@ -41,6 +42,12 @@ Rectangle {
             "title": "Palettes",
             "description": "Browse included and saved color palettes.",
             "icon": "palette"
+        },
+        {
+            "id": "dock",
+            "title": "Dock and apps",
+            "description": "The dock, and the apps in the bar and in the dock.",
+            "icon": "more"
         },
         {
             "id": "presets",
@@ -153,6 +160,8 @@ Rectangle {
         y: Metrics.lineWidth
         width: root._sidebarWidth
         height: parent.height - 2 * Metrics.lineWidth
+        topLeftRadius: root.radius - Metrics.lineWidth
+        bottomLeftRadius: topLeftRadius
         color: Theme.sidebar
 
         Rectangle {
@@ -328,311 +337,274 @@ Rectangle {
             spacing: Metrics.gapLoose
 
             // Color mode and accent palette card.
-            Rectangle {
-                width: parent.width
-                height: colorCard.implicitHeight + 2 * Metrics.padCard
-                radius: Metrics.radiusCard
-                color: Theme.card
-                border.width: Metrics.lineWidth
-                border.color: Theme.line
+            AppearanceCard {
+                title: "Color and accent"
 
-                Column {
-                    id: colorCard
+                SettingRow {
+                    width: parent.width
+                    text: "Color mode"
 
-                    x: Metrics.padCard
-                    y: Metrics.padCard
-                    width: parent.width - 2 * Metrics.padCard
-                    spacing: Metrics.gap
-
-                    Text {
-                        text: "Color and accent"
-                        textFormat: Text.PlainText
-                        color: Theme.text
-                        font.family: Metrics.fontUi
-                        font.pixelSize: Metrics.textHeading
-                        font.weight: Metrics.weightStrong
-                    }
-
-                    SettingRow {
-                        width: parent.width
-                        text: "Color mode"
-
-                        Segmented {
-                            label: "Color mode"
-                            options: [
-                                {
-                                    "value": "dark",
-                                    "text": "Dark"
-                                },
-                                {
-                                    "value": "light",
-                                    "text": "Light"
-                                },
-                                {
-                                    "value": "system",
-                                    "text": "Follow system"
-                                }
-                            ]
-                            value: root.colorMode
-                            onPicked: value => {
-                                root.colorMode = value;
-                                root.dirty = true;
+                    Segmented {
+                        label: "Color mode"
+                        options: [
+                            {
+                                "value": "dark",
+                                "text": "Dark"
+                            },
+                            {
+                                "value": "light",
+                                "text": "Light"
+                            },
+                            {
+                                "value": "system",
+                                "text": "Follow system"
                             }
+                        ]
+                        value: root.colorMode
+                        onPicked: value => {
+                            root.colorMode = value;
+                            root.dirty = true;
                         }
                     }
+                }
 
-                    SettingRow {
-                        width: parent.width
-                        text: "Palette source"
+                SettingRow {
+                    width: parent.width
+                    text: "Palette source"
 
-                        Segmented {
-                            label: "Palette source"
-                            options: [
-                                {
-                                    "value": "library",
-                                    "text": "Library"
-                                },
-                                {
-                                    "value": "wallpaper",
-                                    "text": "Wallpaper"
-                                },
-                                {
-                                    "value": "custom",
-                                    "text": "Custom"
-                                }
-                            ]
-                            value: root.paletteSource
-                            onPicked: value => {
-                                root.paletteSource = value;
-                                root.dirty = true;
+                    Segmented {
+                        label: "Palette source"
+                        options: [
+                            {
+                                "value": "library",
+                                "text": "Library"
+                            },
+                            {
+                                "value": "wallpaper",
+                                "text": "Wallpaper"
+                            },
+                            {
+                                "value": "custom",
+                                "text": "Custom"
                             }
+                        ]
+                        value: root.paletteSource
+                        onPicked: value => {
+                            root.paletteSource = value;
+                            root.dirty = true;
                         }
                     }
+                }
 
-                    SettingRow {
-                        width: parent.width
-                        text: "Accent color"
+                SettingRow {
+                    width: parent.width
+                    text: "Accent color"
 
-                        SwatchPicker {
-                            value: root.accent
-                            onPicked: value => {
-                                root.accent = value;
-                                root.dirty = true;
-                            }
+                    SwatchPicker {
+                        value: root.accent
+                        onPicked: value => {
+                            root.accent = value;
+                            root.dirty = true;
                         }
                     }
                 }
             }
 
             // Surface material, density and motion card.
-            Rectangle {
-                width: parent.width
-                height: materialCard.implicitHeight + 2 * Metrics.padCard
-                radius: Metrics.radiusCard
-                color: Theme.card
-                border.width: Metrics.lineWidth
-                border.color: Theme.line
+            AppearanceCard {
+                title: "Surface, density and motion"
 
-                Column {
-                    id: materialCard
-
-                    x: Metrics.padCard
-                    y: Metrics.padCard
-                    width: parent.width - 2 * Metrics.padCard
+                Row {
+                    width: parent.width
                     spacing: Metrics.gap
 
-                    Text {
-                        text: "Surface, density and motion"
-                        textFormat: Text.PlainText
-                        color: Theme.text
-                        font.family: Metrics.fontUi
-                        font.pixelSize: Metrics.textHeading
-                        font.weight: Metrics.weightStrong
-                    }
+                    Repeater {
+                        model: [
+                            {
+                                "id": "glass",
+                                "name": "Glass",
+                                "desc": "Translucent shell surfaces"
+                            },
+                            {
+                                "id": "solid",
+                                "name": "Solid",
+                                "desc": "Opaque dark panels"
+                            },
+                            {
+                                "id": "light",
+                                "name": "Paper",
+                                "desc": "Bright opaque surfaces"
+                            }
+                        ]
 
-                    Row {
-                        width: parent.width
-                        spacing: Metrics.gap
+                        T.AbstractButton {
+                            id: matBtn
 
-                        Repeater {
-                            model: [
-                                {
-                                    "id": "glass",
-                                    "name": "Glass",
-                                    "desc": "Translucent shell surfaces"
-                                },
-                                {
-                                    "id": "solid",
-                                    "name": "Solid",
-                                    "desc": "Opaque dark panels"
-                                },
-                                {
-                                    "id": "light",
-                                    "name": "Paper",
-                                    "desc": "Bright opaque surfaces"
+                            required property var modelData
+                            readonly property bool chosen: root.material === modelData.id
+
+                            width: (parent.width - 2 * Metrics.gap) / 3
+                            height: 68
+                            hoverEnabled: true
+                            onClicked: {
+                                root.material = modelData.id;
+                                root.dirty = true;
+                            }
+
+                            Accessible.name: modelData.name
+
+                            background: Rectangle {
+                                radius: Metrics.radiusControl
+                                color: matBtn.chosen ? Theme.selected : matBtn.hovered ? Theme.hover : Theme.field
+                                border.width: matBtn.chosen ? Metrics.focusWidth : Metrics.lineWidth
+                                border.color: matBtn.chosen ? Theme.accent : Theme.line
+
+                                Behavior on color {
+                                    Tint {}
                                 }
-                            ]
 
-                            T.AbstractButton {
-                                id: matBtn
-
-                                required property var modelData
-                                readonly property bool chosen: root.material === modelData.id
-
-                                width: (parent.width - 2 * Metrics.gap) / 3
-                                height: 68
-                                hoverEnabled: true
-                                onClicked: {
-                                    root.material = modelData.id;
-                                    root.dirty = true;
+                                FocusRing {
+                                    target: matBtn
+                                    around: parent.radius
                                 }
+                            }
 
-                                Accessible.name: modelData.name
+                            contentItem: Item {
+                                Column {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    x: Metrics.space12
+                                    width: parent.width - 2 * Metrics.space12
+                                    spacing: Metrics.space2
 
-                                background: Rectangle {
-                                    radius: Metrics.radiusControl
-                                    color: matBtn.chosen ? Theme.selected : matBtn.hovered ? Theme.hover : Theme.field
-                                    border.width: matBtn.chosen ? Metrics.focusWidth : Metrics.lineWidth
-                                    border.color: matBtn.chosen ? Theme.accent : Theme.line
-
-                                    Behavior on color {
-                                        Tint {}
+                                    Text {
+                                        width: parent.width
+                                        text: matBtn.modelData.name
+                                        textFormat: Text.PlainText
+                                        color: Theme.text
+                                        font.family: Metrics.fontUi
+                                        font.pixelSize: Metrics.textBody
+                                        font.weight: Metrics.weightStrong
                                     }
 
-                                    FocusRing {
-                                        target: matBtn
-                                        around: parent.radius
-                                    }
-                                }
-
-                                contentItem: Item {
-                                    Column {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        x: Metrics.space12
-                                        width: parent.width - 2 * Metrics.space12
-                                        spacing: Metrics.space2
-
-                                        Text {
-                                            width: parent.width
-                                            text: matBtn.modelData.name
-                                            textFormat: Text.PlainText
-                                            color: Theme.text
-                                            font.family: Metrics.fontUi
-                                            font.pixelSize: Metrics.textBody
-                                            font.weight: Metrics.weightStrong
-                                        }
-
-                                        Text {
-                                            width: parent.width
-                                            text: matBtn.modelData.desc
-                                            textFormat: Text.PlainText
-                                            elide: Text.ElideRight
-                                            color: Theme.muted
-                                            font.family: Metrics.fontUi
-                                            font.pixelSize: Metrics.textCaption
-                                        }
+                                    Text {
+                                        width: parent.width
+                                        text: matBtn.modelData.desc
+                                        textFormat: Text.PlainText
+                                        elide: Text.ElideRight
+                                        color: Theme.muted
+                                        font.family: Metrics.fontUi
+                                        font.pixelSize: Metrics.textCaption
                                     }
                                 }
                             }
-                        }
-                    }
-
-                    SettingRow {
-                        width: parent.width
-                        text: "Density"
-
-                        Segmented {
-                            label: "Density"
-                            options: [
-                                {
-                                    "value": "comfortable",
-                                    "text": "Comfortable"
-                                },
-                                {
-                                    "value": "compact",
-                                    "text": "Compact"
-                                }
-                            ]
-                            value: root.density
-                            onPicked: value => {
-                                root.density = value;
-                                root.dirty = true;
-                            }
-                        }
-                    }
-
-                    SettingRow {
-                        width: parent.width
-                        text: "Motion"
-
-                        Segmented {
-                            label: "Motion"
-                            options: [
-                                {
-                                    "value": "fluid",
-                                    "text": "Fluid"
-                                },
-                                {
-                                    "value": "reduced",
-                                    "text": "Reduced"
-                                }
-                            ]
-                            value: root.motionMode
-                            onPicked: value => {
-                                root.motionMode = value;
-                                root.dirty = true;
-                            }
-                        }
-                    }
-
-                    SettingRow {
-                        width: parent.width
-                        text: "Media visualizer"
-
-                        Segmented {
-                            label: "Media visualizer"
-                            options: [
-                                {
-                                    "value": "bars",
-                                    "text": "Bars"
-                                },
-                                {
-                                    "value": "ribbon",
-                                    "text": "Ribbon"
-                                },
-                                {
-                                    "value": "halo",
-                                    "text": "Halo"
-                                },
-                                {
-                                    "value": "off",
-                                    "text": "Off"
-                                }
-                            ]
-                            value: root.visualizer
-                            onPicked: value => {
-                                root.visualizer = value;
-                                root.dirty = true;
-                            }
-                        }
-                    }
-
-                    SettingRow {
-                        width: parent.width
-                        text: "Notification previews"
-
-                        Switch {
-                            checked: root.notificationPreviews
-                            onToggled: {
-                                root.notificationPreviews = checked;
-                                root.dirty = true;
-                            }
-
-                            Accessible.name: "Notification previews"
                         }
                     }
                 }
+
+                SettingRow {
+                    width: parent.width
+                    text: "Density"
+
+                    Segmented {
+                        label: "Density"
+                        options: [
+                            {
+                                "value": "comfortable",
+                                "text": "Comfortable"
+                            },
+                            {
+                                "value": "compact",
+                                "text": "Compact"
+                            }
+                        ]
+                        value: root.density
+                        onPicked: value => {
+                            root.density = value;
+                            root.dirty = true;
+                        }
+                    }
+                }
+
+                SettingRow {
+                    width: parent.width
+                    text: "Motion"
+
+                    Segmented {
+                        label: "Motion"
+                        options: [
+                            {
+                                "value": "fluid",
+                                "text": "Fluid"
+                            },
+                            {
+                                "value": "reduced",
+                                "text": "Reduced"
+                            }
+                        ]
+                        value: root.motionMode
+                        onPicked: value => {
+                            root.motionMode = value;
+                            root.dirty = true;
+                        }
+                    }
+                }
+
+                SettingRow {
+                    width: parent.width
+                    text: "Media visualizer"
+
+                    Segmented {
+                        label: "Media visualizer"
+                        options: [
+                            {
+                                "value": "bars",
+                                "text": "Bars"
+                            },
+                            {
+                                "value": "ribbon",
+                                "text": "Ribbon"
+                            },
+                            {
+                                "value": "halo",
+                                "text": "Halo"
+                            },
+                            {
+                                "value": "off",
+                                "text": "Off"
+                            }
+                        ]
+                        value: root.visualizer
+                        onPicked: value => {
+                            root.visualizer = value;
+                            root.dirty = true;
+                        }
+                    }
+                }
+
+                SettingRow {
+                    width: parent.width
+                    text: "Notification previews"
+
+                    Switch {
+                        checked: root.notificationPreviews
+                        onToggled: {
+                            root.notificationPreviews = checked;
+                            root.dirty = true;
+                        }
+
+                        Accessible.name: "Notification previews"
+                    }
+                }
             }
+        }
+
+        // ── Dock and apps page ───────────────────────────────────────────
+        AppearanceDockPage {
+            visible: root.page === "dock"
+            width: mainArea.width - 2 * mainArea.padding
+            dock: root.dock
+            onDockPicked: on => root.dock = on
+            onEdited: root.dirty = true
         }
 
         // ── Palettes page ────────────────────────────────────────────────
