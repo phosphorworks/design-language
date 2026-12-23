@@ -145,7 +145,7 @@ Story {
         PanelFrame {
             ToastDrawerCard {
                 urgency: "critical"
-                title: "Battery at 8 %"
+                title: "Battery at 8%"
                 body: "Connect a charger or switch to Power saver."
                 time: "now"
                 actions: ["Use Power saver", "Dismiss"]

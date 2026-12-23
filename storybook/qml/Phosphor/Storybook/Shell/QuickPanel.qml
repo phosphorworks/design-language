@@ -392,7 +392,7 @@ Item {
                 // A computer with no battery keeps the button at the right.
                 opacity: root.hasBattery ? 1 : 0
                 enabled: root.hasBattery
-                text: Math.round(root.battery * 100) + " %"
+                text: Math.round(root.battery * 100) + "%"
                 value: root.charging ? "Full in 40 min" : "3 h 20 min"
                 onClicked: root.page = "battery"
             }
@@ -1050,7 +1050,7 @@ Item {
                         id: level
 
                         anchors.verticalCenter: parent.verticalCenter
-                        text: Math.round(root.battery * 100) + " %"
+                        text: Math.round(root.battery * 100) + "%"
                         color: Theme.text
                         font.family: Metrics.fontMono
                         font.pixelSize: Metrics.textLabel
@@ -1098,7 +1098,7 @@ Item {
                 ListRow {
                     icon: "battery"
                     text: "Battery details"
-                    value: Math.round(root.battery * 100) + " %"
+                    value: Math.round(root.battery * 100) + "%"
                     onClicked: root.page = "battery"
                 }
             }
@@ -1270,7 +1270,7 @@ Item {
 
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: Math.round(root.battery * 100) + " %"
+                                text: Math.round(root.battery * 100) + "%"
                                 textFormat: Text.PlainText
                                 color: Theme.text
                                 font.family: Metrics.fontMono
@@ -1316,7 +1316,7 @@ Item {
                             // The percentage counts against the full charge of today, not the design capacity.
                             // The full charge is 55.1 Wh: 94% of the design capacity of 58.6 Wh.
                             Repeater {
-                                model: [["Battery health", "94 % of design capacity"], [root.charging ? "Charging rate" : "Power draw", root.charging ? "42.0 W" : "11.4 W"], ["Energy remaining", (root.battery * 55.1).toFixed(1) + " of 55.1 Wh"]]
+                                model: [["Battery health", "94% of design capacity"], [root.charging ? "Charging rate" : "Power draw", root.charging ? "42.0 W" : "11.4 W"], ["Energy remaining", (root.battery * 55.1).toFixed(1) + " of 55.1 Wh"]]
 
                                 Item {
                                     required property var modelData
@@ -1370,13 +1370,13 @@ Item {
                     ListRow {
                         icon: "headphones"
                         text: "Buds"
-                        value: "80 %"
+                        value: "80%"
                     }
 
                     ListRow {
                         icon: "keyboard"
                         text: "Keyboard"
-                        value: "55 %"
+                        value: "55%"
                     }
                 }
             }

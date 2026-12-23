@@ -188,7 +188,7 @@ Rectangle {
     }
 
     function _share(value: real): string {
-        return Math.round(value * 100) + " %";
+        return Math.round(value * 100) + "%";
     }
 
     function moveZone(index: int, dx: real, dy: real) {

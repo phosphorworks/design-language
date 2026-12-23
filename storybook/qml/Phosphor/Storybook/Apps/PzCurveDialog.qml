@@ -246,7 +246,7 @@ Rectangle {
                     to: 2
                     stepSize: 0.05
                     value: 1.4
-                    format: value => "+" + Math.round((value - 1) * 100) + " %"
+                    format: value => "+" + Math.round((value - 1) * 100) + "%"
                     Accessible.name: "Overshoot"
                 }
             }

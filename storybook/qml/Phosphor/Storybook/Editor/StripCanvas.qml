@@ -130,7 +130,7 @@ Item {
             y: root.frame.y + (root.vertical ? Math.round(root._starts[index] * root._along) : 0) + root.gap / 2
             width: (root.vertical ? root.frame.width : Math.round(entry.w * root._along)) - root.gap
             height: (root.vertical ? Math.round(entry.w * root._along) : root.frame.height) - root.gap
-            label: Math.round(entry.w * 100) + " %"
+            label: Math.round(entry.w * 100) + "%"
             active: picked
             opacity: later ? 0.5 : 1
 

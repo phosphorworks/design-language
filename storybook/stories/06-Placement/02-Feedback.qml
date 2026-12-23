@@ -70,7 +70,7 @@ Story {
                 iconName: "tiling"
                 text: "Main area"
                 value: 0.6
-                number: "60 %"
+                number: "60%"
             }
 
             FeedbackOsd {
@@ -78,7 +78,7 @@ Story {
                 iconName: "tiling"
                 text: "Main area"
                 value: 1
-                number: "90 %"
+                number: "90%"
             }
 
             Osd {
