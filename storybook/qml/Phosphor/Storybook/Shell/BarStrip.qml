@@ -9,8 +9,8 @@ import Phosphor.Design
 //
 // `edge` is the edge of the screen: at the bottom, a panel opens above the bar. `panel` opens the
 // quick settings. `app` is the name of the app that has the focus, and it shows in a chip of its
-// own. A bar that is not wide hides the names and keeps the icons. When the widgets do not fit,
-// the last widgets go into one chip, and that chip opens them as a panel.
+// own. A bar that is not wide hides the names and keeps the icons. The widgets
+// that do not fit go behind one chip. With `hidden` set, `panel` opens them from that chip.
 //
 // `apps` is the widget for the apps: the apps that the user pinned and the apps that run, in one
 // row of icons (AppStrip). An app is { icon, name, running, focused, attention, windows }. The
@@ -35,7 +35,8 @@ Item {
     property list<string> tags
     property int tabGroups: 0
     property int portals: 0
-    // The widgets of the right part that the bar has no space for.
+    // The widgets of the right part that a story puts behind the overflow chip. The bar adds the
+    // widgets that it has no space for.
     property var hidden: []
     property var apps: []
     property string appOpen
@@ -58,10 +59,60 @@ Item {
             "source": app.image ?? ""
         }))
 
-    // Below this width, the bar hides the names of the app and of the track.
-    readonly property bool narrow: width < 760
-    // Many workspaces take the space of the name. The clock keeps its place in the center.
-    readonly property bool _crowded: workspaces.length * Metrics.targetMin + 260 > width / 2
+    // The three parts of the bar keep this space between them. The clock is in the center. When the
+    // left part needs the center, the name of the app goes away first, and then the clock moves to
+    // the right. The widgets that do not fit beside the clock go behind the overflow chip. When
+    // that is not sufficient, the chip of the app goes away. The left part, the center, the status,
+    // the power button and the overflow chip always stay. A bar must have at least their width.
+    readonly property real _partGap: Metrics.space12
+    readonly property Item _center: appsCenter ? centerApps : clock
+    readonly property real _centerX: (_center.parent.width - _center.width) / 2
+    readonly property real _nameEnd: appChip.x + _chipWidth(1) + Metrics.iconGap + Math.ceil(appName.advanceWidth)
+    readonly property bool _nameFits: _nameEnd + _partGap <= _centerX
+    readonly property real _leftEnd: leftPart.x + leftPart.width
+    readonly property real _appEnd: appChip.x + _chipWidth(1)
+    readonly property var _canHide: ["media", "tray", "numbers", "bell"]
+    readonly property bool _appFits: app !== "" && _rightWidth(hidden.concat(_canHide.filter(id => !hidden.includes(id)))) <= _rightRoom(_appEnd)
+    readonly property real _centerMin: (_appFits ? _appEnd : _leftEnd) + _partGap
+    readonly property var _hidden: {
+        const room = _rightRoom(_appFits ? _appEnd : _leftEnd);
+        const gone = Array.from(hidden);
+        for (const id of _canHide) {
+            if (_rightWidth(gone) <= room)
+                break;
+            if (!gone.includes(id))
+                gone.push(id);
+        }
+        return gone;
+    }
+
+    // The space for the right part when the left part ends at `leftEnd`.
+    function _rightRoom(leftEnd: real): real {
+        return _center.parent.width - Metrics.space8 - Math.max(_centerX, leftEnd + _partGap) - _center.width - _partGap;
+    }
+
+    // The width of a chip that has `count` icons and no label.
+    function _chipWidth(count: int): real {
+        return count * Metrics.iconSize + (count - 1) * Metrics.iconGap + 2 * Metrics.space10;
+    }
+
+    // The width of the right part when the widgets in `gone` are behind the overflow chip.
+    function _rightWidth(gone: var): real {
+        const chips = widgets.filter(widget => !gone.includes(widget.id)).map(widget => widget.id === "numbers" ? statsChip.implicitWidth : _chipWidth(widget.icons.length));
+        if (gone.length > 0)
+            chips.push(_chipWidth(1));
+        return chips.reduce((sum, width) => sum + width, 0) + (chips.length - 1) * Metrics.space4;
+    }
+
+    TextMetrics {
+        id: appName
+
+        text: root.app
+        font.family: Metrics.fontUi
+        font.pixelSize: Metrics.textBody
+        font.weight: Metrics.weightStrong
+    }
+
     readonly property var widgets: [
         {
             "id": "media",
@@ -138,6 +189,8 @@ Item {
 
         barContent: [
             Row {
+                id: leftPart
+
                 x: Metrics.space8
                 height: parent.height
                 spacing: Metrics.space4
@@ -220,18 +273,23 @@ Item {
                     visible: active
                     sourceComponent: appsRow
                 }
+            },
+            // The app that has the focus: its icon, and its name when the bar has space.
+            BarChip {
+                id: appChip
 
-                // The app that has the focus: its icon, and its name when the bar has space.
-                BarChip {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: root.app !== ""
-                    text: root.app
-                    icons: [root.appIcon]
-                    label: root.narrow || root._crowded ? "" : root.app
-                }
+                x: leftPart.x + leftPart.width + Metrics.space4
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root._appFits
+                text: root.app
+                icons: [root.appIcon]
+                label: root._nameFits ? root.app : ""
             },
             BarChip {
-                anchors.centerIn: parent
+                id: clock
+
+                x: Math.max(root._centerMin, root._centerX)
+                anchors.verticalCenter: parent.verticalCenter
                 visible: !root.appsCenter
                 text: "Calendar"
                 label: "10:24"
@@ -239,18 +297,21 @@ Item {
             Loader {
                 id: centerApps
 
-                anchors.centerIn: parent
+                x: Math.max(root._centerMin, root._centerX)
+                anchors.verticalCenter: parent.verticalCenter
                 active: root.appsCenter
                 sourceComponent: appsRow
             },
             Row {
+                id: rightPart
+
                 anchors.right: parent.right
                 anchors.rightMargin: Metrics.space8
                 height: parent.height
                 spacing: Metrics.space4
 
                 Repeater {
-                    model: root.widgets.filter(widget => !root.hidden.includes(widget.id) && ["media", "tray"].includes(widget.id))
+                    model: root.widgets.filter(widget => !root._hidden.includes(widget.id) && ["media", "tray"].includes(widget.id))
 
                     BarChip {
                         required property var modelData
@@ -263,8 +324,10 @@ Item {
 
                 // One icon with one value: the processor.
                 StatsChip {
+                    id: statsChip
+
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: !root.hidden.includes("numbers")
+                    visible: !root._hidden.includes("numbers")
                 }
 
                 Loader {
@@ -281,7 +344,7 @@ Item {
                 }
 
                 Repeater {
-                    model: root.widgets.filter(widget => !root.hidden.includes(widget.id) && ["bell", "power"].includes(widget.id))
+                    model: root.widgets.filter(widget => !root._hidden.includes(widget.id) && ["bell", "power"].includes(widget.id))
 
                     BarChip {
                         required property var modelData
@@ -297,10 +360,10 @@ Item {
                     id: moreChip
 
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: root.hidden.length > 0
+                    visible: root._hidden.length > 0
                     text: "More widgets"
                     icons: ["more"]
-                    active: root.panel
+                    active: root.panel && root.hidden.length > 0
                 }
             }
         ]
@@ -349,7 +412,7 @@ Item {
                 padding: Metrics.space8
 
                 Repeater {
-                    model: root.widgets.filter(widget => root.hidden.includes(widget.id))
+                    model: root.widgets.filter(widget => root._hidden.includes(widget.id))
 
                     ListRow {
                         required property var modelData
