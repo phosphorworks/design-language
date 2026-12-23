@@ -6,11 +6,11 @@ import Phosphor.Design
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
-// The panes of one tab. The pane that takes the keys is bright and the other panes are dim. A
+// The panes of one tab. The pane that takes the keys has the accent edge and the other panes are dim. A
 // line is between two panes.
 Story {
     Variant {
-        name: "Two panes. The left pane takes the keys."
+        name: "Two panes. The left pane takes the keys and has the accent edge."
 
         TerminalWindow {
             implicitWidth: 760
@@ -34,7 +34,7 @@ Story {
     }
 
     Variant {
-        name: "Three panes with their names. The edge of a name has the text color in the pane that takes the keys."
+        name: "Three panes with their names. The pane that takes the keys has the accent edge, and so has its name."
 
         TerminalWindow {
             implicitWidth: 760

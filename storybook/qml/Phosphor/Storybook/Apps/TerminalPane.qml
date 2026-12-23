@@ -8,7 +8,8 @@ import Phosphor.Design
 // palette for its own purposes. They are not states of the interface.
 //
 // `active` is the pane that takes the keys. A pane that is not active is dim, so the user sees
-// where the keys go. `title` shows the name of the pane at its top right corner, with the state of
+// where the keys go. `framed` puts the accent edge of a focused window on the active pane. A tab
+// with one pane does not need it, because the window has that edge. `title` shows the name of the pane at its top right corner, with the state of
 // its task. `hints` puts a label on each link, for the mode that selects a link with the keyboard.
 Rectangle {
     id: root
@@ -18,6 +19,7 @@ Rectangle {
     // "selected" for text that the user selected.
     property var lines: []
     property bool active: true
+    property bool framed: false
     property string title
     property string status
     property string chip
@@ -96,7 +98,16 @@ Rectangle {
         color: Theme.tint(Theme.desktop, 0.45)
     }
 
-    // The name of the pane. The edge has the text color when the pane takes the keys.
+    // The edge of the pane that takes the keys. It is above the text and moves nothing.
+    Rectangle {
+        anchors.fill: parent
+        visible: root.framed && root.active
+        color: "transparent"
+        border.width: Metrics.focusWidth
+        border.color: Theme.accent
+    }
+
+    // The name of the pane. The edge has the accent color when the pane takes the keys.
     Rectangle {
         anchors.right: parent.right
         anchors.rightMargin: Metrics.space8
@@ -107,7 +118,7 @@ Rectangle {
         radius: height / 2
         color: Theme.shellSurface
         border.width: Metrics.lineWidth
-        border.color: root.active ? Theme.text : Theme.line
+        border.color: root.active ? Theme.accent : Theme.line
 
         Row {
             id: label
