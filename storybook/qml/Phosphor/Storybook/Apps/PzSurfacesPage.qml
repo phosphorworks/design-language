@@ -15,6 +15,8 @@ Item {
 
     property string variant
     property string tab
+    property var modules: ["placement", "plasmazones"]
+    property var modes: ["snapping", "tiling", "scrolling"]
 
     // "params" shows an open layer. "closed" shows only the list of layers. "empty" has no layer.
     readonly property bool open: variant !== "closed" && variant !== "empty"
@@ -42,14 +44,14 @@ Item {
 
     // The surfaces of each tab. The first one is the parent of the others.
     readonly property var surfaces: ({
-            "Windows": ["All Windows", "Tiled", "Snapped", "Floating"],
-            "OSDs": ["On-Screen Display"],
-            "Popups": ["All Popups", "Snap Assist", "Zone Selector", "Layout Picker", "Shortcut Cheatsheet"],
-            "Shell": ["All Shell Surfaces", "Panels", "Applet Popups"],
-            "Pointer": ["Mouse Pointer"]
+            "Windows": ["All windows", "Tiled", "In a zone", "Floating"],
+            "On-screen displays": ["On-screen display"],
+            "Popups": ["All popups", "Window picker", "Drag selector", "Layout picker", "List of the shortcuts"],
+            "Shell": ["All shell surfaces", "Panels", "Popups of the bar"],
+            "Pointer": ["Pointer"]
         })[tab !== "" ? tab : "Windows"]
 
-    implicitHeight: Math.max(left.height, right.height)
+    implicitHeight: Math.max(left.height, right.height) + Metrics.gapSection + performance.implicitHeight
 
     Column {
         id: left
@@ -271,11 +273,11 @@ Item {
             width: parent.width
             visible: root.layers.length === 0
             iconName: "drop"
-            text: root.pointer ? "Not decorated. Add a pointer pack to style the cursor." : "Not decorated. Add a decoration pack to style this surface."
+            text: root.pointer ? "No pack for the pointer" : "No pack for this surface"
         }
 
         Button {
-            text: root.pointer ? "Add pointer pack" : "Add decoration pack"
+            text: root.pointer ? "Add a pointer pack" : "Add a decoration pack"
             icon.name: "plus"
         }
     }
@@ -368,13 +370,24 @@ Item {
             visible: root.tab === "" || root.tab === "Windows"
 
             SettingRow {
-                text: "Window with the focus"
+                text: "Preview of the focused window"
 
                 Switch {
                     checked: true
-                    Accessible.name: "Window with the focus"
+                    Accessible.name: "Preview of the focused window"
                 }
             }
         }
+    }
+
+    SettingsPage {
+        id: performance
+
+        y: Math.max(left.height, right.height) + Metrics.gapSection
+        width: parent.width
+        page: "surfaces"
+        variant: root.variant
+        modules: root.modules
+        modes: root.modes
     }
 }

@@ -2,21 +2,42 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
 import QtQuick
-import QtQuick.Controls
 import Phosphor.Design
 
-// Screen arrangement and controls for each screen in the Size and position tab of Screens.
+// The Size and position tab of Screens. The user moves a screen in the map, and the rows are for the selected screen.
 Column {
     id: root
 
     property string variant
     property string tab
+    property var modules: ["placement", "plasmazones"]
+    property var modes: ["snapping", "tiling", "scrolling"]
     property string selected: "DP-1"
 
-    readonly property var screens: [
+    readonly property var screens: variant === "many" ? _many : _three
+    // Three screens, and two above them.
+    readonly property var _many: _three.concat([
+        {
+            "name": "DP-3",
+            "mode": "1080p, 60 Hz",
+            "x": 0.23,
+            "y": -0.7,
+            "w": 0.28,
+            "h": 0.68
+        },
+        {
+            "name": "DP-4",
+            "mode": "1080p, 60 Hz",
+            "x": 0.53,
+            "y": -0.7,
+            "w": 0.28,
+            "h": 0.68
+        }
+    ])
+    readonly property var _three: [
         {
             "name": "HDMI-A-1",
-            "mode": "60 Hz",
+            "mode": "1080p, 60 Hz",
             "x": 0,
             "y": 0.16,
             "w": 0.28,
@@ -42,39 +63,9 @@ Column {
 
     spacing: Metrics.gapSection
 
-    Row {
-        spacing: Metrics.gap
-
-        ComboBox {
-            anchors.verticalCenter: parent.verticalCenter
-            width: 200
-            model: ["Default (saved outputs)", "Desk Dock", "Laptop"]
-            Accessible.name: "Active display profile"
-        }
-
-        TextField {
-            height: Metrics.controlHeight
-            anchors.verticalCenter: parent.verticalCenter
-            width: 150
-            placeholderText: "Profile name"
-            Accessible.name: "Profile name"
-        }
-
-        Button {
-            anchors.verticalCenter: parent.verticalCenter
-            text: "Save profile"
-        }
-
-        Button {
-            anchors.verticalCenter: parent.verticalCenter
-            flat: true
-            text: "Arrange horizontally"
-        }
-    }
-
     Rectangle {
         width: Math.min(parent.width, Metrics.pageWidth)
-        height: 184
+        height: root.variant === "many" ? 280 : 184
         radius: Metrics.radiusCard
         color: Theme.card
 
@@ -96,9 +87,13 @@ Column {
         }
     }
 
-    PzSettingsPage {
+    SettingsPage {
         width: parent.width
+        page: "screens"
+        tab: "Size and position"
         variant: root.variant
-        content: PhosphorPages.outputs(root.selected)
+        modules: root.modules
+        modes: root.modes
+        screen: root.selected
     }
 }

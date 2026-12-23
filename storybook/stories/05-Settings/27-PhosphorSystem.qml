@@ -5,52 +5,99 @@ import QtQuick
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
-// Accessibility, session idle timers, startup commands, and session environment pages.
+// The pages of Phosphor below System.
 Story {
     id: story
 
     readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
 
     Variant {
-        name: "Accessibility: screen zoom, color filters, and reduced motion"
+        name: "Accessibility"
 
         FacetSettings {
             modules: story.desk
-            whole: true
             page: "accessibility"
+            whole: true
         }
     }
 
     Variant {
-        name: "Session and power, Idle and lock: idle timers, sleep, and lock command"
+        name: "Session and power, Idle and lock"
 
         FacetSettings {
             modules: story.desk
-            whole: true
             page: "session-power"
             tab: "Idle and lock"
+            whole: true
         }
     }
 
     Variant {
-        name: "Session and power, Startup: commands on start and XDG autostart"
+        name: "Session and power, Idle and lock, on a computer with no battery"
 
         FacetSettings {
             modules: story.desk
+            page: "session-power"
+            tab: "Idle and lock"
+            variant: "none"
             whole: true
+        }
+    }
+
+    Variant {
+        name: "Session and power, Battery"
+
+        FacetSettings {
+            modules: story.desk
+            page: "session-power"
+            tab: "Battery"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Session and power, Battery, on a computer with no battery"
+
+        FacetSettings {
+            modules: story.desk
+            page: "session-power"
+            tab: "Battery"
+            variant: "none"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Session and power, Startup"
+
+        FacetSettings {
+            modules: story.desk
             page: "session-power"
             tab: "Startup"
+            whole: true
         }
     }
 
     Variant {
-        name: "Session and power, Environment: session variables for started apps"
+        name: "Session and power, Startup, with no commands"
 
         FacetSettings {
             modules: story.desk
+            page: "session-power"
+            tab: "Startup"
+            variant: "empty"
             whole: true
+        }
+    }
+
+    Variant {
+        name: "Session and power, Environment"
+
+        FacetSettings {
+            modules: story.desk
             page: "session-power"
             tab: "Environment"
+            whole: true
         }
     }
 }

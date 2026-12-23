@@ -27,7 +27,7 @@ Item {
             "active": false
         }
     ]
-    readonly property var changes: [["Snapping", "Layout of DP-1", "Wide left", "Focus"], ["Snapping", "Gap between windows", "8 px", "0 px"], ["Animations", "Speed", "Fluid", "Calm"], ["Rules", "Steam friends", "Float window", "Open on monitor"]]
+    readonly property var changes: [["Screens", "Layout of DP-1", "Wide left", "Focus"], ["Windows", "Gap between windows", "8 px", "0 px"], ["Animations", "Duration", "320 ms", "200 ms"], ["Rules", "Steam friends", "Float the window", "Open on a screen"]]
 
     Rectangle {
         id: list
@@ -64,7 +64,7 @@ Item {
     Button {
         anchors.top: list.bottom
         anchors.topMargin: Metrics.space12
-        text: "Save current settings"
+        text: "Save the settings of now"
         icon.name: "plus"
     }
 
@@ -82,7 +82,7 @@ Item {
         spacing: Metrics.space12
 
         SettingSection {
-            text: "Changes from Work"
+            text: "Changes from \"Work\""
 
             trailing: Text {
                 text: root.changes.length
@@ -145,7 +145,7 @@ Item {
                 spacing: Metrics.space4
 
                 Repeater {
-                    model: [["sync", "Update from current settings"], ["edit", "Rename"], ["copy", "Duplicate"], ["layers", "Set parent"], ["send", "Export"], ["trash", "Delete"]]
+                    model: [["sync", "Update from the settings of now"], ["edit", "Rename"], ["copy", "Duplicate"], ["layers", "Change the parent"], ["send", "Export"], ["trash", "Delete"]]
 
                     IconButton {
                         required property var modelData
@@ -159,7 +159,7 @@ Item {
             Button {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Activate"
+                text: "Use"
                 highlighted: true
             }
         }

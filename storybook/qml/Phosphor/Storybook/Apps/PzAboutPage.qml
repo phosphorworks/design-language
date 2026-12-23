@@ -158,7 +158,7 @@ Column {
                     "action": "Open"
                 },
                 {
-                    "text": "A problem with the app",
+                    "text": "Report a problem",
                     "action": "Make a report"
                 }
             ]
@@ -203,7 +203,7 @@ Column {
                     "value": "6.11.2"
                 },
                 {
-                    "text": "Compositor",
+                    "text": "Desktop",
                     "value": root.modules.includes("phosphor") ? "Phosphor 0.3.0, Wayland" : "KWin 6.6.1, Wayland"
                 }
             ]

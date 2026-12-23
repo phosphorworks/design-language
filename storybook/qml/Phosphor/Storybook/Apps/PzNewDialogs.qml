@@ -23,7 +23,7 @@ Item {
 
     component StartFrom: PickerStrip {
         width: parent.width
-        label: "Choose a starting point"
+        label: "Start from"
 
         delegate: Rectangle {
             width: 88
@@ -61,8 +61,8 @@ Item {
 
         DialogCard {
             width: 560
-            title: "New Algorithm"
-            acceptText: "Create Algorithm"
+            title: "New algorithm"
+            acceptText: "Create"
 
             StartFrom {
                 current: 1
@@ -72,7 +72,7 @@ Item {
                         "windows": []
                     },
                     {
-                        "text": "Master + Stack",
+                        "text": "Main and stack",
                         "windows": [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]]
                     },
                     {
@@ -80,7 +80,7 @@ Item {
                         "windows": [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]]
                     },
                     {
-                        "text": "Binary Split",
+                        "text": "Binary split",
                         "windows": [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.25, 0.5], [0.75, 0.5, 0.25, 0.5]]
                     },
                     {
@@ -94,8 +94,8 @@ Item {
                 width: parent.width
 
                 NameRow {
-                    text: "Algorithm Name"
-                    value: "My Master + Stack"
+                    text: "Name"
+                    value: "My main and stack"
                 }
             }
 
@@ -106,7 +106,7 @@ Item {
                     width: parent.width
 
                     Repeater {
-                        model: ["Master count", "Split ratio", "Overlapping zones", "Persistent memory", "Script state", "Single window", "Follows focus"]
+                        model: ["Windows in the main area", "Size of the main area", "Zones on top of each other", "Memory between sessions", "State of the script", "Lone window", "Follows the focus"]
 
                         SettingRow {
                             id: capability
@@ -129,11 +129,11 @@ Item {
                 width: parent.width
 
                 SettingRow {
-                    text: "Open in text editor after creation"
+                    text: "Open in the text editor"
 
                     Switch {
                         checked: true
-                        Accessible.name: "Open in text editor after creation"
+                        Accessible.name: "Open in the text editor"
                     }
                 }
             }
@@ -144,14 +144,14 @@ Item {
         id: parentDialog
 
         DialogCard {
-            title: "Save current settings"
+            title: "New profile"
             acceptText: "Save"
 
             SettingGroup {
                 width: parent.width
 
                 NameRow {
-                    text: "Profile name"
+                    text: "Name"
                     value: "Streaming"
                 }
 
@@ -161,13 +161,13 @@ Item {
                 }
 
                 SettingRow {
-                    text: "Inherit from"
+                    text: "Parent"
 
                     ComboBox {
                         width: 240
                         model: ["Defaults", "Work", "Gaming"]
                         currentIndex: 1
-                        Accessible.name: "Inherit from"
+                        Accessible.name: "Parent"
                     }
                 }
             }
@@ -178,14 +178,14 @@ Item {
         id: presetDialog
 
         DialogCard {
-            title: "Save Preset"
+            title: "New preset"
             acceptText: "Save"
 
             SettingGroup {
                 width: parent.width
 
                 NameRow {
-                    text: "Preset name"
+                    text: "Name"
                     value: "Soft halo copy"
                 }
             }
@@ -196,14 +196,14 @@ Item {
         id: renameDialog
 
         DialogCard {
-            title: "Rename Profile"
+            title: "New name"
             acceptText: "Rename"
 
             SettingGroup {
                 width: parent.width
 
                 NameRow {
-                    text: "Profile name"
+                    text: "Name"
                     value: "Gaming"
                 }
 
@@ -219,21 +219,21 @@ Item {
         id: setParentDialog
 
         DialogCard {
-            title: "Set Parent Profile"
-            text: "Only settings that differ from the parent are stored in this profile."
-            acceptText: "Set parent"
+            title: "Parent of the profile"
+            text: "The profile keeps only the settings that differ from its parent."
+            acceptText: "Apply"
 
             SettingGroup {
                 width: parent.width
 
                 SettingRow {
-                    text: "Inherit from"
+                    text: "Parent"
 
                     ComboBox {
                         width: 240
                         model: ["Defaults", "Work", "Laptop only"]
                         currentIndex: 1
-                        Accessible.name: "Parent profile"
+                        Accessible.name: "Parent"
                     }
                 }
             }

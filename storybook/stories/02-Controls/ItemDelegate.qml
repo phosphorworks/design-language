@@ -59,7 +59,7 @@ Story {
             spacing: Metrics.space2
 
             Repeater {
-                model: ["Monitor 1 (DP-1)", "Monitor 2 (HDMI-A-1)", "Virtual Display"]
+                model: ["DP-1", "HDMI-A-1", "Virtual screen"]
 
                 ItemDelegate {
                     required property int index

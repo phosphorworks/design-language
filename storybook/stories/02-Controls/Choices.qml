@@ -51,7 +51,7 @@ Story {
 
         ComboBox {
             width: 190
-            model: ["Master stack", "Spiral", "Columns", "Monocle", "Dwindle", "Grid"]
+            model: ["Main and stack", "Spiral", "Columns", "Monocle", "Dwindle", "Grid"]
         }
     }
 }

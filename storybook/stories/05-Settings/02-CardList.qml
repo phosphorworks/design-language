@@ -5,9 +5,10 @@ import QtQuick
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
+// A row for each event of one kind. An event has the values of its parent until the user changes one.
 Story {
     Variant {
-        name: "A row for each event. One row is open."
+        name: "Windows. One row is open."
 
         FacetSettings {
             page: "animations-transitions"
@@ -16,11 +17,11 @@ Story {
     }
 
     Variant {
-        name: "OSDs, with each row closed"
+        name: "On-screen displays, with each row closed"
 
         FacetSettings {
             page: "animations-transitions"
-            tab: "OSDs"
+            tab: "On-screen displays"
             variant: "closed"
             whole: true
         }
@@ -38,11 +39,11 @@ Story {
     }
 
     Variant {
-        name: "Desktop, with each row closed"
+        name: "Workspaces, with each row closed"
 
         FacetSettings {
             page: "animations-transitions"
-            tab: "Desktop"
+            tab: "Workspaces"
             variant: "closed"
             whole: true
         }

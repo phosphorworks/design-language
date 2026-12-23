@@ -7,7 +7,7 @@ import Phosphor.Storybook
 
 Story {
     Variant {
-        name: "Two monitors, one selected"
+        name: "Two screens, one selected"
 
         ScreenMap {
             width: 420
@@ -50,7 +50,7 @@ Story {
     }
 
     Variant {
-        name: "A monitor that stands on its side"
+        name: "A screen that stands on its side"
 
         ScreenMap {
             width: 420
@@ -77,7 +77,7 @@ Story {
     }
 
     Variant {
-        name: "One monitor"
+        name: "One screen"
 
         ScreenMap {
             width: 260

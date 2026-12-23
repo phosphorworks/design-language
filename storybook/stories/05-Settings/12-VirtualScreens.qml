@@ -7,7 +7,7 @@ import Phosphor.Storybook.Apps
 
 Story {
     Variant {
-        name: "One monitor as two screens. The user moves the divider."
+        name: "One screen as two. The user moves the divider."
 
         FacetSettings {
             page: "screens"

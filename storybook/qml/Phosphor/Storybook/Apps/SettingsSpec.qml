@@ -5,34 +5,157 @@ pragma Singleton
 
 import QtQuick
 
-// The builder of a settings page that has only rows. A page calls `page()`, then one function for each section and
-// each row, in the order of the page. `sections` is the result, and PzSettingsPage shows it.
+// The builder of the rows of a settings page. A page calls `page()`, then one function for each section and each row,
+// in the order of the page. `sections` is the result, and SettingsPage shows it. Each kind of row is one function, so
+// the same kind of setting looks the same on each page.
 //
 // The last argument of each function is optional. A row can have:
+//   id           the keys of the setting in the configuration of its owner, with a space between two keys
+//   module       the module that must be in the window
+//   mode         the placement mode of a row, a column or a line. It goes away when that mode is off
+//   turns        the placement mode that the switch of the row turns on
 //   disabled     true for a row that does not apply now
 //   modified     true for a value that is not the default
 //   changed      the value, or `changedKeys` the shortcut, that the "changed" state shows
 //   changedFor   one more state that shows the changed value
-//   keys         a shortcut after the control
+//   variant      the state of the page that shows the row, or a list of states
+//   unless       the state of the page that hides the row
 //   action       the text of a button after the control
-//   off          true for a slider that shows Off at zero
-//   first        the options of one more list before the control
+//   missing      true for a value that is not installed
+//   off          the text for the lowest value of a slider, for example "Off"
+//   last         the text for the highest value of a slider, for example "Never"
 // A section can have:
-//   toggle   the state of the switch in its heading
-//   monitor  true for a section that has values for each monitor
+//   toggle   the state of the switch in its heading. `id` has its key
+//   screens  true for a section that has values for each screen
+//   only     true for a section that has no value for all screens
 //   module   the module that must be in the window
 //   source   the name of the app or the page that the section comes from
+//   planned  true for a section that no app has now
 //   variant  the state of the page that shows the section
+//   unless   the state of the page that hides the section
 QtObject {
-    function page(): var {
-        const sections = [];
+    // The functions that add rows to `rows`.
+    function _rows(rows: var): var {
         const add = (kind, text, spec, more) => {
-            sections[sections.length - 1].rows.push(Object.assign({
+            rows.push(Object.assign({
                 "kind": kind,
                 "text": text
             }, spec, more));
         };
         return {
+            "toggle": (text, on, more) => add("switch", text, {
+                    "on": on
+                }, more),
+            "slider": (text, from, to, step, value, suffix, more) => add("slider", text, {
+                    "from": from,
+                    "to": to,
+                    "step": step,
+                    "value": value,
+                    "suffix": suffix
+                }, more),
+            // A small count, or a length in a column.
+            "count": (text, from, to, value, more) => add("numbers", text, {
+                    "fields": [[text, from, to, 1, value, more?.unit ?? ""]]
+                }, more),
+            // The accent colors of the palette.
+            "swatches": (text, more) => add("swatches", text, {}, more),
+            // `fields` has one [name, from, to, step, value, suffix] for each number of the row.
+            "numbers": (text, fields, more) => add("numbers", text, {
+                    "fields": fields
+                }, more),
+            // Two to four fixed values.
+            "choice": (text, options, value, more) => add("choice", text, {
+                    "options": options,
+                    "value": value
+                }, more),
+            // Five or more values, or values from the system.
+            "list": (text, options, index, more) => add("list", text, {
+                    "options": options,
+                    "index": index
+                }, more),
+            // A color of the theme when there is no value.
+            "color": (text, value, more) => add("color", text, {
+                    "auto": value === undefined,
+                    "color": value
+                }, more),
+            "font": (text, value, more) => add("buttons", text, {
+                    "actions": [value]
+                }, more),
+            "triggers": (text, triggers, more) => add("triggers", text, {
+                    "triggers": triggers
+                }, more),
+            "shortcut": (text, keys, more) => add("shortcut", text, {
+                    "keys": keys
+                }, more),
+            "field": (text, value, placeholder, more) => add("field", text, {
+                    "value": value,
+                    "placeholder": placeholder
+                }, more),
+            "path": (text, value, placeholder, more) => add("field", text, {
+                    "value": value,
+                    "placeholder": placeholder,
+                    "action": "Browse"
+                }, more),
+            // An item of a list. The button removes it.
+            "item": (text, more) => add("item", text, {}, more),
+            "buttons": (text, actions, more) => add("buttons", text, {
+                    "actions": actions
+                }, more),
+            // A button that opens the page that has the setting.
+            "link": (text, target, more) => add("link", text, {
+                    "target": target
+                }, more),
+            // A value that the page shows and the user does not change here.
+            "state": (text, value, more) => add("state", text, {
+                    "value": value
+                }, more),
+            "curve": (text, value, more) => add("curve", text, {
+                    "value": value
+                }, more),
+            "chips": (text, values, more) => add("chips", text, {
+                    "values": values
+                }, more),
+            // The nine positions on a screen, by row. `index` is the current one.
+            "position": (text, index, more) => add("position", text, {
+                    "index": index
+                }, more),
+            // One setting that has a value for each part, for example for each placement mode. `lines` gets the same
+            // functions, and adds one column for each part.
+            "columns": (text, lines, more) => {
+                const inner = [];
+                lines(_rows(inner));
+                add("columns", text, {
+                    "rows": inner
+                }, more);
+            },
+            // As `columns`, with a line for each part. It is for parts that need a wide control, and for a list of
+            // parts that can be long.
+            "group": (text, lines, more) => {
+                const inner = [];
+                lines(_rows(inner));
+                add("group", text, {
+                    "rows": inner,
+                    "open": more?.closed !== true
+                }, more);
+            },
+            // Settings that few users change. The row is closed.
+            "more": (text, lines, more) => {
+                const inner = [];
+                lines(_rows(inner));
+                add("group", text, {
+                    "rows": inner,
+                    "open": false
+                }, more);
+            }
+        };
+    }
+
+    function page(): var {
+        const sections = [];
+        const into = {
+            push: row => sections[sections.length - 1].rows.push(row)
+        };
+        return Object.assign(_rows(into), {
             "sections": sections,
             "section": (text, more) => sections.push(Object.assign({
                     "text": text,
@@ -46,70 +169,14 @@ QtObject {
                     "action": action ?? ""
                 };
             },
-            "toggle": (text, on, more) => add("switch", text, {
-                    "on": on
-                }, more),
-            "slider": (text, from, to, step, value, suffix, more) => add("slider", text, {
-                    "from": from,
-                    "to": to,
-                    "step": step,
-                    "value": value,
-                    "suffix": suffix
-                }, more),
-            "spin": (text, from, to, step, value, suffix, more) => add("spin", text, {
-                    "from": from,
-                    "to": to,
-                    "step": step,
-                    "value": value,
-                    "suffix": suffix
-                }, more),
-            // `fields` has one [name, from, to, step, value, suffix] for each number of the row.
-            "numbers": (text, fields, more) => add("numbers", text, {
-                    "fields": fields
-                }, more),
-            "combo": (text, options, index, more) => add("combo", text, {
-                    "options": options,
-                    "index": index
-                }, more),
-            "choice": (text, options, value, more) => add("segmented", text, {
-                    "options": options,
-                    "value": value
-                }, more),
-            // A color of the color scheme when there is no value.
-            "color": (text, value, more) => add("color", text, {
-                    "auto": value === undefined,
-                    "color": value
-                }, more),
-            "triggers": (text, triggers, more) => add("triggers", text, {
-                    "triggers": triggers
-                }, more),
-            "shortcut": (text, keys, more) => add("shortcut", text, {
-                    "keys": keys
-                }, more),
-            "field": (text, value, placeholder, more) => add("field", text, {
-                    "value": value,
-                    "placeholder": placeholder
-                }, more),
-            // A field and the button that adds its text to a list.
-            "entry": (text, placeholder, action, more) => add("field", text, {
-                    "placeholder": placeholder,
-                    "action": action
-                }, more),
-            // An item of a list. The button removes it.
-            "item": (text, more) => add("item", text, {}, more),
-            "buttons": (text, actions, more) => add("buttons", text, {
-                    "actions": actions
-                }, more),
-            "curve": (text, value, more) => add("curve", text, {
-                    "value": value
-                }, more),
-            "chips": (text, values, more) => add("chips", text, {
-                    "values": values
-                }, more),
-            // The nine positions on a screen, by row. `index` is the current one.
-            "position": (text, index, more) => add("position", text, {
-                    "index": index
-                }, more)
-        };
+            // What the last section shows when its list has no items.
+            "empty": (icon, text, action) => {
+                sections[sections.length - 1].empty = {
+                    "icon": icon,
+                    "text": text,
+                    "action": action ?? ""
+                };
+            }
+        });
     }
 }

@@ -19,7 +19,7 @@ Story {
         name: "With an icon"
 
         Chip {
-            text: "User"
+            text: "Yours"
             iconName: "user"
         }
     }

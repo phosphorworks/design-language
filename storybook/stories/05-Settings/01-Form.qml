@@ -5,6 +5,7 @@ import QtQuick
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
+// A page with only rows. The states of a row are the same on each page.
 Story {
     Variant {
         name: "Sections of settings. The sidebar shows the list of Snapping."
@@ -19,20 +20,21 @@ Story {
         name: "Values that are not the default, and a change to apply"
 
         FacetSettings {
-            whole: true
-            page: "snapping-general"
+            page: "window-behavior"
+            tab: "New windows"
             variant: "changed"
             dirty: true
+            whole: true
         }
     }
 
     Variant {
-        name: "A message about the state of the page"
+        name: "The values of one screen"
 
         FacetSettings {
+            page: "scrolling-columns"
+            variant: "screen"
             whole: true
-            page: "snapping-general"
-            variant: "message"
         }
     }
 }

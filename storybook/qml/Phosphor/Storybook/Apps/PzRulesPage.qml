@@ -10,25 +10,31 @@ Item {
     id: root
 
     property string variant
+    property var modules: ["placement", "plasmazones"]
+    property var modes: ["snapping", "tiling", "scrolling"]
 
-    implicitHeight: rules.length > 0 ? editor.y + editor.height : 0
+    // The menu of the conditions, or of the actions. The two lists have more items than a menu can show, so the menu has
+    // a search and a heading for each group.
+    readonly property var menu: variant === "conditions" ? ActionNames.conditions : variant === "actions" ? ActionNames.actions : []
+
+    implicitHeight: rules.length > 0 ? Math.max(editor.y + editor.height + (modules.includes("phosphor") ? Metrics.gapSection + 200 : 0), menu.length > 0 ? names.implicitHeight + 2 * Metrics.space12 : 0) : 0
 
     readonly property var rules: variant === "empty" ? [] : [
         {
             "name": "Steam friends",
-            "action": "Float window"
+            "action": "Float the window"
         },
         {
             "name": "Terminals",
-            "action": "Snap to zone"
+            "action": "Zones of the window"
         },
         {
             "name": "Video calls",
-            "action": "Open on monitor"
+            "action": "Open on a screen"
         },
         {
             "name": "Picture in picture",
-            "action": "Exclude"
+            "action": "Leave the window alone"
         }
     ]
 
@@ -38,10 +44,10 @@ Item {
         width: parent.width
         visible: root.variant === "disk"
         kind: "warning"
-        text: "The rules changed on disk while you were editing. Saving now will overwrite those changes. Review your edits before saving, or discard them to reload."
+        text: "The file of the rules changed while you edited. Apply replaces the changes in the file."
 
         Button {
-            text: "Discard and reload"
+            text: "Read the file again"
         }
     }
 
@@ -61,7 +67,7 @@ Item {
             x: Metrics.space12
             y: Metrics.space12
             width: parent.width - 2 * Metrics.space12
-            placeholderText: "Search rules…"
+            placeholderText: "Search the rules"
         }
 
         Segmented {
@@ -70,7 +76,7 @@ Item {
             anchors.top: search.bottom
             anchors.topMargin: Metrics.space8
             x: Metrics.space12
-            label: "Filter Rules"
+            label: "Show"
             options: [
                 {
                     "value": "all",
@@ -82,7 +88,7 @@ Item {
                 },
                 {
                     "value": "system",
-                    "text": "System"
+                    "text": "Included"
                 }
             ]
             value: "all"
@@ -114,7 +120,7 @@ Item {
             x: Metrics.space12
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Metrics.space12
-            text: "Add rule"
+            text: "New rule"
             icon.name: "plus"
         }
     }
@@ -134,7 +140,7 @@ Item {
             spacing: Metrics.space8
 
             ComboBox {
-                width: 130
+                width: 148
                 model: [parent.parent.field]
                 Accessible.name: "Property"
             }
@@ -148,14 +154,14 @@ Item {
             TextField {
                 visible: !parent.parent.choice
                 height: Metrics.controlHeight
-                width: parent.parent.width - 130 - 112 - Metrics.controlHeight - 3 * Metrics.space8
+                width: parent.parent.width - 148 - 112 - Metrics.controlHeight - 3 * Metrics.space8
                 text: parent.parent.value
                 Accessible.name: "Value"
             }
 
             ComboBox {
                 visible: parent.parent.choice
-                width: parent.parent.width - 130 - 112 - Metrics.controlHeight - 3 * Metrics.space8
+                width: parent.parent.width - 148 - 112 - Metrics.controlHeight - 3 * Metrics.space8
                 model: [parent.parent.value]
                 Accessible.name: "Value"
             }
@@ -287,7 +293,7 @@ Item {
                         mode: "all"
 
                         Condition {
-                            field: "Application"
+                            field: "App"
                             value: "steam"
                         }
 
@@ -301,7 +307,7 @@ Item {
                             }
 
                             Condition {
-                                field: "Window type"
+                                field: "Kind of window"
                                 value: "Utility"
                                 choice: true
                             }
@@ -350,8 +356,8 @@ Item {
 
                         ComboBox {
                             anchors.verticalCenter: parent.verticalCenter
-                            width: 200
-                            model: ["Float window"]
+                            width: 236
+                            model: ["Float the window"]
                             Accessible.name: "Action"
                         }
 
@@ -371,8 +377,8 @@ Item {
                             id: action
 
                             anchors.verticalCenter: parent.verticalCenter
-                            width: 200
-                            model: ["Border color"]
+                            width: 236
+                            model: ["Border of the focused window"]
                             Accessible.name: "Action"
                         }
 
@@ -416,7 +422,7 @@ Item {
         text: "No rules yet"
 
         Button {
-            text: "Add rule"
+            text: "New rule"
             highlighted: true
         }
     }
@@ -438,6 +444,111 @@ Item {
             Button {
                 text: "Delete"
                 DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
+            }
+        }
+    }
+
+    // Rules for the surfaces of the shell, for example a panel or a wallpaper of a different program.
+    SettingSection {
+        anchors.top: editor.bottom
+        anchors.topMargin: Metrics.gapSection
+        anchors.left: editor.left
+        anchors.right: editor.right
+        visible: root.modules.includes("phosphor") && root.rules.length > 0
+        text: "Surfaces of the shell"
+        source: "Phosphor"
+
+        SettingGroup {
+            width: parent.width
+
+            ExpandRow {
+                text: "waybar"
+                expanded: true
+
+                trailing: IconButton {
+                    iconName: "close"
+                    text: "Remove waybar"
+                }
+
+                SettingRow {
+                    text: "Behind the overview"
+
+                    Switch {
+                        checked: true
+                        Accessible.name: "Behind the overview, waybar"
+                    }
+                }
+
+                SettingRow {
+                    text: "Not in the overview"
+
+                    Switch {
+                        Accessible.name: "Not in the overview, waybar"
+                    }
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        x: editor.x
+        width: editor.width
+        height: names.implicitHeight + 2 * Metrics.space12
+        visible: root.menu.length > 0
+        radius: Metrics.radiusCard
+        color: Theme.surface
+        border.width: Metrics.lineWidth
+        border.color: Theme.line
+
+        Column {
+            id: names
+
+            x: Metrics.padCard
+            y: Metrics.space12
+            width: parent.width - 2 * Metrics.padCard
+            spacing: Metrics.space12
+
+            SearchField {
+                width: parent.width
+                placeholderText: root.variant === "actions" ? "Search the actions" : "Search the conditions"
+            }
+
+            Repeater {
+                model: root.menu
+
+                Column {
+                    id: group
+
+                    required property var modelData
+
+                    width: names.width
+                    spacing: Metrics.space2
+
+                    Text {
+                        text: group.modelData.text
+                        color: Theme.muted
+                        font.family: Metrics.fontUi
+                        font.pixelSize: Metrics.textLabel
+                        font.weight: Metrics.weightStrong
+                    }
+
+                    Grid {
+                        width: parent.width
+                        columns: 2
+                        columnSpacing: Metrics.space8
+
+                        Repeater {
+                            model: group.modelData.rows
+
+                            ListRow {
+                                required property var modelData
+
+                                width: (names.width - Metrics.space8) / 2
+                                text: modelData[1]
+                            }
+                        }
+                    }
+                }
             }
         }
     }

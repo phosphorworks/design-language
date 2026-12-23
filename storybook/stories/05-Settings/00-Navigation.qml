@@ -5,23 +5,27 @@ import QtQuick
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
-// The sidebar of Facet. Each app adds its pages as a module, and the list is in the order of
-// subjects, not of apps. A heading names each subject.
+// The sidebar of Facet. Each app adds its pages as a module, and the list is in the order of the subjects. A page
+// that no app of the desktop has does not show.
 Story {
+    id: story
+
+    readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
+
     Variant {
-        name: "On Plasma: the placement pages and the pages of PlasmaZones"
+        name: "On Plasma: the placement pages, the pages of PlasmaZones, the terminal and Mullion"
 
         FacetSettings {
-            page: "library"
+            page: "window-behavior"
         }
     }
 
     Variant {
-        name: "On the Phosphor desktop: Phosphor, Lambent and the terminal add their pages. Planned: the Look tab of Style"
+        name: "On the Phosphor desktop: Phosphor and Lambent add their pages"
 
         FacetSettings {
-            modules: ["placement", "phosphor", "lambent", "afterglow"]
-            page: "style"
+            modules: story.desk
+            page: "window-behavior"
         }
     }
 
@@ -29,16 +33,33 @@ Story {
         name: "The list scrolls to the current page"
 
         FacetSettings {
-            modules: ["placement", "phosphor", "lambent", "afterglow"]
+            modules: story.desk
             page: "pointer"
         }
     }
 
     Variant {
-        name: "An app that is one subject has one row, and a list of its own. Planned: the page Font"
+        name: "Mullion is below Apps, beside the terminal"
 
         FacetSettings {
-            modules: ["placement", "phosphor", "lambent", "afterglow"]
+            page: "editor"
+        }
+    }
+
+    Variant {
+        name: "Mullion on the Phosphor desktop"
+
+        FacetSettings {
+            modules: story.desk
+            page: "editor"
+        }
+    }
+
+    Variant {
+        name: "An app that is one subject has one row, and a list of its own"
+
+        FacetSettings {
+            modules: story.desk
             page: "terminal-font"
         }
     }
@@ -48,7 +69,7 @@ Story {
 
         FacetSettings {
             page: "animations-transitions"
-            tab: "Desktop"
+            tab: "Workspaces"
             variant: "closed"
         }
     }
@@ -57,9 +78,26 @@ Story {
         name: "A search shows the pages of each list, below the heading of their subject"
 
         FacetSettings {
-            modules: ["placement", "phosphor", "lambent", "afterglow"]
+            modules: story.desk
             page: "snapping-general"
             filter: "windows"
+        }
+    }
+
+    Variant {
+        name: "All pages on Plasma, with their tabs"
+
+        SettingsTree {
+            title: "Settings on Plasma"
+        }
+    }
+
+    Variant {
+        name: "All pages on the Phosphor desktop, with their tabs"
+
+        SettingsTree {
+            title: "Settings on the Phosphor desktop"
+            modules: story.desk
         }
     }
 }

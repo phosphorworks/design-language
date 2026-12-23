@@ -20,7 +20,7 @@ Story {
 
         TextField {
             width: 260
-            text: "Master stack"
+            text: "Main and stack"
         }
     }
 

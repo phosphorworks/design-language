@@ -14,6 +14,8 @@ Column {
 
     property string variant
     property string tab
+    property var modules: ["placement", "plasmazones"]
+    property var modes: ["snapping", "tiling", "scrolling"]
 
     readonly property bool presets: tab === "Presets"
     readonly property var palettes: [
@@ -88,97 +90,14 @@ Column {
         }
     }
 
-    SettingGroup {
-        width: Math.min(parent.width, Metrics.pageWidth)
+    SettingsPage {
+        width: parent.width
+        page: "style"
+        tab: "Look"
+        variant: root.variant
+        modules: root.modules
+        modes: root.modes
         visible: !root.presets
-
-        SettingRow {
-            text: "Accent"
-
-            SwatchPicker {}
-        }
-
-        SettingRow {
-            text: "Material"
-
-            Segmented {
-                label: "Material"
-                options: ["Glass", "Solid"].map(name => ({
-                            "value": name,
-                            "text": name
-                        }))
-                value: "Glass"
-            }
-        }
-
-        SettingRow {
-            text: "Glow at the edges"
-
-            Switch {
-                checked: true
-                Accessible.name: "Glow at the edges"
-            }
-        }
-
-        SettingRow {
-            text: "Dark mode"
-
-            Segmented {
-                label: "Dark mode"
-                options: ["On", "Off", "With the sun"].map(name => ({
-                            "value": name,
-                            "text": name
-                        }))
-                value: "On"
-            }
-        }
-    }
-
-    SettingSection {
-        width: Math.min(parent.width, Metrics.pageWidth)
-        visible: !root.presets
-        text: "Shape"
-
-        SettingGroup {
-            width: parent.width
-
-            SettingRow {
-                text: "Density"
-
-                Segmented {
-                    label: "Density"
-                    options: ["Comfortable", "Compact"].map(name => ({
-                                "value": name,
-                                "text": name
-                            }))
-                    value: "Comfortable"
-                }
-            }
-
-            SettingRow {
-                text: "Radius of the corners"
-
-                Slider {
-                    from: 4
-                    to: 30
-                    value: 18
-                    suffix: "px"
-                    Accessible.name: "Radius of the corners"
-                }
-            }
-
-            SettingRow {
-                text: "Gap between windows"
-
-                Slider {
-                    from: 0
-                    to: 30
-                    value: 8
-                    suffix: "px"
-                    Accessible.name: "Gap between windows"
-                }
-            }
-        }
     }
 
     // A preset as a small picture of the desktop: the edge of the bar, the corners and the accent.
@@ -227,7 +146,7 @@ Column {
         visible: root.presets
 
         SettingRow {
-            text: "The style of now"
+            text: "Style of now"
 
             Button {
                 text: "Save as a preset"
@@ -235,7 +154,7 @@ Column {
         }
 
         SettingRow {
-            text: "A preset from a file"
+            text: "Preset from a file"
 
             Button {
                 text: "Import"

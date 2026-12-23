@@ -5,30 +5,41 @@ import QtQuick
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
-// Screen corners, touchpad swipes, edge drag switch, and keyboard layout pages for Phosphor in Facet.
+// The gestures of the touchpad and the edges of the screen, for Phosphor and for each placement mode.
 Story {
     id: story
 
     readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
 
     Variant {
-        name: "Gestures: screen corners, touchpad swipes, and edge drag switch"
+        name: "Gestures, Touchpad: the gestures of all modes"
 
         FacetSettings {
             modules: story.desk
-            whole: true
             page: "gestures"
-            tab: "Swipes and corners"
+            whole: true
         }
     }
 
     Variant {
-        name: "Keyboard: layouts, options, per-window layout, Num Lock, and repeat"
+        name: "Gestures, Touchpad, with the gestures of each mode"
 
         FacetSettings {
             modules: story.desk
+            page: "gestures"
+            variant: "modes"
             whole: true
-            page: "keyboard"
+        }
+    }
+
+    Variant {
+        name: "Gestures, Screen edges"
+
+        FacetSettings {
+            modules: story.desk
+            page: "gestures"
+            tab: "Screen edges"
+            whole: true
         }
     }
 }

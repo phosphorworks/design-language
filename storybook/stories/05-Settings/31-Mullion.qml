@@ -7,8 +7,12 @@ import Phosphor.Storybook.Apps
 
 // The page of Mullion, the layout editor. Layouts stay on the pages of each placement mode.
 Story {
+    id: story
+
+    readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
+
     Variant {
-        name: "Mullion: grid, snapping, background, labels and shortcuts"
+        name: "Mullion"
 
         FacetSettings {
             page: "editor"
@@ -20,10 +24,20 @@ Story {
         name: "Values that are not the default, and a change to apply"
 
         FacetSettings {
-            whole: true
             page: "editor"
             variant: "changed"
             dirty: true
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Mullion on the Phosphor desktop"
+
+        FacetSettings {
+            modules: story.desk
+            page: "editor"
+            whole: true
         }
     }
 }
