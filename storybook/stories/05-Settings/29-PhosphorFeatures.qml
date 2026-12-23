@@ -11,13 +11,14 @@ import Phosphor.Storybook.Apps
 Story {
     id: story
 
-    readonly property var desk: ["placement", "phosphor", "lambent", "afterglow"]
+    readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
 
     Variant {
         name: "Workspaces, Tags and sessions: per-workspace modes, tags and project sessions"
 
         FacetSettings {
             modules: story.desk
+            whole: true
             page: "workspaces"
             tab: "Tags and sessions"
         }
@@ -28,6 +29,7 @@ Story {
 
         FacetSettings {
             modules: story.desk
+            whole: true
             page: "workspaces"
             tab: "Scratchpads"
         }
@@ -38,6 +40,7 @@ Story {
 
         FacetSettings {
             modules: story.desk
+            whole: true
             page: "windows"
             tab: "Groups and portals"
         }
@@ -48,6 +51,7 @@ Story {
 
         FacetSettings {
             modules: story.desk
+            whole: true
             page: "windows"
             tab: "Privacy"
         }

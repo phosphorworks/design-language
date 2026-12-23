@@ -9,13 +9,14 @@ import Phosphor.Storybook.Apps
 Story {
     id: story
 
-    readonly property var desk: ["placement", "phosphor", "lambent", "afterglow"]
+    readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
 
     Variant {
-        name: "Shortcuts, Commands: shell commands with key recorder, lock screen, and repeat flags"
+        name: "Shortcuts, Commands: a new binding, and the bindings that the user has"
 
         FacetSettings {
             modules: story.desk
+            whole: true
             page: "shortcuts"
             tab: "Commands"
         }
@@ -26,8 +27,33 @@ Story {
 
         FacetSettings {
             modules: story.desk
+            whole: true
             page: "shortcuts"
             tab: "Mouse and switches"
+        }
+    }
+
+    Variant {
+        name: "Shortcuts, Commands: a compositor action, and an active submap"
+
+        FacetSettings {
+            modules: story.desk
+            whole: true
+            page: "shortcuts"
+            tab: "Commands"
+            variant: "action"
+        }
+    }
+
+    Variant {
+        name: "Shortcuts, Commands: the trigger waits for keys"
+
+        FacetSettings {
+            modules: story.desk
+            whole: true
+            page: "shortcuts"
+            tab: "Commands"
+            variant: "record"
         }
     }
 }

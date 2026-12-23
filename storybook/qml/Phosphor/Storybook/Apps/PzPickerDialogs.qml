@@ -183,27 +183,27 @@ Item {
 
         DialogCard {
             width: 560
-            title: "New layout"
-            acceptText: "Make the layout"
+            title: "New Layout"
+            acceptText: "Create Layout"
 
             PickerStrip {
-                label: "Start from"
+                label: "Choose a starting point"
                 current: 1
                 model: [
                     {
-                        "text": "No zones",
+                        "text": "Blank Canvas",
                         "windows": []
                     },
                     {
-                        "text": "Two columns",
+                        "text": "Columns",
                         "windows": [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]]
                     },
                     {
-                        "text": "Main and side",
+                        "text": "Priority",
                         "windows": [[0, 0, 0.62, 1], [0.62, 0, 0.38, 0.5], [0.62, 0.5, 0.38, 0.5]]
                     },
                     {
-                        "text": "Three columns",
+                        "text": "Focus",
                         "windows": [[0, 0, 0.3, 1], [0.3, 0, 0.4, 1], [0.7, 0, 0.3, 1]]
                     },
                     {
@@ -236,32 +236,32 @@ Item {
                 width: parent.width
 
                 SettingRow {
-                    text: "Name"
+                    text: "Layout Name"
 
                     TextField {
                         width: 240
                         height: Metrics.controlHeight
-                        text: "Two columns, wide"
-                        Accessible.name: "Name"
+                        text: "My Columns Layout"
+                        Accessible.name: "Layout Name"
                     }
                 }
 
                 SettingRow {
-                    text: "Shape of the screen"
+                    text: "Aspect Ratio"
 
                     ComboBox {
                         width: 240
-                        model: ["Each shape", "16:9", "21:9", "32:9", "Portrait"]
-                        Accessible.name: "Shape of the screen"
+                        model: ["Any", "16:9", "21:9", "32:9", "Portrait"]
+                        Accessible.name: "Aspect Ratio"
                     }
                 }
 
                 SettingRow {
-                    text: "Open the editor"
+                    text: "Open in editor after creation"
 
                     Switch {
                         checked: true
-                        Accessible.name: "Open the editor"
+                        Accessible.name: "Open in editor after creation"
                     }
                 }
             }
@@ -352,7 +352,7 @@ Item {
                         },
                         {
                             "depth": 1,
-                            "text": "Steam friends list",
+                            "text": "Steam friends",
                             "pairs": [
                                 {
                                     "value": "Added"

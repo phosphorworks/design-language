@@ -4,6 +4,7 @@
 import QtQuick
 import QtQuick.Controls
 import Phosphor.Design
+import Phosphor.Storybook.Cursors
 
 // The decoration of one kind of surface. The left column has the layers, in the order in which
 // the app draws them. An open layer shows its preset and its parameters. The parameters are in
@@ -23,7 +24,8 @@ Item {
     // colors.
     readonly property color _color: Theme.green
     readonly property color _secondColor: Theme.rose
-    readonly property var layers: variant === "empty" ? [] : [
+    // The pointer has no layer until the user adds a pointer pack.
+    readonly property var layers: variant === "empty" || pointer ? [] : [
         {
             "text": "Border",
             "on": true
@@ -38,11 +40,37 @@ Item {
         }
     ]
 
+    // The surfaces of each tab. The first one is the parent of the others.
+    readonly property var surfaces: ({
+            "Windows": ["All Windows", "Tiled", "Snapped", "Floating"],
+            "OSDs": ["On-Screen Display"],
+            "Popups": ["All Popups", "Snap Assist", "Zone Selector", "Layout Picker", "Shortcut Cheatsheet"],
+            "Shell": ["All Shell Surfaces", "Panels", "Applet Popups"],
+            "Pointer": ["Mouse Pointer"]
+        })[tab !== "" ? tab : "Windows"]
+
+    implicitHeight: Math.max(left.height, right.height)
+
     Column {
         id: left
 
         width: 430
         spacing: Metrics.space12
+
+        SettingGroup {
+            width: parent.width
+            visible: root.surfaces.length > 1
+
+            SettingRow {
+                text: "Surface"
+
+                ComboBox {
+                    width: 200
+                    model: root.surfaces
+                    Accessible.name: "Surface"
+                }
+            }
+        }
 
         SettingGroup {
             width: parent.width
@@ -243,44 +271,22 @@ Item {
             width: parent.width
             visible: root.layers.length === 0
             iconName: "drop"
-            text: "This surface has no decoration"
+            text: root.pointer ? "Not decorated. Add a pointer pack to style the cursor." : "Not decorated. Add a decoration pack to style this surface."
         }
 
         Button {
-            text: "Add a layer"
+            text: root.pointer ? "Add pointer pack" : "Add decoration pack"
             icon.name: "plus"
         }
     }
 
     Column {
+        id: right
+
         anchors.left: left.right
         anchors.leftMargin: Metrics.space20
         anchors.right: parent.right
         spacing: Metrics.space12
-
-        Segmented {
-            visible: !root.pointer
-            label: "Windows"
-            options: [
-                {
-                    "value": "all",
-                    "text": "All"
-                },
-                {
-                    "value": "tiled",
-                    "text": "Tiled"
-                },
-                {
-                    "value": "snapped",
-                    "text": "Snapped"
-                },
-                {
-                    "value": "floating",
-                    "text": "Floating"
-                }
-            ]
-            value: "all"
-        }
 
         // The preview. The app draws the real layers on a window that is an example.
         PreviewFrame {
@@ -303,6 +309,12 @@ Item {
                 }
             }
 
+            CursorGlyph {
+                anchors.centerIn: parent
+                visible: root.pointer
+                size: 48
+            }
+
             // The rings of the glow, from the largest to the smallest.
             Repeater {
                 model: root.layers.length > 0 ? 3 : 0
@@ -322,6 +334,7 @@ Item {
                 id: sample
 
                 anchors.centerIn: parent
+                visible: !root.pointer
                 width: parent.width * 0.56
                 height: parent.height * 0.56
                 radius: Metrics.radiusControl
@@ -352,6 +365,7 @@ Item {
 
         SettingGroup {
             width: parent.width
+            visible: root.tab === "" || root.tab === "Windows"
 
             SettingRow {
                 text: "Window with the focus"

@@ -11,37 +11,88 @@ Item {
 
     property string variant
 
+    implicitHeight: rules.length > 0 ? editor.y + editor.height : 0
+
     readonly property var rules: variant === "empty" ? [] : [
         {
-            "name": "Steam friends list",
-            "action": "Float"
+            "name": "Steam friends",
+            "action": "Float window"
         },
         {
             "name": "Terminals",
-            "action": "Zone 2"
+            "action": "Snap to zone"
         },
         {
             "name": "Video calls",
-            "action": "Screen 2"
+            "action": "Open on monitor"
         },
         {
             "name": "Picture in picture",
-            "action": "Ignore"
+            "action": "Exclude"
         }
     ]
+
+    InlineMessage {
+        id: changed
+
+        width: parent.width
+        visible: root.variant === "disk"
+        kind: "warning"
+        text: "The rules changed on disk while you were editing. Saving now will overwrite those changes. Review your edits before saving, or discard them to reload."
+
+        Button {
+            text: "Discard and reload"
+        }
+    }
 
     Rectangle {
         id: list
 
-        width: 264
-        height: parent.height - Metrics.pageMargin
+        y: changed.visible ? changed.height + Metrics.space20 : 0
+        width: 250
+        height: parent.height - y - Metrics.pageMargin
         radius: Metrics.radiusCard
         color: Theme.card
         visible: root.rules.length > 0
 
+        SearchField {
+            id: search
+
+            x: Metrics.space12
+            y: Metrics.space12
+            width: parent.width - 2 * Metrics.space12
+            placeholderText: "Search rules…"
+        }
+
+        Segmented {
+            id: filter
+
+            anchors.top: search.bottom
+            anchors.topMargin: Metrics.space8
+            x: Metrics.space12
+            label: "Filter Rules"
+            options: [
+                {
+                    "value": "all",
+                    "text": "All"
+                },
+                {
+                    "value": "active",
+                    "text": "Active"
+                },
+                {
+                    "value": "system",
+                    "text": "System"
+                }
+            ]
+            value: "all"
+        }
+
+        // The first rule in the list has the highest priority. The user drags a rule to move it.
         Column {
             x: Metrics.space6
-            y: Metrics.space6
+            anchors.top: filter.bottom
+            anchors.topMargin: Metrics.space8
             width: parent.width - 2 * Metrics.space6
 
             Repeater {
@@ -63,7 +114,7 @@ Item {
             x: Metrics.space12
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Metrics.space12
-            text: "New rule"
+            text: "Add rule"
             icon.name: "plus"
         }
     }
@@ -83,13 +134,13 @@ Item {
             spacing: Metrics.space8
 
             ComboBox {
-                width: 138
+                width: 130
                 model: [parent.parent.field]
                 Accessible.name: "Property"
             }
 
             ComboBox {
-                width: 96
+                width: 112
                 model: [parent.parent.operation]
                 Accessible.name: "Comparison"
             }
@@ -97,14 +148,14 @@ Item {
             TextField {
                 visible: !parent.parent.choice
                 height: Metrics.controlHeight
-                width: parent.parent.width - 138 - 96 - Metrics.controlHeight - 3 * Metrics.space8
+                width: parent.parent.width - 130 - 112 - Metrics.controlHeight - 3 * Metrics.space8
                 text: parent.parent.value
                 Accessible.name: "Value"
             }
 
             ComboBox {
                 visible: parent.parent.choice
-                width: parent.parent.width - 138 - 96 - Metrics.controlHeight - 3 * Metrics.space8
+                width: parent.parent.width - 130 - 112 - Metrics.controlHeight - 3 * Metrics.space8
                 model: [parent.parent.value]
                 Accessible.name: "Value"
             }
@@ -171,6 +222,9 @@ Item {
     }
 
     Column {
+        id: editor
+
+        anchors.top: list.top
         anchors.left: list.right
         anchors.leftMargin: Metrics.space20
         anchors.right: parent.right
@@ -187,8 +241,9 @@ Item {
                     spacing: Metrics.space12
 
                     TextField {
+                        height: Metrics.controlHeight
                         width: 220
-                        text: "Steam friends list"
+                        text: "Steam friends"
                         Accessible.name: "Name"
                     }
 
@@ -197,6 +252,17 @@ Item {
                         checked: true
                         Accessible.name: "The rule is on"
                     }
+                }
+            }
+
+            SettingRow {
+                text: "Priority"
+
+                SpinBox {
+                    from: 0
+                    to: 100000
+                    value: 400
+                    Accessible.name: "Priority"
                 }
             }
         }
@@ -248,13 +314,13 @@ Item {
                             Button {
                                 anchors.verticalCenter: parent.verticalCenter
                                 flat: true
-                                text: "Add a condition"
+                                text: "Add condition"
                             }
 
                             Button {
                                 anchors.verticalCenter: parent.verticalCenter
                                 flat: true
-                                text: "Add a group"
+                                text: "Add group"
                             }
                         }
                     }
@@ -285,7 +351,7 @@ Item {
                         ComboBox {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 200
-                            model: ["Float the window"]
+                            model: ["Float window"]
                             Accessible.name: "Action"
                         }
 
@@ -306,7 +372,7 @@ Item {
 
                             anchors.verticalCenter: parent.verticalCenter
                             width: 200
-                            model: ["Set the border color"]
+                            model: ["Border color"]
                             Accessible.name: "Action"
                         }
 
@@ -334,7 +400,7 @@ Item {
                         Button {
                             anchors.verticalCenter: parent.verticalCenter
                             flat: true
-                            text: "Add an action"
+                            text: "Add action"
                         }
                     }
                 }
@@ -347,10 +413,10 @@ Item {
         anchors.bottomMargin: Metrics.pageMargin
         visible: root.rules.length === 0
         iconName: "edit"
-        text: "No rules"
+        text: "No rules yet"
 
         Button {
-            text: "New rule"
+            text: "Add rule"
             highlighted: true
         }
     }
@@ -361,7 +427,7 @@ Item {
         visible: root.variant === "delete"
         dim: false
         closePolicy: Popup.NoAutoClose
-        title: "Delete the rule Steam friends list?"
+        title: "Delete the rule Steam friends?"
 
         footer: DialogButtonBox {
             Button {

@@ -7,11 +7,12 @@ import Phosphor.Storybook.Apps
 
 Story {
     Variant {
-        name: "The second step of a new rule"
+        name: "The first step of a new rule"
 
         FacetSettings {
             page: "rules"
             variant: "wizard"
+            whole: true
         }
     }
 }

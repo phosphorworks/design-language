@@ -17,7 +17,59 @@ Item {
     readonly property bool curves: tab === "Curves"
     readonly property bool sets: tab === "Sets"
     readonly property bool packs: !curves && !sets
-    readonly property var groups: variant === "empty" ? [] : [
+    readonly property var _decorations: [
+        {
+            "text": "Ambience",
+            "packs": [
+                {
+                    "text": "Fireflies",
+                    "params": 6,
+                    "uses": 0
+                },
+                {
+                    "text": "Glow",
+                    "params": 8,
+                    "uses": 1
+                }
+            ]
+        },
+        {
+            "text": "Blur",
+            "packs": [
+                {
+                    "text": "Frosted Glass",
+                    "params": 19,
+                    "uses": 0
+                },
+                {
+                    "text": "Rain on Glass",
+                    "params": 16,
+                    "uses": 0
+                }
+            ]
+        },
+        {
+            "text": "Borders",
+            "packs": [
+                {
+                    "text": "Border",
+                    "params": 11,
+                    "uses": 3
+                },
+                {
+                    "text": "Gradient Border",
+                    "params": 7,
+                    "uses": 0
+                },
+                {
+                    "text": "Pulse Border",
+                    "params": 8,
+                    "uses": 0
+                }
+            ]
+        }
+    ]
+    readonly property var groups: variant === "empty" ? [] : tab === "Decorations" ? _decorations : [
         {
             "text": tab === "Overlays" ? "Audio" : "Appearance",
             "packs": [
@@ -89,11 +141,11 @@ Item {
                     },
                     {
                         "value": "built-in",
-                        "text": "Built in"
+                        "text": "Built-in"
                     },
                     {
                         "value": "user",
-                        "text": "Yours"
+                        "text": "User"
                     }
                 ]
                 value: "all"
@@ -151,7 +203,7 @@ Item {
                                 Chip {
                                     anchors.verticalCenter: parent.verticalCenter
                                     visible: card.modelData.user === true
-                                    text: "Yours"
+                                    text: "User"
                                     iconName: "user"
                                 }
                             }
@@ -199,7 +251,7 @@ Item {
         spacing: Metrics.gapSection
 
         SettingSection {
-            text: "Built in"
+            text: "Built-in"
 
             SettingGroup {
                 width: parent.width
@@ -224,7 +276,7 @@ Item {
         }
 
         SettingSection {
-            text: "Yours"
+            text: "User"
 
             SettingGroup {
                 width: parent.width
@@ -298,7 +350,7 @@ Item {
             width: parent.width
 
             SettingRow {
-                text: "Save the values of the app as a set"
+                text: "Save current state"
 
                 Row {
                     spacing: Metrics.space8
@@ -384,7 +436,7 @@ Item {
 
         DropZone {
             width: parent.width
-            text: "Put a set file here"
+            text: "Drop a set file here to import it"
 
             Button {
                 text: "Select a file"

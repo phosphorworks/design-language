@@ -6,8 +6,7 @@ import QtQuick.Controls
 import Phosphor.Design
 
 // The algorithm that tiles the windows of a screen. The picture above the group shows the result
-// and changes with each control. The parameters that only this algorithm has are in the second
-// section.
+// and changes with each control.
 Column {
     id: root
 
@@ -52,89 +51,115 @@ Column {
         }
     }
 
-    SettingGroup {
-        width: Math.min(parent.width, Metrics.pageWidth)
-
-        SettingRow {
-            text: "Algorithm"
-
-            ComboBox {
-                width: 200
-                model: ["Master and stack", "Grid", "Binary split", "Dwindle", "Deck"]
-                Accessible.name: "Algorithm"
-            }
-        }
-
-        SettingRow {
-            text: "Windows, at most"
-
-            Slider {
-                id: most
-
-                from: 1
-                to: 12
-                stepSize: 1
-                value: 4
-                Accessible.name: "Windows, at most"
-            }
-        }
-
-        SettingRow {
-            text: "Size of the master area"
-            modified: root.variant === "changed"
-
-            Slider {
-                id: master
-
-                from: 30
-                to: 80
-                stepSize: 5
-                value: root.variant === "changed" ? 70 : 60
-                suffix: "%"
-                Accessible.name: "Size of the master area"
-            }
-        }
-
-        SettingRow {
-            text: "Windows in the master area"
-
-            SpinBox {
-                from: 1
-                to: 4
-                value: 1
-                Accessible.name: "Windows in the master area"
-            }
-        }
-    }
-
     SettingSection {
         width: Math.min(parent.width, Metrics.pageWidth)
-        text: "Master and stack"
+        text: "Algorithm"
+
+        trailing: Row {
+            spacing: Metrics.space8
+
+            IconButton {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: monitors.currentIndex > 0
+                iconName: "restart"
+                text: "Reset this monitor"
+                onClicked: monitors.currentIndex = 0
+            }
+
+            ComboBox {
+                id: monitors
+
+                anchors.verticalCenter: parent.verticalCenter
+                model: ["All Monitors", "DP-1", "DP-2", "HDMI-A-1"]
+                currentIndex: root.variant === "monitor" ? 1 : 0
+                Accessible.name: "Monitor of Algorithm"
+            }
+        }
 
         SettingGroup {
             width: parent.width
 
+            // The default is Binary Split. The user selected Master + Stack, which has more controls.
             SettingRow {
-                text: "Stack at the left"
+                text: "Algorithm"
+                modified: true
 
-                Switch {
-                    Accessible.name: "Stack at the left"
+                ComboBox {
+                    width: 200
+                    model: ["Master + Stack", "Binary Split", "Spiral", "Centered Master", "None"]
+                    Accessible.name: "Algorithm"
                 }
             }
 
             SettingRow {
-                text: "Size of the focused window in the stack"
+                text: "Master ratio"
+                modified: root.variant === "changed"
+
+                Slider {
+                    id: master
+
+                    from: 10
+                    to: 90
+                    stepSize: 5
+                    value: root.variant === "changed" ? 70 : 50
+                    suffix: "%"
+                    Accessible.name: "Master ratio"
+                }
+            }
+
+            SettingRow {
+                text: "Max windows"
+
+                Slider {
+                    id: most
+
+                    from: 1
+                    to: 12
+                    stepSize: 1
+                    value: 5
+                    Accessible.name: "Max windows"
+                }
+            }
+
+            SettingRow {
+                text: "Single window shape"
+
+                ComboBox {
+                    model: ["Fill the screen", "At most 16:9", "At most 21:9"]
+                    Accessible.name: "Single window shape"
+                }
+            }
+
+            SettingRow {
+                text: "Ratio step size"
 
                 Slider {
                     from: 1
-                    to: 3
-                    stepSize: 0.1
-                    value: 1.5
-                    decimals: 1
-                    suffix: "×"
-                    Accessible.name: "Size of the focused window in the stack"
+                    to: 25
+                    stepSize: 1
+                    value: 5
+                    suffix: "%"
+                    Accessible.name: "Ratio step size"
+                }
+            }
+
+            SettingRow {
+                text: "Master count"
+
+                Slider {
+                    from: 1
+                    to: 5
+                    stepSize: 1
+                    value: 1
+                    Accessible.name: "Master count"
                 }
             }
         }
+    }
+
+    PzSettingsPage {
+        width: parent.width
+        variant: root.variant
+        page: "tiling-general"
     }
 }

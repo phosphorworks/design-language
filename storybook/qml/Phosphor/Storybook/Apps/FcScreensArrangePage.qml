@@ -42,38 +42,33 @@ Column {
 
     spacing: Metrics.gapSection
 
-    Item {
-        width: Math.min(parent.width, Metrics.pageWidth)
-        height: Math.max(profileRow.implicitHeight, identifyButton.implicitHeight)
+    Row {
+        spacing: Metrics.gap
 
-        Row {
-            id: profileRow
-
-            anchors.left: parent.left
+        ComboBox {
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Metrics.gap
+            width: 200
+            model: ["Default (saved outputs)", "Desk Dock", "Laptop"]
+            Accessible.name: "Active display profile"
+        }
 
-            ComboBox {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 200
-                model: ["Docked (3 screens)", "Laptop only", "Desk single"]
-                currentIndex: 0
-                Accessible.name: "Screen profile"
-            }
-
-            Button {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Save profile"
-            }
+        TextField {
+            height: Metrics.controlHeight
+            anchors.verticalCenter: parent.verticalCenter
+            width: 150
+            placeholderText: "Profile name"
+            Accessible.name: "Profile name"
         }
 
         Button {
-            id: identifyButton
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Save profile"
+        }
 
-            anchors.right: parent.right
+        Button {
             anchors.verticalCenter: parent.verticalCenter
             flat: true
-            text: "Identify"
+            text: "Arrange horizontally"
         }
     }
 
@@ -101,104 +96,9 @@ Column {
         }
     }
 
-    SettingSection {
-        width: Math.min(parent.width, Metrics.pageWidth)
-        text: root.selected
-
-        SettingGroup {
-            width: parent.width
-
-            SettingRow {
-                text: "Resolution and refresh rate"
-
-                ComboBox {
-                    width: 230
-                    model: ["2560 × 1440 at 144 Hz", "2560 × 1440 at 120 Hz", "1920 × 1080 at 144 Hz"]
-                    currentIndex: 0
-                    Accessible.name: "Resolution and refresh rate"
-                }
-            }
-
-            SettingRow {
-                text: "Scale"
-
-                Slider {
-                    from: 100
-                    to: 300
-                    stepSize: 25
-                    value: 125
-                    suffix: "%"
-                    Accessible.name: "Scale"
-                }
-            }
-
-            SettingRow {
-                text: "Rotation"
-
-                Segmented {
-                    label: "Rotation"
-                    options: [
-                        {
-                            "value": "0",
-                            "text": "0°"
-                        },
-                        {
-                            "value": "90",
-                            "text": "90°"
-                        },
-                        {
-                            "value": "180",
-                            "text": "180°"
-                        },
-                        {
-                            "value": "270",
-                            "text": "270°"
-                        }
-                    ]
-                    value: "0"
-                }
-            }
-
-            SettingRow {
-                text: "Variable refresh rate"
-
-                Segmented {
-                    label: "Variable refresh rate"
-                    options: [
-                        {
-                            "value": "off",
-                            "text": "Off"
-                        },
-                        {
-                            "value": "fullscreen",
-                            "text": "Fullscreen"
-                        },
-                        {
-                            "value": "on",
-                            "text": "Always"
-                        }
-                    ]
-                    value: "fullscreen"
-                }
-            }
-
-            SettingRow {
-                text: "Allow tearing in fullscreen"
-
-                Switch {
-                    checked: false
-                    Accessible.name: "Allow tearing in fullscreen"
-                }
-            }
-
-            SettingRow {
-                text: "Main screen"
-
-                Switch {
-                    checked: root.selected === "DP-1"
-                    Accessible.name: "Main screen"
-                }
-            }
-        }
+    PzSettingsPage {
+        width: parent.width
+        variant: root.variant
+        content: PhosphorPages.outputs(root.selected)
     }
 }

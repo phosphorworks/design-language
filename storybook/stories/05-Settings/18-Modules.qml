@@ -11,6 +11,7 @@ Story {
         name: "A section from a different app shows the name of that app"
 
         FacetSettings {
+            whole: true
             page: "workspaces"
         }
     }
@@ -20,6 +21,7 @@ Story {
 
         FacetSettings {
             modules: ["placement", "phosphor", "lambent"]
+            whole: true
             page: "workspaces"
         }
     }
@@ -28,6 +30,7 @@ Story {
         name: "A section that did not load. The other sections work."
 
         FacetSettings {
+            whole: true
             page: "workspaces"
             variant: "broken"
         }
@@ -38,6 +41,7 @@ Story {
 
         FacetSettings {
             modules: ["placement", "phosphor", "lambent"]
+            whole: true
             page: "screens"
             tab: "Size and position"
         }
@@ -47,6 +51,7 @@ Story {
         name: "The host does not run. The module changes the settings file."
 
         FacetSettings {
+            whole: true
             page: "snapping-general"
             host: "stopped"
         }
@@ -86,7 +91,8 @@ Story {
         name: "About has one row for each module"
 
         FacetSettings {
-            modules: ["placement", "phosphor", "lambent", "afterglow"]
+            modules: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
+            whole: true
             page: "about"
         }
     }
@@ -95,7 +101,8 @@ Story {
         name: "About shows the module that has a problem"
 
         FacetSettings {
-            modules: ["placement", "phosphor", "lambent", "afterglow"]
+            modules: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
+            whole: true
             page: "about"
             variant: "stopped"
         }

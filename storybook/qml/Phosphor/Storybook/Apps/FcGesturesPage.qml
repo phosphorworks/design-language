@@ -6,50 +6,75 @@ import QtQuick.Controls
 import QtQuick.Templates as T
 import Phosphor.Design
 
-// Screen corners, screen edges, and touchpad swipes for Phosphor.
+// The gestures of Phosphor. The picture shows the action of each corner and each edge of the screen, and the first
+// row changes the selected one.
 Column {
     id: root
 
     property string variant
     property string tab
     property string selectedCorner: "top-left"
+    // The action that the user selected for a corner or an edge, by its id. No entry is None.
+    property var actions: ({})
 
+    // `x` and `y` are the position on the screen, from 0 to 1.
     readonly property var corners: [
         {
             "id": "top-left",
-            "position": "Top left corner",
-            "action": "Overview",
-            "left": true,
-            "top": true
+            "position": "Top-left hot corner",
+            "x": 0,
+            "y": 0
+        },
+        {
+            "id": "top",
+            "position": "Top screen edge",
+            "x": 0.5,
+            "y": 0
         },
         {
             "id": "top-right",
-            "position": "Top right corner",
-            "action": "Off",
-            "left": false,
-            "top": true
+            "position": "Top-right hot corner",
+            "x": 1,
+            "y": 0
+        },
+        {
+            "id": "left",
+            "position": "Left screen edge",
+            "x": 0,
+            "y": 0.5
+        },
+        {
+            "id": "right",
+            "position": "Right screen edge",
+            "x": 1,
+            "y": 0.5
         },
         {
             "id": "bottom-left",
-            "position": "Bottom left corner",
-            "action": "Off",
-            "left": true,
-            "top": false
+            "position": "Bottom-left hot corner",
+            "x": 0,
+            "y": 1
+        },
+        {
+            "id": "bottom",
+            "position": "Bottom screen edge",
+            "x": 0.5,
+            "y": 1
         },
         {
             "id": "bottom-right",
-            "position": "Bottom right corner",
-            "action": "Peek desktop",
-            "left": false,
-            "top": false
+            "position": "Bottom-right hot corner",
+            "x": 1,
+            "y": 1
         }
     ]
+    readonly property var current: corners.find(corner => corner.id === selectedCorner)
 
     spacing: Metrics.gapSection
 
     SettingSection {
         width: Math.min(parent.width, Metrics.pageWidth)
-        text: "Screen corners and edges"
+        text: "Screen edges and hot corners"
 
         Rectangle {
             width: parent.width
@@ -76,14 +101,15 @@ Column {
 
                         required property var modelData
                         readonly property bool selected: root.selectedCorner === modelData.id
+                        readonly property string cornerAction: root.actions[modelData.id] ?? "None"
 
-                        x: modelData.left ? Metrics.space8 : screenFrame.width - width - Metrics.space8
-                        y: modelData.top ? Metrics.space8 : screenFrame.height - height - Metrics.space8
+                        x: Metrics.space8 + modelData.x * (screenFrame.width - width - 2 * Metrics.space8)
+                        y: Metrics.space8 + modelData.y * (screenFrame.height - height - 2 * Metrics.space8)
                         implicitWidth: label.implicitWidth + 2 * Metrics.space12
                         implicitHeight: Metrics.targetMin
                         onClicked: root.selectedCorner = modelData.id
 
-                        Accessible.name: modelData.position + ", " + modelData.action
+                        Accessible.name: modelData.position + ", " + cornerAction
                         Accessible.description: selected ? qsTr("Selected") : ""
 
                         background: Rectangle {
@@ -107,7 +133,7 @@ Column {
 
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
-                            text: cornerButton.modelData.action
+                            text: cornerButton.cornerAction
                             color: cornerButton.selected ? Theme.text : Theme.muted
                             font.family: Metrics.fontUi
                             font.pixelSize: Metrics.textLabel
@@ -122,77 +148,75 @@ Column {
             width: parent.width
 
             SettingRow {
-                text: "Switch workspace at screen edge during drag"
+                text: root.current.position
 
-                Switch {
-                    checked: true
-                    Accessible.name: "Switch workspace at screen edge during drag"
+                ComboBox {
+                    model: PhosphorPages.cornerActions
+                    currentIndex: Math.max(0, PhosphorPages.cornerActions.indexOf(root.actions[root.selectedCorner] ?? "None"))
+                    onActivated: index => {
+                        root.actions = Object.assign({}, root.actions, {
+                            [root.selectedCorner]: PhosphorPages.cornerActions[index]
+                        });
+                        // The control writes its index, so the page connects it to the corner again.
+                        currentIndex = Qt.binding(() => Math.max(0, PhosphorPages.cornerActions.indexOf(root.actions[root.selectedCorner] ?? "None")));
+                    }
+                    Accessible.name: root.current.position
                 }
             }
 
             SettingRow {
-                text: "Corner delay"
+                text: "Hot-corner activation delay"
 
                 Slider {
                     from: 0
-                    to: 500
-                    stepSize: 25
+                    to: 2000
+                    stepSize: 50
                     value: 150
                     suffix: "ms"
-                    Accessible.name: "Corner delay"
+                    Accessible.name: "Hot-corner activation delay"
+                }
+            }
+
+            SettingRow {
+                text: "Hot-corner push-back barrier"
+
+                Slider {
+                    from: 0
+                    to: 64
+                    stepSize: 2
+                    value: 8
+                    suffix: "px"
+                    Accessible.name: "Hot-corner push-back barrier"
+                }
+            }
+
+            SettingRow {
+                text: "Drag-and-drop edge workspace switch"
+
+                Switch {
+                    checked: true
+                    Accessible.name: "Drag-and-drop edge workspace switch"
+                }
+            }
+
+            SettingRow {
+                text: "Drag-and-drop edge delay"
+
+                Slider {
+                    from: 100
+                    to: 2000
+                    stepSize: 50
+                    value: 450
+                    suffix: "ms"
+                    Accessible.name: "Drag-and-drop edge delay"
                 }
             }
         }
     }
 
-    SettingSection {
-        width: Math.min(parent.width, Metrics.pageWidth)
-        text: "Touchpad swipes"
-
-        SettingGroup {
-            width: parent.width
-
-            SettingRow {
-                text: "Three-finger horizontal"
-
-                ComboBox {
-                    width: 230
-                    model: ["Scroll strip", "Switch workspace", "Off"]
-                    currentIndex: 0
-                    Accessible.name: "Three-finger horizontal"
-                }
-            }
-
-            SettingRow {
-                text: "Three-finger vertical"
-
-                ComboBox {
-                    width: 230
-                    model: ["Switch workspace", "Overview", "Off"]
-                    currentIndex: 0
-                    Accessible.name: "Three-finger vertical"
-                }
-            }
-
-            SettingRow {
-                text: "Four-finger vertical"
-
-                ComboBox {
-                    width: 230
-                    model: ["Overview", "Show desktop", "Off"]
-                    currentIndex: 0
-                    Accessible.name: "Four-finger vertical"
-                }
-            }
-
-            SettingRow {
-                text: "Invert swipe direction"
-
-                Switch {
-                    checked: false
-                    Accessible.name: "Invert swipe direction"
-                }
-            }
-        }
+    PzSettingsPage {
+        width: parent.width
+        variant: root.variant
+        content: PhosphorPages.pages["gestures/Swipes and corners"]
     }
 }

@@ -17,28 +17,28 @@ Item {
     // The left edge, the top edge, the width and the height of each screen, from 0 to 1.
     readonly property var regions: grid ? [
         {
-            "name": "Top left",
+            "name": "Top-Left",
             "x": 0,
             "y": 0,
             "w": 0.5,
             "h": 0.5
         },
         {
-            "name": "Top right",
+            "name": "Top-Right",
             "x": 0.5,
             "y": 0,
             "w": 0.5,
             "h": 0.5
         },
         {
-            "name": "Bottom left",
+            "name": "Bottom-Left",
             "x": 0,
             "y": 0.5,
             "w": 0.5,
             "h": 0.5
         },
         {
-            "name": "Bottom right",
+            "name": "Bottom-Right",
             "x": 0.5,
             "y": 0.5,
             "w": 0.5,
@@ -259,12 +259,12 @@ Item {
             spacing: Metrics.gap
 
             Button {
-                text: "Make equal"
+                text: "Equalize"
             }
 
             Button {
                 flat: true
-                text: "Remove the split"
+                text: "Remove Subdivisions"
             }
         }
     }

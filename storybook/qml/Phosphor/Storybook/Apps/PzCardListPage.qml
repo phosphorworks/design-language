@@ -17,33 +17,35 @@ Column {
 
     readonly property bool motion: page === "animations-motion"
 
+    // The scrolling events have no group of their own. They use the defaults of the General page.
+    readonly property bool grouped: !(motion && tab === "Scrolling")
     readonly property string all: (motion ? ({
-                "Windows": "All windows",
-                "Dragging": "A dragged window",
-                "Scrolling": "All scrolling events",
-                "Side panels": "All side panels",
-                "Widgets": "All widgets",
-                "Editor": "All editor events"
+                "Windows": "All Windows",
+                "Dragging": "Dragged",
+                "Scrolling": "the global defaults",
+                "Side panels": "All Side Panels",
+                "Widgets": "All Widget Events",
+                "Editor": "All Editor Events"
             }) : ({
-                "Windows": "All windows",
+                "Windows": "All Windows",
                 "OSDs": "All OSDs",
-                "Overlays": "All overlays",
-                "Desktop": "All desktop events",
-                "Shell": "All shell surfaces"
+                "Overlays": "All Overlays",
+                "Desktop": "All Desktop Events",
+                "Shell": "All Shell Surfaces"
             }))[tab] ?? "All events"
     readonly property var events: (motion ? ({
-                "Windows": ["Placed", "Released", "Layout switched"],
+                "Windows": ["Placed", "Released", "Layout Switched"],
                 "Dragging": [],
-                "Scrolling": ["Strip scrolled", "Tab switched"],
-                "Side panels": ["Slide in", "Slide out", "Fade in"],
-                "Widgets": ["Hover", "Press", "Toggle on"],
-                "Editor": ["Snap into a zone", "Snap out of a zone", "Resize in a zone"]
+                "Scrolling": ["Strip Scrolled", "Tab Switched"],
+                "Side panels": ["Slide In", "Slide Out", "Fade In", "Fade Out"],
+                "Widgets": ["Hover", "Press", "Toggle On", "Toggle Off", "Show (badge)", "Hide (badge)", "Pulse (badge)", "Tint", "Dim", "Fade In", "Fade Out", "Reorder", "Expand (accordion)", "Collapse (accordion)", "Progress", "Zone Highlight", "Zone Highlight: Pop", "Zone Highlight: Border", "Zone Overlay: Layout-Switch Flash", "Cursor Hover", "Cursor Click"],
+                "Editor": ["Snap Into Zone (Fill Preview)", "Snap Out of Zone", "Snap Resize (Drag Preview)"]
             }) : ({
-                "Windows": ["Opened", "Closed", "Minimized"],
+                "Windows": ["Opened", "Closed", "Minimized", "Focused"],
                 "OSDs": ["Shown", "Emphasized", "Hidden"],
-                "Overlays": ["Zone selector shown", "Zone selector hidden", "Layout picker shown"],
-                "Desktop": ["Desktop switched", "Peeked at desktop"],
-                "Shell": ["Applet popup shown", "Applet popup hidden"]
+                "Overlays": ["Zone Selector Shown", "Zone Selector Hidden", "Layout Picker Shown", "Layout Picker Hidden", "Snap Assist Shown", "Snap Assist Hidden", "Shortcut Cheatsheet Shown", "Shortcut Cheatsheet Hidden"],
+                "Desktop": ["Desktop Switched", "Peeked at Desktop"],
+                "Shell": ["Applet Popup Shown", "Applet Popup Hidden"]
             }))[tab] ?? []
 
     spacing: Metrics.gapSection
@@ -79,23 +81,37 @@ Column {
 
         Button {
             anchors.verticalCenter: parent.verticalCenter
-            text: "Edit"
-            Accessible.name: "Edit the curve"
+            text: "Customize…"
+            Accessible.name: "Customize the curve"
         }
     }
 
     SettingSection {
         width: Math.min(parent.width, Metrics.pageWidth)
+        visible: root.grouped
         text: root.all
 
         SettingGroup {
             width: parent.width
 
             SettingRow {
+                text: "Timing mode"
+
+                ComboBox {
+                    model: ["Easing", "Spring"]
+                    Accessible.name: "Timing mode"
+                }
+            }
+
+            SettingRow {
                 text: "Curve"
 
                 CurveValue {
-                    text: "Standard, out"
+                    x1: 0.22
+                    y1: 0.61
+                    x2: 0.36
+                    y2: 1
+                    text: "Custom"
                 }
             }
 
@@ -106,19 +122,19 @@ Column {
                     from: 50
                     to: 2000
                     stepSize: 10
-                    value: 150
+                    value: 320
                     suffix: "ms"
                     Accessible.name: "Duration"
                 }
             }
 
             SettingRow {
-                text: "Effect"
+                text: "Shader pack"
 
                 ComboBox {
                     model: ["No effect", "Fade and scale", "Slide", "Glitch", "Burn"]
                     currentIndex: 1
-                    Accessible.name: "Effect"
+                    Accessible.name: "Shader pack"
                 }
             }
         }
@@ -147,11 +163,20 @@ Column {
                     expanded: own && root.variant !== "closed"
 
                     trailing: Text {
-                        text: event.own ? "Overshoot, 240 ms, Glitch" : "Same as " + root.all.toLowerCase()
+                        text: event.own ? "Overshoot, 240 ms, Glitch" : "Same as " + root.all
                         color: event.own ? Theme.text : Theme.muted
                         font.family: Metrics.fontUi
                         font.pixelSize: Metrics.textLabel
                         font.weight: Metrics.weightBody
+                    }
+
+                    SettingRow {
+                        text: "Timing mode"
+
+                        ComboBox {
+                            model: ["Easing", "Spring"]
+                            Accessible.name: "Timing mode of " + event.modelData
+                        }
                     }
 
                     SettingRow {
@@ -182,13 +207,13 @@ Column {
                     }
 
                     SettingRow {
-                        text: "Effect"
+                        text: "Shader pack"
                         modified: true
 
                         ComboBox {
                             model: ["No effect", "Fade and scale", "Slide", "Glitch", "Burn"]
                             currentIndex: 3
-                            Accessible.name: "Effect"
+                            Accessible.name: "Shader pack"
                         }
                     }
 

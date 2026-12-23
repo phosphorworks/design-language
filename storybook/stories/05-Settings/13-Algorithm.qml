@@ -11,6 +11,7 @@ Story {
 
         FacetSettings {
             page: "tiling-general"
+            whole: true
         }
     }
 
@@ -18,9 +19,20 @@ Story {
         name: "A value that is not the default"
 
         FacetSettings {
+            whole: true
             page: "tiling-general"
             variant: "changed"
             dirty: true
+        }
+    }
+
+    Variant {
+        name: "The settings of one monitor"
+
+        FacetSettings {
+            page: "tiling-general"
+            variant: "monitor"
+            whole: true
         }
     }
 }

@@ -12,7 +12,8 @@ import Phosphor.Storybook
 //
 // Each app adds its settings as a module. `modules` is the set of modules that the mockup has, so a
 // story shows the window of one desktop. Plasma has "placement" and "plasmazones". The Phosphor
-// desktop has "placement", "phosphor" and "lambent". "afterglow" is the terminal, on each of them.
+// desktop has "placement", "phosphor" and "lambent". "afterglow" is the terminal and "mullion" is the layout editor,
+// on each of them.
 //
 // The sidebar is in the order of subjects, not of apps. A heading names each subject, and a heading
 // with no page does not show. The list has two levels at most: a parent with an arrow shows a list
@@ -27,10 +28,10 @@ WindowFrame {
     // The state that a page shows: "", or a name that the page knows, for example "empty".
     property string variant
     property bool dirty: false
-    // The dialog on top of the page: "curve", "pack" or "picker", or no text for no dialog. `dialogVariant` goes to it.
+    // The dialog on top of the page: "curve", "pack", "picker", "confirm" or "new", or no text for no dialog. `dialogVariant` goes to it.
     property string dialog
     property string dialogVariant
-    property var modules: ["placement", "plasmazones"]
+    property var modules: ["placement", "plasmazones", "mullion"]
     // "stopped" shows the message for a host that does not run.
     property string host
     // The state of the module of the current page: "loading", "stopped" or "refused". No text
@@ -42,7 +43,8 @@ WindowFrame {
             "plasmazones": "PlasmaZones",
             "phosphor": "Phosphor",
             "lambent": "Lambent",
-            "afterglow": "Afterglow"
+            "afterglow": "Afterglow",
+            "mullion": "Mullion"
         })
 
     readonly property var tree: [
@@ -202,9 +204,9 @@ WindowFrame {
         },
         {
             "id": "editor",
-            "text": "Layout editor",
+            "text": "Mullion",
             "icon": "edit",
-            "module": "plasmazones"
+            "module": "mullion"
         },
         {
             "heading": true,
@@ -341,7 +343,7 @@ WindowFrame {
             "text": "Shortcuts",
             "icon": "key",
             "module": "placement",
-            "tabs": ["Actions",
+            "tabs": ["Actions", "Quick slots",
                 {
                     "text": "Commands",
                     "module": "phosphor"
@@ -369,7 +371,13 @@ WindowFrame {
             "id": "gestures",
             "text": "Gestures",
             "icon": "swap",
-            "module": "phosphor"
+            "module": "placement",
+            "tabs": ["Placement",
+                {
+                    "text": "Swipes and corners",
+                    "module": "phosphor"
+                }
+            ]
         },
         {
             "heading": true,
@@ -508,7 +516,10 @@ WindowFrame {
     readonly property string currentTab: tab !== "" ? tab : tabs[0] ?? ""
 
     implicitWidth: 1040
-    implicitHeight: 780
+    // A story that shows each row of a page sets `whole`. The window is then as high as its page.
+    property bool whole: false
+
+    implicitHeight: whole && body.item ? Math.max(780, titleHeight + bodyScroll.y + body.item.implicitHeight + Metrics.space24 + applyBar.height) : 780
     icon: "facet"
     title: "Settings"
     focused: true
@@ -656,6 +667,10 @@ WindowFrame {
             contentWidth: width
             contentHeight: body.item && body.item.implicitHeight > 0 ? Math.max(height, body.item.implicitHeight + Metrics.space24) : height
             clip: true
+            // As for the sidebar: the layer cuts the icons at the edge of the page. But the software
+            // renderer cuts the top of some letters in a layer. A page that does not scroll has the
+            // layer only below a dialog.
+            layer.enabled: root.dialog !== "" || (!root.whole && contentHeight - height > 1)
             boundsBehavior: Flickable.StopAtBounds
 
             ScrollBar.vertical: ScrollBar {}
@@ -686,7 +701,7 @@ WindowFrame {
                         "night-light": "FcModulePage.qml",
                         "keyboard": "FcModulePage.qml",
                         "pointer": "FcModulePage.qml",
-                        "gestures": "FcGesturesPage.qml",
+                        "gestures": root.currentTab === "Swipes and corners" ? "FcGesturesPage.qml" : "PzSettingsPage.qml",
                         "accessibility": "FcModulePage.qml",
                         "session-power": "FcModulePage.qml",
                         "compatibility": "FcModulePage.qml",
@@ -701,7 +716,7 @@ WindowFrame {
                         "terminal-quick": "FcModulePage.qml",
                         "tiling-general": "PzTilingPage.qml",
                         "profiles": "PzProfilesPage.qml",
-                        "snapping-general": "PzFormPage.qml",
+                        "snapping-general": "PzSettingsPage.qml",
                         "snapping-layouts": "PzGalleryPage.qml",
                         "animations-transitions": "PzCardListPage.qml",
                         "surfaces": "PzSurfacesPage.qml",
@@ -721,11 +736,11 @@ WindowFrame {
                         "tiling-algorithms": "PzGalleryPage.qml",
                         "scrolling-templates": "PzGalleryPage.qml",
                         "animations-motion": "PzCardListPage.qml",
-                        "windows": root.currentTab === "Title bars" ? "FcTitleBarsPage.qml" : root.currentTab === "Effects" || root.currentTab === "Groups and portals" || root.currentTab === "Privacy" ? "FcModulePage.qml" : "PzWindowsPage.qml",
+                        "windows": root.currentTab === "Title bars" ? "FcTitleBarsPage.qml" : root.currentTab === "Effects" || root.currentTab === "Groups and portals" || root.currentTab === "Privacy" ? "FcModulePage.qml" : "PzSettingsPage.qml",
                         "overlays": "PzOverlaysPage.qml",
                         "workspaces": root.currentTab === "Tags and sessions" || root.currentTab === "Scratchpads" ? "FcModulePage.qml" : "PzWorkspacesPage.qml",
                         "about": root.notes ? "FcWhatsNewPage.qml" : "PzAboutPage.qml",
-                        "shortcuts": root.currentTab === "Commands" ? "FcCommandsPage.qml" : root.currentTab === "Mouse and switches" ? "FcModulePage.qml" : "PzShortcutsPage.qml",
+                        "shortcuts": root.currentTab === "Commands" ? "FcCommandsPage.qml" : root.currentTab === "Mouse and switches" ? "FcModulePage.qml" : root.currentTab === "Quick slots" ? "PzSettingsPage.qml" : "PzShortcutsPage.qml",
                         "priority": "PzPriorityPage.qml",
                         "rules": root.variant === "wizard" ? "PzWizardPage.qml" : "PzRulesPage.qml"
                     })[root.page] ?? ""
@@ -827,7 +842,9 @@ WindowFrame {
             source: ({
                     "curve": "PzCurveDialog.qml",
                     "pack": "PzPackDialog.qml",
-                    "picker": "PzPickerDialogs.qml"
+                    "picker": "PzPickerDialogs.qml",
+                    "confirm": "PzConfirmDialogs.qml",
+                    "new": "PzNewDialogs.qml"
                 })[root.dialog] ?? ""
             onLoaded: {
                 if (root.dialogVariant !== "")

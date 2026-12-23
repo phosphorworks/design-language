@@ -11,13 +11,15 @@ Story {
 
         FacetSettings {
             page: "snapping-general"
+            whole: true
         }
     }
 
     Variant {
-        name: "A value that is not the default, and a change to apply"
+        name: "Values that are not the default, and a change to apply"
 
         FacetSettings {
+            whole: true
             page: "snapping-general"
             variant: "changed"
             dirty: true
@@ -28,6 +30,7 @@ Story {
         name: "A message about the state of the page"
 
         FacetSettings {
+            whole: true
             page: "snapping-general"
             variant: "message"
         }

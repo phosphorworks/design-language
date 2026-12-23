@@ -9,13 +9,14 @@ import Phosphor.Storybook.Apps
 Story {
     id: story
 
-    readonly property var desk: ["placement", "phosphor", "lambent", "afterglow"]
+    readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
 
     Variant {
         name: "Pointer, Mouse: speed, acceleration, scrolling, and per-device selection"
 
         FacetSettings {
             modules: story.desk
+            whole: true
             page: "pointer"
             tab: "Mouse"
         }
@@ -26,6 +27,7 @@ Story {
 
         FacetSettings {
             modules: story.desk
+            whole: true
             page: "pointer"
             tab: "Touchpad"
         }
@@ -36,17 +38,18 @@ Story {
 
         FacetSettings {
             modules: story.desk
+            whole: true
             page: "pointer"
             tab: "Tablet and touch"
         }
     }
 
     Variant {
-        name: "Pointer, Look and focus: theme, focus policy and directional edge handoff"
+        name: "Pointer, Look and focus: theme and focus policy"
 
         FacetSettings {
-            implicitHeight: 860
             modules: story.desk
+            whole: true
             page: "pointer"
             tab: "Look and focus"
         }
