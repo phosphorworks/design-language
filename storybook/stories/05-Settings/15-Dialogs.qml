@@ -45,4 +45,54 @@ Story {
             dialogVariant: "differences"
         }
     }
+
+    Variant {
+        name: "A new algorithm"
+
+        FacetSettings {
+            page: "tiling-algorithms"
+            dialog: "new"
+            dialogVariant: "algorithm"
+        }
+    }
+
+    Variant {
+        name: "A new profile that inherits from a different profile"
+
+        FacetSettings {
+            page: "profiles"
+            dialog: "new"
+            dialogVariant: "parent"
+        }
+    }
+
+    Variant {
+        name: "A different name for a profile"
+
+        FacetSettings {
+            page: "profiles"
+            dialog: "new"
+            dialogVariant: "rename"
+        }
+    }
+
+    Variant {
+        name: "A different parent for a profile"
+
+        FacetSettings {
+            page: "profiles"
+            dialog: "new"
+            dialogVariant: "set-parent"
+        }
+    }
+
+    Variant {
+        name: "The values of a pack as a preset"
+
+        FacetSettings {
+            page: "library"
+            dialog: "new"
+            dialogVariant: "preset"
+        }
+    }
 }

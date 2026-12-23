@@ -27,7 +27,7 @@ Item {
             "active": false
         }
     ]
-    readonly property var changes: [["Snapping", "Layout of DP-1", "Wide left", "Focus"], ["Snapping", "Gap between windows", "8 px", "0 px"], ["Animations", "Speed", "Fluid", "Calm"], ["Rules", "Steam friends list", "Float", "Screen 2"]]
+    readonly property var changes: [["Snapping", "Layout of DP-1", "Wide left", "Focus"], ["Snapping", "Gap between windows", "8 px", "0 px"], ["Animations", "Speed", "Fluid", "Calm"], ["Rules", "Steam friends", "Float window", "Open on monitor"]]
 
     Rectangle {
         id: list
@@ -64,8 +64,15 @@ Item {
     Button {
         anchors.top: list.bottom
         anchors.topMargin: Metrics.space12
-        text: "Save the current settings"
+        text: "Save current settings"
         icon.name: "plus"
+    }
+
+    Button {
+        anchors.top: list.bottom
+        anchors.topMargin: Metrics.space12 + Metrics.controlHeight + Metrics.space8
+        flat: true
+        text: "Import a profile"
     }
 
     Column {
@@ -129,17 +136,30 @@ Item {
             }
         }
 
-        Row {
-            anchors.right: parent.right
-            spacing: Metrics.gap
+        Item {
+            width: parent.width
+            height: Metrics.controlHeight
 
-            Button {
-                text: "Delete"
-                flat: true
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Metrics.space4
+
+                Repeater {
+                    model: [["sync", "Update from current settings"], ["edit", "Rename"], ["copy", "Duplicate"], ["layers", "Set parent"], ["send", "Export"], ["trash", "Delete"]]
+
+                    IconButton {
+                        required property var modelData
+
+                        iconName: modelData[0]
+                        text: modelData[1]
+                    }
+                }
             }
 
             Button {
-                text: "Make active"
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Activate"
                 highlighted: true
             }
         }

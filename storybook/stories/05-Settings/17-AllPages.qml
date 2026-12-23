@@ -13,6 +13,7 @@ Story {
 
         FacetSettings {
             page: "snapping-overlay"
+            whole: true
         }
     }
 
@@ -21,6 +22,7 @@ Story {
 
         FacetSettings {
             page: "snapping-selector"
+            whole: true
         }
     }
 
@@ -29,6 +31,7 @@ Story {
 
         FacetSettings {
             page: "snapping-windows"
+            whole: true
         }
     }
 
@@ -37,6 +40,7 @@ Story {
 
         FacetSettings {
             page: "tiling-algorithms"
+            whole: true
         }
     }
 
@@ -45,6 +49,7 @@ Story {
 
         FacetSettings {
             page: "tiling-windows"
+            whole: true
         }
     }
 
@@ -53,6 +58,7 @@ Story {
 
         FacetSettings {
             page: "scrolling-general"
+            whole: true
         }
     }
 
@@ -61,6 +67,7 @@ Story {
 
         FacetSettings {
             page: "scrolling-columns"
+            whole: true
         }
     }
 
@@ -69,6 +76,7 @@ Story {
 
         FacetSettings {
             page: "scrolling-tabs"
+            whole: true
         }
     }
 
@@ -77,6 +85,25 @@ Story {
 
         FacetSettings {
             page: "scrolling-windows"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Scrolling, Strip selector"
+
+        FacetSettings {
+            page: "scrolling-selector"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Scrolling, Templates"
+
+        FacetSettings {
+            page: "scrolling-templates"
+            whole: true
         }
     }
 
@@ -85,14 +112,7 @@ Story {
 
         FacetSettings {
             page: "animations-general"
-        }
-    }
-
-    Variant {
-        name: "Animations, Motion"
-
-        FacetSettings {
-            page: "animations-motion"
+            whole: true
         }
     }
 
@@ -101,14 +121,141 @@ Story {
 
         FacetSettings {
             page: "general"
+            whole: true
         }
     }
 
     Variant {
-        name: "Layout editor"
+        name: "Animations, Motion, Windows"
 
         FacetSettings {
-            page: "editor"
+            page: "animations-motion"
+            tab: "Windows"
+            variant: "closed"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Animations, Motion, Dragging"
+
+        FacetSettings {
+            page: "animations-motion"
+            tab: "Dragging"
+            variant: "closed"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Animations, Motion, Scrolling"
+
+        FacetSettings {
+            page: "animations-motion"
+            tab: "Scrolling"
+            variant: "closed"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Animations, Motion, Side panels"
+
+        FacetSettings {
+            page: "animations-motion"
+            tab: "Side panels"
+            variant: "closed"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Animations, Motion, Widgets"
+
+        FacetSettings {
+            page: "animations-motion"
+            tab: "Widgets"
+            variant: "closed"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Animations, Motion, Editor"
+
+        FacetSettings {
+            page: "animations-motion"
+            tab: "Editor"
+            variant: "closed"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Surfaces, OSDs"
+
+        FacetSettings {
+            page: "surfaces"
+            tab: "OSDs"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Surfaces, Popups"
+
+        FacetSettings {
+            page: "surfaces"
+            tab: "Popups"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Surfaces, Shell"
+
+        FacetSettings {
+            page: "surfaces"
+            tab: "Shell"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Shortcuts, Quick slots"
+
+        FacetSettings {
+            page: "shortcuts"
+            tab: "Quick slots"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Gestures, Placement"
+
+        FacetSettings {
+            page: "gestures"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Gestures, with a gesture that KWin also uses"
+
+        FacetSettings {
+            page: "gestures"
+            variant: "conflict"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Surfaces, Pointer"
+
+        FacetSettings {
+            page: "surfaces"
+            tab: "Pointer"
         }
     }
 }

@@ -54,78 +54,29 @@ Column {
         }
     }
 
-    SettingGroup {
-        width: Math.min(parent.width, Metrics.pageWidth)
+    PzSettingsPage {
+        width: parent.width
         visible: !root.layouts
-
-        SettingRow {
-            text: "Color of the zone below the window"
-
-            ColorButton {
-                text: "Color of the zone below the window"
-                automatic: true
-            }
-        }
-
-        SettingRow {
-            text: "Opacity of the other zones"
-
-            Slider {
-                from: 0
-                to: 100
-                value: 14
-                suffix: "%"
-                Accessible.name: "Opacity of the other zones"
-            }
-        }
-
-        SettingRow {
-            text: "Width of the border"
-
-            Slider {
-                from: 0
-                to: 10
-                value: 2
-                suffix: "px"
-                Accessible.name: "Width of the border"
-            }
-        }
-
-        SettingRow {
-            text: "Numbers of the zones"
-
-            Switch {
-                checked: true
-                Accessible.name: "Numbers of the zones"
-            }
-        }
-
-        SettingRow {
-            text: "Font of the numbers"
-
-            Button {
-                text: "Noto Sans Medium, 28 px"
-                Accessible.name: "Font of the numbers"
-            }
-        }
+        variant: root.variant
+        content: PlacementPages.pages["overlays/Look"]
     }
 
     SettingSection {
         width: Math.min(parent.width, Metrics.pageWidth)
         visible: root.layouts
-        text: "All layouts"
+        text: "Global default"
 
         SettingGroup {
             width: parent.width
 
             SettingRow {
-                text: "Effect"
+                text: "Shader"
 
                 ComboBox {
                     width: 180
                     model: ["No effect", "Soft glass", "Sonic ripple", "Neon grid"]
                     currentIndex: 1
-                    Accessible.name: "Effect"
+                    Accessible.name: "Shader"
                 }
             }
         }
@@ -153,7 +104,7 @@ Column {
                     expanded: own
 
                     trailing: Text {
-                        text: layout.own ? "Sonic ripple" : "Same as all layouts"
+                        text: layout.own ? "Sonic ripple" : "Using global defaults"
                         color: layout.own ? Theme.text : Theme.muted
                         font.family: Metrics.fontUi
                         font.pixelSize: Metrics.textLabel
@@ -161,14 +112,23 @@ Column {
                     }
 
                     SettingRow {
-                        text: "Effect"
+                        text: "Shader"
                         modified: true
 
                         ComboBox {
                             width: 180
                             model: ["No effect", "Soft glass", "Sonic ripple", "Neon grid"]
                             currentIndex: 2
-                            Accessible.name: "Effect"
+                            Accessible.name: "Shader"
+                        }
+                    }
+
+                    SettingRow {
+                        text: "Preset"
+
+                        ComboBox {
+                            model: ["None", "Slow", "Wide"]
+                            Accessible.name: "Preset"
                         }
                     }
 

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
 import QtQuick
+import QtQuick.Controls
 import Phosphor.Design
 
 // An order that the user sets. The content is Priority: the layouts that the shortcut for the next
@@ -14,7 +15,7 @@ Column {
 
     readonly property var orders: ({
             "snapping": ["Wide left", "Columns", "Focus", "Grid", "Streaming"],
-            "tiling": ["Master and stack", "Spiral", "Columns", "Monocle"],
+            "tiling": ["Binary Split", "Master + Stack", "Spiral", "Columns", "Monocle"],
             "scrolling": ["Thirds", "Halves", "One wide column"]
         })
 
@@ -59,5 +60,9 @@ Column {
                         "icon": root.mode === "snapping" ? "zones" : root.mode
                     }))
         }
+    }
+
+    Button {
+        text: "Reset to Default Order"
     }
 }

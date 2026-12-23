@@ -31,4 +31,22 @@ Story {
             variant: "import"
         }
     }
+
+    Variant {
+        name: "The menu of a layout"
+
+        FacetSettings {
+            page: "snapping-layouts"
+            variant: "menu"
+        }
+    }
+
+    Variant {
+        name: "The filter of the layouts"
+
+        FacetSettings {
+            page: "snapping-layouts"
+            variant: "filter"
+        }
+    }
 }

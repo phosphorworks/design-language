@@ -9,13 +9,14 @@ import Phosphor.Storybook.Apps
 Story {
     id: story
 
-    readonly property var desk: ["placement", "phosphor", "lambent", "afterglow"]
+    readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
 
     Variant {
         name: "Accessibility: screen zoom, color filters, and reduced motion"
 
         FacetSettings {
             modules: story.desk
+            whole: true
             page: "accessibility"
         }
     }
@@ -25,6 +26,7 @@ Story {
 
         FacetSettings {
             modules: story.desk
+            whole: true
             page: "session-power"
             tab: "Idle and lock"
         }
@@ -35,6 +37,7 @@ Story {
 
         FacetSettings {
             modules: story.desk
+            whole: true
             page: "session-power"
             tab: "Startup"
         }
@@ -45,6 +48,7 @@ Story {
 
         FacetSettings {
             modules: story.desk
+            whole: true
             page: "session-power"
             tab: "Environment"
         }

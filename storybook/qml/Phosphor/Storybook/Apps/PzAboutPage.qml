@@ -40,6 +40,11 @@ Column {
             "id": "afterglow",
             "text": "Afterglow",
             "version": "1.6.1"
+        },
+        {
+            "id": "mullion",
+            "text": "Mullion",
+            "version": "0.1.0"
         }
     ].filter(part => modules.includes(part.id))
 

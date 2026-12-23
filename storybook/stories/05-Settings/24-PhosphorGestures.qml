@@ -9,14 +9,16 @@ import Phosphor.Storybook.Apps
 Story {
     id: story
 
-    readonly property var desk: ["placement", "phosphor", "lambent", "afterglow"]
+    readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
 
     Variant {
         name: "Gestures: screen corners, touchpad swipes, and edge drag switch"
 
         FacetSettings {
             modules: story.desk
+            whole: true
             page: "gestures"
+            tab: "Swipes and corners"
         }
     }
 
@@ -25,6 +27,7 @@ Story {
 
         FacetSettings {
             modules: story.desk
+            whole: true
             page: "keyboard"
         }
     }

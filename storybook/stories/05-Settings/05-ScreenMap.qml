@@ -13,4 +13,40 @@ Story {
             page: "screens"
         }
     }
+
+    Variant {
+        name: "A screen with tiling has an algorithm"
+
+        FacetSettings {
+            page: "screens"
+            variant: "tiling"
+        }
+    }
+
+    Variant {
+        name: "A screen with scrolling has a template"
+
+        FacetSettings {
+            page: "screens"
+            variant: "scrolling"
+        }
+    }
+
+    Variant {
+        name: "The layout of the screen is not in the list"
+
+        FacetSettings {
+            page: "screens"
+            variant: "missing"
+        }
+    }
+
+    Variant {
+        name: "The host does not give the state of the screens"
+
+        FacetSettings {
+            page: "screens"
+            variant: "stopped"
+        }
+    }
 }

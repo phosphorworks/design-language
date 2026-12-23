@@ -11,16 +11,51 @@ Story {
 
         FacetSettings {
             page: "animations-transitions"
+            whole: true
         }
     }
 
     Variant {
-        name: "The second tab, with each row closed"
+        name: "OSDs, with each row closed"
+
+        FacetSettings {
+            page: "animations-transitions"
+            tab: "OSDs"
+            variant: "closed"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Overlays, with each row closed"
 
         FacetSettings {
             page: "animations-transitions"
             tab: "Overlays"
             variant: "closed"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Desktop, with each row closed"
+
+        FacetSettings {
+            page: "animations-transitions"
+            tab: "Desktop"
+            variant: "closed"
+            whole: true
+        }
+    }
+
+    Variant {
+        name: "Shell, with each row closed"
+
+        FacetSettings {
+            page: "animations-transitions"
+            tab: "Shell"
+            variant: "closed"
+            whole: true
         }
     }
 }

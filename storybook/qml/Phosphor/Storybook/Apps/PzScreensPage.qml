@@ -12,10 +12,19 @@ Column {
 
     property string variant
     property string tab
-    property string selected: "DP-1"
+    property string selected: variant === "tiling" ? "DP-2" : variant === "scrolling" ? "HDMI-A-1" : "DP-1"
+
+    // The mode that the user selected for a screen, by the name of the screen.
+    property var picked: ({})
+    readonly property string mode: screens.find(screen => screen.name === selected)?.mode ?? ""
+    // The layout of the screen is not in the list of layouts.
+    readonly property bool missing: variant === "missing" && selected === "DP-1" && mode === "Snapping"
 
     // x, y, w and h are parts of the map, from 0 to 1.
-    readonly property var screens: [
+    readonly property var screens: _screens.map(screen => Object.assign({}, screen, {
+            "mode": picked[screen.name] ?? screen.mode
+        }))
+    readonly property var _screens: [
         {
             "name": "HDMI-A-1",
             "mode": "Scrolling",
@@ -46,6 +55,13 @@ Column {
     ]
 
     spacing: Metrics.gapSection
+
+    InlineMessage {
+        width: Math.min(parent.width, Metrics.pageWidth)
+        visible: root.variant === "stopped"
+        kind: "warning"
+        text: "Unable to retrieve monitor state. Make sure the daemon is running."
+    }
 
     Rectangle {
         width: parent.width
@@ -88,6 +104,8 @@ Column {
                 text: "Placement"
 
                 Segmented {
+                    id: placement
+
                     label: "Placement"
                     options: [
                         {
@@ -103,26 +121,40 @@ Column {
                             "text": "Scrolling"
                         }
                     ]
-                    value: "snapping"
+                    value: root.mode.toLowerCase()
+                    onPicked: value => {
+                        const mode = options.find(option => option.value === value).text;
+                        root.picked = Object.assign({}, root.picked, {
+                            [root.selected]: mode
+                        });
+                        // The control writes its value, so the page connects it to the mode again.
+                        placement.value = Qt.binding(() => root.mode.toLowerCase());
+                    }
                 }
             }
 
             SettingRow {
-                text: "Layout"
+                text: root.mode === "Tiling" ? "Algorithm" : root.mode === "Scrolling" ? "Template" : "Layout"
 
                 ComboBox {
-                    model: ["Wide left", "Columns", "Focus", "Grid"]
-                    Accessible.name: "Layout"
-                }
-            }
-
-            SettingRow {
-                text: "Its own gaps"
-
-                Switch {
-                    Accessible.name: "Its own gaps"
+                    model: root.mode === "Tiling" ? ["Master + Stack", "Binary Split", "Spiral"] : root.mode === "Scrolling" ? ["Thirds", "Halves", "None"] : ["Wide left", "Columns", "Focus", "Grid"]
+                    // A layout that is not in the list leaves the control with no text.
+                    displayText: root.missing ? "" : currentText
+                    Accessible.name: parent.parent.text
                 }
             }
         }
+    }
+
+    InlineMessage {
+        width: Math.min(parent.width, Metrics.pageWidth)
+        visible: root.missing
+        text: "This monitor uses Three rows, which is not in your layout list."
+    }
+
+    InlineMessage {
+        width: Math.min(parent.width, Metrics.pageWidth)
+        visible: root.mode === "Scrolling"
+        text: "This screen uses the Thirds template, which sets its starting columns and the width and height presets."
     }
 }

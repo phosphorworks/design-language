@@ -31,4 +31,15 @@ Story {
             variant: "empty"
         }
     }
+
+    Variant {
+        name: "Rules that changed on the disk during an edit"
+
+        FacetSettings {
+            page: "rules"
+            variant: "disk"
+            whole: true
+            dirty: true
+        }
+    }
 }

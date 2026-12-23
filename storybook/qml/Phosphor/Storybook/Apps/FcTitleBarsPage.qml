@@ -5,7 +5,7 @@ import QtQuick
 import QtQuick.Controls
 import Phosphor.Design
 
-// Window decoration theme picker, title bar layout, actions, and shadows in the Title bars tab of Windows.
+// The Title bars tab of Windows: a picture of each decoration theme, and the rows of the decorations.
 Column {
     id: root
 
@@ -101,137 +101,9 @@ Column {
         }
     }
 
-    SettingSection {
-        width: Math.min(parent.width, Metrics.pageWidth)
-        text: "Decorations"
-
-        SettingGroup {
-            width: parent.width
-
-            SettingRow {
-                text: "Decoration mode"
-
-                Segmented {
-                    label: "Decoration mode"
-                    options: [
-                        {
-                            "value": "Server",
-                            "text": "Server"
-                        },
-                        {
-                            "value": "Client",
-                            "text": "Client"
-                        },
-                        {
-                            "value": "Auto",
-                            "text": "Auto"
-                        }
-                    ]
-                    value: "Server"
-                }
-            }
-
-            SettingRow {
-                text: "Title bar height"
-
-                SpinBox {
-                    from: 24
-                    to: 64
-                    value: 36
-                    suffix: "px"
-                    Accessible.name: "Title bar height"
-                }
-            }
-
-            SettingRow {
-                text: "Button side"
-
-                Segmented {
-                    label: "Button side"
-                    options: [
-                        {
-                            "value": "Right",
-                            "text": "Right"
-                        },
-                        {
-                            "value": "Left",
-                            "text": "Left"
-                        }
-                    ]
-                    value: "Right"
-                }
-            }
-
-            SettingRow {
-                text: "Double click on title bar"
-
-                ComboBox {
-                    width: 230
-                    model: ["Maximize", "Shade", "Minimize", "Nothing"]
-                    currentIndex: 0
-                    Accessible.name: "Double click on title bar"
-                }
-            }
-
-            SettingRow {
-                text: "Middle click on title bar"
-
-                ComboBox {
-                    width: 230
-                    model: ["Lower", "Close", "Shade", "Nothing"]
-                    currentIndex: 0
-                    Accessible.name: "Middle click on title bar"
-                }
-            }
-
-            SettingRow {
-                text: "Theme colors"
-
-                Segmented {
-                    label: "Theme colors"
-                    options: [
-                        {
-                            "value": "Palette",
-                            "text": "Follow palette"
-                        },
-                        {
-                            "value": "Pack",
-                            "text": "Theme pack"
-                        }
-                    ]
-                    value: "Palette"
-                }
-            }
-        }
-    }
-
-    SettingSection {
-        width: Math.min(parent.width, Metrics.pageWidth)
-        text: "Shadows"
-
-        SettingGroup {
-            width: parent.width
-
-            SettingRow {
-                text: "Window shadows"
-
-                Switch {
-                    checked: true
-                    Accessible.name: "Window shadows"
-                }
-            }
-
-            SettingRow {
-                text: "Shadow radius"
-
-                Slider {
-                    from: 0
-                    to: 64
-                    value: 16
-                    suffix: "px"
-                    Accessible.name: "Shadow radius"
-                }
-            }
-        }
+    PzSettingsPage {
+        width: parent.width
+        variant: root.variant
+        content: PhosphorPages.pages["windows/Title bars"]
     }
 }

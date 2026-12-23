@@ -10,6 +10,7 @@ Story {
         name: "One table for the shortcuts of each mode"
 
         FacetSettings {
+            whole: true
             page: "shortcuts"
         }
     }
@@ -18,6 +19,7 @@ Story {
         name: "A capture, a changed shortcut and a change to apply"
 
         FacetSettings {
+            whole: true
             page: "shortcuts"
             variant: "capture"
             dirty: true
@@ -28,16 +30,18 @@ Story {
         name: "Two actions with the same shortcut"
 
         FacetSettings {
+            whole: true
             page: "shortcuts"
             variant: "conflict"
         }
     }
 
     Variant {
-        name: "On the Phosphor desktop: the shortcuts of the shell and of the terminal are in the same table"
+        name: "On the Phosphor desktop: the filter also has the shell and the terminal"
 
         FacetSettings {
-            modules: ["placement", "phosphor", "lambent", "afterglow"]
+            modules: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
+            whole: true
             page: "shortcuts"
         }
     }

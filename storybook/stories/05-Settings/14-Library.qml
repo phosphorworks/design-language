@@ -60,4 +60,13 @@ Story {
             tab: "Sets"
         }
     }
+
+    Variant {
+        name: "The decorations"
+
+        FacetSettings {
+            page: "library"
+            tab: "Decorations"
+        }
+    }
 }

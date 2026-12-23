@@ -9,23 +9,25 @@ import Phosphor.Storybook.Apps
 Story {
     id: story
 
-    readonly property var desk: ["placement", "phosphor", "lambent", "afterglow"]
+    readonly property var desk: ["placement", "phosphor", "lambent", "afterglow", "mullion"]
 
     Variant {
         name: "Windows, Title bars: decoration theme picker, button side, actions, and shadows"
 
         FacetSettings {
             modules: story.desk
+            whole: true
             page: "windows"
             tab: "Title bars"
         }
     }
 
     Variant {
-        name: "Windows, Effects: backdrop blur, floating placement, and wobbly windows"
+        name: "Windows, Effects: backdrop blur, wobbly windows and durations"
 
         FacetSettings {
             modules: story.desk
+            whole: true
             page: "windows"
             tab: "Effects"
         }
@@ -36,6 +38,7 @@ Story {
 
         FacetSettings {
             modules: story.desk
+            whole: true
             page: "style"
             tab: "Fonts and icons"
         }

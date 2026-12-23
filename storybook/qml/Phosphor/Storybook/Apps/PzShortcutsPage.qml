@@ -13,20 +13,30 @@ Column {
     property string variant
     property var modules: ["placement", "plasmazones"]
 
+    // A part of the actions of each mode. The app has more than one hundred.
     readonly property var groups: [
         {
+            "text": "Layouts",
+            "rows": [["Previous layout", "Meta+Alt+["], ["Next layout", "Meta+Alt+]"], ["Open layout picker", "Meta+Alt+Space"], ["Toggle layout lock", "Meta+Ctrl+L"], ["Cycle placement mode", "Meta+Shift+T"]]
+        },
+        {
             "text": "Snapping",
-            "rows": [["Move the window to the left zone", "Meta+Left"], ["Move the window to the right zone", "Meta+Right"], ["Open the layout picker", "Meta+Alt+Space"], ["Next layout", ""]]
+            "rows": [["Move window left", "Meta+Alt+Shift+Left"], ["Move window right", "Meta+Alt+Shift+Right"], ["Span window left", "Ctrl+Alt+Left"], ["Focus zone left", "Alt+Shift+Left"], ["Move window to empty zone", "Meta+Alt+Return"], ["Snap all windows to zones", "Meta+Ctrl+S"]]
         },
         {
             "text": "Tiling",
-            "rows": [["Focus the next window", "Meta+J"], ["Make the main window wider", "Meta+L"], ["Toggle float", "Meta+Shift+F"]]
+            "rows": [["Focus master window", "Meta+Shift+M"], ["Swap with master", "Meta+Shift+Return"], ["Increase master ratio", "Meta+Shift+L"], ["Decrease master ratio", "Meta+Shift+H"], ["Retile windows", "Meta+Ctrl+T"]]
+        },
+        {
+            "text": "Scrolling",
+            "rows": [["Focus first column", "Meta+Alt+Home"], ["Focus last column", "Meta+Alt+End"], ["Center column", "Meta+Alt+C"], ["Toggle tabbed column", "Meta+Alt+T"], ["Maximize column", "Meta+Alt+F"], ["Move window to floating", ""]]
         }
     ]
 
     spacing: Metrics.space20
 
-    Row {
+    Flow {
+        width: parent.width
         spacing: Metrics.gap
 
         SearchField {
@@ -35,12 +45,15 @@ Column {
         }
 
         Segmented {
-            anchors.verticalCenter: parent.verticalCenter
             label: "Show"
             options: [
                 {
                     "value": "all",
                     "text": "All"
+                },
+                {
+                    "value": "layouts",
+                    "text": "Layouts"
                 },
                 {
                     "value": "snapping",
@@ -77,7 +90,7 @@ Column {
         width: Math.min(parent.width, Metrics.pageWidth)
         visible: root.variant === "conflict"
         kind: "error"
-        text: "Meta+Left is the shortcut of two actions: Move the window to the left zone, and Focus the window at the left."
+        text: "Meta+Alt+[ is the shortcut of two actions: Previous layout, and Focus zone left."
 
         Button {
             text: "Show"
@@ -113,7 +126,7 @@ Column {
 
                         ShortcutField {
                             label: row.modelData[0]
-                            sequence: row.modelData[1]
+                            sequence: root.variant === "conflict" && row.modelData[0] === "Focus zone left" ? "Meta+Alt+[" : row.modelData[1]
                             capturing: root.variant === "capture" && group.index === 0 && row.index === 3
                         }
                     }

@@ -15,13 +15,13 @@ Column {
 
     readonly property var commands: [
         {
-            "keys": "Meta+Return",
+            "keys": "Super+Return",
             "command": "afterglow",
             "locked": false,
             "repeat": false
         },
         {
-            "keys": "Meta+D",
+            "keys": "Super+D",
             "command": "fuzzel",
             "locked": false,
             "repeat": false
@@ -43,37 +43,145 @@ Column {
             "command": "grim -g \"$(slurp)\" - | wl-copy",
             "locked": false,
             "repeat": false
+        },
+        {
+            "keys": "Super+R",
+            "command": "Enter submap: resize",
+            "locked": false,
+            "repeat": false
         }
     ]
 
     spacing: Metrics.gapSection
 
-    Item {
+    InlineMessage {
         width: Math.min(parent.width, Metrics.pageWidth)
-        height: Math.max(searchField.implicitHeight, addButton.implicitHeight)
-
-        SearchField {
-            id: searchField
-
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            width: 240
-            placeholderText: "Search commands"
-        }
+        visible: root.variant === "action"
+        text: "Active submap: resize"
 
         Button {
-            id: addButton
-
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            highlighted: true
-            text: "Add command"
+            text: "Reset"
         }
     }
 
     SettingSection {
         width: Math.min(parent.width, Metrics.pageWidth)
-        text: "Commands"
+        text: "Add binding"
+
+        trailing: Button {
+            enabled: false
+            text: "Add"
+            Accessible.name: "Add the binding"
+        }
+
+        SettingGroup {
+            width: parent.width
+
+            SettingRow {
+                text: "Trigger"
+
+                Row {
+                    spacing: Metrics.space8
+
+                    TextField {
+                        height: Metrics.controlHeight
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 200
+                        placeholderText: "Super+Return"
+                        Accessible.name: "Trigger"
+                    }
+
+                    Button {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.variant === "record" ? "Press keys..." : "Record"
+                    }
+                }
+            }
+
+            SettingRow {
+                text: "Submap (optional)"
+
+                TextField {
+                    height: Metrics.controlHeight
+                    width: 200
+                    Accessible.name: "Submap"
+                }
+            }
+
+            SettingRow {
+                text: "Type"
+
+                Segmented {
+                    label: "Type"
+                    options: [
+                        {
+                            "value": "command",
+                            "text": "Command"
+                        },
+                        {
+                            "value": "action",
+                            "text": "Compositor action"
+                        }
+                    ]
+                    value: root.variant === "action" ? "action" : "command"
+                }
+            }
+
+            SettingRow {
+                visible: root.variant !== "action"
+                text: "Command"
+
+                TextField {
+                    height: Metrics.controlHeight
+                    width: 280
+                    Accessible.name: "Command"
+                }
+            }
+
+            SettingRow {
+                visible: root.variant === "action"
+                text: "Compositor action"
+
+                ComboBox {
+                    width: 280
+                    model: ["Enter submap..."]
+                    Accessible.name: "Compositor action"
+                }
+            }
+
+            SettingRow {
+                visible: root.variant === "action"
+                text: "Submap to enter"
+
+                TextField {
+                    height: Metrics.controlHeight
+                    width: 200
+                    text: "resize"
+                    Accessible.name: "Submap to enter"
+                }
+            }
+
+            Repeater {
+                model: ["Allow when locked", "Repeat", "On release", "Bypass inhibit"]
+
+                SettingRow {
+                    id: flag
+
+                    required property string modelData
+
+                    text: modelData
+
+                    Switch {
+                        Accessible.name: flag.modelData
+                    }
+                }
+            }
+        }
+    }
+
+    SettingSection {
+        width: Math.min(parent.width, Metrics.pageWidth)
+        text: "Configured bindings"
 
         SettingGroup {
             width: parent.width
@@ -94,7 +202,7 @@ Column {
                         Chip {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: row.modelData.locked
-                            text: "When locked"
+                            text: "locked"
                             iconName: "lock"
                             tone: "accent"
                         }
@@ -102,7 +210,7 @@ Column {
                         Chip {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: row.modelData.repeat
-                            text: "Repeat"
+                            text: "repeat"
                             tone: "neutral"
                         }
 
@@ -110,6 +218,12 @@ Column {
                             anchors.verticalCenter: parent.verticalCenter
                             label: row.modelData.command
                             sequence: row.modelData.keys
+                        }
+
+                        IconButton {
+                            anchors.verticalCenter: parent.verticalCenter
+                            iconName: "close"
+                            text: "Remove " + row.modelData.command
                         }
                     }
                 }
