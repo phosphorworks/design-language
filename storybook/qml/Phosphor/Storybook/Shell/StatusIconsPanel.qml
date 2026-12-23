@@ -355,7 +355,7 @@ Item {
                             anchors.right: orderControls.left
                             anchors.rightMargin: Metrics.space6
                             anchors.verticalCenter: parent.verticalCenter
-                            width: 162
+                            width: 159
                             model: ["Always", indicatorRow.modelData.condition, "Hidden"]
                             currentIndex: Math.max(0, policies.indexOf(indicatorRow.modelData.visibility))
                             onActivated: idx => root._setVisibility(indicatorRow.index, policies[idx])
