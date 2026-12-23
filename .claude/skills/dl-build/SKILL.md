@@ -46,7 +46,7 @@ The tests:
 | Test | What it checks |
 | --- | --- |
 | `stories-render-dark`, `stories-render-light`, `stories-render-system` | Each story loads and prints no warning (`storybook/tests/render_stories.py`) |
-| `text-weight` | Each text has a weight of 500 or more. The check comes from phosphor-components (`check_text_weight.cpp`), and `text-weight_selftest` tests it |
+| `text-weight` | Each text has weight 500 or 600. The check comes from phosphor-components (`check_text_weight.cpp`), and `text-weight_selftest` tests it |
 | `prose` | The text has no error from the checker of `dl-write` |
 
 Each preset sets `BUILD_TESTING=ON`. Without a preset, the default is `OFF`, and CTest then finds no tests.
