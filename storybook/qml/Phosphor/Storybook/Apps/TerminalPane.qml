@@ -8,9 +8,10 @@ import Phosphor.Design
 // palette for its own purposes. They are not states of the interface.
 //
 // `active` is the pane that takes the keys. A pane that is not active is dim, so the user sees
-// where the keys go. `framed` puts the accent edge of a focused window on the active pane. A tab
-// with one pane does not need it, because the window has that edge. `title` shows the name of the pane at its top right corner, with the state of
-// its task. `hints` puts a label on each link, for the mode that selects a link with the keyboard.
+// where the keys go. `framed` puts the accent edge of a focused window on the active pane. A
+// tab with one pane does not need it, because the window has that edge. `title` shows the name of
+// the pane at its top right corner, with the state of its task. `hints` puts a label on each link,
+// for the mode that selects a link with the keyboard.
 Rectangle {
     id: root
 

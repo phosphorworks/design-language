@@ -103,8 +103,8 @@ Story {
                         height: 100
                         radius: Metrics.radiusCard
                         color: Theme.card
-                        border.width: Metrics.lineWidth
-                        border.color: index === 0 ? Theme.text : Theme.line
+                        border.width: index === 0 ? Metrics.focusWidth : Metrics.lineWidth
+                        border.color: index === 0 ? Theme.accent : Theme.line
                     }
                 }
             }

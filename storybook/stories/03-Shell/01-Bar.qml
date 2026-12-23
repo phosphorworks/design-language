@@ -57,7 +57,7 @@ Story {
 
         BarStrip {
             implicitWidth: 560
-            implicitHeight: 220
+            implicitHeight: 260
             hidden: ["media", "tray", "numbers"]
             panel: true
         }

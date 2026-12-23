@@ -9,8 +9,8 @@ import Phosphor.Design
 //
 // `edge` is the edge of the screen: at the bottom, a panel opens above the bar. `panel` opens the
 // quick settings. `app` is the name of the app that has the focus, and it shows in a chip of its
-// own. A bar that is not wide hides the names and keeps the icons. The widgets
-// that do not fit go behind one chip. With `hidden` set, `panel` opens them from that chip.
+// own. A bar that is not wide hides the name of the app first. The widgets that do not
+// fit go behind one chip. With `hidden` set, `panel` opens them from that chip.
 //
 // `apps` is the widget for the apps: the apps that the user pinned and the apps that run, in one
 // row of icons (AppStrip). An app is { icon, name, running, focused, attention, windows }. The
