@@ -8,12 +8,15 @@ import Phosphor.Design
 // The list of keyboard shortcuts: the modes at the left, one field, and each action with its keys.
 //
 // A row is a name and its keys. The sheet has no tagline, no "field guide" card, no count line and
-// no footer. The field filters the rows of all modes.
+// no footer. The field filters the rows of all modes. "General" has the actions of no mode.
+//
+// An action that has no key says so in place of its keys. "Assigned only" hides such actions.
 Surface {
     id: root
 
     property string mode: "tiling"
     property alias query: field.text
+    property alias assignedOnly: assigned.checked
     // "loading" while the shortcuts arrive, "unavailable" when the engine does not answer
     property string status
     property var modes: [
@@ -33,12 +36,17 @@ Surface {
             "icon": "zones"
         },
         {
+            "id": "general",
+            "text": "General",
+            "icon": "tune"
+        },
+        {
             "id": "shell",
             "text": "Shell",
             "icon": "bar"
         }
     ]
-    // Each group: { mode, name, rows }. Each row: [name, keys].
+    // Each group: { mode, name, rows }. Each row: [name, keys]. An action with no key has no keys.
     property var groups: [
         {
             "mode": "tiling",
@@ -61,6 +69,16 @@ Surface {
             "rows": [["Snap to a zone", ["Meta", "1-9"]], ["Move to the next zone", ["Meta", "Shift", "→"]]]
         },
         {
+            "mode": "general",
+            "name": "General",
+            "rows": [["Layout editor", ["Meta", "Shift", "E"]], ["Settings", ["Meta", "Shift", "P"]]]
+        },
+        {
+            "mode": "general",
+            "name": "Virtual screens",
+            "rows": [["Rotate the screens", ["Meta", "Ctrl", "Alt", "]"]], ["Swap two screens", []]]
+        },
+        {
             "mode": "shell",
             "name": "Panels",
             "rows": [["Launcher", ["Meta"]], ["Overview", ["Meta", "Tab"]], ["Lock", ["Meta", "L"]], ["Shortcuts", ["Meta", "/"]]]
@@ -69,12 +87,10 @@ Surface {
 
     readonly property var _shown: {
         const wanted = query.trim().toLowerCase();
-        if (wanted === "")
-            return groups.filter(group => group.mode === mode);
-        return groups.map(group => ({
+        return groups.filter(group => wanted !== "" || group.mode === mode).map(group => ({
                     "mode": group.mode,
                     "name": group.name,
-                    "rows": group.rows.filter(row => row[0].toLowerCase().includes(wanted))
+                    "rows": group.rows.filter(row => row[0].toLowerCase().includes(wanted) && (!assignedOnly || row[1].length > 0))
                 })).filter(group => group.rows.length > 0);
     }
     readonly property real _list: 480
@@ -86,17 +102,34 @@ Surface {
     Row {
         spacing: Metrics.gapSection
 
-        NavList {
+        Item {
             width: 168
-            model: root.modes
-            current: root.query.trim() === "" ? root.mode : ""
-            onPicked: id => {
-                root.mode = id;
-                field.clear();
+            height: Math.max(list.height, nav.height + Metrics.gapSection + assigned.height)
+
+            NavList {
+                id: nav
+
+                width: parent.width
+                model: root.modes
+                current: root.query.trim() === "" ? root.mode : ""
+                onPicked: id => {
+                    root.mode = id;
+                    field.clear();
+                }
+            }
+
+            CheckBox {
+                id: assigned
+
+                x: Metrics.padRow
+                anchors.bottom: parent.bottom
+                text: "Assigned only"
             }
         }
 
         Column {
+            id: list
+
             width: root._list
             spacing: Metrics.gapLoose
 
@@ -168,8 +201,18 @@ Surface {
 
                                 text: modelData[0]
 
+                                // The row gives no room to a text that does not show.
                                 Row {
                                     spacing: Metrics.space4
+
+                                    Text {
+                                        visible: modelData[1].length === 0
+                                        text: "Unassigned"
+                                        color: Theme.muted
+                                        font.family: Metrics.fontUi
+                                        font.pixelSize: Metrics.textLabel
+                                        font.weight: Metrics.weightBody
+                                    }
 
                                     Repeater {
                                         model: modelData[1]
