@@ -103,11 +103,26 @@ Story {
                 width: 340
                 height: 420
 
-                ReleaseNotes {
+                PanelHeader {
+                    id: panelHeader
+
                     x: Metrics.pad
                     y: Metrics.pad
                     width: parent.width - 2 * Metrics.pad
-                    height: parent.height - 2 * Metrics.pad
+                    canGoBack: false
+                    text: "What is new"
+
+                    IconButton {
+                        iconName: "close"
+                        text: "Close"
+                    }
+                }
+
+                ReleaseNotes {
+                    x: Metrics.pad
+                    y: panelHeader.y + panelHeader.height + Metrics.gap
+                    width: parent.width - 2 * Metrics.pad
+                    height: parent.height - y - Metrics.pad
                     filterVisible: false
                     releases: ReleaseSamples.unseen(ReleaseSamples.lambent.concat(ReleaseSamples.plasmazones.slice(3)).map(release => Object.assign({}, release, {
                             "name": ""

@@ -5,9 +5,10 @@ pragma Singleton
 
 import QtQuick
 
-// The release notes that the stories show. `plasmazones` is the start of the release file of
-// PlasmaZones, with six highlights for each release at most. The other apps have no release file
-// yet, so their notes are examples.
+// Sample release notes for the stories. `plasmazones` comes from the PlasmaZones release file,
+// with six highlights for each release at most. `lambent` and `afterglow` use short sample
+// entries with dates that interleave cleanly in the multi-app view. Each of those apps ships its
+// own `whatsnew.json`.
 QtObject {
     readonly property var plasmazones: [
         {
@@ -41,7 +42,7 @@ QtObject {
             "name": "Lambent",
             "version": "0.9.2",
             "date": "2026-11-20",
-            "highlights": ["New: Each of the three parts of the bar has a largest width", "Changed: The socket of the shell is $LAMBENT_SOCKET", "Fixed: The router takes 64 connections at most (#36)"]
+            "highlights": ["New: Each of the three parts of the bar has a largest width", "Changed: The socket of the shell is $LAMBENT_SOCKET", "Fixed: The router takes 64 connections at most and drops idle sockets (#36, #42)"]
         }
     ]
     readonly property var afterglow: [
@@ -49,7 +50,14 @@ QtObject {
             "name": "Afterglow",
             "version": "1.6.1",
             "date": "2026-11-12",
-            "highlights": ["New: The quick terminal opens on the screen of the pointer", "Fixed: Scrollback keeps its position after a resize"]
+            "notes": [
+                {
+                    "kind": "announcement",
+                    "title": "Vulkan rendering",
+                    "paragraphs": ["Afterglow draws terminal panes with Vulkan through QRhi."]
+                }
+            ],
+            "highlights": ["New: The quick terminal opens on the screen of the pointer (#41, #44)", "Fixed: Scrollback keeps its position after a resize"]
         }
     ]
 
