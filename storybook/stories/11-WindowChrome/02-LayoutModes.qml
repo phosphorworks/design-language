@@ -680,7 +680,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             name: "phosphor"
                             size: 14
-                            color: Theme.spectrum[0]
+                            color: Theme.logo
                         }
                         WorkspaceStrip {
                             anchors.verticalCenter: parent.verticalCenter

@@ -128,13 +128,7 @@ Rectangle {
             Icon {
                 name: "phosphor"
                 size: 22
-                // The logo takes the first stop of the spectrum. A stop that Theme makes from a
-                // role has 3 to 1 on the surface, but Theme uses brand_stop_0 as it is. In the
-                // light scheme the settings window darkens the stops of a wallpaper until they have
-                // 3 to 1 on the sidebar. Without a palette the stop is the bright brand cyan in the
-                // two schemes, with 1.6 to 1 on the light sidebar. So the light scheme without a
-                // palette uses the darker cyan of that scheme, with 4.8 to 1.
-                color: !Theme.dark && Theme.palette.primary === undefined && Theme.palette.brand_stop_0 === undefined ? Theme.cyan : Theme.spectrum[0]
+                color: Theme.logo
             }
 
             Label {

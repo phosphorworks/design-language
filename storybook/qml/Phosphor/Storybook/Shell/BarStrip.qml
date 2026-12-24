@@ -224,7 +224,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         name: "phosphor"
                         size: Metrics.iconLarge - 2
-                        color: Theme.spectrum[0]
+                        color: Theme.logo
                     }
                 }
 
