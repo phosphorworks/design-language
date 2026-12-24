@@ -7,14 +7,44 @@ import Phosphor.Components
 import Phosphor.Design as Design
 import Phosphor.Storybook
 
-// Zone color tokens, zone previews, layout cards, thumbnails and the layout picker
-// from Phosphor.Components.
+// Zone color tokens, zone previews and layout cards from Phosphor.Components, and the card that the
+// layout picker ships from Phosphor.Design.
 Story {
     id: story
 
     property int selectedZone: 0
-    property string pickedLayoutId: "three-column"
-    property string compactPickedLayoutId: ""
+    property string pickedLayout: "Main and stack"
+    readonly property var pickerLayouts: [
+        {
+            "name": "Main and stack",
+            "chip": "",
+            "cursor": false,
+            "zones": designZones(masterStackZones)
+        },
+        {
+            "name": "Three columns",
+            "chip": "",
+            "cursor": true,
+            "zones": designZones(threeColumnZones)
+        },
+        {
+            "name": "Portrait stack",
+            "chip": "9:16",
+            "cursor": false,
+            "zones": designZones(portraitZones)
+        }
+    ]
+
+    // The card of the design takes the parts of the screen as x, y, w and h.
+    function designZones(zones: var): var {
+        return zones.map(zone => ({
+                    "x": zone.relativeGeometry.x,
+                    "y": zone.relativeGeometry.y,
+                    "w": zone.relativeGeometry.width,
+                    "h": zone.relativeGeometry.height,
+                    "label": String(zone.zoneNumber)
+                }));
+    }
 
     readonly property var threeColumnZones: [
         {
@@ -415,84 +445,28 @@ Story {
         }
     }
 
+    // The layout picker and the zone selector of the placement engine show this card.
     Variant {
-        name: "LayoutThumbnail: aspect ratios, selection and compact fit mode"
+        name: "The card of the layout picker: the current layout, the cursor and a layout for another screen"
         surface: true
 
         Row {
             spacing: Design.Metrics.space16
 
-            LayoutThumbnail {
-                layout: story.sampleLayouts[1]
-                screenAspectRatio: 16 / 9
-                isActive: true
-            }
+            Repeater {
+                model: story.pickerLayouts
 
-            LayoutThumbnail {
-                layout: story.sampleLayouts[0]
-                screenAspectRatio: 21 / 9
-                isSelected: true
-            }
+                Design.LayoutCard {
+                    required property var modelData
 
-            LayoutThumbnail {
-                layout: story.sampleLayouts[2]
-                screenAspectRatio: 9 / 16
-            }
-
-            LayoutThumbnail {
-                layout: story.sampleLayouts[1]
-                fitWidth: 112
-                fitHeight: 68
-                showLabel: false
-                showBadges: false
-                isHovered: true
-            }
-        }
-    }
-
-    Variant {
-        name: "LayoutPicker: preview popup and compact selector"
-        surface: true
-
-        Column {
-            spacing: Design.Metrics.space12
-
-            Row {
-                spacing: Design.Metrics.space16
-
-                LayoutPicker {
-                    width: 260
-                    layouts: story.sampleLayouts
-                    currentLayoutId: story.pickedLayoutId
-                    resolvedDefaultId: "three-column"
-                    showPreview: true
-                    showNoneOption: true
-                    showExplicitNoneOption: true
-                    categoryLabels: ({
-                            "0": "Manual",
-                            "1": "Autotile",
-                            "2": "Templates"
-                        })
-                    onLayoutSelected: layoutId => story.pickedLayoutId = layoutId
+                    text: modelData.name
+                    chip: modelData.chip
+                    zones: modelData.zones
+                    current: modelData.name === story.pickedLayout
+                    selected: current
+                    cursor: modelData.cursor
+                    onClicked: story.pickedLayout = modelData.name
                 }
-
-                LayoutPicker {
-                    width: 220
-                    layouts: story.sampleLayouts
-                    currentLayoutId: story.compactPickedLayoutId
-                    resolvedDefaultId: "master-stack"
-                    showPreview: false
-                    showNoneOption: true
-                    onLayoutSelected: layoutId => story.compactPickedLayoutId = layoutId
-                }
-            }
-
-            Label {
-                text: "Preview picker: " + (story.pickedLayoutId === "" ? "Default" : story.pickedLayoutId) + " | Compact picker: " + (story.compactPickedLayoutId === "" ? "Default" : story.compactPickedLayoutId)
-                textFormat: Text.PlainText
-                color: Design.Theme.muted
-                font.family: Design.Metrics.fontMono
-                font.pixelSize: Design.Metrics.textCaption
             }
         }
     }
