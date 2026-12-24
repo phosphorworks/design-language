@@ -23,8 +23,6 @@ Rectangle {
     property bool shade: false
     default property alias overlay: slot.data
 
-    readonly property real gap: Metrics.space8
-
     implicitWidth: 880
     implicitHeight: 495
     radius: Metrics.radiusControl
@@ -40,13 +38,13 @@ Rectangle {
             id: frame
 
             required property int index
-            readonly property var zone: root.zones[index]
+            readonly property rect place: PlacementSamples.frame(root.zones[index], root.width, root.height)
             readonly property var sample: PlacementSamples.windows[index % PlacementSamples.windows.length]
 
-            x: Math.round(zone[0] * root.width) + root.gap / 2
-            y: Math.round(zone[1] * root.height) + root.gap / 2
-            width: Math.round(zone[2] * root.width) - root.gap
-            height: Math.round(zone[3] * root.height) - root.gap
+            x: place.x
+            y: place.y
+            width: place.width
+            height: place.height
             radius: Metrics.radiusControl
             color: Theme.surface
             border.width: index === root.focused ? Metrics.focusWidth : Metrics.lineWidth

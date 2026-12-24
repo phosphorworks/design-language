@@ -4,6 +4,7 @@
 pragma Singleton
 
 import QtQuick
+import Phosphor.Design
 
 // The layouts and the windows that the placement stories show. A zone is [x, y, width, height],
 // each from 0 to 1.
@@ -72,6 +73,19 @@ QtObject {
 
     function layout(id: string): var {
         return layouts.find(entry => entry.id === id) ?? layouts[0];
+    }
+
+    // The frame of a window in `zone`, on a screen of `width` and `height`. A zone at an edge of the
+    // screen has the full gap there. Two zones have one gap between them, half of it for each zone.
+    function frame(zone: var, width: real, height: real): rect {
+        const gap = Metrics.space8;
+        const near = position => position < 0.002 ? gap : gap / 2;
+        const far = position => position > 0.998 ? gap : gap / 2;
+        const left = Math.round(zone[0] * width) + near(zone[0]);
+        const top = Math.round(zone[1] * height) + near(zone[1]);
+        const right = Math.round((zone[0] + zone[2]) * width) - far(zone[0] + zone[2]);
+        const bottom = Math.round((zone[1] + zone[3]) * height) - far(zone[1] + zone[3]);
+        return Qt.rect(left, top, right - left, bottom - top);
     }
 
     // The zones as the windows of LayoutPreview. `selected` is the list of the zones that have the
