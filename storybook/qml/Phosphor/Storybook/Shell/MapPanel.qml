@@ -486,6 +486,24 @@ Item {
                                         active: tile.target
                                     }
 
+                                    // The pointer. A click on an empty zone puts the selected window there.
+                                    // The picture can have the color of the cover, so the cover has an edge. The edge is
+                                    // inside the one of the selected window.
+                                    Rectangle {
+                                        readonly property bool shown: tile.enabled && tile.hovered && !tile.moving && !tile.target && (!tile.empty || root._windowOf.includes(root.selected))
+
+                                        anchors.fill: parent
+                                        anchors.margins: tile.chosen && !root.cursor ? Metrics.focusWidth : 0
+                                        radius: Metrics.radiusInner - anchors.margins
+                                        color: shown ? Theme.hover : "transparent"
+                                        border.width: shown ? Metrics.focusWidth : 0
+                                        border.color: Theme.muted
+
+                                        Behavior on color {
+                                            Tint {}
+                                        }
+                                    }
+
                                     Chip {
                                         objectName: "tabTarget"
                                         anchors.centerIn: parent

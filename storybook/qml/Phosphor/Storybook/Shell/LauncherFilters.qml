@@ -101,6 +101,17 @@ Item {
                 }
 
                 background: Item {
+                    // The selected filter has the accent already.
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: Math.max(0, Metrics.radiusControl - Metrics.space2)
+                        color: pill.enabled && pill.hovered && !pill.active ? Theme.hover : "transparent"
+
+                        Behavior on color {
+                            Tint {}
+                        }
+                    }
+
                     FocusRing {
                         target: pill
                         around: Metrics.radiusInner

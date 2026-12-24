@@ -96,24 +96,41 @@ Column {
         }
     }
 
-    Visualizer {
+    T.AbstractButton {
         id: picture
 
         width: root.width - 2 * Metrics.pad
         height: root.visualizer === "halo" ? 96 : 56
         visible: root.hasMedia && root.visualizer !== "off"
-        style: root.visualizer
-        count: root.visualizer === "halo" ? 64 : 40
-        running: root.playing
-        animated: !Session.capture
-        levels: root.levels
 
         Accessible.name: "Visualizer"
+        Accessible.description: root.visualizer
 
-        TapHandler {
-            onTapped: {
-                const styles = ["bars", "ribbon", "halo"];
-                root.visualizer = styles[(styles.indexOf(root.visualizer) + 1) % styles.length];
+        onClicked: {
+            const styles = ["bars", "ribbon", "halo"];
+            root.visualizer = styles[(styles.indexOf(root.visualizer) + 1) % styles.length];
+        }
+
+        contentItem: Visualizer {
+            style: root.visualizer
+            count: root.visualizer === "halo" ? 64 : 40
+            running: root.playing
+            animated: !Session.capture
+            levels: root.levels
+            Accessible.ignored: true
+        }
+
+        background: Rectangle {
+            radius: Metrics.radiusControl
+            color: picture.enabled && picture.hovered ? Theme.hover : "transparent"
+
+            Behavior on color {
+                Tint {}
+            }
+
+            FocusRing {
+                target: picture
+                around: parent.radius
             }
         }
     }
@@ -170,6 +187,16 @@ Column {
 
                 Behavior on radius {
                     FlowSpring {}
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: play.enabled && play.hovered ? Theme.hover : "transparent"
+
+                    Behavior on color {
+                        Tint {}
+                    }
                 }
 
                 FocusRing {
