@@ -34,11 +34,19 @@ Item {
                 y: Metrics.space8
                 spacing: Metrics.space8
 
+                // A vertical chip does not show the items inside it, and its icons have the color of
+                // the text. This chip has the size of a vertical chip and shows the logo in its own color.
                 BarChip {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    vertical: true
+                    width: Metrics.barHeight - Metrics.space12
+                    height: Metrics.iconSize + 2 * Metrics.space10
                     text: "Launcher"
-                    icons: ["phosphor"]
+
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "phosphor"
+                        color: Theme.logo
+                    }
                 }
 
                 // The workspaces, from the top down. The current one has the accent pill.

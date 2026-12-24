@@ -51,7 +51,7 @@ wrong edit.
 | Space | A distance that is not a step of `Metrics.spaceRamp`. A step used where a name applies (`gap`, `pad`, `padCard`) |
 | Type | A font size that is not in `Metrics`. `textDisplay` on text that is not the clock of the lock screen. A weight that is not 500 or 600. An uppercase label. Letter spacing |
 | The guide | A change that adds, renames or redefines a token and does not change its guide page. A value typed into a guide page |
-| Color shows a state | An accent, a cyan, a rose or a gradient used as decoration. Cyan for a purpose that is not focus. Rose for a purpose that is not an error, a destructive action or an unread item. The spectrum on an item that is not the edge of `ShellBody` or a logo |
+| Color shows a state | An accent, a cyan, a rose or a gradient used as decoration. Cyan for a purpose that is not focus. A logo of the suite that does not read `Theme.logo`, except as the icon of a row in a list. Rose for a purpose that is not an error, a destructive action or an unread item. The spectrum on an item that is not the edge of `ShellBody` or the visualizer of the sound |
 | Ink | Text or an icon on an accent fill that does not use `Theme.ink`. A list row with a solid accent fill. The current row must use `Theme.selected` and keep `Theme.text` |
 | The two schemes | A color that is correct only on a dark ground, for example a white layer or a black shadow. Check each color against the light values in `Theme.palettes` |
 | Motion | A `NumberAnimation` with a duration on a position, a size, a radius or a scale. A color without `Tint`. An opacity without `Fade`. A selection in a group that is not a `StretchIndicator`. A control that does not become smaller when the user presses it |
