@@ -129,15 +129,19 @@ Story {
         }
     ]
 
+    function minutesAgo(minutes: int): date {
+        return new Date(Date.now() - (minutes + 0.5) * 60000);
+    }
+
     readonly property var sampleNotifications: [
         {
             "id": 101,
+            "timestamp": story.minutesAgo(2),
             "appName": "Build Watcher",
             "summary": "Release artifacts ready",
             "body": "All four presets finished with zero warnings.",
             "appIcon": "checkmark",
             "urgency": 1,
-            "unread": true,
             "actions": [
                 {
                     "key": "open",
@@ -147,12 +151,12 @@ Story {
         },
         {
             "id": 102,
+            "timestamp": story.minutesAgo(18),
             "appName": "Security Monitor",
             "summary": "Authentication key expires soon",
             "body": "Rotate the workspace signing key within 24 hours.",
             "appIcon": "dialog-warning",
             "urgency": 2,
-            "unread": true,
             "actions": [
                 {
                     "key": "rotate",
@@ -162,22 +166,22 @@ Story {
         },
         {
             "id": 103,
+            "timestamp": story.minutesAgo(60),
             "appName": "Mail",
             "summary": "Weekly design review notes",
             "body": "Updated token tables and screenshot checklist attached.",
             "appIcon": "mail-unread",
             "urgency": 1,
-            "unread": false,
             "actions": []
         },
         {
             "id": 104,
+            "timestamp": story.minutesAgo(300),
             "appName": "Build Watcher",
             "summary": "Nightly build started",
             "body": "Six presets are in the queue.",
             "appIcon": "checkmark",
             "urgency": 1,
-            "unread": false,
             "actions": []
         }
     ]
@@ -195,17 +199,9 @@ Story {
 
         function presentation(unreadOnly: bool, byApp: bool, expandedGroups: var): var {
             void byApp;
-            const list = story.sampleNotifications.filter(n => !unreadOnly || n.unread);
-            const rows = [
-                {
-                    "key": "section-recent",
-                    "kind": "section",
-                    "payload": {
-                        "label": "RECENT",
-                        "count": list.length
-                    }
-                }
-            ];
+            void unreadOnly;
+            const list = story.sampleNotifications;
+            const rows = [];
             // The cards of one app are a stack. The first card has the ids, and the others follow
             // it directly while the stack is open.
             const row = (card, group) => ({
@@ -235,7 +231,6 @@ Story {
 
         function markAllRead(): void {
             unreadCount = 0;
-            story.lastAction = "Marked all notifications as read";
             entriesChanged();
         }
 
@@ -256,10 +251,6 @@ Story {
         function setExpiryPaused(id: int, paused: bool): void {
             void id;
             void paused;
-        }
-
-        function markRead(id: int): void {
-            story.lastAction = "Marked notification " + id + " as read";
         }
 
         function activate(id: int, key: string, window: var): void {
@@ -381,7 +372,7 @@ Story {
     }
 
     Variant {
-        name: "NotificationCard: unread, urgent and hidden preview"
+        name: "NotificationCard: closed, urgent and hidden preview"
 
         Flow {
             width: 840
@@ -391,7 +382,7 @@ Story {
                 width: 396
                 notification: story.sampleNotifications[0]
                 backend: mockNotificationBackend
-                onDismissRequested: story.lastAction = "Dismissed unread card"
+                onDismissRequested: story.lastAction = "Dismissed card"
             }
 
             NotificationCard {
@@ -425,6 +416,7 @@ Story {
                     height: implicitHeight
                     inDrawer: true
                     backend: mockNotificationBackend
+                    rulesModel: NotificationRulesModel {}
                     onCloseRequested: story.lastAction = "NotificationCenter close requested"
                 }
             }

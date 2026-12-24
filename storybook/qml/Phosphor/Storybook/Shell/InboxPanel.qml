@@ -11,7 +11,7 @@ import Phosphor.Design
 //
 // A notification is in the panel or it is not. The panel has no "read" state and no filter for it.
 // The cards of one sender are a stack, and a press opens the stack. Clear takes each card away, and
-// one button brings them back for a short time.
+// one button brings them back for a short time. The button at the left opens the rules of the apps.
 Column {
     id: root
 
@@ -124,15 +124,6 @@ Column {
         }
     }
 
-    Button {
-        anchors.right: parent.right
-        anchors.rightMargin: Metrics.pad
-        flat: true
-        text: "Clear"
-        visible: root.count > 0 && !root.cleared && !root.other
-        onClicked: root.cleared = true
-    }
-
     Item {
         width: root.width - 2 * Metrics.pad
         height: Metrics.rowHeight + Metrics.space16
@@ -147,12 +138,38 @@ Column {
         }
     }
 
-    // The cards come back with one press, for the time that this button shows.
-    Button {
-        anchors.horizontalCenter: parent.horizontalCenter
-        flat: true
-        visible: root.cleared
-        text: "Undo"
-        onClicked: root.cleared = false
+    Item {
+        width: root.width - 2 * Metrics.pad
+        height: Math.max(rules.implicitHeight, clear.implicitHeight)
+        visible: !root.other
+
+        IconButton {
+            id: rules
+
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            iconName: "tune"
+            text: "Notification rules"
+        }
+
+        // The cards come back with one press, for the time that this button shows.
+        Button {
+            anchors.centerIn: parent
+            flat: true
+            visible: root.cleared
+            text: "Undo"
+            onClicked: root.cleared = false
+        }
+
+        Button {
+            id: clear
+
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            flat: true
+            text: "Clear"
+            visible: root.count > 0 && !root.cleared
+            onClicked: root.cleared = true
+        }
     }
 }
