@@ -60,6 +60,36 @@ set(PHOSPHOR_DESIGN_CPM_SHA256 "49a3bef91ceb65bb66d57255e12d1ffd22abc2f6408fa9fe
 
 get_filename_component(_PHOSPHOR_DESIGN_DEPS_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 
+# _design_download_file(<url> <file> <sha256> <hint> <limit>...): <url> as <file>.
+# The download goes to a .part file, which gets the real name only after its
+# hash is correct. It makes three tries, because a network fault is often short.
+# A wrong hash or an HTTP error such as 404 gets no second try. The message of a
+# failed download ends with <hint>. The function file(DOWNLOAD) gets <limit>,
+# which is the time limit.
+function(_design_download_file url file sha256 hint)
+    foreach(try RANGE 1 3)
+        file(DOWNLOAD "${url}" "${file}.part" ${ARGN} STATUS status LOG log)
+        list(GET status 0 code)
+        if(code EQUAL 0 OR try EQUAL 3
+           OR (code EQUAL 22 AND NOT log MATCHES "returned error: (408|429|5[0-9][0-9])"))
+            break()
+        endif()
+        message(STATUS "Could not download ${url} (${status}). Trying again in 5 seconds")
+        execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 5)
+    endforeach()
+    if(NOT code EQUAL 0)
+        file(REMOVE "${file}.part")
+        list(GET status 1 why)
+        message(FATAL_ERROR "Could not download ${url}: ${why}. ${hint}")
+    endif()
+    file(SHA256 "${file}.part" have)
+    if(NOT have STREQUAL sha256)
+        file(REMOVE "${file}.part")
+        message(FATAL_ERROR "${url} does not match its pin:\n  expected ${sha256}\n  got      ${have}")
+    endif()
+    file(RENAME "${file}.part" "${file}")
+endfunction()
+
 # CPM keeps a part of its state in variables of the scope that includes it. Thus this file loads
 # CPM here, at the scope that includes this file, and not in a function.
 if(NOT COMMAND CPMAddPackage)
@@ -78,17 +108,11 @@ if(NOT COMMAND CPMAddPackage)
         file(SHA256 "${_design_cpm_file}" _design_cpm_have)
     endif()
     if(NOT _design_cpm_have STREQUAL PHOSPHOR_DESIGN_CPM_SHA256)
-        file(DOWNLOAD
-             "https://github.com/cpm-cmake/CPM.cmake/releases/download/v${PHOSPHOR_DESIGN_CPM_VERSION}/CPM.cmake"
-             "${_design_cpm_file}"
-             EXPECTED_HASH SHA256=${PHOSPHOR_DESIGN_CPM_SHA256}
-             STATUS _design_cpm_status)
-        list(GET _design_cpm_status 0 _design_cpm_code)
-        if(NOT _design_cpm_code EQUAL 0)
-            file(REMOVE "${_design_cpm_file}")
-            message(FATAL_ERROR
-                "Could not download CPM.cmake ${PHOSPHOR_DESIGN_CPM_VERSION}: ${_design_cpm_status}.")
-        endif()
+        _design_download_file(
+            "https://github.com/cpm-cmake/CPM.cmake/releases/download/v${PHOSPHOR_DESIGN_CPM_VERSION}/CPM.cmake"
+            "${_design_cpm_file}" "${PHOSPHOR_DESIGN_CPM_SHA256}"
+            "Configure with network access once."
+            TIMEOUT 60)
     endif()
     include("${_design_cpm_file}")
 endif()
