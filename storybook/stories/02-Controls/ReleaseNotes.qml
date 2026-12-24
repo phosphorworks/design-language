@@ -38,6 +38,35 @@ Story {
     }
 
     Variant {
+        name: "Announcements, notes and highlights with several issue links"
+
+        ReleaseNotes {
+            width: 600
+            height: 340
+            releases: [
+                {
+                    "version": "2.2.0",
+                    "date": "2026-12-20",
+                    "unseen": true,
+                    "notes": [
+                        {
+                            "kind": "announcement",
+                            "title": "New configuration format",
+                            "paragraphs": ["Settings move to one JSON file in this release. The app converts old files at the first start."]
+                        },
+                        {
+                            "kind": "note",
+                            "title": "Wayland support",
+                            "paragraphs": ["Native desktop tests run on KDE Plasma and KWin."]
+                        }
+                    ],
+                    "highlights": ["New: The layout picker shows a live preview of each screen (#140, #142)", "Fixed: Window borders, shadows and pointer effects render cleanly after a resume (#137, #143, #145)"]
+                }
+            ]
+        }
+    }
+
+    Variant {
         name: "One kind"
 
         ReleaseNotes {
