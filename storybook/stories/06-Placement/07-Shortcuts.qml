@@ -12,7 +12,7 @@ import Phosphor.Storybook.Shell
 // runs, the shell shows it. When no shell runs, the engine shows it.
 //
 // The list at the left gives the mode, so the sheet has no line that names the mode. It has no
-// footer: Escape closes each surface. An action that has no key is not in the list.
+// footer: Escape closes each surface. An action that has no key says so.
 Story {
     Variant {
         name: "In the center of the screen, above the shade"

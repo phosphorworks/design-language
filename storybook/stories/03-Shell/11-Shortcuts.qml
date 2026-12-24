@@ -14,6 +14,23 @@ Story {
     }
 
     Variant {
+        name: "The actions of no mode, one with no key"
+
+        ShortcutsSheet {
+            mode: "general"
+        }
+    }
+
+    Variant {
+        name: "Only the actions that have a key"
+
+        ShortcutsSheet {
+            mode: "general"
+            assignedOnly: true
+        }
+    }
+
+    Variant {
         name: "A search in all modes"
 
         ShortcutsSheet {

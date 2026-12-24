@@ -52,7 +52,7 @@ Column {
             "app": "Slack",
             "appId": "slack",
             "icon": "tray",
-            "tone": "blue",
+            "tone": "purple",
             "suppress": false,
             "timeout": -1
         }
