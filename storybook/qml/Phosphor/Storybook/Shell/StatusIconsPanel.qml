@@ -17,6 +17,8 @@ Item {
     property bool showBatteryPercentage: true
     property string errorText
     property real battery: 0.76
+    // The page opened from another page of the panel, so the header has a back button.
+    property bool canGoBack: true
 
     property var icons: [
         {
@@ -40,8 +42,9 @@ Item {
             "icon": "battery",
             "title": "Battery",
             "description": "Remaining charge and charging state",
-            "condition": "When low",
-            "visibility": "always"
+            // A computer with no battery shows no icon.
+            "condition": "When present",
+            "visibility": "auto"
         },
         {
             "id": "bluetooth",
@@ -74,6 +77,22 @@ Item {
             "description": "Pauses arriving notification toasts",
             "condition": "When on",
             "visibility": "hidden"
+        },
+        {
+            "id": "nightlight",
+            "icon": "bulb",
+            "title": "Night light",
+            "description": "Warmer colors on the screen",
+            "condition": "When on",
+            "visibility": "hidden"
+        },
+        {
+            "id": "airplane",
+            "icon": "airplane",
+            "title": "Airplane mode",
+            "description": "Wireless radio state",
+            "condition": "When on",
+            "visibility": "auto"
         }
     ]
 
@@ -118,7 +137,7 @@ Item {
         PanelHeader {
             width: root._inner
             text: "Status icons"
-            canGoBack: false
+            canGoBack: root.canGoBack
         }
 
         Column {
