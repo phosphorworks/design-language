@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Templates as T
 import Phosphor.Design
 
@@ -11,6 +12,18 @@ import Phosphor.Design
 // the panel. The arrow keys move a cursor through the windows, and Enter gives the focus. A press
 // on an empty zone puts the selected window there, and the user also moves a window with a drag. In
 // the scrolling mode the strip is wider than the panel, and the bar below it shows the part in view.
+//
+// A window that needs the user has the red dot, on its picture and on its icon in the list. A
+// workspace with such a window has the dot too, but not the current workspace, which shows the window.
+//
+// A minimized window is not on the screen. Thus it has no place in the map, and its row has a dim
+// icon and the minimize icon. In the scrolling mode, the row of a window off the screen has an arrow to its side.
+// A strip that goes down the screen (`vertical`) has the arrows up and down in place of left and right.
+// When the user moves the strip, a frame shows the screen, and the windows outside it are dim.
+//
+// While the user drags a window, a card with its name is below the pointer, and its picture is small
+// and dim. The place that gets the window has the frame of a zone in the accent color. In the
+// snapping mode, each zone shows its number then, and the windows are dim, so that it is easy to read.
 //
 // The other button of the chip opens the page of the layouts and the actions (`page` is "menu").
 Item {
@@ -24,23 +37,40 @@ Item {
     property bool cursor: false
     // The zones that have no window, in the snapping mode.
     property int emptyZones: 0
+    // Each workspace: { name, windows }. A window can have `urgent`, `minimized`, and `picture` with
+    // the value false for a window that has no live picture.
     property var workspaces: SamplePlacement.workspaces
+    // The start of the screen on the strip, as a part of the screen.
+    property real screenAt: 0
+    // The strip goes from the top to the bottom.
+    property bool vertical: false
+    // The window that the user drags, and the place or the workspace below the pointer. A value
+    // below 0 is none. With Shift, the window becomes a tab of the column: `dropAsTab`.
+    property int dragged: -1
+    property int dropAt: -1
+    property int dropWorkspace: -1
+    property bool dropAsTab: false
+    // Each zone shows its number while the user drags a window above the map.
+    readonly property bool _numbered: mode === "snapping" && dragged >= 0 && dropAt >= 0
+    property var layoutNames: ["Main and stack", "Columns", "Grid"]
     property string layoutName: "Main and stack"
     // The scrolling mode has no layouts, and neither has a workspace with no mode.
-    readonly property var layouts: mode === "snapping" || mode === "tiling" ? ["Main and stack", "Columns", "Grid"] : []
+    readonly property var layouts: mode === "snapping" || mode === "tiling" ? layoutNames : []
     readonly property var actions: mode === "snapping" ? ["Edit layout", "Snap all windows"] : mode === "scrolling" ? ["Maximize column"] : mode === "tiling" ? ["Retile", "Promote to master"] : []
 
     readonly property var _workspace: workspaces[current] ?? ({
             "name": "",
             "windows": []
         })
-    readonly property int _zones: _workspace.windows.length + (mode === "snapping" ? emptyZones : 0)
+    // The windows that have a place in the map.
+    readonly property var _shown: _workspace.windows.map((window, index) => window.minimized === true ? -1 : index).filter(index => index >= 0)
+    readonly property int _zones: _shown.length + (mode === "snapping" ? emptyZones : 0)
     // The window of each zone. -1 is an empty zone.
     property var _placed: []
     readonly property var _windowOf: _placed.length === _zones ? _placed : Array.from({
         "length": _zones
-    }, (unused, index) => index < _workspace.windows.length ? index : -1)
-    readonly property var _boxes: SamplePlacement.arrange(_windowOf.map(window => _workspace.windows[window] ?? ({
+    }, (unused, index) => _shown[index] ?? -1)
+    readonly property var _boxes: _arrange(_windowOf.map(window => _workspace.windows[window] ?? ({
                 "icon": "",
                 "title": ""
             })), mode, false)
@@ -53,15 +83,45 @@ Item {
     width: implicitWidth
     implicitHeight: layout.implicitHeight
 
+    // The positions of the windows. A strip that goes down has the axes of a strip that goes across,
+    // in the other order.
+    function _arrange(windows: var, mode: string, fit: bool): var {
+        const boxes = SamplePlacement.arrange(windows, mode, fit);
+        return mode !== "scrolling" || !vertical ? boxes : boxes.map(box => Object.assign({}, box, {
+                "x": box.y,
+                "y": box.x,
+                "w": box.h,
+                "h": box.w
+            }));
+    }
+
+    // Shows the part of the strip that starts at `at`, as a part of the screen.
+    function _show(at: real) {
+        strip.contentX = vertical ? 0 : at * strip.width;
+        strip.contentY = vertical ? at * strip.height : 0;
+    }
+
     function _select(index: int) {
         selected = Math.max(0, Math.min(_workspace.windows.length - 1, index));
         const box = _boxes[_windowOf.indexOf(selected)];
-        if (mode !== "scrolling" || !box) {
-            strip.contentX = 0;
+        if (mode !== "scrolling") {
+            _show(0);
             return;
         }
-        const left = box.x * strip.width, right = (box.x + box.w) * strip.width;
-        strip.contentX = Math.max(0, Math.min(left, Math.max(strip.contentX, right - strip.width)));
+        // A minimized window has no place, so the strip stays.
+        if (!box)
+            return;
+        const start = vertical ? box.y : box.x, end = vertical ? box.y + box.h : box.x + box.w;
+        _show(Math.max(0, Math.min(start, Math.max(strip.at, end - 1))));
+    }
+
+    // The side of the screen that a window is off: -1 is before the screen, 1 is after it,
+    // and 0 is on the screen.
+    function _side(box: var): int {
+        if (mode !== "scrolling" || !box)
+            return 0;
+        const start = vertical ? box.y : box.x, end = vertical ? box.y + box.h : box.x + box.w;
+        return end <= screenAt + 0.001 ? -1 : start >= screenAt + 0.999 ? 1 : 0;
     }
 
     // The selected window goes to an empty zone, and its old zone is empty then.
@@ -78,12 +138,12 @@ Item {
     // The windows of a workspace in its small picture. The current one has the zones of the map.
     function _pictureOf(index: int): var {
         if (index !== current)
-            return SamplePlacement.arrange(SamplePlacement.focusAt(workspaces[index].windows, -1), mode);
+            return _arrange(SamplePlacement.focusAt(workspaces[index].windows.filter(window => window.minimized !== true), -1), mode, true);
         const windows = SamplePlacement.focusAt(_workspace.windows, selected);
         const zones = _windowOf.map(window => windows[window] ?? ({
                     "icon": ""
                 }));
-        return SamplePlacement.arrange(zones, mode).filter(box => box.icon !== "");
+        return _arrange(zones, mode, true).filter(box => box.icon !== "");
     }
 
     function _kind(icon: string): string {
@@ -96,13 +156,79 @@ Item {
             })[icon] ?? "browser";
     }
 
-    onCurrentChanged: {
+    // The values that the owner sets at the start stay.
+    property bool _started: false
+
+    onCurrentChanged: if (_started) {
         _placed = [];
+        screenAt = 0;
+        _show(0);
         _select(0);
     }
-    onModeChanged: {
+    // `_placed` is first: its change gives `_boxes` the positions of the new mode.
+    onModeChanged: if (_started) {
         _placed = [];
+        _show(mode === "scrolling" ? screenAt : 0);
         _select(selected);
+    }
+
+    Component.onCompleted: {
+        _started = true;
+        _show(mode === "scrolling" ? screenAt : 0);
+        _select(selected);
+    }
+
+    // The bar of a list that scrolls. It is in the margin of the panel, so it covers no row.
+    component ListBar: ScrollBar {
+        required property ListView list
+
+        parent: list.parent
+        x: list.x + list.width
+        y: list.y
+        width: Metrics.pad - Metrics.space2
+        height: list.height
+        padding: Metrics.space2
+        policy: list.interactive ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+    }
+
+    // The window that the user drags, below the pointer.
+    component DragCard: Rectangle {
+        id: card
+
+        readonly property var window: root._workspace.windows[root.dragged] ?? null
+
+        width: Math.min(parent.width - Metrics.space16, cardRow.implicitWidth + 2 * Metrics.gapLoose)
+        height: cardRow.implicitHeight + 2 * Metrics.gap
+        radius: Metrics.radiusControl
+        color: Theme.surface
+        border.width: Metrics.lineWidth
+        border.color: Theme.accent
+
+        Row {
+            id: cardRow
+
+            anchors.centerIn: parent
+            spacing: Metrics.space6
+
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                name: card.window?.icon ?? ""
+                size: Metrics.iconSmall
+                color: Theme.accent
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.min(implicitWidth, card.parent.width - Metrics.space16 - 2 * Metrics.gapLoose - Metrics.iconSmall - Metrics.space6)
+                text: card.window?.title ?? ""
+                textFormat: Text.PlainText
+                elide: Text.ElideRight
+                color: Theme.text
+                font.family: Metrics.fontUi
+                font.pixelSize: Metrics.textCaption
+                font.weight: Metrics.weightStrong
+            }
+        }
     }
 
     Column {
@@ -160,26 +286,54 @@ Item {
             visible: root.page === "menu"
             width: root._inner
 
-            Repeater {
-                model: root.layouts
+            // A long list scrolls, and the actions stay in view.
+            Item {
+                width: root._inner
+                height: layoutList.height
+                visible: root.layouts.length > 0
 
-                ListRow {
-                    required property string modelData
+                ListView {
+                    id: layoutList
 
-                    width: root._inner
-                    text: modelData
-                    selected: modelData === root.layoutName
-                    onClicked: {
-                        root.layoutName = modelData;
-                        root.page = "windows";
+                    objectName: "layouts"
+                    width: parent.width
+                    height: Math.min(8, count) * Metrics.listRowHeight
+                    interactive: contentHeight > height
+                    clip: interactive
+                    boundsBehavior: Flickable.StopAtBounds
+                    model: root.layouts
+                    ScrollBar.vertical: ListBar {
+                        objectName: "layoutsBar"
+                        list: layoutList
+                    }
+
+                    delegate: ListRow {
+                        required property string modelData
+
+                        width: ListView.view.width
+                        text: modelData
+                        selected: modelData === root.layoutName
+                        onClicked: {
+                            root.layoutName = modelData;
+                            root.page = "windows";
+                        }
                     }
                 }
+            }
+
+            // A mode with no layouts and no actions, or a mode whose layouts the user deleted.
+            EmptyState {
+                objectName: "noLayouts"
+                visible: root.layouts.length === 0 && root.mode !== "scrolling"
+                width: parent.width
+                iconName: "zones"
+                text: "No layouts"
             }
 
             Item {
                 width: root._inner
                 height: 2 * Metrics.space8 + Metrics.lineWidth
-                visible: root.layouts.length > 0
+                visible: root.actions.length > 0 && root.mode !== "scrolling"
 
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
@@ -224,9 +378,13 @@ Item {
 
                         anchors.fill: parent
                         anchors.margins: Metrics.space6
-                        contentWidth: Math.max(1, ...root._boxes.map(box => box.x + box.w)) * width
-                        contentHeight: height
-                        interactive: contentWidth > width + 1
+                        // The length of the strip, and the start of the part in view, as parts of the screen.
+                        readonly property real length: Math.max(1, ...root._boxes.map(box => root.vertical ? box.y + box.h : box.x + box.w))
+                        readonly property real at: root.vertical ? contentY / height : contentX / width
+
+                        contentWidth: root.vertical ? width : length * width
+                        contentHeight: root.vertical ? length * height : height
+                        interactive: length > 1.001
                         boundsBehavior: Flickable.StopAtBounds
                         // The ring of the cursor stands outside its window.
                         clip: interactive
@@ -241,6 +399,11 @@ Item {
                                 required property int index
                                 readonly property bool empty: modelData.icon === ""
                                 readonly property bool chosen: !empty && root._windowOf[index] === root.selected
+                                readonly property var window: root._workspace.windows[root._windowOf[index]] ?? null
+                                readonly property bool urgent: window?.urgent === true
+                                readonly property bool off: root._side(modelData) !== 0
+                                readonly property bool moving: !empty && root._windowOf[index] === root.dragged
+                                readonly property bool target: root.dragged >= 0 && index === root.dropAt
 
                                 x: modelData.x * strip.width + Metrics.space4
                                 y: modelData.y * strip.height + Metrics.space4
@@ -249,22 +412,59 @@ Item {
                                 focusPolicy: Qt.NoFocus
                                 onClicked: empty ? root._place(index) : root._select(root._windowOf[index])
 
-                                Accessible.name: empty ? "Zone " + (index + 1) + ", empty" : modelData.title
+                                Accessible.name: empty ? "Zone " + (index + 1) + ", empty" : modelData.title + (urgent ? ", needs you" : "") + (off ? ", off the screen" : "")
                                 Accessible.selected: chosen
 
                                 contentItem: Item {
-                                    WindowPicture {
+                                    // The window that the user drags is small and dim, as in the stage.
+                                    Item {
                                         anchors.fill: parent
                                         visible: !tile.empty
-                                        kind: root._kind(tile.modelData.icon)
-                                        look: Math.max(0, root._windowOf[tile.index])
+                                        opacity: root._numbered ? 0.25 : tile.moving ? 0.55 : tile.off ? 0.5 : 1
+                                        scale: tile.moving ? 0.86 : 1
+
+                                        WindowPicture {
+                                            anchors.fill: parent
+                                            visible: tile.window?.picture !== false
+                                            kind: root._kind(tile.modelData.icon)
+                                            look: Math.max(0, root._windowOf[tile.index])
+                                        }
+
+                                        // A window with no live picture shows the icon of its app.
+                                        Rectangle {
+                                            objectName: "noPicture"
+                                            anchors.fill: parent
+                                            visible: tile.window?.picture === false
+                                            radius: Metrics.radiusInner
+                                            color: Theme.surface
+                                            border.width: Metrics.lineWidth
+                                            border.color: Theme.line
+
+                                            AppIconSample {
+                                                anchors.centerIn: parent
+                                                kind: root._kind(tile.modelData.icon)
+                                                size: Math.round(Math.min(Metrics.iconLarge * 1.5, Math.min(parent.width, parent.height) * 0.4))
+                                            }
+                                        }
                                     }
 
+                                    // An empty zone, and the zones while the user drags a window.
                                     ZoneFrame {
+                                        objectName: "zone"
                                         anchors.fill: parent
-                                        visible: tile.empty
+                                        visible: tile.empty || tile.target || root._numbered
                                         radius: Metrics.radiusInner
-                                        label: tile.index + 1
+                                        label: root.mode === "snapping" ? tile.index + 1 : ""
+                                        active: tile.target
+                                    }
+
+                                    Chip {
+                                        objectName: "tabTarget"
+                                        anchors.centerIn: parent
+                                        visible: tile.target && root.dropAsTab
+                                        iconName: "tabs"
+                                        text: "Add as tab"
+                                        tone: "accent"
                                     }
 
                                     // The selected window has the edge of the focused window.
@@ -275,6 +475,14 @@ Item {
                                         color: "transparent"
                                         border.width: Metrics.focusWidth
                                         border.color: Theme.accent
+                                    }
+
+                                    Badge {
+                                        objectName: "urgentWindow"
+                                        anchors.right: parent.right
+                                        anchors.top: parent.top
+                                        anchors.margins: Metrics.space4
+                                        visible: tile.urgent
                                     }
                                 }
 
@@ -289,13 +497,37 @@ Item {
                                 }
                             }
                         }
+
+                        // The screen, while the strip shows a different part.
+                        Rectangle {
+                            objectName: "screen"
+                            x: root.vertical ? 0 : root.screenAt * strip.width
+                            y: root.vertical ? root.screenAt * strip.height : 0
+                            width: strip.width
+                            height: strip.height
+                            visible: root.mode === "scrolling" && Math.abs(strip.at - root.screenAt) > 0.005
+                            radius: Metrics.radiusControl
+                            color: "transparent"
+                            border.width: Metrics.lineWidth
+                            border.color: Theme.tint(Theme.text, 0.4)
+                        }
                     }
 
                     EmptyState {
+                        objectName: "noWindows"
                         anchors.centerIn: parent
                         visible: root._boxes.length === 0
                         iconName: "window"
-                        text: "No windows"
+                        text: root._workspace.windows.length === 0 ? "No windows" : "No windows on the screen"
+                    }
+
+                    DragCard {
+                        readonly property var place: root._boxes[root.dropAt] ?? null
+
+                        objectName: "dragCard"
+                        visible: root.dragged >= 0 && place !== null
+                        x: place ? Math.max(Metrics.space8, Math.min(parent.width - width - Metrics.space8, strip.x + (place.x + place.w / 2) * strip.width - strip.contentX - width / 2)) : 0
+                        y: place ? strip.y + (place.y + place.h) * strip.height - strip.contentY - height - Metrics.space12 : 0
                     }
                 }
 
@@ -309,6 +541,7 @@ Item {
                         id: before
 
                         iconName: "chevronLeft"
+                        rotation: root.vertical ? 90 : 0
                         text: "Previous window"
                         enabled: root.selected > 0
                         opacity: enabled ? 1 : Theme.disabled
@@ -323,8 +556,8 @@ Item {
                         color: Theme.track
 
                         Rectangle {
-                            x: parent.width * strip.contentX / Math.max(1, strip.contentWidth)
-                            width: parent.width * strip.width / Math.max(1, strip.contentWidth)
+                            x: parent.width * strip.at / strip.length
+                            width: parent.width / strip.length
                             height: parent.height
                             radius: 2
                             color: Theme.accent
@@ -334,6 +567,7 @@ Item {
                     IconButton {
                         anchors.right: parent.right
                         iconName: "chevronRight"
+                        rotation: root.vertical ? 90 : 0
                         text: "Next window"
                         enabled: root.selected + 1 < root._workspace.windows.length
                         opacity: enabled ? 1 : Theme.disabled
@@ -343,23 +577,72 @@ Item {
             }
 
             // The names of the windows. A long list scrolls.
-            ListView {
+            Item {
                 width: root._inner - map.width - parent.spacing
                 height: map.height
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                model: root._workspace.windows
-                currentIndex: root.selected
 
-                delegate: ListRow {
-                    required property var modelData
-                    required property int index
+                ListView {
+                    id: names
 
-                    width: ListView.view.width
-                    icon: modelData.icon
-                    text: modelData.title
-                    highlighted: index === root.selected
-                    onClicked: root._select(index)
+                    objectName: "names"
+                    anchors.fill: parent
+                    clip: true
+                    interactive: contentHeight > height
+                    boundsBehavior: Flickable.StopAtBounds
+                    model: root._workspace.windows
+                    currentIndex: root.selected
+                    ScrollBar.vertical: ListBar {
+                        objectName: "namesBar"
+                        list: names
+                    }
+
+                    delegate: Item {
+                        id: entry
+
+                        required property var modelData
+                        required property int index
+                        readonly property bool minimized: modelData.minimized === true
+                        readonly property int side: root._side(root._boxes[root._windowOf.indexOf(index)])
+
+                        width: ListView.view.width
+                        height: line.height
+
+                        ListRow {
+                            id: line
+
+                            icon: entry.modelData.icon
+                            iconOpacity: entry.minimized ? Theme.disabled : 1
+                            text: entry.modelData.title
+                            highlighted: entry.index === root.selected
+                            onClicked: root._select(entry.index)
+                        }
+
+                        // The badge is at the corner of the icon, as on an app in the dock.
+                        Badge {
+                            objectName: "urgentRow"
+                            x: Metrics.padRow + Metrics.iconSize + 3 - width
+                            y: (Metrics.listRowHeight - Metrics.iconSize) / 2 - 2
+                            visible: entry.modelData.urgent === true
+
+                            Accessible.role: Accessible.Indicator
+                            Accessible.name: "Needs you"
+                        }
+
+                        // Where the window is, when it is not on the screen. The row keeps this place free.
+                        Icon {
+                            objectName: "away"
+                            anchors.right: parent.right
+                            anchors.rightMargin: Metrics.padRow
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: name !== ""
+                            name: entry.minimized ? "minimize" : entry.side < 0 ? (root.vertical ? "arrowUp" : "arrowLeft") : entry.side > 0 ? (root.vertical ? "arrowDown" : "arrowRight") : ""
+                            size: Metrics.iconSmall
+                            color: Theme.muted
+
+                            Accessible.role: Accessible.Indicator
+                            Accessible.name: entry.minimized ? "Minimized" : "Off the screen"
+                        }
+                    }
                 }
             }
         }
@@ -383,13 +666,15 @@ Item {
                     required property var modelData
                     required property int index
                     readonly property bool isCurrent: index === root.current
+                    readonly property bool isTarget: root.dragged >= 0 && index === root.dropWorkspace
+                    readonly property bool urgent: !isCurrent && modelData.windows.some(window => window.urgent === true)
 
                     width: (root._inner - (root.workspaces.length - 1) * Metrics.gap) / Math.max(1, root.workspaces.length)
                     implicitHeight: implicitContentHeight + 2 * padding
                     padding: Metrics.space6
                     onClicked: root.current = index
 
-                    Accessible.name: (modelData.name || "Workspace " + (index + 1)) + ", " + modelData.windows.length + " windows"
+                    Accessible.name: (modelData.name || "Workspace " + (index + 1)) + ", " + modelData.windows.length + " windows" + (urgent ? ", needs you" : "")
                     Accessible.selected: isCurrent
 
                     contentItem: Column {
@@ -399,6 +684,12 @@ Item {
                             width: parent.width
                             height: 56
                             windows: root._pictureOf(space.index)
+
+                            DragCard {
+                                objectName: "workspaceCard"
+                                anchors.centerIn: parent
+                                visible: space.isTarget
+                            }
                         }
 
                         Text {
@@ -422,10 +713,27 @@ Item {
                             Tint {}
                         }
 
+                        ZoneFrame {
+                            objectName: "workspaceTarget"
+                            anchors.fill: parent
+                            visible: space.isTarget
+                            active: true
+                        }
+
                         FocusRing {
                             target: space
                             around: parent.radius
                         }
+                    }
+
+                    // Above the picture.
+                    Badge {
+                        objectName: "urgentWorkspace"
+                        z: 1
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: Metrics.space4
+                        visible: space.urgent
                     }
                 }
             }
