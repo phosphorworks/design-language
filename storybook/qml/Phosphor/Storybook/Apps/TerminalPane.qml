@@ -97,7 +97,7 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         visible: !root.active
-        color: Theme.tint(Theme.desktop, 0.45)
+        color: Theme.tint(Theme.desktop, 0.25)
     }
 
     // The edge of the pane that takes the keys. It is above the text and moves nothing.
