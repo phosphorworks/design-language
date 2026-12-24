@@ -14,8 +14,9 @@ import Phosphor.Design
 // and the bar below it shows the part in view.
 //
 // In this sample a press on a window only selects it, and a press on an empty zone puts the selected
-// window there. The sample has no arrow keys and no drag. `cursor`, `dragged`, `dropAt`,
-// `dropWorkspace` and `dropAsTab` show how they look.
+// window there. A minimized window does not go to a zone, because the zone cannot show it. The sample
+// has no arrow keys and no drag. `cursor`, `dragged`, `dropAt`, `dropWorkspace` and `dropAsTab` show
+// how they look.
 //
 // A window that needs the user has the red dot, on its picture and on its icon in the list. A
 // workspace with such a window has the dot too, but not the current workspace, which shows the window.
@@ -136,7 +137,13 @@ Item {
         const next = _windowOf.slice();
         next[from] = -1;
         next[zone] = selected;
+        // The map makes its places again. The keyboard focus goes with the window.
+        const place = places.itemAt(zone);
+        const reason = place?.visualFocus ? Qt.TabFocusReason : Qt.MouseFocusReason;
+        const focused = place?.activeFocus === true;
         _placed = next;
+        if (focused)
+            places.itemAt(zone).forceActiveFocus(reason);
     }
 
     // The windows of a workspace in its small picture. The current one has the zones of the map.
@@ -147,7 +154,9 @@ Item {
         const zones = _windowOf.map(window => windows[window] ?? ({
                     "icon": ""
                 }));
-        return _arrange(zones, mode, true).filter(box => box.icon !== "");
+        const boxes = _arrange(zones, mode, true).filter(box => box.icon !== "");
+        // The last one is on top.
+        return mode === "off" ? boxes.filter(box => !box.focused).concat(boxes.filter(box => box.focused)) : boxes;
     }
 
     function _kind(icon: string): string {
@@ -382,7 +391,8 @@ Item {
 
                 Rectangle {
                     width: parent.width
-                    height: Math.round(width * 10 / 16)
+                    // The part inside the margins has the shape of the sample screen, 16:10.
+                    height: Math.round((width - 2 * Metrics.space6) * 10 / 16) + 2 * Metrics.space6
                     radius: Metrics.radiusCard
                     color: Theme.card
 
@@ -403,6 +413,8 @@ Item {
                         clip: interactive
 
                         Repeater {
+                            id: places
+
                             model: root._boxes
 
                             T.AbstractButton {
@@ -422,6 +434,8 @@ Item {
                                 y: modelData.y * strip.height + Metrics.space4
                                 width: modelData.w * strip.width - 2 * Metrics.space4
                                 height: modelData.h * strip.height - 2 * Metrics.space4
+                                // Windows with no zones can cover each other. The focused one is on top.
+                                z: root.mode === "off" && chosen ? 1 : 0
                                 // The rows of the list have the windows for the keyboard. An empty zone has no row.
                                 focusPolicy: empty ? Qt.StrongFocus : Qt.NoFocus
                                 onClicked: empty ? root._place(index) : root._select(root._windowOf[index])
@@ -482,6 +496,7 @@ Item {
                                     }
 
                                     FocusRing {
+                                        objectName: "placeFocus"
                                         target: tile
                                         around: Metrics.radiusInner
                                     }
@@ -609,18 +624,22 @@ Item {
                     interactive: contentHeight > height
                     boundsBehavior: Flickable.StopAtBounds
                     model: root._workspace.windows
-                    currentIndex: root.selected
-                    // The list gets its height from the map, after its rows. With a height of 0, the view
-                    // itself puts the current row at the top and hides the rows before it.
-                    highlightFollowsCurrentItem: false
-                    onCurrentIndexChanged: Qt.callLater(showCurrent)
-                    onHeightChanged: Qt.callLater(showCurrent)
+                    // The list has no row of its own as the current one. It would take the focus from the
+                    // button in the row. It would also hide the first rows, because the list gets its
+                    // height from the map after its rows.
+                    currentIndex: -1
+                    keyNavigationEnabled: false
+                    onSelectedChanged: Qt.callLater(showSelected)
+                    onModelChanged: Qt.callLater(showSelected)
+                    onHeightChanged: Qt.callLater(showSelected)
+
+                    readonly property int selected: root.selected
 
                     Accessible.role: Accessible.List
                     Accessible.name: "Windows"
 
-                    function showCurrent() {
-                        positionViewAtIndex(currentIndex, ListView.Contain);
+                    function showSelected() {
+                        positionViewAtIndex(selected, ListView.Contain);
                     }
 
                     ScrollBar.vertical: ListBar {
@@ -743,7 +762,7 @@ Item {
 
                     background: Rectangle {
                         radius: Metrics.radiusCard
-                        color: space.isCurrent ? Theme.selected : space.hovered ? Theme.hover : Theme.card
+                        color: space.isCurrent ? Theme.selected : space.hovered && !space.isTarget ? Theme.hover : Theme.card
 
                         Behavior on color {
                             Tint {}

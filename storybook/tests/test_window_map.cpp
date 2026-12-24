@@ -7,6 +7,7 @@
 #include <DesignFonts.h>
 #include <QmlScene.h>
 
+#include <QAccessible>
 #include <QQmlContext>
 #include <QQuickStyle>
 
@@ -19,6 +20,7 @@ private Q_SLOTS:
     {
         qmlRegisterType<PhosphorDesign::DesignFonts>("Phosphor.Design", 1, 0, "DesignFonts");
         QQuickStyle::setStyle(QStringLiteral("Phosphor.Style"));
+        QAccessible::setActive(true);
     }
 
     // `marks` has each mark that shows, as "name@index:value", in the order of the names. The index is
@@ -103,6 +105,117 @@ private Q_SLOTS:
         QCOMPARE(empty->property("text").toString(), QStringLiteral("No windows on the screen"));
     }
 
+    // Windows with no zones cover each other. The focused one is on top in the map and in the small picture.
+    void theFocusedWindowIsOnTop()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene, QStringLiteral("mode: \"off\"; selected: 1")));
+        scene.settle();
+        const QList<QQuickItem*> tiles = QmlScene::withProperty(scene.window()->contentItem(), "chosen");
+        QCOMPARE(tiles.size(), 3);
+        for (const QQuickItem* place : tiles)
+            QCOMPARE(place->z() > 0, place->property("chosen").toBool());
+
+        const QList<QQuickItem*> pictures = QmlScene::withProperty(scene.window()->contentItem(), "windows");
+        QVERIFY(!pictures.isEmpty());
+        QVariant windows = pictures.first()->property("windows");
+        if (windows.canConvert<QJSValue>())
+            windows = windows.value<QJSValue>().toVariant();
+        QStringList focused;
+        for (const QVariant& window : windows.toList())
+            focused.append(window.toMap().value(QStringLiteral("focused")).toString());
+        QCOMPARE(focused, (QStringList{QStringLiteral("false"), QStringLiteral("false"), QStringLiteral("true")}));
+    }
+
+    // A minimized window stays minimized, so an empty zone does not show it.
+    void anEmptyZoneShowsNoMinimizedWindow()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene,
+                     QStringLiteral("mode: \"snapping\"; emptyZones: 1; selected: 2; "
+                                    "workspaces: changed(0, { 2: { minimized: true } })")));
+        scene.settle();
+        const QStringList before = shown(scene);
+        scene.click(tile(scene, 2));
+        scene.settle();
+        QCOMPARE(shown(scene), before);
+        QVERIFY(tile(scene, 2)->property("empty").toBool());
+    }
+
+    // New values for the windows keep the selected row in view.
+    void aLongListKeepsTheSelectedRow()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene, longList() + QStringLiteral("; selected: 11")));
+        scene.settle();
+        QQuickItem* names = scene.item(QStringLiteral("names"));
+        QVERIFY(names);
+        const double end = names->property("contentHeight").toDouble() - names->height();
+        QTRY_COMPARE(names->property("contentY").toDouble(), end);
+        QObject* map = mapOf(scene);
+        QVERIFY(map);
+        QVERIFY(QMetaObject::invokeMethod(scene.root(), "makeUrgent", Q_ARG(QVariant, QVariant::fromValue(map))));
+        scene.settle();
+        QVERIFY(shown(scene).contains(QStringLiteral("urgentRow@11")));
+        QTRY_COMPARE(names->property("contentY").toDouble(), end);
+    }
+
+    // Space on a row selects its window, and the focus stays on the row. The arrow keys do nothing.
+    void theFocusStaysOnTheRow()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene, longList()));
+        scene.settle();
+        QObject* map = mapOf(scene);
+        QQuickItem* names = scene.item(QStringLiteral("names"));
+        QVERIFY(map && names);
+        const auto isRow = [&](const QQuickItem* item, int index) {
+            return item && item->parentItem() && names->isAncestorOf(item)
+                && item->parentItem()->parentItem()->property("index").toInt() == index;
+        };
+        for (int presses = 0; presses < 40 && !isRow(scene.window()->activeFocusItem(), 1); ++presses)
+            scene.key(Qt::Key_Tab);
+        QQuickItem* row = scene.window()->activeFocusItem();
+        QVERIFY(isRow(row, 1));
+        scene.key(Qt::Key_Space);
+        scene.settle();
+        QCOMPARE(map->property("selected").toInt(), 1);
+        QCOMPARE(scene.window()->activeFocusItem(), row);
+        QVERIFY(row->property("visualFocus").toBool());
+        scene.key(Qt::Key_Down);
+        scene.settle();
+        QCOMPARE(scene.window()->activeFocusItem(), row);
+        QCOMPARE(map->property("selected").toInt(), 1);
+    }
+
+    // What a screen reader says of the list, of an empty zone and of a workspace.
+    void aScreenReaderGetsTheNames()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene,
+                     QStringLiteral("mode: \"snapping\"; emptyZones: 1; workspaces: [{ name: \"Solo\", "
+                                    "windows: [{ icon: \"globe\", title: \"Firefox\" }] }]")));
+        scene.settle();
+        const auto* zone = QAccessible::queryAccessibleInterface(tile(scene, 1));
+        QVERIFY(zone);
+        QCOMPARE(zone->text(QAccessible::Name), QStringLiteral("Zone 2, empty"));
+        const auto* list = QAccessible::queryAccessibleInterface(scene.item(QStringLiteral("names")));
+        QVERIFY(list);
+        QCOMPARE(list->role(), QAccessible::List);
+        QCOMPARE(list->text(QAccessible::Name), QStringLiteral("Windows"));
+        const QList<QQuickItem*> rows = QmlScene::withProperty(scene.window()->contentItem(), "minimized");
+        QCOMPARE(rows.size(), 1);
+        const auto* row = QAccessible::queryAccessibleInterface(rows.first());
+        QVERIFY(row);
+        QCOMPARE(row->role(), QAccessible::ListItem);
+        QVERIFY(row->state().selected);
+        const QList<QQuickItem*> spaces = QmlScene::withProperty(scene.window()->contentItem(), "isCurrent");
+        QCOMPARE(spaces.size(), 1);
+        const auto* space = QAccessible::queryAccessibleInterface(spaces.first());
+        QVERIFY(space);
+        QCOMPARE(space->text(QAccessible::Name), QStringLiteral("Solo, 1 window"));
+    }
+
     // The position of the screen is for one strip. A different workspace has a strip of its own.
     void aDifferentWorkspaceStartsAtItsScreen()
     {
@@ -175,7 +288,10 @@ private Q_SLOTS:
         QQuickItem* zone = tile(scene, 3);
         QVERIFY(zone && zone->property("empty").toBool());
         if (keyboard) {
-            zone->forceActiveFocus(Qt::TabFocusReason);
+            for (int presses = 0; presses < 30 && !zone->hasActiveFocus(); ++presses)
+                scene.key(Qt::Key_Tab);
+            QVERIFY(zone->property("visualFocus").toBool());
+            QCOMPARE(focusRings(scene), 1);
             scene.key(Qt::Key_Space);
         } else {
             scene.click(zone);
@@ -184,6 +300,9 @@ private Q_SLOTS:
         QVERIFY(tile(scene, 1)->property("empty").toBool());
         QVERIFY(tile(scene, 3)->property("chosen").toBool());
         QCOMPARE(shown(scene), QStringList{QStringLiteral("zone@1:2")});
+        // The focus goes with the window. Only the keyboard shows a ring.
+        QCOMPARE(scene.window()->activeFocusItem(), tile(scene, 3));
+        QCOMPARE(focusRings(scene), keyboard ? 1 : 0);
     }
 
     // A window is selected from its picture, its row, and the buttons of the strip.
@@ -277,6 +396,14 @@ private:
         }
         return nullptr;
     }
+    // The number of places that show the ring of the keyboard focus.
+    static int focusRings(const QmlScene& scene)
+    {
+        int count = 0;
+        for (const QQuickItem* item : QmlScene::descendants(scene.window()->contentItem()))
+            count += item->objectName() == QLatin1String("placeFocus") && item->isVisible();
+        return count;
+    }
     // Presses the visible item that has this text.
     static bool press(const QmlScene& scene, const QString& text)
     {
@@ -304,6 +431,16 @@ private:
                         name: entry.name,
                         windows: entry.windows.map((window, index) => Object.assign({}, window, changes[index]))
                     });
+                }
+
+                // The last window needs the user.
+                function makeUrgent(map) {
+                    map.workspaces = map.workspaces.map(entry => ({
+                        name: entry.name,
+                        windows: entry.windows.map((window, at) => Object.assign({}, window, {
+                            urgent: at === entry.windows.length - 1
+                        }))
+                    }));
                 }
 
                 width: 640
