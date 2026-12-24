@@ -486,6 +486,11 @@ Column {
         Slider {
             readonly property var spec: parent.spec
 
+            // The word that a value has in place of its number, or undefined.
+            function _word(number: real): var {
+                return number === from ? spec.off : number === to ? spec.last : number === 0 ? spec.zero : undefined;
+            }
+
             from: spec.from
             to: spec.to
             stepSize: spec.step ?? 1
@@ -494,7 +499,7 @@ Column {
             suffix: spec.suffix ?? ""
             // The slider also measures the ends of its range with this function. Thus the track
             // keeps almost the same length at an end with a word.
-            format: (spec.off !== undefined && value === from) || (spec.last !== undefined && value === to) ? (number => number === from && spec.off !== undefined ? spec.off : number === to && spec.last !== undefined ? spec.last : number.toLocaleString(locale, "f", decimals) + (suffix === "%" ? "" : " ") + suffix) : null
+            format: _word(value) !== undefined ? (number => _word(number) ?? number.toLocaleString(locale, "f", decimals) + (suffix === "%" ? "" : " ") + suffix) : null
             onMoved: root.edited(parent.label, value)
             Accessible.name: parent.label
         }
