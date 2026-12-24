@@ -52,7 +52,7 @@ The tests:
 Each preset sets `BUILD_TESTING=ON`. Without a preset, the default is `OFF`, and CTest then finds no tests.
 
 Run the `dev` preset and the `local` preset through `../workspace/tools/run-slot`. It waits for a build slot and
-caps memory at 20 GB. Without that cap, systemd-oomd can stop the user's session when a build fills memory. The
+caps memory at 15 GB. Without that cap, systemd-oomd can stop the user's session when a build fills memory. The
 `standalone` preset compiles six files and needs no cap.
 
 The files in `storybook/*.cpp` must compile with zero warnings. A warning from a phosphor library belongs to that
