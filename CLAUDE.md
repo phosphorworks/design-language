@@ -117,7 +117,7 @@ The repository is not released and installs nothing.
   function that is not API starts with `_`.
 - Use a binding where an assignment is not necessary. Use a typed property, not `var`. Use `required property` in
   a delegate.
-- The storybook host (`storybook/*.cpp`) is C++20 with `QT_NO_KEYWORDS` and `QT_NO_CAST_FROM_ASCII`. Use `Q_EMIT`,
+- The storybook host (`storybook/*.cpp`) is C++23 with `QT_NO_KEYWORDS` and `QT_NO_CAST_FROM_ASCII`. Use `Q_EMIT`,
   `Q_SIGNALS`, `QStringLiteral` and `QLatin1String`. A member has the name `m_camelCase`.
 - A comment tells why, not what.
 
