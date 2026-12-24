@@ -12,11 +12,13 @@ Item {
 
     property string edge: "left"
     property bool panel: false
+    property alias quiet: quick.quiet
+    property alias awake: quick.awake
     property var apps: []
     property Component art: null
 
     implicitWidth: panel ? Metrics.barHeight + 440 : Metrics.barHeight + 20
-    implicitHeight: 540
+    implicitHeight: 600
 
     ShellBody {
         anchors.fill: parent
@@ -105,16 +107,16 @@ Item {
 
                     anchors.horizontalCenter: parent.horizontalCenter
                     vertical: true
-                    text: "Quick settings"
-                    icons: ["wifi", "volume", "battery"]
+                    text: root.awake ? "Quick settings, keep awake" : "Quick settings"
+                    icons: root.awake ? ["cup", "wifi", "volume", "battery"] : ["wifi", "volume", "battery"]
                     active: root.panel
                 }
 
                 BarChip {
                     anchors.horizontalCenter: parent.horizontalCenter
                     vertical: true
-                    text: "Notifications"
-                    icons: ["bell"]
+                    text: root.quiet ? "Notifications, do not disturb" : "Notifications"
+                    icons: [root.quiet ? "bellOff" : "bell"]
                 }
 
                 BarChip {

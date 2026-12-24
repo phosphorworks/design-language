@@ -32,6 +32,7 @@ Story {
             InboxPanel {
                 items: []
                 quiet: true
+                onQuietTurnedOff: quiet = false
             }
         }
     }

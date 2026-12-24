@@ -41,6 +41,12 @@ Item {
     // With nothing to play, the bar has no media chip.
     property bool hasMedia: true
     property bool playing: true
+    // Do not disturb changes the bell. When the bell is behind the overflow chip, the status chip shows
+    // it. This icon and the one of keep awake are first, so the other icons keep their places. When
+    // the chip has no space for all icons, the volume goes away.
+    property bool quiet: false
+    property bool awake: false
+    readonly property list<string> _statusIcons: _statusFor(_hidden)
     property var apps: []
     property string appOpen
     property bool appsCenter: false
@@ -65,9 +71,10 @@ Item {
     // The three parts of the bar keep this space between them. The clock is in the center. When the
     // left part needs the center, the name of the app goes away first, and then the clock moves to
     // the right. When the widgets do not fit beside the clock, the small bars of the media chip go
-    // away first. Then the widgets that do not fit go behind the overflow chip. When that is not
-    // sufficient, the chip of the app goes away. The left part, the center, the status, the power
-    // button and the overflow chip always stay. A bar must have at least their width.
+    // away first. Then the widgets that do not fit go behind the overflow chip. When that is
+    // not sufficient, the chip of the app goes away. Last, the volume leaves the status chip. The left
+    // part, the center, the status, the power button and the overflow chip always stay. A bar must have
+    // at least their width.
     readonly property real _partGap: Metrics.space12
     readonly property Item _center: appsCenter ? centerApps : clock
     readonly property real _centerX: (_center.parent.width - _center.width) / 2
@@ -75,8 +82,8 @@ Item {
     readonly property bool _nameFits: _nameEnd + _partGap <= _centerX
     readonly property real _leftEnd: leftPart.x + leftPart.width
     readonly property real _appEnd: appChip.x + _chipWidth(1)
-    readonly property var _canHide: ["media", "tray", "numbers", "bell"].filter(id => id !== "media" || hasMedia)
-    readonly property bool _appFits: app !== "" && _rightWidth(hidden.concat(_canHide.filter(id => !hidden.includes(id)))) <= _rightRoom(_appEnd)
+    readonly property var _canHide: ["media", "tray", "numbers", "bell", "volume"].filter(id => id !== "media" || hasMedia)
+    readonly property bool _appFits: app !== "" && _rightWidth(hidden.concat(_canHide.filter(id => id !== "volume" && !hidden.includes(id)))) <= _rightRoom(_appEnd)
     readonly property real _centerMin: (_appFits ? _appEnd : _leftEnd) + _partGap
     readonly property bool _barsFit: _rightWidth(hidden) + (hasMedia && !hidden.includes("media") ? mediaChip.barsWidth : 0) <= _rightRoom(_appFits ? _appEnd : _leftEnd)
     readonly property var _hidden: {
@@ -98,6 +105,11 @@ Item {
         return _center.parent.width - Metrics.space8 - Math.max(_centerX, leftEnd + _partGap) - _center.width - _partGap;
     }
 
+    // The icons of the status chip when the widgets in `gone` are behind the overflow chip.
+    function _statusFor(gone: var): list<string> {
+        return [quiet && gone.includes("bell") ? "bellOff" : "", awake ? "cup" : "", "wifi", gone.includes("volume") ? "" : "volume", "battery"].filter(name => name !== "");
+    }
+
     // The width of a chip that has `count` icons and no label.
     function _chipWidth(count: int): real {
         return count * Metrics.iconSize + (count - 1) * Metrics.iconGap + 2 * Metrics.space10;
@@ -106,7 +118,7 @@ Item {
     // The width of the right part when the widgets in `gone` are behind the overflow chip and the
     // media chip has no small bars.
     function _rightWidth(gone: var): real {
-        const chips = widgets.filter(widget => !gone.includes(widget.id)).map(widget => widget.id === "media" ? mediaChip.coverWidth : widget.id === "numbers" ? statsChip.implicitWidth : _chipWidth(widget.icons.length));
+        const chips = widgets.filter(widget => !gone.includes(widget.id)).map(widget => widget.id === "media" ? mediaChip.coverWidth : widget.id === "numbers" ? statsChip.implicitWidth : widget.id === "status" ? _chipWidth(_statusFor(gone).length) : _chipWidth(widget.icons.length));
         if (gone.length > 0)
             chips.push(_chipWidth(1));
         return chips.reduce((sum, width) => sum + width, 0) + (chips.length - 1) * Metrics.space4;
@@ -140,13 +152,13 @@ Item {
         },
         {
             "id": "status",
-            "icons": ["wifi", "volume", "battery"],
+            "icons": ["wifi"],
             "text": "Quick settings"
         },
         {
             "id": "bell",
-            "icons": ["bell"],
-            "text": "Notifications"
+            "icons": [quiet ? "bellOff" : "bell"],
+            "text": quiet ? "Notifications, do not disturb" : "Notifications"
         },
         {
             "id": "power",
@@ -355,8 +367,8 @@ Item {
                     active: !root.hidden.includes("status")
 
                     sourceComponent: BarChip {
-                        text: "Quick settings"
-                        icons: ["wifi", "volume", "battery"]
+                        text: ["Quick settings", root._statusIcons.includes("bellOff") ? "do not disturb" : "", root.awake ? "keep awake" : ""].filter(part => part !== "").join(", ")
+                        icons: root._statusIcons
                         active: root.panel && root.hidden.length === 0
                     }
                 }
@@ -400,7 +412,13 @@ Item {
 
                 active: root.panel && root.hidden.length === 0 && root.appOpen === "" && !root.appsMore
 
-                sourceComponent: QuickPanel {}
+                sourceComponent: QuickPanel {
+                    quiet: root.quiet
+                    awake: root.awake
+                    // A press on a tile changes the bar too.
+                    onQuietChanged: root.quiet = quiet
+                    onAwakeChanged: root.awake = awake
+                }
             }
 
             Loader {
