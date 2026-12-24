@@ -59,14 +59,15 @@ The repository is not released and installs nothing.
 | Render one story | `build/storybook/phosphor-storybook --story ID --shot shots/ID.png` |
 | Check the text | `python3 .claude/skills/dl-write/check_prose.py` |
 
-- Run `dev` and `local` builds through `../workspace/tools/run-slot` for the slot lock and 20 GB memory cap.
+- Run `dev` and `local` builds through `../workspace/tools/run-slot` for the slot lock and 15 GB memory cap.
 - The `dl-build` skill gives the details. The `standalone` preset builds in seconds. Its first configure downloads
   the pinned phosphor-components archive into `.cache/cpm`.
 - The `standalone` preset shows the pinned components. To change a component, use the `components` preset. It loads
   the two modules from `../phosphor-components`, so a saved file there shows at once.
 - The tests are `prose` (the text checker), `text-weight` (each text has weight 500 or 600), and
   `stories-render-dark`, `stories-render-light` and `stories-render-system`. The render tests
-  load each story without a display and fail on a QML error or a warning.
+  load each story without a display and fail on a QML error or a warning. `quick-panel` and `window-map` press the
+  controls of these two panels.
 - CI is the shared C++ CI of the workspace repository (`cpp-ci.yml`), with the `standalone` preset on Arch. No job
   builds the `dev` preset. There is no flake, so the Nix jobs are off.
 - Git ignores `shots/`. Put renders there.
