@@ -21,7 +21,7 @@ The repository is not released and installs nothing.
 
 ## Build
 
-The build needs CMake 3.25, Ninja, a C++20 compiler, Python 3 and Qt 6.10 (Quick and Quick Controls).
+The build needs CMake 3.25, Ninja, a C++23 compiler, Python 3 and Qt 6.10 (Quick and Quick Controls).
 
 ```sh
 cmake --workflow --preset standalone
