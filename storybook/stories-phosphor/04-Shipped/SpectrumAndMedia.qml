@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
 import QtQuick
+import Phosphor.Design as Design
 import Phosphor.Storybook
 import Phosphor.Theme
 import Phosphor.Widgets
 
-// Shipped spectrum primitives and MediaCard from Phosphor.Widgets, driven by mock spectrum samples
+// Shipped spectrum primitives from Phosphor.Widgets, driven by mock spectrum samples
 // so renders stay deterministic without opening live audio capture.
 Story {
     id: story
@@ -63,30 +64,12 @@ Story {
         }
     }
 
-    QtObject {
-        id: mockPlayer
-
-        property bool isPlaying: true
-        readonly property bool canControl: true
-        readonly property bool canPlay: true
-        readonly property bool canPause: true
-        readonly property string identity: "Sample Player"
-        readonly property string trackTitle: "Midnight Telemetry"
-        readonly property string trackArtist: "Signal Ensemble"
-        readonly property string trackAlbum: "Surface Study"
-        readonly property string trackArtUrl: ""
-
-        function togglePlaying(): void {
-            isPlaying = !isPlaying;
-        }
-    }
-
     Variant {
         name: "ThemeSync polarity toggle"
         surface: true
 
-        ShellButton {
-            iconName: Appearance.light ? "weather-clear" : "weather-clear-night"
+        Design.PushButton {
+            icon.name: Appearance.light ? "sun" : "moon"
             text: Appearance.light ? "Light" : "Dark"
             onClicked: {
                 story.polarityOverride = Appearance.light ? "dark" : "light";
@@ -194,7 +177,7 @@ Story {
                 }
             }
 
-            ShellButton {
+            Design.PushButton {
                 text: "Tick"
                 onClicked: tickUnderline.tick()
             }
@@ -236,19 +219,10 @@ Story {
                 }
             }
 
-            ShellButton {
+            Design.PushButton {
                 text: story.spectrumPlaying ? "Pause wave" : "Play wave"
                 onClicked: story.spectrumPlaying = !story.spectrumPlaying
             }
-        }
-    }
-
-    Variant {
-        name: "MediaCard with mock player and spectrum"
-
-        MediaCard {
-            player: mockPlayer
-            spectrum: mockSpectrum
         }
     }
 }

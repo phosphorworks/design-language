@@ -100,8 +100,8 @@ Story {
         Row {
             spacing: Tokens.spacing_m
 
-            ShellButton {
-                iconName: Appearance.light ? "weather-clear" : "weather-clear-night"
+            Design.PushButton {
+                icon.name: Appearance.light ? "sun" : "moon"
                 text: Appearance.light ? "Light" : "Dark"
                 onClicked: {
                     story.polarityOverride = Appearance.light ? "dark" : "light";
@@ -109,7 +109,7 @@ Story {
                 }
             }
 
-            ShellComboBox {
+            ComboBox {
                 id: paletteCombo
 
                 Accessible.name: "Shell palette"
@@ -128,12 +128,12 @@ Story {
                 }
             }
 
-            ShellButton {
+            Design.PushButton {
                 text: "Focus: " + story.focusStopLabels[story.focusStopChoice + 1]
                 onClicked: story.cycleFocusStop()
             }
 
-            ShellButton {
+            Design.PushButton {
                 text: "Reset"
                 flat: true
                 onClicked: story.resetToToolbar()
@@ -174,90 +174,6 @@ Story {
                     font.pixelSize: Tokens.font_size_body_s
                     font.weight: Design.Metrics.weightBody
                 }
-            }
-        }
-    }
-
-    Variant {
-        name: "ShellButton: default, outlined, flat, highlighted, checkable, icons and disabled"
-        surface: true
-
-        Flow {
-            width: 720
-            spacing: Tokens.spacing_m
-
-            ShellButton {
-                text: "Default"
-            }
-
-            ShellButton {
-                text: "Outlined"
-                flat: true
-                outlined: true
-            }
-
-            ShellButton {
-                text: "Flat"
-                flat: true
-            }
-
-            ShellButton {
-                text: "Highlighted"
-                highlighted: true
-            }
-
-            ShellButton {
-                text: checked ? "Checked" : "Unchecked"
-                checkable: true
-                checked: true
-                highlighted: checked
-            }
-
-            ShellButton {
-                iconName: "preferences-system"
-                text: "Settings"
-            }
-
-            ShellButton {
-                iconName: "audio-volume-high"
-                label: "Audio controls"
-            }
-
-            ShellButton {
-                text: "Disabled"
-                enabled: false
-            }
-        }
-    }
-
-    Variant {
-        name: "ShellComboBox: active and disabled"
-        surface: true
-
-        Row {
-            spacing: Tokens.spacing_l
-
-            ShellComboBox {
-                id: modeCombo
-
-                Accessible.name: "Placement mode"
-                model: ["Snapping", "Tiling", "Scrolling"]
-                currentIndex: 1
-            }
-
-            ShellComboBox {
-                Accessible.name: "Disabled selector"
-                model: ["Disabled option"]
-                enabled: false
-            }
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Selected: " + modeCombo.currentText
-                color: Appearance.muted
-                font.family: Tokens.font_family_mono
-                font.pixelSize: Tokens.font_size_label_s
-                font.weight: Design.Metrics.weightBody
             }
         }
     }
@@ -399,7 +315,7 @@ Story {
                     }
                 }
 
-                ShellButton {
+                Design.PushButton {
                     text: "Focus"
                     onClicked: liveFocusTarget.forceActiveFocus(Qt.TabFocusReason)
                 }
@@ -481,7 +397,7 @@ Story {
                     t: 0.55
                 }
 
-                ShellButton {
+                Design.PushButton {
                     text: "Tick"
                     onClicked: story.tickCount += 1
                 }
@@ -521,7 +437,7 @@ Story {
                     }
                 }
 
-                ShellButton {
+                Design.PushButton {
                     anchors.verticalCenter: parent.verticalCenter
                     text: story.decorationActive ? "Disable" : "Enable"
                     onClicked: story.decorationActive = !story.decorationActive
@@ -572,19 +488,19 @@ Story {
                 Row {
                     spacing: Tokens.spacing_s
 
-                    ShellButton {
+                    Design.PushButton {
                         text: "15%"
                         highlighted: story.settleProgress === 0.15
                         onClicked: story.settleProgress = 0.15
                     }
 
-                    ShellButton {
+                    Design.PushButton {
                         text: "50%"
                         highlighted: story.settleProgress === 0.5
                         onClicked: story.settleProgress = 0.5
                     }
 
-                    ShellButton {
+                    Design.PushButton {
                         text: "85%"
                         highlighted: story.settleProgress === 0.85
                         onClicked: story.settleProgress = 0.85

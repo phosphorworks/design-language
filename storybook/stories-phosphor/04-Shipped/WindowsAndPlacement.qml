@@ -373,8 +373,8 @@ Story {
         name: "ThemeSync polarity toggle"
         surface: true
 
-        ShellButton {
-            iconName: Appearance.light ? "weather-clear" : "weather-clear-night"
+        Design.PushButton {
+            icon.name: Appearance.light ? "sun" : "moon"
             text: Appearance.light ? "Light" : "Dark"
             onClicked: {
                 story.polarityOverride = Appearance.light ? "dark" : "light";
@@ -581,19 +581,19 @@ Story {
             Row {
                 spacing: Tokens.spacing_s
 
-                ShellButton {
+                Design.PushButton {
                     text: "Snapping"
                     highlighted: mockMiniatureModel.mode === 0
                     onClicked: mockMiniatureModel.setMode(0)
                 }
 
-                ShellButton {
+                Design.PushButton {
                     text: "Tiling"
                     highlighted: mockMiniatureModel.mode === 1
                     onClicked: mockMiniatureModel.setMode(1)
                 }
 
-                ShellButton {
+                Design.PushButton {
                     text: "Scrolling"
                     highlighted: mockMiniatureModel.mode === 2
                     onClicked: mockMiniatureModel.setMode(2)
@@ -666,13 +666,13 @@ Story {
             Row {
                 spacing: Tokens.spacing_s
 
-                ShellButton {
+                Design.PushButton {
                     text: "Tiling view"
                     highlighted: mockNavigatorMap.mode === 1
                     onClicked: mockNavigatorMap.mode = 1
                 }
 
-                ShellButton {
+                Design.PushButton {
                     text: "Scrolling strip"
                     highlighted: mockNavigatorMap.mode === 2
                     onClicked: mockNavigatorMap.mode = 2
