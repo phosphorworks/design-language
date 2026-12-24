@@ -20,7 +20,19 @@ Item {
     // The page opened from another page of the panel, so the header has a back button.
     property bool canGoBack: true
 
+    // The icons that meet their condition now.
+    property list<string> active: ["battery", "bluetooth"]
+
+    // Do not disturb is first by default, and the limit does not count it.
     property var icons: [
+        {
+            "id": "focus",
+            "icon": "bellOff",
+            "title": "Do not disturb",
+            "description": "Shows when the bar has no bell",
+            "condition": "When on",
+            "visibility": "auto"
+        },
         {
             "id": "wifi",
             "icon": "wifi",
@@ -71,14 +83,6 @@ Item {
             "visibility": "auto"
         },
         {
-            "id": "focus",
-            "icon": "moon",
-            "title": "Do not disturb",
-            "description": "Pauses arriving notification toasts",
-            "condition": "When on",
-            "visibility": "hidden"
-        },
-        {
             "id": "nightlight",
             "icon": "bulb",
             "title": "Night light",
@@ -96,7 +100,11 @@ Item {
         }
     ]
 
-    readonly property var _visibleIcons: icons.filter(item => item.visibility !== "hidden").slice(0, maxVisible)
+    readonly property var _visibleIcons: {
+        let left = maxVisible;
+        const shown = icons.filter(item => item.visibility === "always" || (item.visibility === "auto" && active.includes(item.id)));
+        return shown.filter(item => item.id === "focus" || left-- > 0);
+    }
     readonly property real _inner: width - 2 * Metrics.pad
 
     implicitWidth: 508
