@@ -41,17 +41,17 @@ endif()
 
 set(PHOSPHOR_DESIGN_DEPS phosphor-components phosphor-libs phosphor-shell-libs)
 
-set(PHOSPHOR_DESIGN_DEP_phosphor-components_VERSION "bb3c6be1f99379dd2e8b24c5854b93efc420e7f6")
-set(PHOSPHOR_DESIGN_DEP_phosphor-components_URL "${PHOSPHOR_FORGE}/phosphor-components/archive/bb3c6be1f99379dd2e8b24c5854b93efc420e7f6.tar.gz")
-set(PHOSPHOR_DESIGN_DEP_phosphor-components_SHA256 "9f0d9debc0555266cd1514a000e545d670cdc7af1ae57be9f7bfff6505e5e384")
+set(PHOSPHOR_DESIGN_DEP_phosphor-components_VERSION "b1aaf467f0d12521656fdc4bbc45e6327fd744e0")
+set(PHOSPHOR_DESIGN_DEP_phosphor-components_URL "${PHOSPHOR_FORGE}/phosphor-components/archive/b1aaf467f0d12521656fdc4bbc45e6327fd744e0.tar.gz")
+set(PHOSPHOR_DESIGN_DEP_phosphor-components_SHA256 "59e8c0232fe7da28941594b79ab4b2111b9e2dc2d961f4e5877a489f50f2ff40")
 
 set(PHOSPHOR_DESIGN_DEP_phosphor-libs_VERSION "dfb784f9160539953eb3b546727827dab514a3c3")
 set(PHOSPHOR_DESIGN_DEP_phosphor-libs_URL "${PHOSPHOR_FORGE}/phosphor-libs/archive/dfb784f9160539953eb3b546727827dab514a3c3.tar.gz")
 set(PHOSPHOR_DESIGN_DEP_phosphor-libs_SHA256 "2ede6cb1c8474772c88216aeba8ffafd96645c0c7819c1c35a150a13a9282913")
 
-set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_VERSION "9c4839bff8fc997fd033356b16fad0da22dd32c6")
-set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_URL "${PHOSPHOR_FORGE}/phosphor-shell-libs/archive/9c4839bff8fc997fd033356b16fad0da22dd32c6.tar.gz")
-set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_SHA256 "a24ec60ca0f7a04d657a19d525e99c7ba62580ae90363ae5fdbf95642ea2addb")
+set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_VERSION "ae71090a0b1218f861c92bae059cf0dea58b92c1")
+set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_URL "${PHOSPHOR_FORGE}/phosphor-shell-libs/archive/ae71090a0b1218f861c92bae059cf0dea58b92c1.tar.gz")
+set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_SHA256 "80ee6f5888db0644321bdfe3cfea9a3e3f89eda467db53530bca8ceace948af5")
 
 # CPM.cmake, the same release that phosphor-libs pins. Thus the module of phosphor-libs uses this
 # copy.

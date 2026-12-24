@@ -34,6 +34,32 @@ Story {
     }
 
     Variant {
+        name: "Icon of a control"
+
+        Row {
+            spacing: 12
+
+            ControlIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                name: "plus"
+            }
+            ControlIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                name: "folder"
+                color: Theme.accent
+            }
+            PushButton {
+                text: "Add"
+                icon.name: "plus"
+            }
+            ToolButton {
+                text: "Open"
+                icon.name: "folder"
+            }
+        }
+    }
+
+    Variant {
         name: "Shortcut"
 
         Row {
