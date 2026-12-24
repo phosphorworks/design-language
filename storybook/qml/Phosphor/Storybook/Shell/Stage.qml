@@ -5,7 +5,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Templates as T
 import Phosphor.Design
-import Phosphor.Storybook.Chrome as Chrome
+import Phosphor.Storybook.Placement
 
 // The stage: the desktop becomes smaller, and the workspaces are at its side.
 //
@@ -45,7 +45,8 @@ Item {
     signal picked(int index)
 
     readonly property var _windows: Array.isArray(workspaces) && current >= 0 && current < workspaces.length && workspaces[current] ? SamplePlacement.arrange(workspaces[current].windows ?? [], mode, false) : []
-    readonly property real _gap: Chrome.ChromeSpec.windowGap
+    // The end of the strip, as a part of the screen.
+    readonly property real _end: Math.max(1, ..._windows.map(box => box.x + box.w))
     property bool _ready: false
 
     implicitWidth: 960
@@ -53,12 +54,17 @@ Item {
 
     property bool _started: false
 
+    function _place(box: var): rect {
+        return PlacementSamples.frame([box.x, box.y, box.w, box.h], screen.width, screen.height, _end);
+    }
+
     // Shows the selected window when it is outside the screen.
     function _reveal() {
         if (mode !== "scrolling" || selected < 0 || selected >= _windows.length)
             return;
-        const box = _windows[selected];
-        const left = box.x * screen.width, right = (box.x + box.w) * screen.width;
+        // The window has the same space to the edge of the screen as a window at the end of the strip.
+        const place = _place(_windows[selected]);
+        const left = place.x - Metrics.space8, right = place.x + place.width + Metrics.space8;
         if (left < strip.contentX)
             strip.contentX = left;
         else if (right > strip.contentX + screen.width)
@@ -190,7 +196,7 @@ Item {
             id: strip
 
             anchors.fill: parent
-            contentWidth: Math.max(1, ...root._windows.map(box => box.x + box.w)) * screen.width
+            contentWidth: root._end * screen.width
             contentHeight: height
             interactive: contentWidth > width + 1
             boundsBehavior: Flickable.StopAtBounds
@@ -212,11 +218,12 @@ Item {
                     required property int index
                     readonly property bool isTabTarget: index === root.tabTarget
                     readonly property bool isTabbed: index === root.tabbedIndex
+                    readonly property rect place: root._place(modelData)
 
-                    x: modelData.x * screen.width + root._gap / 2
-                    y: modelData.y * screen.height + root._gap / 2
-                    width: modelData.w * screen.width - root._gap
-                    height: modelData.h * screen.height - root._gap
+                    x: place.x
+                    y: place.y
+                    width: place.width
+                    height: place.height
                     icon: modelData.icon
                     title: modelData.title
                     focused: index === root.selected
@@ -412,11 +419,12 @@ Item {
                 ZoneFrame {
                     required property var modelData
                     required property int index
+                    readonly property rect place: root._place(modelData)
 
-                    x: modelData.x * screen.width + root._gap / 2
-                    y: modelData.y * screen.height + root._gap / 2
-                    width: modelData.w * screen.width - root._gap
-                    height: modelData.h * screen.height - root._gap
+                    x: place.x
+                    y: place.y
+                    width: place.width
+                    height: place.height
                     radius: Metrics.radiusControl
                     label: index + 1
                     active: index === root.zoneAt
