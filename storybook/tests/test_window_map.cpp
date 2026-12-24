@@ -21,7 +21,8 @@ private Q_SLOTS:
         QQuickStyle::setStyle(QStringLiteral("Phosphor.Style"));
     }
 
-    // `marks` has each mark that shows, as "name" or "name:value", in the order of the names.
+    // `marks` has each mark that shows, as "name@index:value", in the order of the names. The index is
+    // that of the window in the list, of the place in the map, or of the workspace.
     void marks_data()
     {
         QTest::addColumn<QString>("panel");
@@ -30,52 +31,49 @@ private Q_SLOTS:
         const QString urgent = QStringLiteral("workspaces: changed(%1, { 1: { urgent: true } })");
         QTest::newRow("no state") << QString() << QStringList();
         QTest::newRow("urgent window") << urgent.arg(0)
-                                       << QStringList{QStringLiteral("urgentRow"), QStringLiteral("urgentWindow")};
+                                       << QStringList{QStringLiteral("urgentRow@1"), QStringLiteral("urgentWindow@1")};
         QTest::newRow("urgent on a different workspace")
-            << urgent.arg(1) << QStringList{QStringLiteral("urgentWorkspace")};
+            << urgent.arg(1) << QStringList{QStringLiteral("urgentWorkspace@1")};
         QTest::newRow("minimized") << QStringLiteral("workspaces: changed(0, { 2: { minimized: true } })")
-                                   << QStringList{QStringLiteral("away:minimize")};
+                                   << QStringList{QStringLiteral("away@2:minimize")};
         QTest::newRow("urgent and minimized")
             << QStringLiteral("workspaces: changed(0, { 2: { minimized: true, urgent: true } })")
-            << QStringList{QStringLiteral("away:minimize"), QStringLiteral("urgentRow")};
+            << QStringList{QStringLiteral("away@2:minimize"), QStringLiteral("urgentRow@2")};
         QTest::newRow("off the screen") << QStringLiteral(
             "mode: \"scrolling\"; current: 2; screenAt: 0.84; selected: 2")
-                                        << QStringList{QStringLiteral("away:arrowLeft"),
-                                                       QStringLiteral("away:arrowLeft"),
-                                                       QStringLiteral("away:arrowRight")};
+                                        << QStringList{QStringLiteral("away@0:arrowLeft"),
+                                                       QStringLiteral("away@1:arrowLeft"),
+                                                       QStringLiteral("away@5:arrowRight")};
         QTest::newRow("off the screen, a strip that goes down")
             << QStringLiteral("mode: \"scrolling\"; vertical: true; current: 2; screenAt: 0.84; selected: 2")
-            << QStringList{QStringLiteral("away:arrowDown"), QStringLiteral("away:arrowUp"),
-                           QStringLiteral("away:arrowUp")};
+            << QStringList{QStringLiteral("away@0:arrowUp"), QStringLiteral("away@1:arrowUp"),
+                           QStringLiteral("away@5:arrowDown")};
         QTest::newRow("the strip moved") << QStringLiteral("mode: \"scrolling\"; current: 2; selected: 3")
-                                         << QStringList{QStringLiteral("away:arrowRight"),
-                                                        QStringLiteral("away:arrowRight"),
-                                                        QStringLiteral("away:arrowRight"), QStringLiteral("screen")};
+                                         << QStringList{QStringLiteral("away@3:arrowRight"),
+                                                        QStringLiteral("away@4:arrowRight"),
+                                                        QStringLiteral("away@5:arrowRight"), QStringLiteral("screen")};
         QTest::newRow("no live picture") << QStringLiteral("workspaces: changed(0, { 0: { picture: false } })")
-                                         << QStringList{QStringLiteral("noPicture")};
+                                         << QStringList{QStringLiteral("noPicture@0")};
         QTest::newRow("drag to a zone") << QStringLiteral("mode: \"snapping\"; emptyZones: 1; dragged: 0; dropAt: 3")
-                                        << QStringList{QStringLiteral("dragCard"), QStringLiteral("zone:1"),
-                                                       QStringLiteral("zone:2"), QStringLiteral("zone:3"),
-                                                       QStringLiteral("zone:4 active")};
+                                        << QStringList{QStringLiteral("dragCard"), QStringLiteral("zone@0:1"),
+                                                       QStringLiteral("zone@1:2"), QStringLiteral("zone@2:3"),
+                                                       QStringLiteral("zone@3:4 active")};
         QTest::newRow("drag to a window") << QStringLiteral("dragged: 0; dropAt: 2")
-                                          << QStringList{QStringLiteral("dragCard"), QStringLiteral("zone: active")};
+                                          << QStringList{QStringLiteral("dragCard"), QStringLiteral("zone@2: active")};
         QTest::newRow("drag to a tab") << QStringLiteral(
             "mode: \"scrolling\"; current: 1; dragged: 0; dropAt: 1; dropAsTab: true")
-                                       << QStringList{QStringLiteral("dragCard"), QStringLiteral("tabTarget"),
-                                                      QStringLiteral("zone: active")};
+                                       << QStringList{QStringLiteral("dragCard"), QStringLiteral("tabTarget@1"),
+                                                      QStringLiteral("zone@1: active")};
         QTest::newRow("drag to a workspace")
             << QStringLiteral("dragged: 0; dropWorkspace: 1")
-            << QStringList{QStringLiteral("workspaceCard"), QStringLiteral("workspaceTarget")};
+            << QStringList{QStringLiteral("workspaceCard@1"), QStringLiteral("workspaceTarget@1")};
         QTest::newRow("placement off, layouts")
             << QStringLiteral("mode: \"off\"; page: \"menu\"") << QStringList{QStringLiteral("noLayouts")};
         QTest::newRow("no layouts") << QStringLiteral("page: \"menu\"; layoutNames: []")
                                     << QStringList{QStringLiteral("noLayouts")};
         QTest::newRow("no layouts in the scrolling mode")
             << QStringLiteral("page: \"menu\"; mode: \"scrolling\"") << QStringList();
-        QTest::newRow("a long list") << QStringLiteral(
-            "workspaces: [{ name: \"\", windows: Array.from({ length: 12 }, () => ({ icon: \"globe\", "
-            "title: \"Firefox\" })) }]")
-                                     << QStringList{QStringLiteral("namesBar")};
+        QTest::newRow("a long list") << longList() << QStringList{QStringLiteral("namesBar")};
         QTest::newRow("many layouts") << QStringLiteral(
             "page: \"menu\"; layoutNames: Array.from({ length: 12 }, (unused, at) => \"L\" + at)")
                                       << QStringList{QStringLiteral("layoutsBar")};
@@ -132,13 +130,120 @@ private Q_SLOTS:
         QCOMPARE(shown(scene), QStringList());
     }
 
+    // A list that scrolls opens at its first row when the selected row is in view there. A row out of
+    // view comes into view.
+    void aLongListOpensAtTheSelectedRow_data()
+    {
+        QTest::addColumn<int>("selected");
+        QTest::addColumn<bool>("moved");
+        QTest::newRow("the first row") << 0 << false;
+        QTest::newRow("the second row") << 1 << false;
+        QTest::newRow("the last row") << 11 << true;
+    }
+    void aLongListOpensAtTheSelectedRow()
+    {
+        QFETCH(int, selected);
+        QFETCH(bool, moved);
+        QmlScene scene;
+        QVERIFY(load(scene, longList() + QStringLiteral("; selected: %1").arg(selected)));
+        scene.settle();
+        QQuickItem* names = scene.item(QStringLiteral("names"));
+        QVERIFY(names);
+        const double end = names->property("contentHeight").toDouble() - names->height();
+        QVERIFY(end > 0);
+        QTRY_COMPARE(names->property("contentY").toDouble(), moved ? end : 0.0);
+
+        QObject* map = mapOf(scene);
+        QVERIFY(map);
+        map->setProperty("selected", moved ? 0 : 11);
+        QTRY_COMPARE(names->property("contentY").toDouble(), moved ? 0.0 : end);
+    }
+
+    // A press on an empty zone, or Space on it, moves the selected window there.
+    void anEmptyZoneTakesTheSelectedWindow_data()
+    {
+        QTest::addColumn<bool>("keyboard");
+        QTest::newRow("a press") << false;
+        QTest::newRow("Space") << true;
+    }
+    void anEmptyZoneTakesTheSelectedWindow()
+    {
+        QFETCH(bool, keyboard);
+        QmlScene scene;
+        QVERIFY(load(scene, QStringLiteral("mode: \"snapping\"; emptyZones: 1; selected: 1")));
+        scene.settle();
+        QQuickItem* zone = tile(scene, 3);
+        QVERIFY(zone && zone->property("empty").toBool());
+        if (keyboard) {
+            zone->forceActiveFocus(Qt::TabFocusReason);
+            scene.key(Qt::Key_Space);
+        } else {
+            scene.click(zone);
+        }
+        scene.settle();
+        QVERIFY(tile(scene, 1)->property("empty").toBool());
+        QVERIFY(tile(scene, 3)->property("chosen").toBool());
+        QCOMPARE(shown(scene), QStringList{QStringLiteral("zone@1:2")});
+    }
+
+    // A window is selected from its picture, its row, and the buttons of the strip.
+    void eachControlSelectsAWindow()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene, QStringLiteral("mode: \"scrolling\"; current: 2")));
+        scene.settle();
+        QObject* map = mapOf(scene);
+        QVERIFY(map);
+        scene.click(tile(scene, 1));
+        QCOMPARE(map->property("selected").toInt(), 1);
+        QVERIFY(press(scene, QStringLiteral("Next window")));
+        QCOMPARE(map->property("selected").toInt(), 2);
+        QVERIFY(press(scene, QStringLiteral("Previous window")));
+        QCOMPARE(map->property("selected").toInt(), 1);
+        // The row of the first window.
+        for (QQuickItem* row : QmlScene::withProperty(scene.window()->contentItem(), "highlighted")) {
+            if (row->property("text").toString() == QLatin1String("Music"))
+                scene.click(row);
+        }
+        QCOMPARE(map->property("selected").toInt(), 0);
+    }
+
+    // The control changes the mode. A press on a layout uses it and goes back to the windows.
+    void theModeAndTheLayoutChange()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene, QStringLiteral("mode: \"tiling\"")));
+        scene.settle();
+        QObject* map = mapOf(scene);
+        QVERIFY(map);
+        QVERIFY(press(scene, QStringLiteral("Snapping")));
+        QCOMPARE(map->property("mode").toString(), QStringLiteral("snapping"));
+        map->setProperty("page", QStringLiteral("menu"));
+        scene.settle();
+        QVERIFY(press(scene, QStringLiteral("Columns")));
+        QCOMPARE(map->property("layoutName").toString(), QStringLiteral("Columns"));
+        QCOMPARE(map->property("page").toString(), QStringLiteral("windows"));
+    }
+
+    // The strip follows a change of its direction.
+    void theStripTurnsWithTheScreen()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene, QStringLiteral("mode: \"scrolling\"; current: 2; screenAt: 0.84; selected: 2")));
+        scene.settle();
+        QObject* map = mapOf(scene);
+        QVERIFY(map);
+        map->setProperty("vertical", true);
+        QTRY_COMPARE(shown(scene),
+                     (QStringList{QStringLiteral("away@0:arrowUp"), QStringLiteral("away@1:arrowUp"),
+                                  QStringLiteral("away@5:arrowDown")}));
+    }
+
     // The bar of a long list is in the margin of the panel, so it covers no row.
     void theBarIsInTheMargin()
     {
         QmlScene scene;
-        QVERIFY(load(scene,
-                     QStringLiteral("workspaces: [{ name: \"\", windows: Array.from({ length: 12 }, () => ({ icon: "
-                                    "\"globe\", title: \"Firefox\" })) }]")));
+        QVERIFY(load(scene, longList()));
         scene.settle();
         QQuickItem* names = scene.item(QStringLiteral("names"));
         QQuickItem* bar = scene.item(QStringLiteral("namesBar"));
@@ -151,6 +256,39 @@ private Q_SLOTS:
     }
 
 private:
+    static QString longList()
+    {
+        return QStringLiteral(
+            "workspaces: [{ name: \"\", windows: Array.from({ length: 12 }, () => ({ icon: \"globe\", "
+            "title: \"Firefox\" })) }]");
+    }
+    // The MapPanel, which a test changes.
+    static QObject* mapOf(const QmlScene& scene)
+    {
+        QQuickItem* names = scene.item(QStringLiteral("names"));
+        return names ? qmlContext(names)->objectForName(QStringLiteral("root")) : nullptr;
+    }
+    // The picture of the window or the empty zone at a place of the map.
+    static QQuickItem* tile(const QmlScene& scene, int index)
+    {
+        for (QQuickItem* item : QmlScene::withProperty(scene.window()->contentItem(), "chosen")) {
+            if (item->property("index").toInt() == index)
+                return item;
+        }
+        return nullptr;
+    }
+    // Presses the visible item that has this text.
+    static bool press(const QmlScene& scene, const QString& text)
+    {
+        const QList<QQuickItem*> items = QmlScene::withProperty(scene.window()->contentItem(), "text");
+        for (QQuickItem* item : items) {
+            if (item->property("text").toString() == text) {
+                scene.click(item);
+                return true;
+            }
+        }
+        return false;
+    }
     static bool load(QmlScene& scene, const QString& panel)
     {
         scene.engine().addImportPath(QStringLiteral(STORYBOOK_COMPONENTS_DIR "/libs/phosphor-design/qml"));
@@ -193,9 +331,16 @@ private:
             QString name = item->objectName();
             if (!item->isVisible() || !names.contains(name))
                 continue;
-            if (name == QLatin1String("away"))
+            for (QQuickItem* owner = item; owner; owner = owner->parentItem()) {
+                const QVariant index = owner->property("index");
+                if (index.isValid()) {
+                    name += QLatin1Char('@') + index.toString();
+                    break;
+                }
+            }
+            if (item->objectName() == QLatin1String("away"))
                 name += QLatin1Char(':') + item->property("name").toString();
-            else if (name == QLatin1String("zone"))
+            else if (item->objectName() == QLatin1String("zone"))
                 name += QLatin1Char(':') + item->property("label").toString()
                     + (item->property("active").toBool() ? QStringLiteral(" active") : QString());
             out.append(name);

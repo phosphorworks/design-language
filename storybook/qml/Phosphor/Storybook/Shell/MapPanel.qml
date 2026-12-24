@@ -8,10 +8,14 @@ import Phosphor.Design
 
 // The window map: the windows of a workspace in their positions, and the workspaces below them.
 //
-// The layout chip of the bar opens this panel. A press on a window gives it the focus and closes
-// the panel. The arrow keys move a cursor through the windows, and Enter gives the focus. A press
-// on an empty zone puts the selected window there, and the user also moves a window with a drag. In
-// the scrolling mode the strip is wider than the panel, and the bar below it shows the part in view.
+// The layout chip of the bar opens this panel. In the shell, a press on a window gives it the focus
+// and closes the panel. The arrow keys move a cursor through the windows, and Enter gives the focus.
+// The user also moves a window with a drag. In the scrolling mode the strip is wider than the panel,
+// and the bar below it shows the part in view.
+//
+// In this sample a press on a window only selects it, and a press on an empty zone puts the selected
+// window there. The sample has no arrow keys and no drag. `cursor`, `dragged`, `dropAt`,
+// `dropWorkspace` and `dropAsTab` show how they look.
 //
 // A window that needs the user has the red dot, on its picture and on its icon in the list. A
 // workspace with such a window has the dot too, but not the current workspace, which shows the window.
@@ -168,6 +172,15 @@ Item {
     // `_placed` is first: its change gives `_boxes` the positions of the new mode.
     onModeChanged: if (_started) {
         _placed = [];
+        _show(mode === "scrolling" ? screenAt : 0);
+        _select(selected);
+    }
+
+    // Later, when `_boxes` and the strip have the new direction.
+    onVerticalChanged: if (_started)
+        Qt.callLater(_turn)
+
+    function _turn() {
         _show(mode === "scrolling" ? screenAt : 0);
         _select(selected);
     }
@@ -409,7 +422,8 @@ Item {
                                 y: modelData.y * strip.height + Metrics.space4
                                 width: modelData.w * strip.width - 2 * Metrics.space4
                                 height: modelData.h * strip.height - 2 * Metrics.space4
-                                focusPolicy: Qt.NoFocus
+                                // The rows of the list have the windows for the keyboard. An empty zone has no row.
+                                focusPolicy: empty ? Qt.StrongFocus : Qt.NoFocus
                                 onClicked: empty ? root._place(index) : root._select(root._windowOf[index])
 
                                 Accessible.name: empty ? "Zone " + (index + 1) + ", empty" : modelData.title + (urgent ? ", needs you" : "") + (off ? ", off the screen" : "")
@@ -465,6 +479,11 @@ Item {
                                         iconName: "tabs"
                                         text: "Add as tab"
                                         tone: "accent"
+                                    }
+
+                                    FocusRing {
+                                        target: tile
+                                        around: Metrics.radiusInner
                                     }
 
                                     // The selected window has the edge of the focused window.
@@ -591,6 +610,19 @@ Item {
                     boundsBehavior: Flickable.StopAtBounds
                     model: root._workspace.windows
                     currentIndex: root.selected
+                    // The list gets its height from the map, after its rows. With a height of 0, the view
+                    // itself puts the current row at the top and hides the rows before it.
+                    highlightFollowsCurrentItem: false
+                    onCurrentIndexChanged: Qt.callLater(showCurrent)
+                    onHeightChanged: Qt.callLater(showCurrent)
+
+                    Accessible.role: Accessible.List
+                    Accessible.name: "Windows"
+
+                    function showCurrent() {
+                        positionViewAtIndex(currentIndex, ListView.Contain);
+                    }
+
                     ScrollBar.vertical: ListBar {
                         objectName: "namesBar"
                         list: names
@@ -606,6 +638,10 @@ Item {
 
                         width: ListView.view.width
                         height: line.height
+
+                        Accessible.role: Accessible.ListItem
+                        Accessible.name: modelData.title
+                        Accessible.selected: index === root.selected
 
                         ListRow {
                             id: line
@@ -674,7 +710,7 @@ Item {
                     padding: Metrics.space6
                     onClicked: root.current = index
 
-                    Accessible.name: (modelData.name || "Workspace " + (index + 1)) + ", " + modelData.windows.length + " windows" + (urgent ? ", needs you" : "")
+                    Accessible.name: (modelData.name || "Workspace " + (index + 1)) + ", " + modelData.windows.length + (modelData.windows.length === 1 ? " window" : " windows") + (urgent ? ", needs you" : "")
                     Accessible.selected: isCurrent
 
                     contentItem: Column {
