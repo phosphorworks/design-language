@@ -5,8 +5,8 @@ import QtQuick
 import QtQuick.Controls
 import Phosphor.Design
 
-// The quick settings, with the pages for Wi-Fi, Bluetooth, sound, night light, dark mode,
-// airplane mode, battery, power profiles and wallpaper.
+// The quick settings. The connections, the sound, the light, the power and the wallpaper have a page.
+// Do not disturb and keep awake also have a page.
 //
 // A detail page is a page of the same panel. It comes in from the right, and the panel changes size
 // to fit it. A page has one header with its name and its main control. It has no line above the
@@ -17,7 +17,7 @@ import Phosphor.Design
 Item {
     id: root
 
-    property string page: "main" // main, wifi, bluetooth, sound, night, darkmode, airplane, battery, power, wallpaper
+    property string page: "main" // main, wifi, bluetooth, sound, quiet, awake, night, darkmode, airplane, battery, power, wallpaper
 
     // "wrong" password, "failed" to join, "signin" page, "limited" with no internet, "hidden"
     // network, "details", "searching", "none" found, "blocked" by a switch of the computer
@@ -27,7 +27,23 @@ Item {
     // "none" for no device, "unavailable" for no sound service
     property string soundState
 
-    property bool darkMode: true
+    // Do not disturb and keep awake can end by themselves. `quietTime` and `awakeTime` are a number of
+    // minutes, "tomorrow", or "always" for no end. A command can give a number that the page does not
+    // offer. The tile turns the setting on with no end.
+    property bool quiet: false
+    property string quietTime: "always"
+    property bool awake: false
+    property string awakeTime: "always"
+    // The time when each one ends, or no text.
+    readonly property string quietEnd: quiet ? _endOf(quietTime, quietStart) : ""
+    readonly property string awakeEnd: awake ? _endOf(awakeTime, awakeStart) : ""
+    // The time now, and the time when the user selected each end, in minutes from midnight. The bar of a
+    // story shows 10:24.
+    property int clock: 10 * 60 + 24
+    property int quietStart: 10 * 60 + 24
+    property int awakeStart: 10 * 60 + 24
+
+    property bool darkMode: Theme.dark
     property string colorMode: darkMode ? "dark" : "light" // light, dark, system
     property bool airplane: false
     property bool airplaneBluetooth: false
@@ -111,7 +127,6 @@ Item {
 
     property alias volume: volumeSlider.value
     property alias brightness: brightnessSlider.value
-    property alias quiet: quietTile.checked
     property alias nightLight: nightTile.checked
 
     readonly property real _inner: width - 2 * Metrics.pad
@@ -119,13 +134,33 @@ Item {
     readonly property var _filteredNetworks: _wifiFilter === "" ? networks : networks.filter(item => String(item.name).toLowerCase().includes(_wifiFilter))
     readonly property string _bluetoothFilter: bluetoothQuery.trim().toLowerCase()
     readonly property var _filteredDevices: _bluetoothFilter === "" ? devices : devices.filter(item => String(item.name).toLowerCase().includes(_bluetoothFilter))
-    readonly property Item _current: page === "wifi" ? wifiPage : page === "bluetooth" ? bluetoothPage : page === "sound" ? soundPage : page === "night" ? nightPage : page === "darkmode" ? darkModePage : page === "airplane" ? airplanePage : page === "battery" ? batteryPage : page === "power" ? powerPage : page === "wallpaper" ? wallpaperPage : mainPage
+    readonly property Item _current: page === "wifi" ? wifiPage : page === "bluetooth" ? bluetoothPage : page === "sound" ? soundPage : page === "quiet" ? quietPage : page === "awake" ? awakePage : page === "night" ? nightPage : page === "darkmode" ? darkModePage : page === "airplane" ? airplanePage : page === "battery" ? batteryPage : page === "power" ? powerPage : page === "wallpaper" ? wallpaperPage : mainPage
     readonly property string _batteryTime: charging ? "Full in 40 min" : battery < 0.2 ? "25 min" : "3 h 20 min"
     readonly property bool _bluetooth: bluetoothState !== "unavailable"
 
     width: 400
     implicitHeight: _current.implicitHeight
     clip: true
+
+    // The time of day when a setting ends that started at `start`. No text is no end.
+    function _endOf(time: string, start: int): string {
+        if (time === "always")
+            return "";
+        if (time === "tomorrow")
+            return "06:00"; // the next one
+        const end = (start + Number(time)) % (24 * 60);
+        return String(Math.floor(end / 60)).padStart(2, "0") + ":" + String(end % 60).padStart(2, "0");
+    }
+
+    // A setting goes off when the clock comes to its end. This sample compares the minute only. A shell
+    // compares the date and the time, so that a suspend does not skip the end.
+    onClockChanged: {
+        const now = _endOf("0", clock);
+        if (quietEnd === now)
+            quiet = false;
+        if (awakeEnd === now)
+            awake = false;
+    }
 
     // A detail page makes its content the first time that it shows. The storybook has many
     // panels on one page, and most of them never open a detail page.
@@ -187,6 +222,42 @@ Item {
         }
     }
 
+    // The rows that give the time when a setting ends. A press on a row turns the setting on. With the
+    // setting off, no row has a check. An end that no row gives, for example from a command, has a row
+    // of its own at the top.
+    component EndTimes: Column {
+        id: endTimes
+
+        property bool on: false
+        property string time
+        property string end
+        property bool tomorrow: false
+        readonly property var _choices: [["30", "30 minutes"], ["60", "1 hour"], ["120", "2 hours"], ["tomorrow", "Until tomorrow"], ["always", "Until I turn it off"]].filter(choice => choice[0] !== "tomorrow" || tomorrow)
+
+        signal picked(string time)
+
+        width: root._inner
+
+        ListRow {
+            visible: endTimes.on && !endTimes._choices.some(choice => choice[0] === endTimes.time)
+            text: "Until " + endTimes.end
+            selected: true
+        }
+
+        Repeater {
+            model: endTimes._choices
+
+            ListRow {
+                required property var modelData
+
+                text: modelData[1]
+                selected: endTimes.on && modelData[0] === endTimes.time
+                value: selected && endTimes.end !== "" ? "Ends " + endTimes.end : ""
+                onClicked: endTimes.picked(modelData[0])
+            }
+        }
+    }
+
     // The content of a page when its radio or its list is off.
     component Off: Item {
         property string icon
@@ -239,12 +310,32 @@ Item {
                 onMoreClicked: root.page = "bluetooth"
             }
             Tile {
-                id: quietTile
-
                 width: (root._inner - Metrics.gap) / 2
                 icon: "moon"
-                text: "Do not disturb"
-                onToggled: checked = !checked
+                text: root.quietEnd !== "" ? "Until " + root.quietEnd : name
+                name: "Do not disturb"
+                checked: root.quiet
+                hasMore: true
+                moreLabel: "Do not disturb"
+                onToggled: {
+                    root.quietTime = "always";
+                    root.quiet = !root.quiet;
+                }
+                onMoreClicked: root.page = "quiet"
+            }
+            Tile {
+                width: (root._inner - Metrics.gap) / 2
+                icon: "cup"
+                text: root.awakeEnd !== "" ? "Until " + root.awakeEnd : name
+                name: "Keep awake"
+                checked: root.awake
+                hasMore: true
+                moreLabel: "Keep awake"
+                onToggled: {
+                    root.awakeTime = "always";
+                    root.awake = !root.awake;
+                }
+                onMoreClicked: root.page = "awake"
             }
             Tile {
                 id: nightTile
@@ -291,16 +382,18 @@ Item {
                 onToggled: root.page = "power"
                 onMoreClicked: root.page = "power"
             }
-            Tile {
-                width: (root._inner - Metrics.gap) / 2
-                icon: "image"
-                text: "Wallpaper"
-                checked: false
-                hasMore: true
-                moreLabel: "Wallpaper"
-                onToggled: root.page = "wallpaper"
-                onMoreClicked: root.page = "wallpaper"
-            }
+        }
+
+        // The last tile has no pair, and it is not a switch. It fills the row.
+        Tile {
+            width: root._inner
+            icon: "image"
+            text: "Wallpaper"
+            checked: false
+            hasMore: true
+            moreLabel: "Wallpaper"
+            onToggled: root.page = "wallpaper"
+            onMoreClicked: root.page = "wallpaper"
         }
 
         // The track that plays, with its two controls. The media panel has the rest.
@@ -932,6 +1025,91 @@ Item {
     }
 
     Page {
+        id: quietPage
+
+        active: root.page === "quiet"
+
+        Loader {
+            active: quietPage.made
+
+            sourceComponent: Column {
+                width: root._inner
+                spacing: Metrics.gap
+
+                PanelHeader {
+                    width: root._inner
+                    text: "Do not disturb"
+                    onBack: root.page = "main"
+
+                    Switch {
+                        checked: root.quiet
+                        onToggled: {
+                            root.quietTime = "always";
+                            root.quiet = checked;
+                        }
+
+                        Accessible.name: "Do not disturb"
+                    }
+                }
+
+                EndTimes {
+                    tomorrow: true
+                    on: root.quiet
+                    time: root.quietTime
+                    end: root.quietEnd
+                    onPicked: time => {
+                        root.quietStart = root.clock;
+                        root.quietTime = time;
+                        root.quiet = true;
+                    }
+                }
+            }
+        }
+    }
+
+    Page {
+        id: awakePage
+
+        active: root.page === "awake"
+
+        Loader {
+            active: awakePage.made
+
+            sourceComponent: Column {
+                width: root._inner
+                spacing: Metrics.gap
+
+                PanelHeader {
+                    width: root._inner
+                    text: "Keep awake"
+                    onBack: root.page = "main"
+
+                    Switch {
+                        checked: root.awake
+                        onToggled: {
+                            root.awakeTime = "always";
+                            root.awake = checked;
+                        }
+
+                        Accessible.name: "Keep awake"
+                    }
+                }
+
+                EndTimes {
+                    on: root.awake
+                    time: root.awakeTime
+                    end: root.awakeEnd
+                    onPicked: time => {
+                        root.awakeStart = root.clock;
+                        root.awakeTime = time;
+                        root.awake = true;
+                    }
+                }
+            }
+        }
+    }
+
+    Page {
         id: nightPage
 
         active: root.page === "night"
@@ -1158,7 +1336,7 @@ Item {
                             selected: root.colorMode === modelData.mode
                             onClicked: {
                                 root.colorMode = modelData.mode;
-                                root.darkMode = modelData.mode !== "light";
+                                root.darkMode = modelData.mode === "system" ? Qt.binding(() => Theme.dark) : modelData.mode === "dark";
                             }
                         }
                     }

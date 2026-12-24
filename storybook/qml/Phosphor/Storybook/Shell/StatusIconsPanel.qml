@@ -23,13 +23,21 @@ Item {
     // The icons that meet their condition now.
     property list<string> active: ["battery", "bluetooth"]
 
-    // Do not disturb is first by default, and the limit does not count it.
+    // Do not disturb and keep awake are first by default, and the limit does not count them.
     property var icons: [
         {
             "id": "focus",
             "icon": "bellOff",
             "title": "Do not disturb",
             "description": "Shows when the bar has no bell",
+            "condition": "When on",
+            "visibility": "auto"
+        },
+        {
+            "id": "awake",
+            "icon": "cup",
+            "title": "Keep awake",
+            "description": "The screen does not lock or turn off",
             "condition": "When on",
             "visibility": "auto"
         },
@@ -103,7 +111,7 @@ Item {
     readonly property var _visibleIcons: {
         let left = maxVisible;
         const shown = icons.filter(item => item.visibility === "always" || (item.visibility === "auto" && active.includes(item.id)));
-        return shown.filter(item => item.id === "focus" || left-- > 0);
+        return shown.filter(item => ["focus", "awake"].includes(item.id) || left-- > 0);
     }
     readonly property real _inner: width - 2 * Metrics.pad
 

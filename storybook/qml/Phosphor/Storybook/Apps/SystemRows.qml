@@ -83,7 +83,7 @@ QtObject {
             "id": "L:statusBatteryPercent"
         });
         p.group("Status icons", g => {
-            for (const [name, value] of [["Do not disturb", 1], ["Wi-Fi", 0], ["Sound", 0], ["Battery", 1], ["Bluetooth", 1], ["Microphone", 1], ["Power profile", 1], ["Night light", 2], ["Airplane mode", 1]])
+            for (const [name, value] of [["Do not disturb", 1], ["Keep awake", 1], ["Wi-Fi", 0], ["Sound", 0], ["Battery", 1], ["Bluetooth", 1], ["Microphone", 1], ["Power profile", 1], ["Night light", 2], ["Airplane mode", 1]])
                 g.choice(name, show, show[value], {
                     "sorted": true
                 });

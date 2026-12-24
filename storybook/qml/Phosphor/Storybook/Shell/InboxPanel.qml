@@ -42,6 +42,8 @@ Column {
         }
     ]
     property bool quiet: false
+    // The time when do not disturb ends. No text is no end.
+    property string quietEnd
     // The stack that is open, by its position. A value below 0 opens no stack.
     property int openStack: -1
     // The card that shows the field for an answer.
@@ -54,6 +56,8 @@ Column {
     property bool other: false
     readonly property int count: items.length
 
+    signal quietTurnedOff
+
     width: 344
     padding: Metrics.pad
     topPadding: Metrics.space8
@@ -63,6 +67,18 @@ Column {
         width: root.width - 2 * Metrics.pad
         visible: root.other
         text: "A different app shows the notifications."
+    }
+
+    // The panel says why no card came. The quick settings have the choice of the time.
+    InlineMessage {
+        width: root.width - 2 * Metrics.pad
+        visible: root.quiet && !root.other
+        text: root.quietEnd !== "" ? "Do not disturb is on until " + root.quietEnd + "." : "Do not disturb is on."
+
+        Button {
+            text: "Turn off"
+            onClicked: root.quietTurnedOff()
+        }
     }
 
     Repeater {

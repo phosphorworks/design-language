@@ -38,6 +38,18 @@ Story {
     }
 
     Variant {
+        name: "Two icons in the bar, and keep awake is on: the limit does not count it"
+
+        PanelFrame {
+            StatusIconsPanel {
+                maxVisible: 2
+                showBatteryPercentage: false
+                active: ["awake", "battery", "bluetooth"]
+            }
+        }
+    }
+
+    Variant {
         name: "The shell could not save the order"
 
         PanelFrame {

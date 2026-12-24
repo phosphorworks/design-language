@@ -314,9 +314,9 @@ Item {
                     id: statusChip
 
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Quick settings"
+                    text: quick.awake ? "Quick settings, keep awake" : "Quick settings"
                     // An adapter that the computer does not have shows no icon.
-                    icons: [quick.hasWifi ? (quick.wifiOn ? "wifi" : "wifiOff") : "", quick.volume === 0 ? "volumeMute" : quick.volume < 0.5 ? "volumeLow" : "volume", quick.hasBattery ? "battery" : ""].filter(name => name !== "")
+                    icons: [quick.awake ? "cup" : "", quick.hasWifi ? (quick.wifiOn ? "wifi" : "wifiOff") : "", quick.volume === 0 ? "volumeMute" : quick.volume < 0.5 ? "volumeLow" : "volume", quick.hasBattery ? "battery" : ""].filter(name => name !== "")
                     active: scene.panel === "quick"
                     onClicked: scene.toggle("quick")
                 }
@@ -324,7 +324,7 @@ Item {
                     id: bellChip
 
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Notifications"
+                    text: quick.quiet ? "Notifications, do not disturb" : "Notifications"
                     icons: [quick.quiet ? "bellOff" : "bell"]
                     alert: inbox.count > 0 && !quick.quiet
                     active: scene.panel === "inbox"
@@ -429,6 +429,7 @@ Item {
                 hasWifi: !scene.firstStart
                 hasBattery: !scene.firstStart
                 bluetoothState: scene.firstStart ? "unavailable" : ""
+                clock: scene.now.getHours() * 60 + scene.now.getMinutes()
             }
         }
         Host {
@@ -443,6 +444,8 @@ Item {
                 Component.onCompleted: if (scene.firstStart)
                     items = []
                 quiet: quick.quiet
+                quietEnd: quick.quietEnd
+                onQuietTurnedOff: quick.quiet = false
             }
         }
         Host {
