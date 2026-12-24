@@ -4,6 +4,7 @@
 import QtQuick
 import QtQuick.Controls
 import Phosphor.Design
+import Phosphor.Storybook.Placement
 
 // The layout editor. It covers one screen, and the screen is the canvas: a zone is in the place
 // and has the size that a window gets. Thus the editor has no frame around the canvas. Its bar is
@@ -103,7 +104,6 @@ Rectangle {
 
     readonly property bool editable: mode !== "preview"
     readonly property bool isTemplate: mode === "template"
-    readonly property real gap: Metrics.space8
     // The frame around the selected zones.
     readonly property rect _box: {
         if (selection.length === 0)
@@ -161,11 +161,7 @@ Rectangle {
         const zone = zones[index];
         if (!zone)
             return Qt.rect(0, 0, 0, 0);
-        const left = Math.round(zone.x * width) + (zone.x < 0.002 ? gap : gap / 2);
-        const top = Math.round(zone.y * height) + (zone.y < 0.002 ? gap : gap / 2);
-        const right = Math.round((zone.x + zone.w) * width) - (zone.x + zone.w > 0.998 ? gap : gap / 2);
-        const bottom = Math.round((zone.y + zone.h) * height) - (zone.y + zone.h > 0.998 ? gap : gap / 2);
-        return Qt.rect(left, top, right - left, bottom - top);
+        return PlacementSamples.frame([zone.x, zone.y, zone.w, zone.h], width, height);
     }
 
     function pick(index: int, add: bool) {
@@ -499,11 +495,13 @@ Rectangle {
 
     // The space that the zone takes with the fill key.
     Rectangle {
+        readonly property rect place: PlacementSamples.frame([root.ghost.x, root.ghost.y, root.ghost.width, root.ghost.height], root.width, root.height)
+
         visible: root.ghost.width > 0
-        x: Math.round(root.ghost.x * root.width) + root.gap / 2
-        y: Math.round(root.ghost.y * root.height) + root.gap / 2
-        width: Math.round(root.ghost.width * root.width) - root.gap
-        height: Math.round(root.ghost.height * root.height) - root.gap
+        x: place.x
+        y: place.y
+        width: place.width
+        height: place.height
         radius: Metrics.radiusCard
         color: Theme.tint(Theme.accent, 0.12)
         border.width: Metrics.focusWidth

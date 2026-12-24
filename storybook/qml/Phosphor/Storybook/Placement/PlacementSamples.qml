@@ -77,14 +77,15 @@ QtObject {
 
     // The frame of a window in `zone`, on a screen of `width` and `height`. A zone at an edge of the
     // screen has the full gap there. Two zones have one gap between them, half of it for each zone.
-    function frame(zone: var, width: real, height: real): rect {
+    // `endX` and `endY` are the ends of a strip that is longer than the screen.
+    function frame(zone: var, width: real, height: real, endX = 1, endY = 1): rect {
         const gap = Metrics.space8;
         const near = position => position < 0.002 ? gap : gap / 2;
-        const far = position => position > 0.998 ? gap : gap / 2;
+        const far = (position, end) => position > end - 0.002 ? gap : gap / 2;
         const left = Math.round(zone[0] * width) + near(zone[0]);
         const top = Math.round(zone[1] * height) + near(zone[1]);
-        const right = Math.round((zone[0] + zone[2]) * width) - far(zone[0] + zone[2]);
-        const bottom = Math.round((zone[1] + zone[3]) * height) - far(zone[1] + zone[3]);
+        const right = Math.round((zone[0] + zone[2]) * width) - far(zone[0] + zone[2], endX);
+        const bottom = Math.round((zone[1] + zone[3]) * height) - far(zone[1] + zone[3], endY);
         return Qt.rect(left, top, right - left, bottom - top);
     }
 

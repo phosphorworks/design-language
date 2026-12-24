@@ -4,6 +4,7 @@
 import QtQuick
 import QtQuick.Controls
 import Phosphor.Design
+import Phosphor.Storybook.Placement
 
 // The canvas for a template of a scrolling strip. The frame is the screen, and the columns start
 // at its left edge. A strip that is wider than the screen continues past the frame: position
@@ -39,6 +40,9 @@ Item {
         }
         return starts;
     }
+
+    // The end of the strip, as a share of the screen.
+    readonly property real _end: Math.max(1, columns.length > 0 ? _starts[columns.length - 1] + columns[columns.length - 1].w : 1)
 
     function _set(index, change) {
         const next = columns.slice();
@@ -126,10 +130,12 @@ Item {
             // A column that starts past the edge of the screen is not on the screen at the start.
             readonly property bool later: root._starts[index] >= 0.999
 
-            x: root.frame.x + (root.vertical ? 0 : Math.round(root._starts[index] * root._along)) + root.gap / 2
-            y: root.frame.y + (root.vertical ? Math.round(root._starts[index] * root._along) : 0) + root.gap / 2
-            width: (root.vertical ? root.frame.width : Math.round(entry.w * root._along)) - root.gap
-            height: (root.vertical ? Math.round(entry.w * root._along) : root.frame.height) - root.gap
+            readonly property rect place: root.vertical ? PlacementSamples.frame([0, root._starts[index], 1, entry.w], root.frame.width, root.frame.height, 1, root._end) : PlacementSamples.frame([root._starts[index], 0, entry.w, 1], root.frame.width, root.frame.height, root._end)
+
+            x: root.frame.x + place.x
+            y: root.frame.y + place.y
+            width: place.width
+            height: place.height
             label: Math.round(entry.w * 100) + "%"
             active: picked
             opacity: later ? 0.5 : 1
