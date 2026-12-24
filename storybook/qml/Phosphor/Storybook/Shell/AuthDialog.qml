@@ -233,6 +233,16 @@ Surface {
                     name: root.user
                     size: Metrics.fieldHeight
                     tone: Theme.accent
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: Metrics.radiusControl + 2
+                        color: account.enabled && account.hovered ? Theme.hover : "transparent"
+
+                        Behavior on color {
+                            Tint {}
+                        }
+                    }
                 }
 
                 background: Item {

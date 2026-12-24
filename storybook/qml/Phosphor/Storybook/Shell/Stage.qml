@@ -466,6 +466,16 @@ Item {
                     border.width: mapCard.isTabTarget || mapCard.isSelected ? Metrics.focusWidth : Metrics.lineWidth
                     border.color: mapCard.isTabTarget || mapCard.isSelected ? Theme.accent : Theme.line
 
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: parent.radius
+                        color: mapCard.enabled && mapCard.hovered && !mapCard.isTabTarget ? Theme.hover : "transparent"
+
+                        Behavior on color {
+                            Tint {}
+                        }
+                    }
+
                     FocusRing {
                         target: mapCard
                         around: parent.radius

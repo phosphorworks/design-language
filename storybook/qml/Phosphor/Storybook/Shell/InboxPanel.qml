@@ -105,7 +105,9 @@ Column {
                 count: entry.open ? 1 : entry.modelData.count ?? 1
                 picture: root.hidden ? "" : entry.modelData.picture ?? ""
                 expanded: entry.index === root.answering
-                onPressed: root.openStack = entry.open ? -1 : entry.index
+                opens: (entry.modelData.count ?? 1) > 1
+                onPressed: if (opens)
+                    root.openStack = entry.open ? -1 : entry.index
                 onDismissed: root.items = root.items.filter((item, at) => at !== entry.index)
 
                 // The answer goes to the sender from the card.
@@ -135,6 +137,7 @@ Column {
                     title: entry.modelData.title
                     body: modelData
                     time: "9m"
+                    opens: false
                 }
             }
         }
