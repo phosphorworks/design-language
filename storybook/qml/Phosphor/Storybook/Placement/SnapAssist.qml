@@ -16,7 +16,6 @@ Item {
     property var zones: []
     property var windows: PlacementSamples.windows.slice(1, 4)
     property var hover: [0, 1]
-    readonly property real gap: Metrics.space8
 
     Repeater {
         model: root.zones
@@ -26,13 +25,14 @@ Item {
 
             required property int index
             required property var modelData
+            readonly property rect place: PlacementSamples.frame(modelData, root.width, root.height)
             // A small zone shows smaller pictures.
             readonly property real thumb: Math.max(96, Math.min(168, (width - 2 * Metrics.space16 - (root.windows.length - 1) * Metrics.space12) / Math.min(root.windows.length, width > height ? 3 : 2)))
 
-            x: Math.round(modelData[0] * root.width) + root.gap / 2
-            y: Math.round(modelData[1] * root.height) + root.gap / 2
-            width: Math.round(modelData[2] * root.width) - root.gap
-            height: Math.round(modelData[3] * root.height) - root.gap
+            x: place.x
+            y: place.y
+            width: place.width
+            height: place.height
             radius: Metrics.radiusControl
 
             Flow {

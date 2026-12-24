@@ -17,13 +17,15 @@ Story {
         ScreenScene {
             id: bars
 
-            zones: [[0.02, 0, 0.48, 1], [0.5, 0, 0.5, 1]]
+            // The bar is 2 px inside the column, and the window starts 12 px after it.
+            zones: [[22 / width, 0, 0.5 - 22 / width, 1], [0.5, 0, 0.5, 1]]
             focused: 0
 
             TabIndicator {
-                x: Metrics.space6
+                x: Metrics.space10
+                y: Metrics.space8
                 width: 4
-                height: parent.height
+                height: bars.height - 2 * Metrics.space8
                 current: 1
             }
         }
@@ -33,12 +35,16 @@ Story {
         name: "Chips at the top edge: the title of each window"
 
         ScreenScene {
-            zones: [[0, 0.07, 0.5, 0.93], [0.5, 0, 0.5, 1]]
+            id: chips
+
+            // The chips are 2 px inside the column, and the window starts 5 px after them.
+            zones: [[0, 39 / height, 0.5, 1 - 39 / height], [0.5, 0, 0.5, 1]]
             focused: 0
 
             TabIndicator {
-                y: Metrics.space6
-                width: parent.width * 0.5
+                x: Metrics.space8
+                y: Metrics.space10
+                width: chips.width / 2 - Metrics.space12
                 height: 28
                 style: "chips"
                 edge: "top"

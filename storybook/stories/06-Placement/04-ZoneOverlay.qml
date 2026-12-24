@@ -26,11 +26,12 @@ Story {
                 ZoneFrame {
                     required property int index
                     required property var modelData
+                    readonly property rect place: PlacementSamples.frame(modelData, drag.width, drag.height)
 
-                    x: modelData[0] * drag.width + Metrics.space4
-                    y: modelData[1] * drag.height + Metrics.space4
-                    width: modelData[2] * drag.width - Metrics.space8
-                    height: modelData[3] * drag.height - Metrics.space8
+                    x: place.x
+                    y: place.y
+                    width: place.width
+                    height: place.height
                     label: index + 1
                     active: index === 0
                 }
@@ -53,11 +54,12 @@ Story {
                 ZoneFrame {
                     required property int index
                     required property var modelData
+                    readonly property rect place: PlacementSamples.frame(modelData, span.width, span.height)
 
-                    x: modelData[0] * span.width + Metrics.space4
-                    y: modelData[1] * span.height + Metrics.space4
-                    width: modelData[2] * span.width - Metrics.space8
-                    height: modelData[3] * span.height - Metrics.space8
+                    x: place.x
+                    y: place.y
+                    width: place.width
+                    height: place.height
                     label: index + 1
                     text: ["Code", "Web", "Chat"][index]
                     active: index < 2
@@ -80,9 +82,10 @@ Story {
                 Rectangle {
                     required property int index
                     required property var modelData
+                    readonly property rect place: PlacementSamples.frame(modelData, small.width, small.height)
 
-                    x: (modelData[0] + modelData[2] / 2) * small.width - width / 2
-                    y: (modelData[1] + modelData[3] / 2) * small.height - height / 2
+                    x: place.x + (place.width - width) / 2
+                    y: place.y + (place.height - height) / 2
                     width: 132
                     height: 78
                     radius: Metrics.radiusControl
@@ -111,10 +114,12 @@ Story {
             focused: -1
 
             ZoneFrame {
-                x: 0.36 * strip.width + Metrics.space4
-                y: 0.5 * strip.height
-                width: 0.36 * strip.width - Metrics.space8
-                height: 0.5 * strip.height - Metrics.space4
+                readonly property rect place: PlacementSamples.frame([0.36, 0.5, 0.36, 0.5], strip.width, strip.height)
+
+                x: place.x
+                y: place.y
+                width: place.width
+                height: place.height
                 radius: Metrics.radiusControl
                 active: true
             }
@@ -136,11 +141,12 @@ Story {
                 ZoneFrame {
                     required property int index
                     required property var modelData
+                    readonly property rect place: PlacementSamples.frame(modelData, broken.width, broken.height)
 
-                    x: modelData[0] * broken.width + Metrics.space4
-                    y: modelData[1] * broken.height + Metrics.space4
-                    width: modelData[2] * broken.width - Metrics.space8
-                    height: modelData[3] * broken.height - Metrics.space8
+                    x: place.x
+                    y: place.y
+                    width: place.width
+                    height: place.height
                     label: index + 1
                 }
             }
