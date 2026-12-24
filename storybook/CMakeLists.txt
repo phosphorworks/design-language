@@ -43,26 +43,30 @@ if(BUILD_TESTING)
                          "$<TARGET_FILE:phosphor-storybook>" --set scheme=${scheme})
     endforeach()
 
-    # The presses on a story part, with the test window of phosphor-components.
+    # The presses on a story part, and the marks of the window map, with the test window of phosphor-components.
     find_package(Qt6 ${PHOSPHOR_DESIGN_QT_MIN} REQUIRED COMPONENTS Test QuickTest)
-    qt_add_executable(test_quick_panel tests/test_quick_panel.cpp)
-    target_include_directories(test_quick_panel PRIVATE
-        "${PHOSPHOR_DESIGN_COMPONENTS_DIR}/libs/phosphor-design/tests"
-    )
-    target_compile_definitions(test_quick_panel PRIVATE
-        STORYBOOK_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
-        STORYBOOK_COMPONENTS_DIR="${PHOSPHOR_DESIGN_COMPONENTS_DIR}"
-    )
-    target_link_libraries(test_quick_panel PRIVATE
-        Qt6::Test
-        Qt6::QuickTest
-        Qt6::Quick
-        Qt6::QuickControls2
-    )
-    phosphor_design_add_fonts(test_quick_panel SOURCES)
-    add_test(NAME quick-panel COMMAND test_quick_panel)
-    # The time limit of 0 prevents QTBUG-152364, where the garbage collector of QML removes live objects.
-    set_tests_properties(quick-panel PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QV4_GC_TIMELIMIT=0")
+    foreach(name quick_panel window_map)
+        set(target test_${name})
+        qt_add_executable(${target} tests/${target}.cpp)
+        target_include_directories(${target} PRIVATE
+            "${PHOSPHOR_DESIGN_COMPONENTS_DIR}/libs/phosphor-design/tests"
+        )
+        target_compile_definitions(${target} PRIVATE
+            STORYBOOK_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+            STORYBOOK_COMPONENTS_DIR="${PHOSPHOR_DESIGN_COMPONENTS_DIR}"
+        )
+        target_link_libraries(${target} PRIVATE
+            Qt6::Test
+            Qt6::QuickTest
+            Qt6::Quick
+            Qt6::QuickControls2
+        )
+        phosphor_design_add_fonts(${target} SOURCES)
+        string(REPLACE "_" "-" test ${name})
+        add_test(NAME ${test} COMMAND ${target})
+        # The time limit of 0 prevents QTBUG-152364, where the garbage collector of QML removes live objects.
+        set_tests_properties(${test} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QV4_GC_TIMELIMIT=0")
+    endforeach()
 
     # Each text has weight 500 or 600. The check is in phosphor-components, beside the type scale.
     # The storybook sets the style Phosphor.Style, which gives a Label and a TextField their weight.
