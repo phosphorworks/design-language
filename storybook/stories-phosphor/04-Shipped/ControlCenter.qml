@@ -176,8 +176,8 @@ Story {
         Row {
             spacing: Tokens.spacing_m
 
-            ShellButton {
-                iconName: Appearance.light ? "weather-clear" : "weather-clear-night"
+            Design.PushButton {
+                icon.name: Appearance.light ? "sun" : "moon"
                 text: Appearance.light ? "Light" : "Dark"
                 onClicked: {
                     story.polarityOverride = Appearance.light ? "dark" : "light";
@@ -185,7 +185,7 @@ Story {
                 }
             }
 
-            ShellButton {
+            Design.PushButton {
                 text: "Reset"
                 flat: true
                 onClicked: story.resetToToolbar()

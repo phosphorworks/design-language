@@ -235,8 +235,8 @@ Story {
         Row {
             spacing: Tokens.spacing_m
 
-            ShellButton {
-                iconName: Appearance.light ? "weather-clear" : "weather-clear-night"
+            Design.PushButton {
+                icon.name: Appearance.light ? "sun" : "moon"
                 text: Appearance.light ? "Light" : "Dark"
                 onClicked: {
                     story.polarityOverride = Appearance.light ? "dark" : "light";
@@ -244,7 +244,7 @@ Story {
                 }
             }
 
-            ShellButton {
+            Design.PushButton {
                 text: "Reset"
                 flat: true
                 onClicked: story.resetToToolbar()
@@ -309,7 +309,7 @@ Story {
             Row {
                 spacing: Tokens.spacing_s
 
-                ShellButton {
+                Design.PushButton {
                     text: "Ready"
                     highlighted: story.polkitPhase === "prompt"
                     onClicked: {
@@ -318,13 +318,13 @@ Story {
                     }
                 }
 
-                ShellButton {
+                Design.PushButton {
                     text: "Checking"
                     highlighted: story.polkitPhase === "checking"
                     onClicked: story.polkitPhase = "checking"
                 }
 
-                ShellButton {
+                Design.PushButton {
                     text: "Wrong password"
                     highlighted: story.polkitPhase === "wrong"
                     onClicked: {
@@ -333,13 +333,13 @@ Story {
                     }
                 }
 
-                ShellButton {
+                Design.PushButton {
                     text: "Unavailable"
                     highlighted: story.polkitPhase === "unavailable"
                     onClicked: story.polkitPhase = "unavailable"
                 }
 
-                ShellButton {
+                Design.PushButton {
                     text: "Success"
                     highlighted: story.polkitPhase === "success"
                     onClicked: story.polkitPhase = "success"
@@ -389,19 +389,19 @@ Story {
             Row {
                 spacing: Tokens.spacing_s
 
-                ShellButton {
+                Design.PushButton {
                     text: "Idle"
                     highlighted: story.lockPhase === "idle"
                     onClicked: story.lockPhase = "idle"
                 }
 
-                ShellButton {
+                Design.PushButton {
                     text: "Authenticating"
                     highlighted: story.lockPhase === "authenticating"
                     onClicked: story.lockPhase = "authenticating"
                 }
 
-                ShellButton {
+                Design.PushButton {
                     text: "Error"
                     highlighted: story.lockPhase === "error"
                     onClicked: story.lockPhase = "error"

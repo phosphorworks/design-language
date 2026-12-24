@@ -326,10 +326,6 @@ Story {
             {
                 "id": "windows",
                 "name": "Windows"
-            },
-            {
-                "id": "shell-actions",
-                "name": "Actions"
             }
         ]
         readonly property var entries: [
@@ -501,8 +497,8 @@ Story {
         Row {
             spacing: Tokens.spacing_m
 
-            ShellButton {
-                iconName: Appearance.light ? "weather-clear" : "weather-clear-night"
+            Design.PushButton {
+                icon.name: Appearance.light ? "sun" : "moon"
                 text: Appearance.light ? "Light" : "Dark"
                 onClicked: {
                     story.polarityOverride = Appearance.light ? "dark" : "light";
@@ -510,7 +506,7 @@ Story {
                 }
             }
 
-            ShellButton {
+            Design.PushButton {
                 text: "Reset"
                 flat: true
                 onClicked: story.resetToToolbar()
@@ -614,7 +610,7 @@ Story {
                 Row {
                     spacing: Tokens.spacing_s
 
-                    ShellButton {
+                    Design.PushButton {
                         text: "All"
                         highlighted: mockResults.providerFilter === ""
                         onClicked: mockResults.providerFilter = ""
@@ -623,7 +619,7 @@ Story {
                     Repeater {
                         model: mockResults.providers
 
-                        ShellButton {
+                        Design.PushButton {
                             required property var modelData
 
                             text: modelData.name
