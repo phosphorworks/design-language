@@ -21,6 +21,7 @@ LauncherPanel 1.0 LauncherPanel.qml
 LauncherRow 1.0 LauncherRow.qml
 LayoutChip 1.0 LayoutChip.qml
 LockScreen 1.0 LockScreen.qml
+MapPanel 1.0 MapPanel.qml
 MediaChip 1.0 MediaChip.qml
 MediaPanel 1.0 MediaPanel.qml
 NotificationRulesPanel 1.0 NotificationRulesPanel.qml
