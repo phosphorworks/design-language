@@ -223,6 +223,18 @@ public:
     QObject* displayDevice() const;
 };
 
+/// Offline PipeWire host for Phosphor.Bar's PanelVolume, which listens to its errors. It never has one.
+class PipeWireHostStub : public QObject
+{
+    Q_OBJECT
+
+public:
+    using QObject::QObject;
+
+Q_SIGNALS:
+    void error(const QString& message);
+};
+
 /// Registers the offline Phosphor.Service.* and Phosphor.Shell stub types for shipped stories.
 void registerPhosphorStorybookTypes();
 

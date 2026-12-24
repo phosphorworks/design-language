@@ -331,6 +331,10 @@ void registerPhosphorStorybookTypes()
     qmlRegisterType<UPowerHostStub>("Phosphor.Service.UPower", 1, 0, "UPowerHost");
     qmlRegisterUncreatableType<UPowerDeviceStub>("Phosphor.Service.UPower", 1, 0, "UPowerDevice",
                                                  QStringLiteral("A UPowerHost supplies the devices"));
+    qmlRegisterSingletonType<PipeWireHostStub>("Phosphor.Service.PipeWire", 1, 0, "PipeWireHost",
+                                               [](QQmlEngine* engine, QJSEngine*) -> QObject* {
+                                                   return new PipeWireHostStub(engine);
+                                               });
     qmlRegisterSingletonType<SystemStatsStub>("Phosphor.Shell", 1, 0, "SystemStats",
                                               [](QQmlEngine* engine, QJSEngine*) -> QObject* {
                                                   return new SystemStatsStub(engine);
