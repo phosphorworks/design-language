@@ -82,10 +82,10 @@ QtObject {
         const p = SettingsSpec.page();
         p.section("Text");
         p.list("Interface font", ["Manrope", "Inter", "Noto Sans"], 0, {
-            "id": "C:appearance.interfaceFont L:uiFont"
+            "id": "L:uiFont"
         });
         p.slider("Text size", 90, 115, 1, 100, "%", {
-            "id": "L:textScale C:appearance.interfaceFontSize"
+            "id": "L:textScale"
         });
         p.list("Fixed-width font", ["JetBrains Mono", "Fira Code", "Iosevka"], 0, {
             "id": "C:appearance.fixedWidthFont L:monoFont"
