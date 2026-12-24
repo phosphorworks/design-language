@@ -23,6 +23,7 @@ import QtQuick
 //   action       the text of a button after the control
 //   missing      true for a value that is not installed
 //   off          the text for the lowest value of a slider, for example "Off"
+//   zero         the text for 0 on a slider that starts below 0, for example "Off" after "Automatic"
 //   last         the text for the highest value of a slider, for example "Never"
 //   needs        the state of the page that enables the row, because it needs a different setting. Not for a row with rows
 //   sorted       true for a row that the user moves in its list

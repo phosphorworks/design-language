@@ -180,9 +180,12 @@ QtObject {
             "id": "A:Window.focusFrameWidth",
             "off": "Off"
         });
-        p.slider("Inactive pane dimming", 0, 100, 1, 0, "%", {
+        // The setting is -1, or a fade from 0 to 1. At -1, the terminal fades by 25%, or by less where the text needs
+        // the contrast.
+        p.slider("Inactive pane dimming", -1, 100, 1, -1, "%", {
             "id": "A:Colors.unfocusedDim",
-            "off": "Follow theme"
+            "off": "Automatic",
+            "zero": "Off"
         });
         p.more("Colors and popups", g => {
             g.color("Active pane frame color", "accent", {
