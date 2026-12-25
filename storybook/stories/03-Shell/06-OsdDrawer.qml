@@ -55,6 +55,29 @@ Story {
     }
 
     Variant {
+        name: "OSD microphone level, and a microphone that is off"
+
+        Column {
+            spacing: Metrics.gapLoose
+
+            PanelFrame {
+                OsdPanel {
+                    icon: "microphone"
+                    value: 0.64
+                }
+            }
+
+            PanelFrame {
+                OsdPanel {
+                    icon: "micOff"
+                    value: 0
+                    muted: true
+                }
+            }
+        }
+    }
+
+    Variant {
         name: "OSD stateful keys: microphone and Caps Lock"
 
         Column {

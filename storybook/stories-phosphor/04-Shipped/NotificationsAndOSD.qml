@@ -79,6 +79,14 @@ Story {
             "value": 50
         },
         {
+            "kind": "micLevel",
+            "value": 64
+        },
+        {
+            "kind": "micLevel",
+            "value": 0
+        },
+        {
             "kind": "mic",
             "active": false
         },
