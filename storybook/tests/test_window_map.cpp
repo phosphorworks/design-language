@@ -56,6 +56,13 @@ private Q_SLOTS:
             << QStringLiteral("mode: \"scrolling\"; current: 2; workspaces: changed(2, { 5: { tabOf: 4 } })")
             << QStringList{QStringLiteral("away@3:arrowRight"), QStringLiteral("away@4:arrowRight"),
                            QStringLiteral("away@5:arrowRight")};
+        QTest::newRow("a tab group with a minimized first window")
+            << QStringLiteral(
+                   "mode: \"scrolling\"; current: 2; selected: 2; workspaces: changed(2, { 0: { minimized: true }, "
+                   "1: { urgent: true, tabOf: 0 } })")
+            << QStringList{QStringLiteral("away@0:minimize"), QStringLiteral("away@4:arrowRight"),
+                           QStringLiteral("away@5:arrowRight"), QStringLiteral("urgentRow@1"),
+                           QStringLiteral("urgentWindow@0")};
         QTest::newRow("no tabs in the tiling mode")
             << QStringLiteral("current: 2; workspaces: changed(2, { 1: { urgent: true, tabOf: 0 } })")
             << QStringList{QStringLiteral("namesBar"), QStringLiteral("urgentRow@1"), QStringLiteral("urgentWindow@1")};
@@ -135,6 +142,40 @@ private Q_SLOTS:
             scene.settle();
             QCOMPARE(tile(scene, 0)->property("chosen").toBool(), selected < 2);
             QCOMPARE(tile(scene, 1)->property("chosen").toBool(), selected == 2);
+        }
+    }
+
+    // A tab group stays at the place of its column when the user selects a tab from further on in the list.
+    void aTabGroupKeepsItsPlace()
+    {
+        for (const int selected : {0, 2}) {
+            QmlScene scene;
+            QVERIFY(load(scene,
+                         QStringLiteral("mode: \"scrolling\"; current: 2; selected: %1; "
+                                        "workspaces: changed(2, { 2: { tabOf: 0 } })")
+                             .arg(selected)));
+            scene.settle();
+            QVERIFY(tile(scene, 0)->property("chosen").toBool());
+        }
+    }
+
+    // The small picture of a workspace that is not the current one has one place for a tab group, also
+    // when its first window is minimized.
+    void aSmallPictureHasOnePlaceForATabGroup()
+    {
+        for (const QString& first : {QStringLiteral("false"), QStringLiteral("true")}) {
+            QmlScene scene;
+            QVERIFY(load(scene,
+                         QStringLiteral("mode: \"scrolling\"; "
+                                        "workspaces: changed(2, { 0: { minimized: %1 }, 1: { tabOf: 0 } })")
+                             .arg(first)));
+            scene.settle();
+            const QList<QQuickItem*> pictures = QmlScene::withProperty(scene.window()->contentItem(), "windows");
+            QVERIFY(pictures.size() > 2);
+            QVariant windows = pictures.at(2)->property("windows");
+            if (windows.canConvert<QJSValue>())
+                windows = windows.value<QJSValue>().toVariant();
+            QCOMPARE(windows.toList().size(), 5);
         }
     }
 
