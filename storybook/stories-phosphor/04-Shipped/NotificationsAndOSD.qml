@@ -104,6 +104,16 @@ Story {
             "kind": "track",
             "text": "Halcyon",
             "subtext": "Orbital"
+        },
+        {
+            "kind": "text",
+            "icon": "camera",
+            "text": "Screenshot saved"
+        },
+        {
+            "kind": "text",
+            "icon": "screen",
+            "text": "The second monitor shows the same picture"
         }
     ]
 
@@ -293,7 +303,7 @@ Story {
     }
 
     Variant {
-        name: "OsdDrawerPanel: levels, states, power profile and track"
+        name: "OsdDrawerPanel: levels, states, power profile, track and message"
         surface: true
 
         Column {
@@ -334,6 +344,7 @@ Story {
                             profile: display.modelData.profile ?? ""
                             text: display.modelData.text ?? ""
                             subtext: display.modelData.subtext ?? ""
+                            icon: display.modelData.icon ?? ""
                         }
                     }
                 }
