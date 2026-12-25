@@ -61,6 +61,8 @@ Item {
     readonly property bool _numbered: mode === "snapping" && dragged >= 0 && dropAt >= 0
     property var layoutNames: ["Main and stack", "Columns", "Grid"]
     property string layoutName: "Main and stack"
+    // Why the shell cannot give the workspace the mode that the user chose. The mode stays.
+    property string refusal: ""
     // The scrolling mode has no layouts, and neither has a workspace with no mode.
     readonly property var layouts: mode === "snapping" || mode === "tiling" ? layoutNames : []
     readonly property var actions: mode === "snapping" ? ["Edit layout", "Snap all windows"] : mode === "scrolling" ? ["Maximize column"] : mode === "tiling" ? ["Retile", "Promote to master"] : []
@@ -308,7 +310,10 @@ Item {
                     }
                 ]
                 value: root.mode
-                onPicked: value => root.mode = value
+                onPicked: value => {
+                    root.refusal = "";
+                    root.mode = value;
+                }
             }
 
             IconButton {
@@ -324,6 +329,16 @@ Item {
                 text: "Close"
                 onClicked: root.closed()
             }
+        }
+
+        InlineMessage {
+            objectName: "refusal"
+            width: root._inner
+            visible: root.refusal !== ""
+            kind: "error"
+            text: root.refusal
+            dismissable: true
+            onDismissed: root.refusal = ""
         }
 
         // The layouts and the actions of the mode.
