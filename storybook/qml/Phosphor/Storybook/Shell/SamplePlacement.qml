@@ -87,7 +87,7 @@ QtObject {
     ]
 
     // The names that the user gave. A workspace after them has no name.
-    readonly property var _names: ["Develop", "Build", "Listen", "", "Mail", "", "", "Photos", "", "Notes", "", ""]
+    readonly property var _names: ["Develop", "Build", "Listen", "", "Tests", "", "", "Release", "", "Review", "", ""]
 
     // A sample with `count` workspaces, for a story about the number of them. One workspace is a
     // desktop with no window.

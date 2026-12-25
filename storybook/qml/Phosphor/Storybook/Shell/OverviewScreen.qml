@@ -26,7 +26,8 @@ import Phosphor.Design
 // not get the mode that the user chose, a message next to the modes tells why.
 //
 // The keys: an arrow key goes to the next window in its direction. Left and Right go on to the next workspace at the
-// edge, and Page Up and Page Down go to it directly. Enter opens the selected window. F2 gives the workspace a
+// edge, and Page Up and Page Down go to it directly. Enter opens the selected window, and closes
+// the overview on an empty workspace. F2 gives the workspace a
 // name. Escape closes the overview. Tab goes to the windows, the cards, the mode and the actions.
 // The menu key opens the menu of the selected window.
 //
@@ -85,10 +86,11 @@ FocusScope {
     readonly property real _largeHeight: Math.round((_large - 2 * Metrics.space8) * _shape) + 2 * Metrics.space8
     // The place beside the large workspace.
     readonly property real _beside: Math.min(240, _room - _large - Metrics.gapLoose)
-    // The width of a small workspace. It is smaller when all workspaces then fit in the column.
-    readonly property real _small: _upright ? Math.floor(Math.max(96, Math.min(140, (_room + Metrics.gap) / workspaces.length - Metrics.gap))) : _fitting >= 132 ? Math.min(_beside, _fitting) : _beside
+    // The width of a small workspace. Four of them fit. It is the same for each number of workspaces, so a workspace
+    // that comes or goes does not change the others.
+    readonly property real _small: _upright ? Math.floor(Math.max(96, Math.min(140, (_room + Metrics.gap) / 4 - Metrics.gap))) : Math.min(_beside, Math.max(132, _fitting))
     readonly property real _fitting: {
-        const each = Math.floor((_largeHeight + _slot + Metrics.gap) / workspaces.length) - Metrics.gap;
+        const each = Math.floor((_largeHeight + _slot + Metrics.gap) / 4) - Metrics.gap;
         return Math.floor((each - _heightOf(2 * Metrics.space6)) / _shape) + 2 * Metrics.space6;
     }
     readonly property real _smallHeight: _heightOf(_small)
@@ -96,6 +98,9 @@ FocusScope {
     readonly property bool _oneLine: (width - placement.width) / 2 - Metrics.gapSection - Metrics.pageMargin >= Math.max(actionRows.width, refusalMessage.width)
     property bool _ready: false
     property bool _complete: false
+    // A press beside the menu closes it. True until its release, because the same press must not go to the part below.
+    property bool _menuCloses: false
+    readonly property bool _takesPress: !menu.shown && !_menuCloses
     // The mode of each workspace that the user saw or changed here.
     property var _modes: ({})
 
@@ -167,6 +172,28 @@ FocusScope {
             _go(dx);
     }
 
+    // Enter on a workspace with no window goes to that workspace.
+    function _openSelected() {
+        if (_windows[selected])
+            opened(selected);
+        else
+            dismissed();
+    }
+
+    function _endMenuPress() {
+        if (!pointer.active)
+            _menuCloses = false;
+    }
+
+    // The focus must not stay on a card or a name field that goes away.
+    function _focusWindows() {
+        // A hidden overview takes no keys from the desktop.
+        if (visible)
+            windows.forceActiveFocus(Qt.OtherFocusReason);
+        else
+            windows.focus = true;
+    }
+
     function _fill(zone: int) {
         const all = workspaces.slice(), workspace = all[current];
         const from = workspace.windows[selected]?.zone;
@@ -179,9 +206,11 @@ FocusScope {
         const kept = selected;
         workspaces = all;
         selected = kept;
+        _focusWindows();
     }
 
-    // The window goes to the end of a different workspace. One empty workspace is always at the end.
+    // The window goes to the end of a different workspace. One empty workspace is always at the end, and another
+    // workspace goes away with its last window. Then the next one takes its place.
     function _moveTo(index: int) {
         const window = workspaces[current].windows[selected];
         if (index === current || !window)
@@ -196,13 +225,22 @@ FocusScope {
                     "zone": undefined
                 })])
         });
-        if (index === all.length - 1)
+        const goes = all[current].windows.length === 0;
+        if (goes) {
+            all.splice(current, 1);
+            const modes = {};
+            Object.keys(_modes).map(Number).filter(at => at !== current).forEach(at => modes[at > current ? at - 1 : at] = _modes[at]);
+            _modes = modes;
+        }
+        if (all[all.length - 1].windows.length > 0)
             all.push({
                 "name": "",
                 "windows": []
             });
         workspaces = all;
         selected = _focusedOn(current);
+        if (goes)
+            mode = modeOf(current);
     }
 
     function _rename(index: int, name: string) {
@@ -217,7 +255,7 @@ FocusScope {
 
     function _endRename() {
         renamingWorkspace = -1;
-        windows.forceActiveFocus(Qt.OtherFocusReason);
+        _focusWindows();
     }
 
     function _openMenu(position: point) {
@@ -266,16 +304,29 @@ FocusScope {
 
     implicitWidth: 1280
     implicitHeight: 720
-    onModeChanged: if (_complete)
-        _keepMode()
+    onModeChanged: {
+        if (_complete)
+            _keepMode();
+        if (cards.activeFocus)
+            _focusWindows();
+    }
     onCurrentChanged: {
         if (_complete) {
+            if (renamingWorkspace >= 0 || cards.activeFocus)
+                _focusWindows();
             renamingWorkspace = -1;
             selected = _focusedOn(current);
+            cards.restart();
             // Later, when the owner has set the mode of the workspace.
             Qt.callLater(_keepMode);
         }
         _reveal();
+    }
+    // A rename and a menu do not wait for the next time.
+    onVisibleChanged: if (!visible && _complete) {
+        renamingWorkspace = -1;
+        menu.close();
+        _focusWindows();
     }
     on_SmallHeightChanged: _reveal()
     onWidthChanged: _reveal()
@@ -309,8 +360,19 @@ FocusScope {
         const step = steps[event.key];
         if (step) {
             step();
+            // The cursor shows after a key, also when a pointer or a menu gave the focus.
+            if (windows.activeFocus)
+                windows.focusReason = Qt.TabFocusReason;
             event.accepted = true;
         }
+    }
+
+    PointHandler {
+        id: pointer
+
+        acceptedButtons: Qt.AllButtons
+        onActiveChanged: if (!active)
+            Qt.callLater(root._endMenuPress)
     }
 
     // The shade over the desktop. A press on it closes the overview.
@@ -319,10 +381,11 @@ FocusScope {
         color: Theme.shade
 
         TapHandler {
+            enabled: root._takesPress
             // The handlers of the parts above do not take the press.
             onTapped: point => {
                 const on = item => item.visible && item.contains(item.mapFromItem(null, point.scenePosition));
-                if (!menu.shown && ![large, cards, column, columnBar, stripBar, placement, actionRows, refusalMessage, chips].some(on))
+                if (![large, cards, column, columnBar, stripBar, placement, actionRows, refusalMessage, chips].some(on))
                     root.dismissed();
             }
         }
@@ -389,13 +452,14 @@ FocusScope {
             windows: root._windows
             zones: root.mode === "snapping" ? root.workspaces[root.current]?.zones ?? [] : []
             mode: root.mode
+            takesPress: root._takesPress
             selected: root.selected
             zoneAt: root.zoneAt
             // The keyboard cursor is on a window here, and not on a card.
             onVisualFocusChanged: if (visualFocus && root._windows[root.selected]?.floating === true)
                 root.selected = Math.max(0, root._windows.findIndex(window => !window.floating))
-            Keys.onReturnPressed: root.opened(root.selected)
-            Keys.onEnterPressed: root.opened(root.selected)
+            Keys.onReturnPressed: root._openSelected()
+            Keys.onEnterPressed: root._openSelected()
             onOpened: index => {
                 root.selected = index;
                 root.opened(index);
@@ -424,6 +488,7 @@ FocusScope {
         x: large.x
         y: large.y + large.height + Metrics.gap
         width: large.width
+        takesPress: root._takesPress
         windows: root._windows
         selected: root.selected
         onReached: index => root.selected = index
@@ -554,11 +619,21 @@ FocusScope {
                 "text": "Off"
             }
         ]
-        value: root.mode
         onPicked: value => {
+            if (root._menuCloses) {
+                placement.value = root.mode;
+                return;
+            }
             root.refusal = "";
             root.mode = value;
         }
+    }
+
+    // A press gives the control its own value, and that ends a plain binding.
+    Binding {
+        target: placement
+        property: "value"
+        value: root.mode
     }
 
     // As wide as the longest row of actions.
@@ -625,7 +700,11 @@ FocusScope {
 
         anchors.fill: parent
         boundsMargin: Metrics.space8
-        onClosed: windows.forceActiveFocus(Qt.OtherFocusReason)
+        onClosed: {
+            root._menuCloses = true;
+            Qt.callLater(root._endMenuPress);
+            root._focusWindows();
+        }
         onTriggered: id => {
             if (id === "open")
                 root.opened(root.selected);
@@ -730,7 +809,8 @@ FocusScope {
                 font.pixelSize: Metrics.textLabel
                 onVisibleChanged: _start()
                 Component.onCompleted: _start()
-                onActiveFocusChanged: if (!activeFocus && root.renamingWorkspace === small.index)
+                // Another part of this overview got the focus. A different window or view does not end the rename.
+                onFocusChanged: if (!focus && root.renamingWorkspace === small.index)
                     root.renamingWorkspace = -1
                 Keys.onReturnPressed: root._rename(small.index, text)
                 Keys.onEnterPressed: root._rename(small.index, text)

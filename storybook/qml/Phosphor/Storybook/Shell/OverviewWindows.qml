@@ -46,6 +46,9 @@ T.Control {
         return found;
     }))
 
+    // False while a press only closes a menu above. A MouseArea does not keep a press from a TapHandler below it.
+    property bool takesPress: true
+
     signal opened(int index)
     signal menuAsked(int index, point position)
     signal filled(int zone)
@@ -304,9 +307,11 @@ T.Control {
                 }
 
                 TapHandler {
+                    enabled: root.takesPress
                     onTapped: root.opened(frame.index)
                 }
                 TapHandler {
+                    enabled: root.takesPress
                     acceptedButtons: Qt.RightButton
                     onTapped: point => root.menuAsked(frame.index, root.mapFromItem(null, point.scenePosition))
                 }
