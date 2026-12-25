@@ -423,6 +423,153 @@ Story {
         }
     }
 
+    // A strip with a window off the screen and a window behind a tab that want attention.
+    QtObject {
+        id: mockStripMap
+
+        property int mode: 2
+        readonly property int currentDesktop: 0
+        readonly property int desktopCount: 3
+        readonly property int overflowLeft: 0
+        readonly property int overflowRight: 2
+        readonly property string screenName: "DP-1"
+        readonly property real aspect: 16 / 9
+        readonly property int stripExtentPx: 3840
+        readonly property var lens: ({})
+        readonly property var cells: []
+        readonly property var windows: [
+            {
+                "id": "strip-0",
+                "windowId": "strip-0",
+                "appId": "utilities-terminal",
+                "iconName": "utilities-terminal",
+                "title": "Afterglow Terminal",
+                "x": 0,
+                "y": 0,
+                "w": 0.5,
+                "h": 1,
+                "columnIndex": 0,
+                "colorIndex": 0,
+                "focused": true,
+                "urgent": false,
+                "offscreen": false,
+                "hidden": false
+            },
+            {
+                "id": "strip-1",
+                "windowId": "strip-1",
+                "appId": "internet-web-browser",
+                "iconName": "internet-web-browser",
+                "title": "Phosphor Storybook",
+                "x": 0.5,
+                "y": 0,
+                "w": 0.5,
+                "h": 1,
+                "columnIndex": 1,
+                "colorIndex": 1,
+                "focused": false,
+                "urgent": false,
+                "offscreen": false,
+                "hidden": false
+            },
+            {
+                "id": "strip-2",
+                "windowId": "strip-2",
+                "appId": "text-editor",
+                "iconName": "text-editor",
+                "title": "Notes.md",
+                "x": 0.5,
+                "y": 0,
+                "w": 0.5,
+                "h": 1,
+                "columnIndex": 1,
+                "colorIndex": 2,
+                "focused": false,
+                "urgent": true,
+                "offscreen": false,
+                "hidden": true
+            },
+            {
+                "id": "strip-3",
+                "windowId": "strip-3",
+                "appId": "folder",
+                "iconName": "folder",
+                "title": "Workspace Tree",
+                "x": 1,
+                "y": 0,
+                "w": 0.5,
+                "h": 1,
+                "columnIndex": 2,
+                "colorIndex": 3,
+                "focused": false,
+                "urgent": false,
+                "offscreen": true,
+                "hidden": false
+            },
+            {
+                "id": "strip-4",
+                "windowId": "strip-4",
+                "appId": "mail-client",
+                "iconName": "mail-client",
+                "title": "Messages",
+                "x": 1.5,
+                "y": 0,
+                "w": 0.5,
+                "h": 1,
+                "columnIndex": 3,
+                "colorIndex": 4,
+                "focused": false,
+                "urgent": true,
+                "offscreen": true,
+                "hidden": false
+            }
+        ]
+
+        signal changed
+
+        function refreshMenu(): void {
+        }
+
+        function refreshGeometry(): void {
+        }
+
+        function setPlacementMode(nextMode: int): void {
+            story.lastAction = "Placement mode set to " + nextMode;
+        }
+
+        function activate(id: string): void {
+            story.lastAction = "Activated cell " + id;
+        }
+
+        function activateNavigationWindow(windowId: string): void {
+            story.lastAction = "Activated window " + windowId;
+        }
+
+        function moveCell(fromId: string, toId: string): void {
+            story.lastAction = "Moved " + fromId + " to " + toId;
+        }
+
+        function tabCell(fromId: string, toId: string): void {
+            story.lastAction = "Tabbed " + fromId + " onto " + toId;
+        }
+
+        function moveToDesktop(cellId: string, desktop: int): void {
+            story.lastAction = "Moved " + cellId + " to desktop " + desktop;
+        }
+
+        function moveNavigationWindowToDesktop(windowId: string, desktop: int): void {
+            story.lastAction = "Moved " + windowId + " to desktop " + desktop;
+        }
+
+        function placeNavigationWindowInZone(windowId: string, zoneId: string): void {
+            story.lastAction = "Placed " + windowId + " into " + zoneId;
+        }
+
+        function scrollViewByPx(delta: real): void {
+            void delta;
+        }
+    }
+
     Variant {
         name: "ThemeSync controls and live status readout"
         surface: true
@@ -559,6 +706,33 @@ Story {
                 mapFor: function (desktopIndex) {
                     void desktopIndex;
                     return mockDesktopMap0;
+                }
+                onCloseRequested: story.lastAction = "StageOverview close requested"
+            }
+        }
+    }
+
+    Variant {
+        name: "StageOverview: the red dot is a window off the screen or behind a tab that wants attention"
+
+        Rectangle {
+            width: 960
+            height: 540
+            radius: Tokens.radius_l
+            color: Appearance.recess
+            border.width: 1
+            border.color: Appearance.outline
+            clip: true
+
+            StageOverview {
+                anchors.fill: parent
+                open: true
+                progress: 1
+                screenName: "DP-1"
+                workspaces: mockWorkspaces
+                mapFor: function (desktopIndex) {
+                    void desktopIndex;
+                    return mockStripMap;
                 }
                 onCloseRequested: story.lastAction = "StageOverview close requested"
             }
