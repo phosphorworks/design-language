@@ -46,6 +46,8 @@ Story {
         name: "A window over the picture of a workspace goes to that workspace"
 
         Stage {
+            width: 900
+            height: 520
             moveTo: 1
         }
     }
@@ -54,6 +56,8 @@ Story {
         name: "Snapping: a window over a zone goes to that zone"
 
         Stage {
+            width: 900
+            height: 520
             mode: "snapping"
             zoneAt: 1
         }
@@ -74,23 +78,95 @@ Story {
         name: "Shift-drop tabbing: dragging a window onto another adds it as a tab"
 
         Stage {
-            width: 920
-            height: 580
+            width: 900
+            height: 520
+            mode: "scrolling"
             selected: 0
             tabTarget: 1
-            showMapCards: true
             onPicked: index => current = index
         }
     }
 
     Variant {
-        name: "Window map cards with a tabbed window group"
+        name: "Scrolling: a column with two tabs"
 
         Stage {
-            width: 920
-            height: 580
+            width: 900
+            height: 520
+            mode: "scrolling"
             tabbedIndex: 0
-            showMapCards: true
+            onPicked: index => current = index
+        }
+    }
+
+    Variant {
+        name: "Snapping: a press on an empty zone puts the selected window there"
+
+        Stage {
+            width: 900
+            height: 520
+            mode: "snapping"
+            zones: [0, 1, -1, 2, -1, -1]
+            onPicked: index => current = index
+        }
+    }
+
+    Variant {
+        name: "Snapping: a window in no zone has a card"
+
+        Stage {
+            width: 900
+            height: 520
+            mode: "snapping"
+            zones: [0, 1, -1, -1, -1, -1]
+            loose: [2]
+            onPicked: index => current = index
+        }
+    }
+
+    Variant {
+        name: "The context menu of a window moves it with no drag"
+
+        Stage {
+            width: 900
+            height: 520
+            mode: "snapping"
+            zones: [0, 1, -1, 2, -1, -1]
+            menuOpen: true
+            onPicked: index => current = index
+        }
+    }
+
+    Variant {
+        name: "Fixed workspaces: the compositor lets the user add one, and remove the one below the pointer"
+
+        Stage {
+            width: 900
+            height: 520
+            fixedWorkspaces: true
+            pointerOn: 1
+            onPicked: index => current = index
+        }
+    }
+
+    Variant {
+        name: "The compositor gives no list of its workspaces"
+
+        Stage {
+            width: 900
+            height: 520
+            workspaceList: false
+            onPicked: index => current = index
+        }
+    }
+
+    Variant {
+        name: "Placement off: each window has a card"
+
+        Stage {
+            width: 900
+            height: 520
+            mode: "off"
             onPicked: index => current = index
         }
     }

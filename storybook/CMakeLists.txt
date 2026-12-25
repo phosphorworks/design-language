@@ -43,9 +43,10 @@ if(BUILD_TESTING)
                          "$<TARGET_FILE:phosphor-storybook>" --set scheme=${scheme})
     endforeach()
 
-    # The presses on a story part, and the marks of the window map, with the test window of phosphor-components.
+    # The presses on a story part, the cards of the stage and the marks of the window map, with the test
+    # window of phosphor-components.
     find_package(Qt6 ${PHOSPHOR_DESIGN_QT_MIN} REQUIRED COMPONENTS Test QuickTest)
-    foreach(name quick_panel window_map)
+    foreach(name quick_panel stage window_map)
         set(target test_${name})
         qt_add_executable(${target} tests/${target}.cpp)
         target_include_directories(${target} PRIVATE

@@ -19,15 +19,29 @@ import Phosphor.Storybook.Placement
 // mode, a window over a zone goes to that zone: `zoneAt` is that zone. Holding Shift while
 // dragging a window onto another window (`tabTarget`) adds the window as a tab.
 //
-// The workspaces are dynamic, so the strip at the side has no button that adds or removes one. A
-// workspace shows its name only when the user gave it a name. `showMapCards` shows the
-// WindowMapCard strip below the stage.
+// The context menu of a window moves it to a workspace or to a zone with no drag. The sample has fixed
+// windows, so here only the entries of the zones move one. An empty zone is a
+// quiet frame with its number, and a press on it puts the selected window there. `zones` tells the
+// window of each zone.
+//
+// The workspaces of Phosphor are dynamic, so the strip at the side has no button that adds or
+// removes one. Another compositor can have fixed workspaces: `fixedWorkspaces` shows the two
+// buttons. A compositor can also give no list, and `workspaceList` is false then. A workspace shows
+// its name only when the user gave it a name.
+//
+// A window with no place in the picture has a card below it. `loose` tells the windows in no zone. With
+// placement off, each window has a card. The picture or its strip shows the other windows, so they have no
+// card. Like the overview, the stage has no second list of the same windows.
+//
+// The windows have no buttons, because the shell cannot send these requests to each compositor.
+//
+// In the shell, Esc or a press on the ground closes the stage.
 Item {
     id: root
 
     property int current: 0
     property int selected: 0 // the window that has the focus
-    property string mode: "tiling" // snapping, tiling, scrolling
+    property string mode: "tiling" // snapping, tiling, scrolling, off
     // The workspace below the window that the user moves. A value below 0 is no workspace.
     property int moveTo: -1
     // The zone below the window that the user moves. A value below 0 is no zone.
@@ -36,15 +50,43 @@ Item {
     property int tabTarget: -1
     // Window index rendered as a multi-tab group.
     property int tabbedIndex: -1
+    // The window of each zone in the snapping mode, as its index. A value below 0 is an empty zone. An
+    // empty list gives each window a zone.
+    property var zones: []
+    property bool fixedWorkspaces: false
+    property bool workspaceList: true
+    // The menu of the selected window is open at the start.
+    property bool menuOpen: false
     // The workspace that gets a name from the user. A value below 0 is no workspace.
     property int renamingWorkspace: -1
-    // Compact WindowMapCard strip below the stage preview.
-    property bool showMapCards: false
+    // The windows in no zone, as their indexes, when `zones` tells the windows of the zones.
+    property var loose: []
+    // The workspace below the pointer. A value below 0 is no workspace.
+    property int pointerOn: -1
     property var workspaces: SamplePlacement.workspaces
 
     signal picked(int index)
 
-    readonly property var _windows: Array.isArray(workspaces) && current >= 0 && current < workspaces.length && workspaces[current] ? SamplePlacement.arrange(workspaces[current].windows ?? [], mode, false) : []
+    readonly property var _samples: Array.isArray(workspaces) && current >= 0 && current < workspaces.length && workspaces[current] ? workspaces[current].windows ?? [] : []
+    // The zones tell the windows of one workspace, so another workspace has a zone for each window.
+    readonly property bool _zoned: mode === "snapping" && zones.length > 0 && _samples.every((window, index) => zones.includes(index) || loose.includes(index))
+    // The boxes of the zones.
+    readonly property var _zones: _zoned ? SamplePlacement.arrange(zones.map(() => ({
+                "icon": ""
+            })), mode, false) : []
+    readonly property var _windows: _zoned ? _samples.map((window, index) => Object.assign({}, _zones[zones.indexOf(index)] ?? _nowhere, {
+            "icon": window.icon,
+            "title": window.title
+        })) : SamplePlacement.arrange(_samples, mode, false)
+    readonly property var _nowhere: ({
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+        })
+    // The indexes of the windows with a card.
+    readonly property var _carded: _windows.map((window, index) => index).filter(index => mode === "off" || _windows[index].w === 0)
+    readonly property bool _cards: _carded.length > 0
     // The end of the strip, as a part of the screen.
     readonly property real _end: Math.max(1, ..._windows.map(box => box.x + box.w))
     property bool _ready: false
@@ -58,12 +100,61 @@ Item {
         return PlacementSamples.frame([box.x, box.y, box.w, box.h], screen.width, screen.height, _end);
     }
 
+    // Moves the selected window to a zone. The window there takes its place.
+    function _fill(zone: int) {
+        const from = _zoned ? zones : _windows.map((window, index) => index);
+        const other = from[zone];
+        zones = from.map((window, at) => at === zone ? selected : window === selected ? other : window);
+    }
+
+    function _openMenu(position: point) {
+        const window = _windows[selected];
+        if (!window)
+            return;
+        const entries = [
+            {
+                "section": true,
+                "label": window.title
+            },
+            {
+                "id": "open",
+                "label": "Open",
+                "icon": "window",
+                "shortcut": "Enter"
+            }
+        ];
+        if (workspaceList)
+            entries.push({
+                "id": "workspaces",
+                "label": "Move to workspace",
+                "submenu": workspaces.map((workspace, index) => ({
+                            "id": "workspace" + index,
+                            "label": workspace.name || "Workspace " + (index + 1),
+                            "enabled": index !== current
+                        }))
+            });
+        if (mode === "snapping")
+            entries.push({
+                "id": "zones",
+                "label": "Place in zone",
+                "submenu": (_zoned ? zones : _windows).map((window, index) => ({
+                            "id": "zone" + index,
+                            "label": "Zone " + (index + 1),
+                            "enabled": _zoned ? window !== selected : index !== selected
+                        }))
+            });
+        menu.accessibleName = window.title;
+        menu.open(position.x, position.y, entries);
+    }
+
     // Shows the selected window when it is outside the screen.
     function _reveal() {
         if (mode !== "scrolling" || selected < 0 || selected >= _windows.length)
             return;
-        // The window has the same space to the edge of the screen as a window at the end of the strip.
         const place = _place(_windows[selected]);
+        if (place.x - Metrics.space4 >= strip.contentX && place.x + place.width + Metrics.space4 <= strip.contentX + screen.width)
+            return;
+        // The window has the same space to the edge of the screen as a window at the end of the strip.
         const left = place.x - Metrics.space8, right = place.x + place.width + Metrics.space8;
         if (left < strip.contentX)
             strip.contentX = left;
@@ -74,7 +165,12 @@ Item {
     Component.onCompleted: {
         _started = true;
         _reveal();
-        Qt.callLater(() => root._ready = !Session.capture);
+        Qt.callLater(() => {
+            root._ready = !Session.capture;
+            const place = root._windows[root.selected];
+            if (root.menuOpen && place)
+                root._openMenu(screen.mapToItem(root, (place.x + place.w / 2) * screen.width, (place.y + place.h * 0.3) * screen.height));
+        });
     }
     // A different workspace starts with its first window. The values that the owner sets at the
     // start stay.
@@ -93,9 +189,12 @@ Item {
 
         x: Metrics.pageMargin
         anchors.verticalCenter: parent.verticalCenter
+        visible: root.workspaceList
         spacing: Metrics.gap
 
         Repeater {
+            id: spaces
+
             model: root.workspaces
 
             Column {
@@ -132,12 +231,18 @@ Item {
                         }
 
                         contentItem: LayoutPreview {
-                            windows: SamplePlacement.arrange(SamplePlacement.focusAt(wsItem.modelData.windows, wsItem.isCurrent ? root.selected : -1), wsItem.isCurrent ? root.mode : "tiling")
+                            windows: {
+                                if (wsItem.isCurrent && root.mode === "off")
+                                    return [];
+                                if (wsItem.isCurrent && root._zoned)
+                                    return SamplePlacement.focusAt(root._windows, root.selected).filter(window => window.w > 0);
+                                return SamplePlacement.arrange(SamplePlacement.focusAt(wsItem.modelData.windows, wsItem.isCurrent ? root.selected : -1), wsItem.isCurrent ? root.mode : "tiling");
+                            }
                         }
 
                         background: Rectangle {
                             radius: Metrics.radiusCard
-                            color: wsItem.isCurrent ? Theme.selected : space.hovered ? Theme.hover : Theme.card
+                            color: wsItem.isCurrent ? Theme.selected : space.hovered || wsItem.index === root.pointerOn ? Theme.hover : Theme.card
                             border.width: wsItem.index === root.moveTo ? Metrics.focusWidth : 0
                             border.color: Theme.accent
 
@@ -152,6 +257,48 @@ Item {
                         }
 
                         padding: Metrics.space6
+                    }
+
+                    T.AbstractButton {
+                        id: remove
+
+                        anchors.top: parent.top
+                        anchors.right: parent.right
+                        anchors.margins: Metrics.space4
+                        width: Metrics.targetMin
+                        height: Metrics.targetMin
+                        visible: root.fixedWorkspaces
+                        // The button covers a window of the picture, so it shows only for the pointer and the keyboard.
+                        // The shell also shows it after a touch. A screen reader does not find an item with no
+                        // opacity, so only the parts of the button have it.
+                        readonly property real _shown: space.hovered || remove.hovered || space.visualFocus || remove.visualFocus || wsItem.index === root.pointerOn ? 1 : 0
+
+                        Accessible.name: "Remove " + space.Accessible.name
+
+                        contentItem: Item {
+                            opacity: remove._shown
+
+                            Icon {
+                                anchors.centerIn: parent
+                                name: "close"
+                                size: Metrics.space12
+                                color: remove.hovered || remove.down ? Theme.danger : Theme.muted
+                            }
+                        }
+                        background: Rectangle {
+                            opacity: remove._shown
+                            radius: Metrics.radiusControl
+                            color: remove.hovered || remove.down ? Qt.tint(Theme.surface, Theme.tint(Theme.danger, 0.22)) : Theme.surface
+
+                            Behavior on color {
+                                Tint {}
+                            }
+
+                            FocusRing {
+                                target: remove
+                                around: parent.radius
+                            }
+                        }
                     }
                 }
 
@@ -179,15 +326,61 @@ Item {
                 }
             }
         }
+
+        T.AbstractButton {
+            id: addWorkspace
+
+            visible: root.fixedWorkspaces
+            width: 140
+            height: Metrics.fieldHeight
+            scale: down ? Metrics.pressScale : 1
+
+            Accessible.name: "New workspace"
+
+            background: Rectangle {
+                radius: Metrics.radiusCard
+                color: addWorkspace.hovered ? Theme.hover : Theme.card
+
+                Behavior on color {
+                    Tint {}
+                }
+
+                FocusRing {
+                    target: addWorkspace
+                    around: parent.radius
+                }
+            }
+            contentItem: Item {
+                Row {
+                    anchors.centerIn: parent
+                    spacing: Metrics.space6
+
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "plus"
+                        size: Metrics.iconSmall
+                        color: Theme.muted
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "New workspace"
+                        color: Theme.muted
+                        font.family: Metrics.fontUi
+                        font.pixelSize: Metrics.textCaption
+                        font.weight: Metrics.weightBody
+                    }
+                }
+            }
+        }
     }
 
     // The desktop of the current workspace, smaller.
     Item {
         id: screen
 
-        readonly property real _reservedBottom: footer.height + Metrics.gapSection + (root.showMapCards ? mapCardStrip.height + Metrics.gap : 0)
+        readonly property real _reservedBottom: footer.height + Metrics.gapSection + (root._cards ? Metrics.space48 + Metrics.gap : 0)
 
-        x: side.x + side.width + Metrics.pageMargin
+        x: (root.workspaceList ? side.x + side.width : 0) + Metrics.pageMargin
         width: root.width - x - Metrics.pageMargin
         height: Math.min(root.height - 2 * Metrics.pageMargin - _reservedBottom, width * 10 / 16)
         y: (root.height - height - _reservedBottom) / 2
@@ -208,15 +401,54 @@ Item {
                 FlowSpring {}
             }
 
+            // The empty zones. The number tells the zone, and a press puts the selected window there.
             Repeater {
-                model: root._windows
+                model: root._zones
+
+                T.AbstractButton {
+                    id: emptyZone
+
+                    required property var modelData
+                    required property int index
+                    readonly property rect place: root._place(modelData)
+
+                    visible: root.zones[index] < 0
+                    x: place.x
+                    y: place.y
+                    width: place.width
+                    height: place.height
+                    onClicked: root._fill(index)
+
+                    Accessible.name: "Zone " + (index + 1) + ", empty"
+                    Accessible.description: "Puts the selected window here"
+
+                    background: ZoneFrame {
+                        radius: Metrics.radiusControl
+                        label: emptyZone.index + 1
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: parent.radius
+                            color: emptyZone.hovered ? Theme.hover : "transparent"
+
+                            Behavior on color {
+                                Tint {}
+                            }
+                        }
+                    }
+                }
+            }
+
+            Repeater {
+                id: frames
+
+                model: root.mode === "off" ? [] : root._windows
 
                 WindowFrame {
                     id: frame
 
                     required property var modelData
                     required property int index
-                    readonly property bool isTabTarget: index === root.tabTarget
                     readonly property bool isTabbed: index === root.tabbedIndex
                     readonly property rect place: root._place(modelData)
 
@@ -225,13 +457,17 @@ Item {
                     width: place.width
                     height: place.height
                     icon: modelData.icon
+                    // An icon outside of the strip keeps its place and does not draw. Some renderers do not clip it.
+                    art: x + Metrics.padCard + Metrics.iconSmall > strip.contentX ? null : noIcon
                     title: modelData.title
                     focused: index === root.selected
                     // The window that the user moves is small and dim, so the target shows.
                     readonly property bool moving: index === root.selected && (root.moveTo >= 0 || root.zoneAt >= 0 || root.tabTarget >= 0)
                     opacity: moving ? 0.55 : 1
                     scale: moving ? 0.86 : 1
-                    buttons: width > 220
+                    buttons: false
+                    // The windows outside of the screen. Some renderers draw their icons there.
+                    visible: modelData.w > 0 && x + width > strip.contentX && x < strip.contentX + strip.width
 
                     Behavior on x {
                         enabled: root._ready
@@ -270,14 +506,12 @@ Item {
 
                             Chip {
                                 anchors.verticalCenter: parent.verticalCenter
-                                iconName: frame.modelData.icon
                                 text: frame.modelData.title
                                 tone: "accent"
                             }
 
                             Chip {
                                 anchors.verticalCenter: parent.verticalCenter
-                                iconName: "file"
                                 text: "Notes.md"
                             }
                         }
@@ -352,26 +586,39 @@ Item {
                         }
                     }
 
-                    // Shift-drop tab target highlight and badge.
-                    Rectangle {
-                        visible: frame.isTabTarget
-                        anchors.fill: parent
-                        radius: Metrics.radiusControl
-                        color: Theme.tint(Theme.accent, 0.16)
-                        border.width: Metrics.focusWidth
-                        border.color: Theme.accent
-
-                        Chip {
-                            anchors.centerIn: parent
-                            iconName: "tabs"
-                            text: "Add as tab"
-                            tone: "accent"
-                        }
-                    }
-
                     TapHandler {
                         onTapped: root.selected = frame.index
                     }
+                    TapHandler {
+                        acceptedButtons: Qt.RightButton
+                        onTapped: point => {
+                            root.selected = frame.index;
+                            root._openMenu(root.mapFromItem(null, point.scenePosition));
+                        }
+                    }
+                }
+            }
+
+            // The window that takes a tab. The mark is on the frame below its title bar, so the two edges are one.
+            Rectangle {
+                readonly property Item frame: root.tabTarget >= 0 && root.tabTarget < frames.count ? frames.itemAt(root.tabTarget) : null
+
+                visible: frame !== null
+                x: frame?.x ?? 0
+                y: frame ? frame.y + frame.border.width + frame.titleHeight : 0
+                width: frame?.width ?? 0
+                height: frame ? frame.y + frame.height - y : 0
+                bottomLeftRadius: frame?.radius ?? 0
+                bottomRightRadius: bottomLeftRadius
+                color: Theme.tint(Theme.accent, 0.16)
+                border.width: Metrics.focusWidth
+                border.color: Theme.accent
+
+                Chip {
+                    anchors.centerIn: parent
+                    iconName: "tabs"
+                    text: "Add as tab"
+                    tone: "accent"
                 }
             }
 
@@ -425,7 +672,8 @@ Item {
                     y: place.y
                     width: place.width
                     height: place.height
-                    radius: Metrics.radiusControl
+                    // The zone covers a window, so it has the corners of the window.
+                    radius: Metrics.radiusSurface
                     label: index + 1
                     active: index === root.zoneAt
                 }
@@ -433,92 +681,172 @@ Item {
         }
     }
 
-    // Compact WindowMapCard row below the stage preview.
-    Row {
+    Component {
+        id: noIcon
+
+        Item {}
+    }
+
+    // The window that the user moves, below the pointer.
+    Rectangle {
+        id: dragCard
+
+        readonly property var moved: root._windows[root.selected]
+        readonly property point pointer: root.moveTo >= 0 ? Qt.point(side.x + side.width / 2, side.y + (spaces.itemAt(root.moveTo)?.y ?? 0) + 41) : zoneOf(root.zoneAt)
+
+        function zoneOf(index: int): point {
+            const zone = root._windows[index];
+            return zone ? Qt.point(screen.x + (zone.x + zone.w / 2) * screen.width, screen.y + (zone.y + zone.h / 2) * screen.height) : Qt.point(0, 0);
+        }
+
+        visible: moved !== undefined && (root.moveTo >= 0 || root.zoneAt >= 0)
+        x: pointer.x - width / 2
+        y: pointer.y + Metrics.space12
+        width: dragCardRow.implicitWidth + 2 * Metrics.gapLoose
+        height: dragCardRow.implicitHeight + 2 * Metrics.gap
+        radius: Metrics.radiusControl
+        color: Theme.surface
+        border.width: Metrics.lineWidth
+        border.color: Theme.accent
+
+        Row {
+            id: dragCardRow
+
+            anchors.centerIn: parent
+            spacing: Metrics.space6
+
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                name: dragCard.moved?.icon ?? ""
+                size: Metrics.iconSmall
+                color: Theme.text
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: dragCard.moved?.title ?? ""
+                textFormat: Text.PlainText
+                color: Theme.text
+                font.family: Metrics.fontUi
+                font.pixelSize: Metrics.textCaption
+                font.weight: Metrics.weightStrong
+            }
+        }
+    }
+
+    EmptyState {
+        anchors.centerIn: screen
+        visible: root.mode === "off"
+        iconName: "window"
+        text: "Placement off"
+    }
+
+    // The cards of the windows with no place in the picture: the app, and the title below it.
+    ListView {
         id: mapCardStrip
+        objectName: "cards"
 
-        visible: root.showMapCards
+        readonly property real _cardWidth: Math.max(0, Math.min(220, (screen.width - 2 * Metrics.gap) / 3))
+
+        visible: root._cards
         anchors.horizontalCenter: screen.horizontalCenter
-        y: screen.y + screen.height + Metrics.gap
-        spacing: Metrics.gap
+        // Each cell has space for the focus ring around its card, also at the edge of the list after a scroll.
+        y: screen.y + screen.height + Metrics.gap - Metrics.focusOffset
+        spacing: Metrics.gap - 2 * Metrics.focusOffset
+        width: Math.min(screen.width, count * (_cardWidth + Metrics.gap) - Metrics.gap) + 2 * Metrics.focusOffset
+        height: Metrics.space48 + 2 * Metrics.focusOffset
+        orientation: ListView.Horizontal
+        interactive: contentWidth > width + 1
+        clip: interactive
+        boundsBehavior: Flickable.StopAtBounds
+        model: root._carded
 
-        Repeater {
-            model: root._windows.slice(0, 4)
+        delegate: T.AbstractButton {
+            id: mapCard
 
-            T.AbstractButton {
-                id: mapCard
+            required property int modelData
+            required property int index
+            readonly property var window: root._windows[modelData]
+            readonly property string app: root._samples[modelData]?.app ?? window.title
+            readonly property bool isSelected: modelData === root.selected
 
-                required property var modelData
-                required property int index
-                readonly property bool isSelected: index === root.selected
-                readonly property bool isTabTarget: index === root.tabTarget
+            width: mapCardStrip._cardWidth + 2 * Metrics.focusOffset
+            height: mapCardStrip.height
+            topInset: Metrics.focusOffset
+            bottomInset: Metrics.focusOffset
+            leftInset: Metrics.focusOffset
+            rightInset: Metrics.focusOffset
+            leftPadding: Metrics.focusOffset
+            rightPadding: Metrics.focusOffset
+            onActiveFocusChanged: if (activeFocus)
+                mapCardStrip.positionViewAtIndex(index, ListView.Contain)
+            onClicked: root.selected = modelData
 
-                width: 148
-                height: Metrics.tileHeight
-                onClicked: root.selected = index
+            Accessible.name: window.title
+            Accessible.description: app
+            Accessible.selected: isSelected
 
-                Accessible.name: modelData.title + (index === root.tabbedIndex ? ", 2 tabs" : isTabTarget ? ", drop to make a tab" : "")
-                Accessible.selected: isSelected
+            background: Rectangle {
+                radius: Metrics.radiusControl
+                color: mapCard.isSelected ? Theme.card : Theme.surface
+                border.width: mapCard.isSelected ? Metrics.focusWidth : Metrics.lineWidth
+                border.color: mapCard.isSelected ? Theme.accent : Theme.line
 
-                background: Rectangle {
-                    radius: Metrics.radiusControl
-                    color: mapCard.isTabTarget ? Theme.selected : mapCard.isSelected ? Theme.card : Theme.surface
-                    border.width: mapCard.isTabTarget || mapCard.isSelected ? Metrics.focusWidth : Metrics.lineWidth
-                    border.color: mapCard.isTabTarget || mapCard.isSelected ? Theme.accent : Theme.line
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: mapCard.enabled && mapCard.hovered ? Theme.hover : "transparent"
 
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: parent.radius
-                        color: mapCard.enabled && mapCard.hovered && !mapCard.isTabTarget ? Theme.hover : "transparent"
-
-                        Behavior on color {
-                            Tint {}
-                        }
-                    }
-
-                    FocusRing {
-                        target: mapCard
-                        around: parent.radius
+                    Behavior on color {
+                        Tint {}
                     }
                 }
 
-                contentItem: Item {
-                    Icon {
-                        id: cardIcon
+                FocusRing {
+                    target: mapCard
+                    around: parent.radius
+                }
+            }
 
-                        x: Metrics.space10
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: mapCard.modelData.icon
-                        size: Metrics.iconSize
-                        color: mapCard.isSelected ? Theme.accent : Theme.muted
-                    }
+            contentItem: Item {
+                Icon {
+                    id: cardIcon
+
+                    x: Metrics.space10
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: mapCard.window.icon
+                    size: Metrics.iconSize
+                    color: Theme.muted
+                }
+
+                Column {
+                    anchors.left: cardIcon.right
+                    anchors.leftMargin: Metrics.space8
+                    anchors.right: parent.right
+                    anchors.rightMargin: Metrics.space10
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Metrics.lineWidth
 
                     Text {
-                        anchors.left: cardIcon.right
-                        anchors.leftMargin: Metrics.space8
-                        anchors.right: tabsMark.visible ? tabsMark.left : parent.right
-                        anchors.rightMargin: Metrics.space8
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: mapCard.modelData.title
+                        width: parent.width
+                        text: mapCard.app
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         color: Theme.text
                         font.family: Metrics.fontUi
-                        font.pixelSize: Metrics.textLabel
-                        font.weight: Metrics.weightStrong
+                        font.pixelSize: Metrics.textCaption
+                        font.weight: Metrics.weightBody
                     }
 
-                    // A group of tabs, or the window that takes the tab.
-                    Icon {
-                        id: tabsMark
-
-                        anchors.right: parent.right
-                        anchors.rightMargin: Metrics.space10
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: mapCard.isTabTarget || mapCard.index === root.tabbedIndex
-                        name: "tabs"
-                        size: Metrics.iconSmall
-                        color: Theme.accent
+                    Text {
+                        width: parent.width
+                        text: mapCard.window.title
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        color: Theme.muted
+                        font.family: Metrics.fontUi
+                        font.pixelSize: Metrics.textCaption
+                        font.weight: Metrics.weightBody
                     }
                 }
             }
@@ -529,7 +857,7 @@ Item {
         id: footer
 
         anchors.horizontalCenter: screen.horizontalCenter
-        y: (root.showMapCards ? mapCardStrip.y + mapCardStrip.height : screen.y + screen.height) + Metrics.gapSection
+        y: (root._cards ? mapCardStrip.y + mapCardStrip.height - Metrics.focusOffset : screen.y + screen.height) + Metrics.gapSection
         spacing: Metrics.gapLoose
 
         // The part of the strip that the screen shows.
@@ -573,6 +901,17 @@ Item {
             ]
             value: root.mode
             onPicked: value => root.mode = value
+        }
+    }
+
+    ContextMenu {
+        id: menu
+
+        anchors.fill: parent
+        boundsMargin: Metrics.space8
+        onTriggered: id => {
+            if (id.startsWith("zone") && id !== "zones")
+                root._fill(Number(id.slice(4)));
         }
     }
 }
