@@ -82,6 +82,38 @@ Story {
     }
 
     Variant {
+        name: "The user chose a mode that is off for the whole screen: the reason is below the choice"
+
+        PanelFrame {
+            MapPanel {
+                mode: "snapping"
+                refusal: "Tiling is off for this screen"
+            }
+        }
+    }
+
+    Variant {
+        name: "Each reason why the workspace does not get a mode"
+
+        Column {
+            spacing: Metrics.gap
+
+            Repeater {
+                model: ["Tiling is off in the settings", "Tiling is off for this screen", "Tiling is off for this activity", "A rule sets the mode", "Could not save the mode"]
+
+                InlineMessage {
+                    required property string modelData
+
+                    width: 320
+                    kind: "error"
+                    text: modelData
+                    dismissable: true
+                }
+            }
+        }
+    }
+
+    Variant {
         name: "A workspace with no window"
 
         PanelFrame {
