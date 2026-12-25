@@ -120,6 +120,23 @@ Story {
     }
 
     Variant {
+        name: "The red dot of a tab group: Files is a tab behind Music, and it needs the user"
+
+        PanelFrame {
+            MapPanel {
+                mode: "scrolling"
+                current: 2
+                workspaces: story.changed(2, {
+                    "1": {
+                        "tabOf": 0,
+                        "urgent": true
+                    }
+                })
+            }
+        }
+    }
+
+    Variant {
         name: "The third window is minimized: it has no place in the map, and its row has the minimize icon"
 
         PanelFrame {
