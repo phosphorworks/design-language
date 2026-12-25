@@ -539,7 +539,7 @@ Story {
     }
 
     Variant {
-        name: "StageOverview: workspace overview with placement miniature and window strip"
+        name: "StageOverview: the workspaces, the windows in their places and the choice of the placement mode"
 
         Rectangle {
             width: 960
