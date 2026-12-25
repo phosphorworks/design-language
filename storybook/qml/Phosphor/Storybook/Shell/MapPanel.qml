@@ -44,7 +44,8 @@ Item {
     property int emptyZones: 0
     // Each workspace: { name, windows }. A window can have `urgent`, `minimized`, and `picture` with
     // the value false for a window that has no live picture. A window with `tabOf` is a tab of the window
-    // with that index in the scrolling mode. It is behind that window until the user selects it.
+    // with that index in the scrolling mode. It is behind that window until the user selects it or
+    // that window is minimized.
     property var workspaces: SamplePlacement.workspaces
     // The start of the screen on the strip, as a part of the screen.
     property real screenAt: 0
@@ -68,8 +69,10 @@ Item {
             "name": "",
             "windows": []
         })
+    // The selected window when it is a tab of a different window, or else -1.
+    readonly property int _tab: mode === "scrolling" && _workspace.windows[selected]?.tabOf >= 0 ? selected : -1
     // The windows that have a place in the map. A window behind a tab has none.
-    readonly property var _shown: _workspace.windows.map((window, index) => window.minimized === true || _front(index) !== index ? -1 : index).filter(index => index >= 0)
+    readonly property var _shown: _inPlaces(_workspace.windows, _tab)
     readonly property int _zones: _shown.length + (mode === "snapping" ? emptyZones : 0)
     // The window of each zone. -1 is an empty zone.
     property var _placed: []
@@ -107,13 +110,21 @@ Item {
         strip.contentY = vertical ? at * strip.height : 0;
     }
 
+    // The window that shows in the column of the window `column`. It is the selected tab `tab`, or else
+    // the first window that is not minimized. -1 is none.
+    function _frontOf(windows: var, column: int, tab: int): int {
+        const shown = windows.map((window, index) => window.minimized !== true && (window.tabOf ?? index) === column ? index : -1).filter(index => index >= 0);
+        return shown.includes(tab) ? tab : shown.includes(column) ? column : shown[0] ?? -1;
+    }
+
     // The window that shows in the column of the window `index`.
     function _front(index: int): int {
-        const windows = _workspace.windows;
-        if (mode !== "scrolling")
-            return index;
-        const column = windows[index]?.tabOf ?? index, chosen = windows[selected];
-        return chosen && chosen.minimized !== true && (chosen.tabOf ?? selected) === column ? selected : column;
+        return mode === "scrolling" ? _frontOf(_workspace.windows, _workspace.windows[index]?.tabOf ?? index, _tab) : index;
+    }
+
+    // The windows that have a place, in the order of the places. A tab group has one place, that of its column.
+    function _inPlaces(windows: var, tab: int): var {
+        return windows.map((window, index) => mode !== "scrolling" ? (window.minimized === true ? -1 : index) : window.tabOf >= 0 ? -1 : _frontOf(windows, index, tab)).filter(index => index >= 0);
     }
 
     function _select(index: int) {
@@ -158,8 +169,10 @@ Item {
 
     // The windows of a workspace in its small picture. The current one has the zones of the map.
     function _pictureOf(index: int): var {
-        if (index !== current)
-            return _arrange(SamplePlacement.focusAt(workspaces[index].windows.filter(window => window.minimized !== true && !(mode === "scrolling" && window.tabOf >= 0)), -1), mode, true);
+        if (index !== current) {
+            const others = workspaces[index].windows;
+            return _arrange(SamplePlacement.focusAt(_inPlaces(others, -1).map(at => others[at]), -1), mode, true);
+        }
         const windows = SamplePlacement.focusAt(_workspace.windows, selected);
         const zones = _windowOf.map(window => windows[window] ?? ({
                     "icon": ""
