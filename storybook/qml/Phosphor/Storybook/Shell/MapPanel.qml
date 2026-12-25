@@ -683,7 +683,7 @@ Item {
                         required property var modelData
                         required property int index
                         readonly property bool minimized: modelData.minimized === true
-                        readonly property int side: root._side(root._boxes[root._windowOf.indexOf(index)])
+                        readonly property int side: root._side(root._boxes[root._windowOf.indexOf(root._front(index))])
 
                         width: ListView.view.width
                         height: line.height
