@@ -33,6 +33,10 @@ import Phosphor.Storybook.Placement
 // placement off, each window has a card. The picture or its strip shows the other windows, so they have no
 // card. Like the overview, the stage has no second list of the same windows.
 //
+// A window that wants attention has a red dot. When its dot is not in view, the bar below the stage has the
+// dot at the place of the window. When the window is behind a tab, its tab has the dot. The dot is a mark of
+// its own, and the bar and the tab keep their colors. Thus it also shows to a user who does not see the color.
+//
 // The windows have no buttons, because the shell cannot send these requests to each compositor.
 //
 // In the shell, Esc or a press on the ground closes the stage.
@@ -53,6 +57,10 @@ Item {
     // The window of each zone in the snapping mode, as its index. A value below 0 is an empty zone. An
     // empty list gives each window a zone.
     property var zones: []
+    // The windows that want attention, as their indexes.
+    property var attention: []
+    // The window behind the first tab of the tab group wants attention.
+    property bool tabAttention: false
     property bool fixedWorkspaces: false
     property bool workspaceList: true
     // The menu of the selected window is open at the start.
@@ -89,6 +97,24 @@ Item {
     readonly property bool _cards: _carded.length > 0
     // The end of the strip, as a part of the screen.
     readonly property real _end: Math.max(1, ..._windows.map(box => box.x + box.w))
+    // The windows that want attention in a strip. `from` and `to` are the edges of the part that has the dot.
+    // That part is the corner of the window. It is the full window when the dot is on one of its tabs.
+    readonly property var _marks: mode !== "scrolling" ? [] : [].concat(..._windows.map((window, index) => {
+        const place = _place(window), end = place.x + place.width, marks = [];
+        if (attention.includes(index))
+            marks.push({
+                "title": window.title,
+                "from": end - Metrics.space12 - Metrics.space8,
+                "to": end - Metrics.space12
+            });
+        if (index === tabbedIndex && tabAttention)
+            marks.push({
+                "title": "Notes.md",
+                "from": place.x,
+                "to": end
+            });
+        return marks;
+    }))
     property bool _ready: false
 
     implicitWidth: 960
@@ -490,6 +516,16 @@ Item {
                         FlowSpring {}
                     }
 
+                    // On the frame and not in its content, so it is in the title bar.
+                    Badge {
+                        parent: frame
+                        z: 1
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: Metrics.space12
+                        visible: root.attention.includes(frame.index)
+                    }
+
                     // Tab bar inside a tabbed window group.
                     Rectangle {
                         id: tabBar
@@ -513,6 +549,16 @@ Item {
                             Chip {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "Notes.md"
+
+                                Accessible.description: root.tabAttention ? "Needs attention" : ""
+
+                                // At the corner, as on an app in the dock.
+                                Badge {
+                                    anchors.right: parent.right
+                                    anchors.top: parent.top
+                                    anchors.margins: -Metrics.space2
+                                    visible: root.tabAttention
+                                }
                             }
                         }
                     }
@@ -785,7 +831,7 @@ Item {
             onClicked: root.selected = modelData
 
             Accessible.name: window.title
-            Accessible.description: app
+            Accessible.description: cardBadge.visible ? app + ", needs attention" : app
             Accessible.selected: isSelected
 
             background: Rectangle {
@@ -811,6 +857,15 @@ Item {
             }
 
             contentItem: Item {
+                Badge {
+                    id: cardBadge
+
+                    anchors.right: parent.right
+                    anchors.rightMargin: Metrics.space10
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: root.attention.includes(mapCard.modelData)
+                }
+
                 Icon {
                     id: cardIcon
 
@@ -825,7 +880,7 @@ Item {
                     anchors.left: cardIcon.right
                     anchors.leftMargin: Metrics.space8
                     anchors.right: parent.right
-                    anchors.rightMargin: Metrics.space10
+                    anchors.rightMargin: Metrics.space10 + (cardBadge.visible ? cardBadge.width + Metrics.space8 : 0)
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Metrics.lineWidth
 
@@ -881,6 +936,38 @@ Item {
                 height: parent.height
                 radius: 2
                 color: Theme.accent
+            }
+
+            Repeater {
+                model: root._marks
+
+                // The dot is higher than the bar, and a space around it cuts the bar.
+                Rectangle {
+                    id: mark
+
+                    required property var modelData
+
+                    readonly property bool before: modelData.from < strip.contentX
+                    readonly property real at: before ? modelData.from : modelData.to
+
+                    objectName: "attention"
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: Math.max(0, Math.min(parent.width - dot.width, parent.width * at / Math.max(1, strip.contentWidth) - dot.width / 2)) - Metrics.space2
+                    width: dot.width + 2 * Metrics.space2
+                    height: width
+                    radius: width / 2
+                    color: Theme.desktop
+                    visible: before || modelData.to > strip.contentX + strip.width
+
+                    Accessible.role: Accessible.Indicator
+                    Accessible.name: modelData.title + " needs attention"
+
+                    Badge {
+                        id: dot
+
+                        anchors.centerIn: parent
+                    }
+                }
             }
         }
 
