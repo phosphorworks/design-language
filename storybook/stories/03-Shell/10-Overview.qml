@@ -20,11 +20,15 @@ Story {
         property alias draggingAsTab: overview.draggingAsTab
         property alias dropTarget: overview.dropTarget
         property alias renamingWorkspace: overview.renamingWorkspace
+        property alias selected: overview.selected
+        property alias zoneAt: overview.zoneAt
+        property alias menuOpen: overview.menuOpen
+        property alias refusal: overview.refusal
         // With nothing to play, the bar has no media chip.
         property bool hasMedia: true
 
-        width: 1120
-        height: 440
+        width: 1280
+        height: 720
         radius: Metrics.radiusControl
         color: Theme.desktop
         border.width: Metrics.lineWidth
@@ -42,7 +46,7 @@ Story {
         }
 
         BarStrip {
-            readonly property var focused: overview.workspaces[overview.current].windows.find(window => window.focused === true) ?? null
+            readonly property var focused: overview.workspaces[overview.current].windows[overview.selected] ?? null
 
             width: parent.width
             workspaces: overview.workspaces
@@ -54,47 +58,168 @@ Story {
         }
     }
 
+    // Three zones in use of four, and windows in no zone.
+    readonly property var snapped: [
+        {
+            "name": "Develop",
+            "mode": "snapping",
+            "zones": [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.25, 0.5], [0.75, 0.5, 0.25, 0.5]],
+            "windows": [
+                {
+                    "icon": "edit",
+                    "title": "Shell.qml",
+                    "app": "Kate",
+                    "focused": true,
+                    "zone": 0
+                },
+                {
+                    "icon": "globe",
+                    "title": "Firefox",
+                    "zone": 1
+                },
+                {
+                    "icon": "music",
+                    "title": "Halcyon",
+                    "app": "Music"
+                },
+                {
+                    "icon": "folder",
+                    "title": "Documents",
+                    "app": "Files"
+                },
+                {
+                    "icon": "chat",
+                    "title": "Design review",
+                    "app": "Messages",
+                    "urgent": true
+                }
+            ]
+        }
+    ].concat(SamplePlacement.workspaces.slice(1))
+
+    // A strip with a tab that wants attention, and a window off the screen that does.
+    readonly property var strip: [
+        {
+            "name": "Develop",
+            "mode": "scrolling",
+            "windows": [
+                {
+                    "icon": "edit",
+                    "title": "Shell.qml",
+                    "app": "Kate",
+                    "focused": true
+                },
+                {
+                    "icon": "globe",
+                    "title": "Firefox",
+                    "tabs": [
+                        {
+                            "title": "Notes.md",
+                            "urgent": true
+                        }
+                    ]
+                },
+                {
+                    "icon": "terminal",
+                    "title": "Afterglow"
+                },
+                {
+                    "icon": "chat",
+                    "title": "Messages",
+                    "urgent": true
+                }
+            ]
+        }
+    ].concat(asking(1))
+
+    // The other workspaces, with a window that wants attention on the workspace at `index`.
+    function asking(index: int): var {
+        return SamplePlacement.workspaces.map((workspace, at) => at !== index ? workspace : Object.assign({}, workspace, {
+                "windows": workspace.windows.map((window, first) => Object.assign({}, window, {
+                        "urgent": first === 0
+                    }))
+            })).slice(1);
+    }
+
+    // Ten workspaces. A window on the last one that is in use wants attention.
+    function many(): var {
+        const all = SamplePlacement.sample(10);
+        all[8] = Object.assign({}, all[8], {
+            "windows": all[8].windows.map((window, first) => Object.assign({}, window, {
+                    "urgent": first === 0
+                }))
+        });
+        return all;
+    }
+
     Variant {
-        name: "Tiling, the first workspace is current"
+        name: "Tiling: the selected workspace is large, and the others are beside it"
 
         Screen {}
     }
 
     Variant {
-        name: "Scrolling"
+        name: "Scrolling: the red dots are a window on another workspace, a window behind a tab, and a window off the screen"
 
         Screen {
             mode: "scrolling"
+            workspaces: strip
         }
     }
 
     Variant {
-        name: "Snapping, a different workspace is current"
+        name: "Snapping: the numbers of the empty zones, and a card for each window in no zone"
 
         Screen {
-            current: 1
             mode: "snapping"
+            workspaces: snapped
         }
     }
 
     Variant {
-        name: "One workspace, 6 and 12 workspaces: one row that scrolls. Only a name of the user shows. With nothing playing, the bar has no media chip."
+        name: "The menu moves a window to a workspace or to a zone"
 
-        Column {
-            spacing: Metrics.gap
+        Screen {
+            mode: "snapping"
+            workspaces: snapped
+            menuOpen: true
+        }
+    }
 
-            Repeater {
-                model: [1, 6, 12]
+    Variant {
+        name: "One workspace"
 
-                Screen {
-                    required property int modelData
+        Screen {
+            workspaces: SamplePlacement.sample(1)
+            // Nothing runs on an empty workspace, so nothing plays.
+            hasMedia: false
+        }
+    }
 
-                    workspaces: SamplePlacement.sample(modelData)
-                    current: modelData === 12 ? 5 : 0
-                    // Nothing runs on an empty workspace, so nothing plays.
-                    hasMedia: modelData > 1
-                }
-            }
+    Variant {
+        name: "Ten workspaces: the row scrolls, and the dot on its bar is a workspace out of view"
+
+        Screen {
+            workspaces: many()
+            current: 4
+        }
+    }
+
+    Variant {
+        name: "Placement is off: the windows float, and the workspace has no action"
+
+        Screen {
+            mode: "off"
+        }
+    }
+
+    Variant {
+        name: "The user chose a mode that is off for the whole screen: the reason is above the choice"
+
+        Screen {
+            mode: "snapping"
+            workspaces: snapped
+            refusal: "Tiling is off for this screen"
         }
     }
 
@@ -112,10 +237,12 @@ Story {
                     "windows": [
                         {
                             "icon": "terminal",
+                            "title": "Afterglow",
                             "focused": true
                         },
                         {
-                            "icon": "code"
+                            "icon": "code",
+                            "title": "Shell.qml"
                         }
                     ]
                 },
@@ -124,10 +251,12 @@ Story {
                     "mode": "tiling",
                     "windows": [
                         {
-                            "icon": "globe"
+                            "icon": "globe",
+                            "title": "Firefox"
                         },
                         {
-                            "icon": "file"
+                            "icon": "file",
+                            "title": "Notes.md"
                         }
                     ]
                 },
@@ -136,7 +265,8 @@ Story {
                     "mode": "snapping",
                     "windows": [
                         {
-                            "icon": "music"
+                            "icon": "music",
+                            "title": "Music"
                         }
                     ]
                 }
@@ -145,20 +275,29 @@ Story {
     }
 
     Variant {
-        name: "Overview drag and drop moves a window card to another workspace"
+        name: "The user moves a window to another workspace"
 
         Screen {
-            current: 0
-            draggingWindow: "Terminal"
+            draggingWindow: "Afterglow"
             dropTarget: 1
         }
     }
 
     Variant {
-        name: "Shift-drop tabbing adds a dragged window as a tab"
+        name: "The user moves a window to a zone"
 
         Screen {
-            current: 0
+            mode: "snapping"
+            workspaces: snapped
+            draggingWindow: "Documents"
+            zoneAt: 2
+        }
+    }
+
+    Variant {
+        name: "With Shift, the window becomes a tab"
+
+        Screen {
             draggingWindow: "Notes"
             draggingAsTab: true
             dropTarget: 1
@@ -169,16 +308,25 @@ Story {
         name: "The user gives the workspace a name"
 
         Screen {
-            current: 0
             renamingWorkspace: 0
         }
     }
 
     Variant {
-        name: "Placement is off: the windows float, and the workspace has no action"
+        name: "An upright monitor"
 
         Screen {
-            mode: "off"
+            width: 720
+            height: 1280
+        }
+    }
+
+    Variant {
+        name: "A wide monitor"
+
+        Screen {
+            width: 1720
+            height: 720
         }
     }
 }
