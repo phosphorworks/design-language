@@ -192,7 +192,7 @@ Story {
     }
 
     Variant {
-        name: "More cards than fit, with a card selected: the arrow has the dot of a card out of view"
+        name: "More cards than fit, with a card selected: the arrow beside the cards has the dot of a card out of view"
 
         Screen {
             mode: "snapping"

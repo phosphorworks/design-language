@@ -135,6 +135,8 @@ Item {
         }
 
         TapHandler {
+            // The overview covers the desktop, and it has its own place for this press.
+            enabled: scene.panel !== "overview"
             onTapped: scene.panel = ""
         }
     }
@@ -175,10 +177,9 @@ Item {
         anchors.fill: parent
         workspaces: scene.firstStart ? SamplePlacement.sample(1) : SamplePlacement.workspaces
         current: strip.current
-        onPicked: index => {
-            strip.current = index;
-            scene.panel = "";
-        }
+        onCurrentChanged: mode = modeOf(current)
+        onPicked: index => strip.current = index
+        onOpened: scene.panel = ""
         onDismissed: scene.panel = ""
         opacity: scene.panel === "overview" ? 1 : 0
         visible: opacity > 0

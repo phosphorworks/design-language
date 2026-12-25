@@ -76,6 +76,20 @@ private Q_SLOTS:
         QVERIFY(place(scene, "large").width() > width * 0.6);
     }
 
+    // A workspace that comes or goes does not change the size of the others.
+    void theColumnHasOneWidth()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene, "workspaces: SamplePlacement.sample(4)"));
+        const QSizeF size = tile(scene);
+        QVERIFY(size.width() >= 132);
+        for (const int count : {1, 3, 5, 10}) {
+            QmlScene other;
+            QVERIFY(load(other, "workspaces: SamplePlacement.sample(" + QByteArray::number(count) + ")"));
+            QCOMPARE(tile(other), size);
+        }
+    }
+
     // The column has all workspaces in their order. The selected one is there too, and none changes its place.
     void theColumnKeepsItsOrder()
     {
@@ -188,6 +202,297 @@ private Q_SLOTS:
         const QRectF large = place(scene, "large");
         press(scene, large.topLeft() + QPointF(large.width() / 2, 3));
         QVERIFY(!scene.root()->property("closed").toBool());
+        press(scene, QPointF(3, 700));
+        QVERIFY(scene.root()->property("closed").toBool());
+    }
+
+    // The story with more cards than fit. The selected card is in view from the start, so the row does not move, and
+    // the arrow after the cards has the dot of the last card.
+    void theArrowHasTheDotOfACardOutOfView()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene,
+                     "mode: \"snapping\"; selected: 2; workspaces: [{ name: \"\", zones: [[0, 0, 1, 1]], windows: "
+                     "[{ icon: \"edit\", title: \"A\", zone: 0 }].concat([1, 2, 3, 4, 5].map(at => "
+                     "({ icon: \"chat\", title: \"C\" + at, urgent: at === 5 }))) }]"));
+        QQuickItem* const cards = scene.item(QStringLiteral("cards"));
+        QQuickItem* const next = scene.item(QStringLiteral("nextCards"));
+        QQuickItem* const previous = scene.item(QStringLiteral("previousCards"));
+        const auto start = [cards] {
+            return cards->property("start").toReal();
+        };
+        QCOMPARE(start(), 0.0);
+        QVERIFY(!previous->isVisible());
+        QVERIFY(next->isVisible());
+        const auto dot = next->findChild<QQuickItem*>(QStringLiteral("stepDot"));
+        QVERIFY(dot && dot->isVisible());
+        QVERIFY(next->mapRectToScene(next->boundingRect()).left()
+                >= cards->mapRectToScene(cards->boundingRect()).right() - 2);
+        // Another card in view does not move the row. The last card moves it, and the dot is then on the card.
+        QQuickItem* const screen = overview(scene);
+        screen->setProperty("selected", 4);
+        scene.settle();
+        QCOMPARE(start(), 0.0);
+        screen->setProperty("selected", 5);
+        scene.settle();
+        QVERIFY(start() > 0);
+        QVERIFY(!next->isVisible());
+        QVERIFY(previous->isVisible());
+        // A new name does not move the row.
+        const qreal end = start();
+        screen->setProperty("selected", 4);
+        QVERIFY(QMetaObject::invokeMethod(screen, "_rename", Q_ARG(int, 0), Q_ARG(QString, QStringLiteral("New"))));
+        scene.settle();
+        QCOMPARE(start(), end);
+        // A new width shows the row from its start again, if the selected card is there.
+        screen->setProperty("selected", 2);
+        scene.item(QStringLiteral("cardRow"))->setWidth(700);
+        scene.settle();
+        QCOMPARE(start(), 0.0);
+        QVERIFY(dot->isVisible());
+    }
+
+    // The story itself. All its screens are in one window, and the menu of one of them is open.
+    void theStoryShowsItsStates()
+    {
+        QmlScene scene;
+        prepare(scene);
+        QVERIFY(
+            scene.load("import QtQuick\nWindow { width: 1400; height: 900; Loader { width: 1400; source: "
+                       "\"file://" STORYBOOK_SOURCE_DIR "/storybook/stories/03-Shell/10-Overview.qml\" } }"));
+        scene.settle();
+        int rows = 0;
+        const auto all = QmlScene::withProperty(scene.window()->contentItem(), "shownCards");
+        for (const QQuickItem* const cards : all) {
+            if (!cards->property("overflows").toBool()) {
+                continue;
+            }
+            ++rows;
+            QCOMPARE(cards->property("start").toReal(), 0.0);
+            QVERIFY(cards->property("hasAfter").toBool());
+            int shown = 0;
+            const auto arrows = QmlScene::withProperty(cards->parentItem(), "iconName");
+            for (const QQuickItem* const arrow : arrows) {
+                const auto dot = arrow->findChild<QQuickItem*>(QStringLiteral("stepDot"));
+                shown += dot && dot->isVisible() ? 1 : 0;
+            }
+            QCOMPARE(shown, 1);
+        }
+        QCOMPARE(rows, 1);
+        int renames = 0;
+        const auto screens = QmlScene::withProperty(scene.window()->contentItem(), "renamingWorkspace");
+        for (const QQuickItem* const screen : screens) {
+            renames +=
+                screen->property("renamingWorkspace").toInt() == 0 && screen->property("barSpace").isValid() ? 1 : 0;
+        }
+        QCOMPARE(renames, 1);
+    }
+
+    // The desktop is behind the overview, and it closes its panels at a press. It gets no press on the overview.
+    void theDesktopGetsNoPress()
+    {
+        QmlScene scene;
+        prepare(scene);
+        QVERIFY(scene.load(R"(
+            import QtQuick
+            import Phosphor.Storybook.Shell
+
+            Window {
+                property alias panel: desktop.panel
+
+                width: 1280
+                height: 720
+
+                DesktopScene {
+                    id: desktop
+
+                    anchors.fill: parent
+                    panel: "overview"
+                }
+            }
+        )"));
+        scene.settle();
+        const QRectF modes = place(scene, "placement");
+        press(scene, QPointF(modes.x() + 0.7 * modes.width(), modes.center().y()));
+        QCOMPARE(scene.item(QStringLiteral("placement"))->property("value").toString(), QStringLiteral("scrolling"));
+        QCOMPARE(scene.root()->property("panel").toString(), QStringLiteral("overview"));
+        press(scene, place(scene, "large").topLeft() + QPointF(200, 3));
+        QCOMPARE(scene.root()->property("panel").toString(), QStringLiteral("overview"));
+        // A workspace of the column gets large, and the overview stays.
+        const auto items = QmlScene::withProperty(scene.item(QStringLiteral("column")), "isCurrent");
+        scene.click(items.at(1));
+        QCOMPARE(scene.root()->property("panel").toString(), QStringLiteral("overview"));
+        QVERIFY(items.at(1)->property("isCurrent").toBool());
+        press(scene, QPointF(3, 700));
+        QCOMPARE(scene.root()->property("panel").toString(), QString());
+    }
+
+    // The control shows the mode of the selected workspace, also after a press on it.
+    void theControlFollowsTheMode()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene, "mode: overviewWindow.mode; workspaces: SamplePlacement.workspaces"));
+        QQuickItem* const placement = scene.item(QStringLiteral("placement"));
+        const QRectF modes = place(scene, "placement");
+        press(scene, QPointF(modes.right() - 12, modes.center().y()));
+        QCOMPARE(placement->property("value").toString(), QStringLiteral("off"));
+        for (const auto& mode : {QStringLiteral("tiling"), QStringLiteral("snapping")}) {
+            overview(scene)->setProperty("mode", mode);
+            scene.settle();
+            QCOMPARE(placement->property("value").toString(), mode);
+        }
+    }
+
+    // The story has many screens in one window. A menu that opens on another one does not end the rename.
+    void theRenameStaysWhenTheFocusGoesToAnotherView()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene, "renamingWorkspace: 0; workspaces: SamplePlacement.workspaces"));
+        QVERIFY(overview(scene)->property("activeFocus").toBool());
+        QQuickItem other(scene.window()->contentItem());
+        other.forceActiveFocus();
+        scene.settle();
+        QVERIFY(!overview(scene)->property("activeFocus").toBool());
+        QCOMPARE(overview(scene)->property("renamingWorkspace").toInt(), 0);
+        // Another part of the same overview ends it, and the keys work.
+        scene.item(QStringLiteral("windows"))->forceActiveFocus();
+        scene.settle();
+        QCOMPARE(overview(scene)->property("renamingWorkspace").toInt(), -1);
+        scene.key(Qt::Key_Right);
+        QCOMPARE(scene.root()->property("selected").toInt(), 1);
+        QVERIFY(scene.item(QStringLiteral("windows"))->property("visualFocus").toBool());
+        // It also ends when the overview closes, and the hidden overview takes no keys.
+        scene.key(Qt::Key_F2);
+        QCOMPARE(overview(scene)->property("renamingWorkspace").toInt(), 0);
+        other.forceActiveFocus();
+        overview(scene)->setVisible(false);
+        scene.settle();
+        QCOMPARE(overview(scene)->property("renamingWorkspace").toInt(), -1);
+        scene.root()->setProperty("current", 1);
+        scene.settle();
+        QVERIFY(other.hasActiveFocus());
+    }
+
+    // A workspace goes away with its last window, and the next one takes its place.
+    void anEmptyWorkspaceGoesAway()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene,
+                     "workspaces: [{ name: \"a\", windows: [{ icon: \"edit\", title: \"A\" }] }, { name: \"b\", mode: "
+                     "\"scrolling\", windows: [{ icon: \"chat\", title: \"B\" }] }, { name: \"\", windows: [] }]"));
+        QVERIFY(QMetaObject::invokeMethod(overview(scene), "_moveTo", Q_ARG(int, 1)));
+        scene.settle();
+        const auto items = QmlScene::withProperty(scene.item(QStringLiteral("column")), "isCurrent");
+        QCOMPARE(items.size(), 2);
+        QVERIFY(items.first()->property("isCurrent").toBool());
+        const QJSValue first = overview(scene)->property("workspaces").value<QJSValue>().property(0);
+        QCOMPARE(first.property(QStringLiteral("name")).toString(), QStringLiteral("b"));
+        QCOMPARE(first.property(QStringLiteral("windows")).property(QStringLiteral("length")).toInt(), 2);
+        QCOMPARE(overview(scene)->property("mode").toString(), QStringLiteral("scrolling"));
+    }
+
+    // Each workspace after the one that goes away keeps the mode that the user gave it. The list always ends with an
+    // empty workspace, also when the last one goes away.
+    void theModesStayWithTheirWorkspaces()
+    {
+        QmlScene scene;
+        QVERIFY(load(
+            scene,
+            "workspaces: [\"a\", \"b\", \"c\"].map(name => ({ name: name, windows: [{ icon: \"edit\", title: name }] "
+            "}))"));
+        QQuickItem* const screen = overview(scene);
+        scene.root()->setProperty("current", 2);
+        scene.settle();
+        screen->setProperty("mode", QStringLiteral("off"));
+        scene.root()->setProperty("current", 0);
+        screen->setProperty("mode", QStringLiteral("tiling"));
+        scene.settle();
+        QVERIFY(QMetaObject::invokeMethod(screen, "_moveTo", Q_ARG(int, 1)));
+        scene.settle();
+        const auto mode = [screen](int index) {
+            QString found;
+            QMetaObject::invokeMethod(screen, "modeOf", Q_RETURN_ARG(QString, found), Q_ARG(int, index));
+            return found;
+        };
+        QCOMPARE(mode(0), QStringLiteral("tiling"));
+        QCOMPARE(mode(1), QStringLiteral("off"));
+        const auto count = [screen] {
+            return screen->property("workspaces").value<QJSValue>().property(QStringLiteral("length")).toInt();
+        };
+        QCOMPARE(count(), 3);
+        scene.root()->setProperty("current", 1);
+        scene.settle();
+        QVERIFY(QMetaObject::invokeMethod(screen, "_moveTo", Q_ARG(int, 0)));
+        scene.settle();
+        QCOMPARE(count(), 2);
+    }
+
+    // The keys work on after a part with the focus goes away.
+    void theFocusDoesNotStayOnAPartThatGoesAway()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene,
+                     "mode: overviewWindow.mode; workspaces: [{ name: \"\", zones: [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]], "
+                     "windows: [{ icon: \"edit\", title: \"A\", zone: 0 }, { icon: \"chat\", title: \"C\" }, "
+                     "{ icon: \"chat\", title: \"D\" }] }, { name: \"\", windows: [] }]"));
+        QQuickItem* const windows = scene.item(QStringLiteral("windows"));
+        scene.root()->setProperty("mode", QStringLiteral("snapping"));
+        scene.settle();
+        const auto toCard = [&scene, windows] {
+            windows->forceActiveFocus(Qt::TabFocusReason);
+            scene.key(Qt::Key_Down);
+            QVERIFY(!windows->hasActiveFocus());
+        };
+        toCard();
+        // Return on the empty workspace goes there, and it opens no window.
+        scene.key(Qt::Key_PageDown);
+        QCOMPARE(scene.root()->property("current").toInt(), 1);
+        QVERIFY(windows->hasActiveFocus());
+        scene.key(Qt::Key_Return);
+        QCOMPARE(scene.root()->property("opened").toInt(), -1);
+        QVERIFY(scene.root()->property("closed").toBool());
+        scene.key(Qt::Key_PageUp);
+        QCOMPARE(scene.root()->property("current").toInt(), 0);
+        toCard();
+        QVERIFY(QMetaObject::invokeMethod(overview(scene), "_fill", Q_ARG(int, 1)));
+        scene.settle();
+        QVERIFY(windows->hasActiveFocus());
+        // The cards go away with the mode.
+        scene.root()->setProperty("current", 0);
+        toCard();
+        overview(scene)->setProperty("mode", QStringLiteral("tiling"));
+        scene.settle();
+        QVERIFY(windows->hasActiveFocus());
+        // A press on a workspace ends the rename.
+        scene.key(Qt::Key_F2);
+        QVERIFY(!windows->hasActiveFocus());
+        scene.click(QmlScene::withProperty(scene.item(QStringLiteral("column")), "isCurrent").at(1));
+        QVERIFY(windows->hasActiveFocus());
+    }
+
+    // A press beside an open menu closes only the menu.
+    void aPressBesideTheMenuKeepsTheOverview()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene, "workspaces: SamplePlacement.workspaces"));
+        QQuickItem* const windows = scene.item(QStringLiteral("windows"));
+        windows->forceActiveFocus(Qt::TabFocusReason);
+        scene.key(Qt::Key_Menu);
+        QVERIFY(!windows->hasActiveFocus());
+        press(scene, QPointF(3, 700));
+        QVERIFY(windows->hasActiveFocus());
+        QVERIFY(!scene.root()->property("closed").toBool());
+        // A mode below that press does not change.
+        scene.key(Qt::Key_Menu);
+        const QRectF modes = place(scene, "placement");
+        press(scene, QPointF(modes.right() - 12, modes.center().y()));
+        QVERIFY(windows->hasActiveFocus());
+        QCOMPARE(overview(scene)->property("mode").toString(), QStringLiteral("tiling"));
+        // A window below that press does not open.
+        scene.key(Qt::Key_Menu);
+        press(scene, place(scene, "large").bottomRight() - QPointF(30, 30));
+        QVERIFY(windows->hasActiveFocus());
+        QCOMPARE(scene.root()->property("opened").toInt(), -1);
         press(scene, QPointF(3, 700));
         QVERIFY(scene.root()->property("closed").toBool());
     }
@@ -325,6 +630,13 @@ private:
         return item ? item->mapRectToScene(item->boundingRect()) : QRectF();
     }
 
+    // The size of a workspace of the column.
+    static QSizeF tile(const QmlScene& scene)
+    {
+        const auto items = QmlScene::withProperty(scene.item(QStringLiteral("column")), "isCurrent");
+        return items.isEmpty() ? QSizeF() : items.first()->size();
+    }
+
     static QQuickItem* overview(const QmlScene& scene)
     {
         return scene.item(QStringLiteral("windows"))->parentItem()->parentItem();
@@ -344,7 +656,7 @@ private:
             + QByteArray::number(count) + " }, (unused, at) => ({ icon: \"chat\", title: \"C\" + at }))) }]";
     }
 
-    static bool load(QmlScene& scene, const QByteArray& properties, int width = 1280, int height = 720)
+    static void prepare(QmlScene& scene)
     {
         // The storybook gives this object. A still picture has no animations.
         scene.engine().rootContext()->setContextProperty(QStringLiteral("Session"),
@@ -352,6 +664,11 @@ private:
         scene.engine().addImportPath(QStringLiteral(STORYBOOK_COMPONENTS_DIR "/libs/phosphor-design/qml"));
         scene.engine().addImportPath(QStringLiteral(STORYBOOK_COMPONENTS_DIR "/libs/phosphor-style/qml"));
         scene.engine().addImportPath(QStringLiteral(STORYBOOK_SOURCE_DIR "/storybook/qml"));
+    }
+
+    static bool load(QmlScene& scene, const QByteArray& properties, int width = 1280, int height = 720)
+    {
+        prepare(scene);
         const bool loaded = scene.load(R"(
             import QtQuick
             import Phosphor.Storybook.Shell
