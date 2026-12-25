@@ -26,7 +26,10 @@ MediaChip 1.0 MediaChip.qml
 MediaPanel 1.0 MediaPanel.qml
 NotificationRulesPanel 1.0 NotificationRulesPanel.qml
 OsdPanel 1.0 OsdPanel.qml
+OverviewCards 1.0 OverviewCards.qml
 OverviewScreen 1.0 OverviewScreen.qml
+OverviewScroll 1.0 OverviewScroll.qml
+OverviewWindows 1.0 OverviewWindows.qml
 PanelFrame 1.0 PanelFrame.qml
 PowerPanel 1.0 PowerPanel.qml
 QuickPanel 1.0 QuickPanel.qml

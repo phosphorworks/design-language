@@ -100,6 +100,38 @@ QtObject {
                 }));
     }
 
+    // The windows of `workspace` in `mode`, each with its position and with these keys:
+    // `floating` is true for a window in no zone. It has no position in the layout.
+    // `asks` is true when the window or one of its tabs wants attention.
+    //
+    // `zones` of a workspace are the zones of its layout, each as [x, y, w, h]. Then `zone` of a window is the
+    // index of its zone, and a window without it is in no zone. A workspace without `zones` has a zone for each
+    // window.
+    function place(workspace: var, mode: string, fit = true): var {
+        const windows = workspace?.windows ?? [];
+        const zones = mode === "snapping" ? workspace?.zones ?? null : null;
+        const boxes = arrange(windows, mode, fit);
+        return windows.map((window, index) => {
+            const zone = zones?.[window.zone ?? -1] ?? null;
+            const box = zones === null ? boxes[index] : {
+                "x": zone?.[0] ?? 0,
+                "y": zone?.[1] ?? 0,
+                "w": zone?.[2] ?? 0,
+                "h": zone?.[3] ?? 0
+            };
+            return Object.assign({}, window, box, {
+                "title": window.title ?? "",
+                "focused": window.focused === true,
+                "floating": box.w === 0,
+                "asks": asks(window)
+            });
+        });
+    }
+
+    function asks(window: var): bool {
+        return window.urgent === true || (window.tabs ?? []).some(tab => tab.urgent === true);
+    }
+
     // The indexes of the workspaces that have a window, for WorkspaceStrip.
     function occupied(list: var): var {
         return list.map((workspace, index) => workspace.windows.length > 0 ? index : -1);
