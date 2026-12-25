@@ -41,6 +41,20 @@ private Q_SLOTS:
         QTest::newRow("urgent and minimized")
             << QStringLiteral("workspaces: changed(0, { 2: { minimized: true, urgent: true } })")
             << QStringList{QStringLiteral("away@2:minimize"), QStringLiteral("urgentRow@2")};
+        QTest::newRow("urgent behind a tab")
+            << QStringLiteral(
+                   "mode: \"scrolling\"; current: 2; workspaces: changed(2, { 1: { urgent: true, tabOf: 0 } })")
+            << QStringList{QStringLiteral("away@4:arrowRight"), QStringLiteral("away@5:arrowRight"),
+                           QStringLiteral("urgentRow@1"), QStringLiteral("urgentWindow@0")};
+        QTest::newRow("a selected tab is in front")
+            << QStringLiteral(
+                   "mode: \"scrolling\"; current: 2; selected: 1; workspaces: changed(2, { 0: { urgent: true }, "
+                   "1: { tabOf: 0 } })")
+            << QStringList{QStringLiteral("away@4:arrowRight"), QStringLiteral("away@5:arrowRight"),
+                           QStringLiteral("urgentRow@0"), QStringLiteral("urgentWindow@0")};
+        QTest::newRow("no tabs in the tiling mode")
+            << QStringLiteral("current: 2; workspaces: changed(2, { 1: { urgent: true, tabOf: 0 } })")
+            << QStringList{QStringLiteral("namesBar"), QStringLiteral("urgentRow@1"), QStringLiteral("urgentWindow@1")};
         QTest::newRow("off the screen") << QStringLiteral(
             "mode: \"scrolling\"; current: 2; screenAt: 0.84; selected: 2")
                                         << QStringList{QStringLiteral("away@0:arrowLeft"),

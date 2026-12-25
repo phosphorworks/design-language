@@ -43,7 +43,8 @@ Item {
     // The zones that have no window, in the snapping mode.
     property int emptyZones: 0
     // Each workspace: { name, windows }. A window can have `urgent`, `minimized`, and `picture` with
-    // the value false for a window that has no live picture.
+    // the value false for a window that has no live picture. A window with `tabOf` is a tab of the window
+    // with that index in the scrolling mode. It is behind that window until the user selects it.
     property var workspaces: SamplePlacement.workspaces
     // The start of the screen on the strip, as a part of the screen.
     property real screenAt: 0
@@ -67,8 +68,8 @@ Item {
             "name": "",
             "windows": []
         })
-    // The windows that have a place in the map.
-    readonly property var _shown: _workspace.windows.map((window, index) => window.minimized === true ? -1 : index).filter(index => index >= 0)
+    // The windows that have a place in the map. A window behind a tab has none.
+    readonly property var _shown: _workspace.windows.map((window, index) => window.minimized === true || _front(index) !== index ? -1 : index).filter(index => index >= 0)
     readonly property int _zones: _shown.length + (mode === "snapping" ? emptyZones : 0)
     // The window of each zone. -1 is an empty zone.
     property var _placed: []
@@ -104,6 +105,15 @@ Item {
     function _show(at: real) {
         strip.contentX = vertical ? 0 : at * strip.width;
         strip.contentY = vertical ? at * strip.height : 0;
+    }
+
+    // The window that shows in the column of the window `index`.
+    function _front(index: int): int {
+        const windows = _workspace.windows;
+        if (mode !== "scrolling")
+            return index;
+        const column = windows[index]?.tabOf ?? index, chosen = windows[selected];
+        return chosen && chosen.minimized !== true && (chosen.tabOf ?? selected) === column ? selected : column;
     }
 
     function _select(index: int) {
@@ -149,7 +159,7 @@ Item {
     // The windows of a workspace in its small picture. The current one has the zones of the map.
     function _pictureOf(index: int): var {
         if (index !== current)
-            return _arrange(SamplePlacement.focusAt(workspaces[index].windows.filter(window => window.minimized !== true), -1), mode, true);
+            return _arrange(SamplePlacement.focusAt(workspaces[index].windows.filter(window => window.minimized !== true && !(mode === "scrolling" && window.tabOf >= 0)), -1), mode, true);
         const windows = SamplePlacement.focusAt(_workspace.windows, selected);
         const zones = _windowOf.map(window => windows[window] ?? ({
                     "icon": ""
@@ -425,7 +435,9 @@ Item {
                                 readonly property bool empty: modelData.icon === ""
                                 readonly property bool chosen: !empty && root._windowOf[index] === root.selected
                                 readonly property var window: root._workspace.windows[root._windowOf[index]] ?? null
-                                readonly property bool urgent: window?.urgent === true
+                                // The map has no tabs, so the window in front has the dot of its tab group.
+                                readonly property var asking: empty ? [] : root._workspace.windows.filter((other, at) => other.urgent === true && other.minimized !== true && at !== root._windowOf[index] && root._front(at) === root._windowOf[index])
+                                readonly property bool urgent: window?.urgent === true || asking.length > 0
                                 readonly property bool off: root._side(modelData) !== 0
                                 readonly property bool moving: !empty && root._windowOf[index] === root.dragged
                                 readonly property bool target: root.dragged >= 0 && index === root.dropAt
@@ -440,7 +452,7 @@ Item {
                                 focusPolicy: empty ? Qt.StrongFocus : Qt.NoFocus
                                 onClicked: empty ? root._place(index) : root._select(root._windowOf[index])
 
-                                Accessible.name: empty ? "Zone " + (index + 1) + ", empty" : modelData.title + (urgent ? ", needs you" : "") + (off ? ", off the screen" : "")
+                                Accessible.name: empty ? "Zone " + (index + 1) + ", empty" : modelData.title + (window?.urgent === true ? ", needs you" : "") + (asking.length > 0 ? ", tabs that need you: " + asking.map(other => other.title).join(", ") : "") + (off ? ", off the screen" : "")
                                 Accessible.selected: chosen
 
                                 contentItem: Item {
