@@ -126,6 +126,32 @@ Story {
     }
 
     Variant {
+        name: "OSD message: an icon and a line of text"
+
+        Column {
+            spacing: Metrics.gapLoose
+
+            PanelFrame {
+                OsdPanel {
+                    width: 280
+                    icon: "camera"
+                    text: "Screenshot saved"
+                    stateName: ""
+                }
+            }
+
+            PanelFrame {
+                OsdPanel {
+                    width: 280
+                    icon: "screen"
+                    text: "The second monitor shows the same picture"
+                    stateName: ""
+                }
+            }
+        }
+    }
+
+    Variant {
         name: "Toast drawer card: normal arrival with timeout progress"
 
         PanelFrame {

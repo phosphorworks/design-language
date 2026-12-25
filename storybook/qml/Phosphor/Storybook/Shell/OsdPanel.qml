@@ -10,6 +10,8 @@ import Phosphor.Design
 //
 // A key that switches a mode has no level. Set `text` to its name. The icon shows
 // `on` with its color, and no word tells it. `chipText` is a value, such as the power profile.
+// A message is a `text` that is not on or off, such as "Screenshot saved". It has an empty
+// `stateName`, and its icon has the accent color.
 Row {
     id: root
 
@@ -42,7 +44,7 @@ Row {
         color: root._stateful ? (root.on ? root._tone : Theme.muted) : root.muted ? Theme.muted : Theme.text
 
         Accessible.role: Accessible.StaticText
-        Accessible.name: root._stateful ? root.text + (root.chipText !== "" ? "" : ", " + root.stateName) : root.muted ? "Muted" : ""
+        Accessible.name: root._stateful ? root.text + (root.chipText !== "" || root.stateName === "" ? "" : ", " + root.stateName) : root.muted ? "Muted" : ""
     }
 
     Column {
