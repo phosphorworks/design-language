@@ -779,6 +779,7 @@ Item {
 
                         Text {
                             width: parent.width
+                            height: Metrics.lineCaption
                             horizontalAlignment: Text.AlignHCenter
                             text: space.modelData.name || space.index + 1
                             textFormat: Text.PlainText

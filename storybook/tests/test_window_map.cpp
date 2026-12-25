@@ -119,6 +119,18 @@ private Q_SLOTS:
         QCOMPARE(empty->property("text").toString(), QStringLiteral("No windows on the screen"));
     }
 
+    // The name of a workspace has the line height of a caption, 14 px, also when its font is higher.
+    void aWorkspaceHasTheLineHeightOfItsName()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene, QStringLiteral("current: 2")));
+        const QList<QQuickItem*> workspaces = QmlScene::withProperty(scene.window()->contentItem(), "isCurrent");
+        QCOMPARE(workspaces.size(), 4);
+        const int padding = 6, picture = 56, space = 4, name = 14;
+        for (const QQuickItem* workspace : workspaces)
+            QCOMPARE(workspace->height(), 2.0 * padding + picture + space + name);
+    }
+
     // Windows with no zones cover each other. The focused one is on top in the map and in the small picture.
     void theFocusedWindowIsOnTop()
     {
