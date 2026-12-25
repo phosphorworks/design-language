@@ -759,6 +759,8 @@ Item {
         interactive: contentWidth > width + 1
         clip: interactive
         boundsBehavior: Flickable.StopAtBounds
+        // The list keeps all cards. Tab and Shift+Tab go only to a card that exists.
+        cacheBuffer: Math.ceil(count * (_cardWidth + Metrics.gap))
         model: root._carded
 
         delegate: T.AbstractButton {

@@ -26,28 +26,7 @@ private Q_SLOTS:
     void theRingOfACardIsNotCut()
     {
         QmlScene scene;
-        // The storybook gives this object. A still picture has no animations.
-        scene.engine().rootContext()->setContextProperty(QStringLiteral("Session"),
-                                                         QVariantMap{{QStringLiteral("capture"), true}});
-        scene.engine().addImportPath(QStringLiteral(STORYBOOK_COMPONENTS_DIR "/libs/phosphor-design/qml"));
-        scene.engine().addImportPath(QStringLiteral(STORYBOOK_COMPONENTS_DIR "/libs/phosphor-style/qml"));
-        scene.engine().addImportPath(QStringLiteral(STORYBOOK_SOURCE_DIR "/storybook/qml"));
-        QVERIFY(scene.load(R"(
-            import QtQuick
-            import Phosphor.Storybook.Shell
-
-            Window {
-                width: 900
-                height: 520
-
-                Stage {
-                    anchors.fill: parent
-                    mode: "off"
-                    current: 2
-                }
-            }
-        )"));
-        scene.settle();
+        QVERIFY(loadStage(scene));
         QQuickItem* const list = scene.item(QStringLiteral("cards"));
         QVERIFY(list);
         const int count = list->property("count").toInt();
@@ -70,7 +49,65 @@ private Q_SLOTS:
         }
     }
 
+    // Shift+Tab from the control below the cards goes to the last card, also while the list is at its start.
+    void shiftTabGoesToTheLastCard()
+    {
+        QmlScene scene;
+        QVERIFY(loadStage(scene));
+        QQuickItem* const list = scene.item(QStringLiteral("cards"));
+        QVERIFY(list);
+        const int count = list->property("count").toInt();
+        QCOMPARE(count, 6);
+        QQuickItem* placement = nullptr;
+        for (QQuickItem* item : QmlScene::withProperty(scene.window()->contentItem(), "label")) {
+            if (item->property("label").toString() == QLatin1String("Placement")) {
+                placement = item;
+            }
+        }
+        QVERIFY(placement);
+        QCOMPARE(list->property("contentX"), list->property("originX"));
+
+        placement->forceActiveFocus(Qt::TabFocusReason);
+        for (int at = count - 1; at >= 0; --at) {
+            scene.key(Qt::Key_Tab, Qt::ShiftModifier);
+            checkRing(scene, list, at);
+            if (QTest::currentTestFailed()) {
+                return;
+            }
+        }
+    }
+
 private:
+    // The stage with placement off, on workspace 2.
+    static bool loadStage(QmlScene& scene)
+    {
+        // The storybook gives this object. A still picture has no animations.
+        scene.engine().rootContext()->setContextProperty(QStringLiteral("Session"),
+                                                         QVariantMap{{QStringLiteral("capture"), true}});
+        scene.engine().addImportPath(QStringLiteral(STORYBOOK_COMPONENTS_DIR "/libs/phosphor-design/qml"));
+        scene.engine().addImportPath(QStringLiteral(STORYBOOK_COMPONENTS_DIR "/libs/phosphor-style/qml"));
+        scene.engine().addImportPath(QStringLiteral(STORYBOOK_SOURCE_DIR "/storybook/qml"));
+        const bool loaded = scene.load(R"(
+            import QtQuick
+            import Phosphor.Storybook.Shell
+
+            Window {
+                width: 900
+                height: 520
+
+                Stage {
+                    anchors.fill: parent
+                    mode: "off"
+                    current: 2
+                }
+            }
+        )");
+        if (loaded) {
+            scene.settle();
+        }
+        return loaded;
+    }
+
     static QQuickItem* cardAt(QQuickItem* list, int at)
     {
         QQuickItem* card = nullptr;
