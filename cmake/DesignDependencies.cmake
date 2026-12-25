@@ -49,9 +49,9 @@ set(PHOSPHOR_DESIGN_DEP_phosphor-libs_VERSION "50d0c114061c3cfb9f8c121e365b39af7
 set(PHOSPHOR_DESIGN_DEP_phosphor-libs_URL "${PHOSPHOR_FORGE}/phosphor-libs/archive/50d0c114061c3cfb9f8c121e365b39af73c00621.tar.gz")
 set(PHOSPHOR_DESIGN_DEP_phosphor-libs_SHA256 "06441b316f8b7357c8711ab3fe57ad232d0da0b0b7197bf1883b3edab29aacdf")
 
-set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_VERSION "1ac7031283e78858da3907f2799049501763182b")
-set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_URL "${PHOSPHOR_FORGE}/phosphor-shell-libs/archive/1ac7031283e78858da3907f2799049501763182b.tar.gz")
-set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_SHA256 "46c0ca65eef9683f6883fedfa64aa5e57f17cb9a230c0029ddf9159c541f8b75")
+set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_VERSION "8209066a3af5ddf1305174675f732c950879b750")
+set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_URL "${PHOSPHOR_FORGE}/phosphor-shell-libs/archive/8209066a3af5ddf1305174675f732c950879b750.tar.gz")
+set(PHOSPHOR_DESIGN_DEP_phosphor-shell-libs_SHA256 "d09dd067e8b1e32f5998c69009a4286a5b401121bd5f21ca26764613976da313")
 
 # CPM.cmake, the same release that phosphor-libs pins. Thus the module of phosphor-libs uses this
 # copy.
