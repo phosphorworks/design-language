@@ -194,6 +194,13 @@ FocusScope {
             windows.focus = true;
     }
 
+    // The cursor shows after a key, also when a pointer or a menu gave the focus. It is on the card of a selected window
+    // in no zone.
+    function _showCursor() {
+        if (visible && windows.activeFocus && !cards.focusCard(selected))
+            windows.focusReason = Qt.TabFocusReason;
+    }
+
     function _fill(zone: int) {
         const all = workspaces.slice(), workspace = all[current];
         const from = workspace.windows[selected]?.zone;
@@ -342,9 +349,11 @@ FocusScope {
         });
     }
 
+    // A hidden item can keep the focus.
+    Keys.enabled: visible
     Keys.onPressed: event => {
-        // The name field has the keys.
-        if (renamingWorkspace >= 0)
+        // The name field or the menu has the keys.
+        if (renamingWorkspace >= 0 || menu.shown)
             return;
         const steps = {
             [Qt.Key_Left]: () => _move(-1, 0),
@@ -360,9 +369,7 @@ FocusScope {
         const step = steps[event.key];
         if (step) {
             step();
-            // The cursor shows after a key, also when a pointer or a menu gave the focus.
-            if (windows.activeFocus)
-                windows.focusReason = Qt.TabFocusReason;
+            Qt.callLater(_showCursor);
             event.accepted = true;
         }
     }
@@ -458,6 +465,7 @@ FocusScope {
             // The keyboard cursor is on a window here, and not on a card.
             onVisualFocusChanged: if (visualFocus && root._windows[root.selected]?.floating === true)
                 root.selected = Math.max(0, root._windows.findIndex(window => !window.floating))
+            Keys.enabled: root.visible
             Keys.onReturnPressed: root._openSelected()
             Keys.onEnterPressed: root._openSelected()
             onOpened: index => {

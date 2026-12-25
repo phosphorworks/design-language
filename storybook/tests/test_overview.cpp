@@ -427,6 +427,40 @@ private Q_SLOTS:
         QCOMPARE(count(), 2);
     }
 
+    // A key after the menu does not move the selection from a card. The open menu and a hidden overview keep the keys
+    // from the workspace.
+    void theKeysAfterTheMenu()
+    {
+        QmlScene scene;
+        QVERIFY(
+            load(scene, "mode: \"snapping\"; workspaces: " + withCards(2) + ".concat([{ name: \"\", windows: [] }])"));
+        QQuickItem* const windows = scene.item(QStringLiteral("windows"));
+        const auto selected = [&scene] {
+            return scene.root()->property("selected").toInt();
+        };
+        windows->forceActiveFocus(Qt::TabFocusReason);
+        scene.key(Qt::Key_Down);
+        const int card = selected();
+        QVERIFY(card > 0);
+        scene.key(Qt::Key_Menu);
+        scene.key(Qt::Key_PageDown);
+        QCOMPARE(scene.root()->property("current").toInt(), 0);
+        scene.key(Qt::Key_Escape);
+        QVERIFY(windows->hasActiveFocus());
+        scene.key(Qt::Key_Down);
+        scene.settle();
+        QCOMPARE(selected(), card);
+        QVERIFY(!windows->hasActiveFocus());
+        scene.key(Qt::Key_Return);
+        QCOMPARE(scene.root()->property("opened").toInt(), card);
+        overview(scene)->setVisible(false);
+        scene.settle();
+        scene.key(Qt::Key_F2);
+        scene.key(Qt::Key_PageDown);
+        QCOMPARE(overview(scene)->property("renamingWorkspace").toInt(), -1);
+        QCOMPARE(scene.root()->property("current").toInt(), 0);
+    }
+
     // The keys work on after a part with the focus goes away.
     void theFocusDoesNotStayOnAPartThatGoesAway()
     {
