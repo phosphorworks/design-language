@@ -52,6 +52,10 @@ private Q_SLOTS:
                    "1: { tabOf: 0 } })")
             << QStringList{QStringLiteral("away@4:arrowRight"), QStringLiteral("away@5:arrowRight"),
                            QStringLiteral("urgentRow@0"), QStringLiteral("urgentWindow@0")};
+        QTest::newRow("a tab off the screen")
+            << QStringLiteral("mode: \"scrolling\"; current: 2; workspaces: changed(2, { 5: { tabOf: 4 } })")
+            << QStringList{QStringLiteral("away@3:arrowRight"), QStringLiteral("away@4:arrowRight"),
+                           QStringLiteral("away@5:arrowRight")};
         QTest::newRow("no tabs in the tiling mode")
             << QStringLiteral("current: 2; workspaces: changed(2, { 1: { urgent: true, tabOf: 0 } })")
             << QStringList{QStringLiteral("namesBar"), QStringLiteral("urgentRow@1"), QStringLiteral("urgentWindow@1")};
@@ -117,6 +121,21 @@ private Q_SLOTS:
         QQuickItem* empty = scene.item(QStringLiteral("noWindows"));
         QVERIFY(empty && empty->isVisible());
         QCOMPARE(empty->property("text").toString(), QStringLiteral("No windows on the screen"));
+    }
+
+    // The place of a tab group shows its selected tab, or else its first one.
+    void aSelectedTabIsInFront()
+    {
+        for (const int selected : {0, 1, 2}) {
+            QmlScene scene;
+            QVERIFY(load(scene,
+                         QStringLiteral("mode: \"scrolling\"; current: 2; selected: %1; "
+                                        "workspaces: changed(2, { 1: { tabOf: 0 } })")
+                             .arg(selected)));
+            scene.settle();
+            QCOMPARE(tile(scene, 0)->property("chosen").toBool(), selected < 2);
+            QCOMPARE(tile(scene, 1)->property("chosen").toBool(), selected == 2);
+        }
     }
 
     // The name of a workspace has the line height of a caption, 14 px, also when its font is higher.
