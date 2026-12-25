@@ -17,6 +17,7 @@ Item {
     property int selected: 0
     readonly property var shown: windows.map((window, index) => index).filter(index => windows[index].floating)
 
+    signal reached(int index) // a card got the keyboard focus
     signal opened(int index)
     signal menuAsked(int index, point position)
 
@@ -24,6 +25,13 @@ Item {
         const card = shown.indexOf(selected);
         if (card >= 0)
             strip.positionViewAtIndex(card, ListView.Contain);
+    }
+
+    // Gives the keyboard focus to the card of a window. The result is false when the window has no card.
+    function focusCard(index: int): bool {
+        const card = strip.itemAtIndex(shown.indexOf(index));
+        card?.forceActiveFocus(Qt.TabFocusReason);
+        return card !== null;
     }
 
     implicitHeight: Metrics.space48
@@ -86,6 +94,9 @@ Item {
         // The list keeps all cards. Tab and Shift+Tab go only to a card that exists.
         cacheBuffer: Math.ceil(count * (_cardWidth + Metrics.gap))
         model: root.shown
+        // The overview has the arrow keys.
+        currentIndex: -1
+        keyNavigationEnabled: false
         onWidthChanged: root.reveal()
 
         delegate: T.AbstractButton {
@@ -105,8 +116,12 @@ Item {
             rightInset: Metrics.focusOffset
             leftPadding: Metrics.focusOffset
             rightPadding: Metrics.focusOffset
-            onActiveFocusChanged: if (activeFocus)
-                strip.positionViewAtIndex(index, ListView.Contain)
+            onActiveFocusChanged: if (activeFocus) {
+                strip.positionViewAtIndex(index, ListView.Contain);
+                root.reached(modelData);
+            }
+            Keys.onReturnPressed: root.opened(modelData)
+            Keys.onEnterPressed: root.opened(modelData)
             onClicked: root.opened(modelData)
 
             TapHandler {

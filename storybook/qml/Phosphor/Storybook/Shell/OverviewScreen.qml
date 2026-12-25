@@ -6,32 +6,32 @@ import QtQuick.Controls
 import QtQuick.Templates as T
 import Phosphor.Design
 
-// The overview: a view that covers the full screen below the bar. It has the workspaces in one row. The selected
-// workspace is large, so the user reads the titles of its windows and moves them. The other workspaces are small
-// pictures beside it, in their order.
+// The overview: a view that covers the full screen below the bar. The selected workspace is large, so the user reads
+// the titles of its windows and moves them. All workspaces are small pictures in a column at the right, in their
+// order. The selected one is there too, with the selection tint, as in the window map. Thus no picture changes its
+// place when the user selects a different workspace. On an upright monitor, the pictures are a row below the large
+// workspace, which is then wider.
 //
-// The workspaces are dynamic, so the row has no button that adds or removes one. An empty workspace is always at the
-// end. The row never becomes a grid. When the workspaces do not fit, the row scrolls, and the bar below it shows the
-// part that the screen shows.
+// The workspaces are dynamic, so the column has no button that adds or removes one. An empty workspace is always at
+// the end. The column scrolls when the workspaces do not fit. Then the bar beside it shows the part in view.
 //
-// The ground of the selected workspace has the selection tint. This ground has the windows of that workspace, the
-// cards of its windows in no zone, and the bar of its strip. The selected window has the accent edge. A
-// workspace shows its name only when the user gave it a name.
+// The large workspace and the mode keep their places and their sizes. The place below the large workspace is for
+// the cards of the windows in no zone, or for the bar of the strip. It stays when it is empty.
 //
-// A window that wants attention has a red dot. A small workspace with such a window has the dot at its corner. A
-// workspace out of view has it on the bar of the row.
-//
-// On an upright monitor, the small workspaces are in a row below the large one, which then gets the full width.
+// A window that wants attention has a red dot. Its workspace has the dot too, but not the selected one, which shows
+// the window. A workspace out of view has the dot on the bar of the column.
 //
 // The actions of the workspace are next to the mode: each mode has the actions that change its windows. An action is
-// for the workspace or for the selected window. "off" is a workspace where the windows float.
+// for the workspace or for the selected window. "off" is a workspace where the windows float. When the workspace does
+// not get the mode that the user chose, a message next to the modes tells why.
 //
 // The keys: an arrow key goes to the next window in its direction. Left and Right go on to the next workspace at the
-// edge, and Page Up and Page Down go to it directly. Enter opens the selected window. Escape closes the overview. Tab
-// goes to the windows, the cards, the mode and the actions.
+// edge, and Page Up and Page Down go to it directly. Enter opens the selected window. F2 gives the workspace a
+// name. Escape closes the overview. Tab goes to the windows, the cards, the mode and the actions.
+// The menu key opens the menu of the selected window.
 //
-// The overview has no title, no second list of the same windows and no key hints.
-Item {
+// The overview has no title and no key hints.
+FocusScope {
     id: root
 
     property int current: 0
@@ -69,34 +69,35 @@ Item {
     readonly property real _shape: Math.max(0.2, (height - barSpace) / Math.max(1, width))
     readonly property real _room: width - 2 * Metrics.pageMargin
     readonly property bool _upright: _shape > 1
-    readonly property int _others: workspaces.length - 1
-    // The smallest width that still shows the windows of a workspace.
-    readonly property real _smallMin: _upright ? 96 : 132
     readonly property var _windows: SamplePlacement.place(workspaces[current], mode, false)
-    readonly property bool _cards: _windows.some(window => window.floating)
-    // What the ground of the selected workspace has below the windows.
-    readonly property real _below: (_cards ? cards.implicitHeight + Metrics.gap : 0) + (mode === "scrolling" ? stripBar.implicitHeight + Metrics.gapLoose : 0)
-    readonly property real _nameSpace: workspaces.some(workspace => (workspace.name ?? "") !== "") || renamingWorkspace >= 0 ? Metrics.space6 + Metrics.controlHeight : 0
-    readonly property real _refusalSpace: refusalMessage.visible ? refusalMessage.height + Metrics.gapLoose : 0
-    readonly property real _heightLeft: height - barSpace - _refusalSpace - (chips.visible ? chips.height + Metrics.gapSection : 0) - _nameSpace - rowBar.implicitHeight - controls.height - 3 * Metrics.gapLoose - Metrics.pageMargin
-    // The selected workspace takes what the small ones leave. It is never less than the half of the row.
+    // The place between the bar and the controls. It is the same in each mode, and it has space for a message
+    // of two lines.
+    readonly property real _top: barSpace + (chips.visible ? chips.height + Metrics.gapLoose : 0)
+    readonly property real _bottom: (_oneLine ? placement.y + (placement.height - _messageSpace) / 2 : placement.y - Metrics.gapLoose - _messageSpace) - Metrics.gapLoose
+    readonly property real _messageSpace: 2 * Metrics.lineBody + 2 * Metrics.space12
+    // The place below the large workspace, for the cards and the bar of the strip.
+    readonly property real _slot: Metrics.gap + cards.implicitHeight
     readonly property real _large: {
-        const byHeight = (_heightLeft - _smallRow - _below - 2 * Metrics.space8) / _shape + 2 * Metrics.space8;
-        const shared = (_room - _others * Metrics.gapLoose) / (1 + _others * 0.17);
-        const enough = _room - _others * (_smallMin + Metrics.gapLoose);
-        const wanted = _upright ? _room : enough >= _room / 2 ? Math.min(Math.max(shared, _room / 2), enough) : _room - 3 * (_smallMin + Metrics.gapLoose);
-        return Math.floor(Math.max(Math.min(320, _room), Math.min(byHeight, wanted)));
+        const across = _upright ? _room : _room - 132 - Metrics.gapLoose;
+        const down = _bottom - _top - _slot - (_upright ? _heightOf(_small) + 2 * Metrics.gapLoose : 0);
+        return Math.floor(Math.max(200, Math.min(across, (down - 2 * Metrics.space8) / _shape + 2 * Metrics.space8)));
     }
-    readonly property real _small: _others === 0 ? 0 : _upright ? _uprightSmall : Math.floor(Math.max(_smallMin, Math.min(0.3 * _large, (_room - _large - _others * Metrics.gapLoose) / _others)))
-    readonly property real _rowWidth: _upright ? Math.max(_large, _others * (_small + Metrics.gapLoose) - Metrics.gapLoose) : _large + _others * (_small + Metrics.gapLoose)
-    readonly property real _picture: Math.round((_large - 2 * Metrics.space8) * _shape)
-    readonly property real _largeHeight: _picture + 2 * Metrics.space8 + _below
+    readonly property real _largeHeight: Math.round((_large - 2 * Metrics.space8) * _shape) + 2 * Metrics.space8
+    // The place beside the large workspace.
+    readonly property real _beside: Math.min(240, _room - _large - Metrics.gapLoose)
+    // The width of a small workspace. It is smaller when all workspaces then fit in the column.
+    readonly property real _small: _upright ? Math.floor(Math.max(96, Math.min(140, (_room + Metrics.gap) / workspaces.length - Metrics.gap))) : _fitting >= 132 ? Math.min(_beside, _fitting) : _beside
+    readonly property real _fitting: {
+        const each = Math.floor((_largeHeight + _slot + Metrics.gap) / workspaces.length) - Metrics.gap;
+        return Math.floor((each - _heightOf(2 * Metrics.space6)) / _shape) + 2 * Metrics.space6;
+    }
     readonly property real _smallHeight: _heightOf(_small)
-    // The row of the small workspaces below the large one, on an upright monitor.
-    readonly property real _uprightSmall: Math.max(_smallMin, Math.min(140, (_room + Metrics.gapLoose) / Math.max(1, _others) - Metrics.gapLoose))
-    readonly property real _smallRow: _upright && _others > 0 ? _heightOf(_uprightSmall) + _nameSpace + Metrics.gapLoose : 0
+    // The message has a place beside the modes when the screen is wide enough.
+    readonly property bool _oneLine: (width - placement.width) / 2 - Metrics.gapSection - Metrics.pageMargin >= Math.max(actionRows.width, refusalMessage.width)
     property bool _ready: false
     property bool _complete: false
+    // The mode of each workspace that the user saw or changed here.
+    property var _modes: ({})
 
     function _windowsOf(index: int): var {
         return workspaces[index]?.windows ?? [];
@@ -104,25 +105,32 @@ Item {
     function _focusedOn(index: int): int {
         return Math.max(0, _windowsOf(index).findIndex(window => window.focused === true));
     }
+    function modeOf(index: int): string {
+        return _modes[index] ?? workspaces[index]?.mode ?? "tiling";
+    }
+    function _keepMode() {
+        _modes = Object.assign({}, _modes, {
+            [current]: mode
+        });
+    }
     function _nameOf(index: int): string {
         return workspaces[index]?.name || "Workspace " + (index + 1);
     }
     function _heightOf(small: real): real {
-        return Math.round((small - 2 * Metrics.space6) * _shape) + 2 * Metrics.space6;
-    }
-    // The left edge of a workspace in the row.
-    function _leftOf(index: int): real {
-        if (_upright) {
-            const middle = (_rowWidth - _others * (_small + Metrics.gapLoose) + Metrics.gapLoose) / 2;
-            return Math.max(0, middle) + (index > current ? index - 1 : index) * (_small + Metrics.gapLoose);
-        }
-        return index * (_small + Metrics.gapLoose) + (index > current ? _large - _small : 0);
+        return Math.round((small - 2 * Metrics.space6) * _shape) + Metrics.space4 + Metrics.lineCaption + 2 * Metrics.space6;
     }
 
-    // Moves the row so that the selected workspace is in the middle.
+    // Moves the column only as far as necessary. A part of the next workspace also comes into view.
     function _reveal() {
-        const middle = Metrics.pageMargin + _leftOf(current) + (_upright ? _small : _large) / 2 - row.width / 2;
-        row.contentX = Math.max(0, Math.min(row.contentWidth - row.width, middle));
+        const step = (_upright ? _small : _smallHeight) + Metrics.gap, size = step - Metrics.gap;
+        const view = _upright ? column.width : column.height, content = _upright ? column.contentWidth : column.contentHeight;
+        const now = _upright ? column.contentX : column.contentY;
+        const next = Math.min(Math.max(now, current * step + size + Metrics.space24 - view), current * step - Metrics.space24);
+        const at = Math.max(0, Math.min(content - view, next));
+        if (_upright)
+            column.contentX = at;
+        else
+            column.contentY = at;
     }
 
     function _go(by: int) {
@@ -150,6 +158,8 @@ Item {
             });
             if (best >= 0) {
                 selected = best;
+                if (!cards.focusCard(best))
+                    windows.forceActiveFocus(Qt.TabFocusReason);
                 return;
             }
         }
@@ -171,6 +181,45 @@ Item {
         selected = kept;
     }
 
+    // The window goes to the end of a different workspace. One empty workspace is always at the end.
+    function _moveTo(index: int) {
+        const window = workspaces[current].windows[selected];
+        if (index === current || !window)
+            return;
+        const all = workspaces.slice();
+        all[current] = Object.assign({}, all[current], {
+            "windows": all[current].windows.filter((other, at) => at !== selected)
+        });
+        all[index] = Object.assign({}, all[index], {
+            "windows": all[index].windows.concat([Object.assign({}, window, {
+                    "focused": false,
+                    "zone": undefined
+                })])
+        });
+        if (index === all.length - 1)
+            all.push({
+                "name": "",
+                "windows": []
+            });
+        workspaces = all;
+        selected = _focusedOn(current);
+    }
+
+    function _rename(index: int, name: string) {
+        const all = workspaces.slice(), kept = selected;
+        all[index] = Object.assign({}, all[index], {
+            "name": name.trim()
+        });
+        workspaces = all;
+        selected = kept;
+        _endRename();
+    }
+
+    function _endRename() {
+        renamingWorkspace = -1;
+        windows.forceActiveFocus(Qt.OtherFocusReason);
+    }
+
     function _openMenu(position: point) {
         const window = _windows[selected];
         if (!window)
@@ -189,10 +238,12 @@ Item {
             {
                 "id": "workspaces",
                 "label": "Move to workspace",
+                "icon": "arrowRight",
                 "submenu": workspaces.map((workspace, index) => ({
                             "id": "workspace" + index,
                             "label": _nameOf(index),
-                            "enabled": index !== current
+                            "checkable": true,
+                            "checked": index === current
                         }))
             }
         ];
@@ -201,10 +252,12 @@ Item {
             entries.push({
                 "id": "zones",
                 "label": "Place in zone",
+                "icon": "zones",
                 "submenu": zones.map((zone, index) => ({
                             "id": "zone" + index,
                             "label": "Zone " + (index + 1),
-                            "enabled": window.zone !== index
+                            "checkable": true,
+                            "checked": index === window.zone
                         }))
             });
         menu.accessibleName = window.title;
@@ -213,15 +266,23 @@ Item {
 
     implicitWidth: 1280
     implicitHeight: 720
+    onModeChanged: if (_complete)
+        _keepMode()
     onCurrentChanged: {
-        if (_complete)
+        if (_complete) {
+            renamingWorkspace = -1;
             selected = _focusedOn(current);
+            // Later, when the owner has set the mode of the workspace.
+            Qt.callLater(_keepMode);
+        }
         _reveal();
     }
-    on_RowWidthChanged: _reveal()
+    on_SmallHeightChanged: _reveal()
     onWidthChanged: _reveal()
+    onHeightChanged: _reveal()
     Component.onCompleted: {
         _complete = true;
+        _keepMode();
         _reveal();
         Qt.callLater(() => {
             root._ready = !Session.capture;
@@ -231,6 +292,9 @@ Item {
     }
 
     Keys.onPressed: event => {
+        // The name field has the keys.
+        if (renamingWorkspace >= 0)
+            return;
         const steps = {
             [Qt.Key_Left]: () => _move(-1, 0),
             [Qt.Key_Right]: () => _move(1, 0),
@@ -238,8 +302,8 @@ Item {
             [Qt.Key_Down]: () => _move(0, 1),
             [Qt.Key_PageUp]: () => _go(-1),
             [Qt.Key_PageDown]: () => _go(1),
-            [Qt.Key_Return]: () => opened(selected),
-            [Qt.Key_Enter]: () => opened(selected),
+            [Qt.Key_F2]: () => renamingWorkspace = current,
+            [Qt.Key_Menu]: () => _openMenu(windows.mapToItem(root, windows.middle())),
             [Qt.Key_Escape]: () => dismissed()
         };
         const step = steps[event.key];
@@ -255,268 +319,280 @@ Item {
         color: Theme.shade
 
         TapHandler {
-            onTapped: root.dismissed()
+            // The handlers of the parts above do not take the press.
+            onTapped: point => {
+                const on = item => item.visible && item.contains(item.mapFromItem(null, point.scenePosition));
+                if (!menu.shown && ![large, cards, column, columnBar, stripBar, placement, actionRows, refusalMessage, chips].some(on))
+                    root.dismissed();
+            }
         }
     }
 
-    Column {
-        id: content
+    Row {
+        id: chips
 
-        // The message of a refused mode takes its space above, so that the mode stays below the pointer.
-        y: root.barSpace + Math.max(0, (root.height - root.barSpace - Metrics.pageMargin - height - root._refusalSpace) / 2)
-        width: root.width
-        spacing: Metrics.gapLoose
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root.barSpace
+        visible: root.project !== "" || root.activeTags.length > 0
+        spacing: Metrics.space6
 
-        Row {
-            id: chips
+        Chip {
+            visible: root.project !== ""
+            iconName: "layers"
+            text: root.project
+            Accessible.name: "Project " + root.project
+        }
 
-            visible: root.project !== "" || root.activeTags.length > 0
-            anchors.horizontalCenter: parent.horizontalCenter
-            bottomPadding: Metrics.gapLoose
-            spacing: Metrics.space6
+        Repeater {
+            model: root.activeTags
 
             Chip {
-                visible: root.project !== ""
-                iconName: "layers"
-                text: root.project
-                Accessible.name: "Project " + root.project
+                required property string modelData
+
+                iconName: "tag"
+                text: modelData
+                tone: "accent"
             }
+        }
+    }
 
-            Repeater {
-                model: root.activeTags
+    Rectangle {
+        id: large
+        objectName: "large"
 
-                Chip {
-                    required property string modelData
+        readonly property real _all: root._largeHeight + root._slot + (root._upright ? root._smallHeight + 2 * Metrics.gapLoose : 0)
 
-                    iconName: "tag"
-                    text: modelData
-                    tone: "accent"
-                }
+        x: Math.round((root.width - width - (root._upright ? 0 : root._beside + Metrics.gapLoose)) / 2)
+        y: Math.round(root._top + Math.max(0, (root._bottom - root._top - _all) / 2))
+        width: root._large
+        height: root._largeHeight
+        radius: Metrics.radiusCard
+        color: Theme.selected
+
+        Accessible.role: Accessible.Grouping
+        Accessible.name: root._nameOf(root.current) + ", " + (root.current + 1) + " of " + root.workspaces.length
+
+        // The cursor of the arrow keys on a workspace with no window.
+        FocusRing {
+            target: windows
+            around: parent.radius
+            visible: windows.visualFocus && root._windows.length === 0
+        }
+
+        OverviewWindows {
+            id: windows
+            objectName: "windows"
+
+            anchors.fill: parent
+            anchors.margins: Metrics.space8
+            focus: true
+            windows: root._windows
+            zones: root.mode === "snapping" ? root.workspaces[root.current]?.zones ?? [] : []
+            mode: root.mode
+            selected: root.selected
+            zoneAt: root.zoneAt
+            // The keyboard cursor is on a window here, and not on a card.
+            onVisualFocusChanged: if (visualFocus && root._windows[root.selected]?.floating === true)
+                root.selected = Math.max(0, root._windows.findIndex(window => !window.floating))
+            Keys.onReturnPressed: root.opened(root.selected)
+            Keys.onEnterPressed: root.opened(root.selected)
+            onOpened: index => {
+                root.selected = index;
+                root.opened(index);
+            }
+            onFilled: zone => root._fill(zone)
+            onMenuAsked: (index, position) => {
+                root.selected = index;
+                root._openMenu(mapToItem(root, position));
             }
         }
 
-        // The row goes to the edges of the screen, so a workspace that is only in part in view shows that there is more.
-        Flickable {
-            id: row
-            objectName: "row"
+        // An empty workspace has one quiet icon in the place of its windows.
+        Icon {
+            anchors.centerIn: parent
+            visible: root._windows.length === 0 && windows.zones.length === 0
+            name: "window"
+            size: Metrics.iconLarge
+            color: Theme.muted
+        }
+    }
 
-            width: parent.width
-            // The dot at the corner of a workspace has its place here.
-            topMargin: Metrics.space4
-            height: Metrics.space4 + spaces.height
-            contentY: -Metrics.space4
-            contentWidth: root._rowWidth + 2 * Metrics.pageMargin
-            contentHeight: spaces.height
-            interactive: contentWidth > width + 1
-            flickableDirection: Flickable.HorizontalFlick
-            boundsBehavior: Flickable.StopAtBounds
-            clip: interactive
+    OverviewCards {
+        id: cards
+        objectName: "cardRow"
 
-            Behavior on contentX {
-                enabled: root._ready && !row.dragging && !row.flicking
+        x: large.x
+        y: large.y + large.height + Metrics.gap
+        width: large.width
+        windows: root._windows
+        selected: root.selected
+        onReached: index => root.selected = index
+        onOpened: index => {
+            root.selected = index;
+            root.opened(index);
+        }
+        onMenuAsked: (index, position) => {
+            root.selected = index;
+            root._openMenu(mapToItem(root, position));
+        }
+    }
 
-                FlowSpring {}
-            }
+    OverviewScroll {
+        id: stripBar
+        objectName: "stripBar"
 
-            Item {
-                id: spaces
+        x: large.x + (large.width - width) / 2
+        y: large.y + large.height + Metrics.gapLoose
+        visible: windows.scrolls
+        start: windows.viewStart
+        end: windows.viewEnd
+        marks: windows.marks
+    }
 
-                x: Metrics.pageMargin + Math.max(0, (root._room - root._rowWidth) / 2)
-                width: root._rowWidth
-                height: root._largeHeight + root._nameSpace + root._smallRow
+    // All workspaces in their order. The column is as high as the large workspace and its cards.
+    Flickable {
+        id: column
+        objectName: "column"
 
-                Repeater {
-                    model: root.workspaces
+        readonly property real step: (root._upright ? root._small : root._smallHeight) + Metrics.gap
+        readonly property real length: root.workspaces.length * step - Metrics.gap
 
-                    SmallWorkspace {}
-                }
+        x: root._upright ? Math.max(Metrics.pageMargin, (root.width - length) / 2) : large.x + large.width + Metrics.gapLoose
+        y: root._upright ? large.y + large.height + root._slot + Metrics.gapLoose : large.y
+        width: root._upright ? Math.min(length, root._room) : root._small
+        height: root._upright ? root._smallHeight : Math.min(length, large.height + root._slot)
+        contentWidth: root._upright ? length : width
+        contentHeight: root._upright ? height : length
+        interactive: length > (root._upright ? width : height) + 1
+        flickableDirection: root._upright ? Flickable.HorizontalFlick : Flickable.VerticalFlick
+        boundsBehavior: Flickable.StopAtBounds
+        clip: interactive
 
-                Rectangle {
-                    id: large
+        Behavior on contentX {
+            enabled: root._ready && !column.dragging && !column.flicking
 
-                    // The row below it moves, and it stays in the middle of the screen.
-                    x: root._upright ? row.contentX + (row.width - width) / 2 - spaces.x : root._leftOf(root.current)
-                    width: root._large
-                    height: root._largeHeight
-                    radius: Metrics.radiusCard
-                    color: Theme.selected
-                    border.width: root.dropTarget === root.current ? Metrics.focusWidth : 0
-                    border.color: root.draggingAsTab ? Theme.accent : Theme.target
+            FlowSpring {}
+        }
+        Behavior on contentY {
+            enabled: root._ready && !column.dragging && !column.flicking
 
-                    Accessible.role: Accessible.Grouping
-                    Accessible.name: root._nameOf(root.current) + ", " + (root.current + 1) + " of " + root.workspaces.length
-
-                    Behavior on x {
-                        enabled: root._ready && !root._upright
-
-                        FlowSpring {}
-                    }
-
-                    // The cursor of the arrow keys on a workspace with no window.
-                    FocusRing {
-                        target: windows
-                        around: parent.radius
-                        visible: windows.visualFocus && root._windows.length === 0
-                    }
-
-                    OverviewWindows {
-                        id: windows
-                        objectName: "windows"
-
-                        x: Metrics.space8
-                        y: Metrics.space8
-                        width: parent.width - 2 * Metrics.space8
-                        height: root._picture
-                        focus: true
-                        windows: root._windows
-                        zones: root.mode === "snapping" ? root.workspaces[root.current]?.zones ?? [] : []
-                        mode: root.mode
-                        selected: root.selected
-                        zoneAt: root.zoneAt
-                        onOpened: index => {
-                            root.selected = index;
-                            root.opened(index);
-                        }
-                        onFilled: zone => root._fill(zone)
-                        onMenuAsked: (index, position) => {
-                            root.selected = index;
-                            root._openMenu(mapToItem(root, position));
-                        }
-                    }
-
-                    // An empty workspace has one quiet icon in the place of its windows.
-                    Icon {
-                        anchors.centerIn: windows
-                        visible: root._windows.length === 0 && windows.zones.length === 0
-                        name: "window"
-                        size: Metrics.iconLarge
-                        color: Theme.muted
-                    }
-
-                    OverviewCards {
-                        id: cards
-                        objectName: "cardRow"
-
-                        x: 2 * Metrics.space8
-                        y: windows.y + windows.height + Metrics.gap
-                        width: parent.width - 2 * x
-                        windows: root._windows
-                        selected: root.selected
-                        onOpened: index => {
-                            root.selected = index;
-                            root.opened(index);
-                        }
-                        onMenuAsked: (index, position) => {
-                            root.selected = index;
-                            root._openMenu(mapToItem(root, position));
-                        }
-                    }
-
-                    OverviewScroll {
-                        id: stripBar
-                        objectName: "stripBar"
-
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: parent.height - Metrics.gapLoose - height
-                        visible: windows.scrolls
-                        start: windows.viewStart
-                        end: windows.viewEnd
-                        marks: windows.marks
-                        ground: large.color
-                    }
-                }
-
-                NameLabel {
-                    x: large.x
-                    y: large.height + Metrics.space6
-                    width: large.width
-                    workspace: root.current
-                }
-            }
+            FlowSpring {}
         }
 
-        // The part of the row that the screen shows.
-        OverviewScroll {
-            id: rowBar
-            objectName: "rowBar"
+        Repeater {
+            model: root.workspaces
 
-            anchors.horizontalCenter: parent.horizontalCenter
-            opacity: row.interactive ? 1 : 0
-            start: row.contentX / Math.max(1, row.contentWidth)
-            end: (row.contentX + row.width) / Math.max(1, row.contentWidth)
-            // The dot of a workspace is at its right corner.
-            marks: !row.interactive ? [] : root.workspaces.map((workspace, index) => index).filter(index => index !== root.current && root._windowsOf(index).some(SamplePlacement.asks)).map(index => {
-                const right = Metrics.pageMargin + root._leftOf(index) + root._small;
-                return {
-                    "title": root._nameOf(index),
-                    "from": (right - Metrics.space8) / row.contentWidth,
-                    "to": right / row.contentWidth
-                };
-            })
+            SmallWorkspace {}
         }
+    }
 
-        InlineMessage {
-            id: refusalMessage
-            objectName: "refusal"
+    // The part of the column in view.
+    OverviewScroll {
+        id: columnBar
+        objectName: "columnBar"
 
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.max(placement.width, 320)
-            visible: root.refusal !== ""
-            kind: "error"
-            text: root.refusal
-            dismissable: true
-            onDismissed: {
-                root.refusal = "";
-                placement.forceActiveFocus(Qt.OtherFocusReason);
-            }
+        readonly property real view: root._upright ? column.width : column.height
+        readonly property real at: root._upright ? column.contentX : column.contentY
+
+        vertical: !root._upright
+        x: vertical ? column.x + column.width + Metrics.gap : (root.width - width) / 2
+        y: vertical ? column.y + (column.height - height) / 2 : column.y + column.height + Metrics.gap
+        visible: column.interactive
+        start: at / Math.max(1, column.length)
+        end: (at + view) / Math.max(1, column.length)
+        // The dot of a workspace is at its top right corner.
+        marks: !column.interactive ? [] : root.workspaces.map((workspace, index) => index).filter(index => index !== root.current && root._windowsOf(index).some(SamplePlacement.asks)).map(index => {
+            const from = index * column.step + (vertical ? Metrics.space4 : root._small - Metrics.space4 - Metrics.space8);
+            return {
+                "title": root._nameOf(index),
+                "from": from / column.length,
+                "to": (from + Metrics.space8) / column.length
+            };
+        })
+    }
+
+    // The modes and the message have fixed places. Only the actions change with the mode.
+    InlineMessage {
+        id: refusalMessage
+        objectName: "refusal"
+
+        x: root._oneLine ? placement.x - Metrics.gapSection - width : (root.width - width) / 2
+        y: root._oneLine ? placement.y + (placement.height - height) / 2 : placement.y - Metrics.gapLoose - height
+        width: 320
+        visible: root.refusal !== ""
+        kind: "error"
+        text: root.refusal
+        dismissable: true
+        onDismissed: {
+            root.refusal = "";
+            placement.forceActiveFocus(Qt.OtherFocusReason);
         }
+    }
 
-        Row {
-            id: controls
+    Segmented {
+        id: placement
+        objectName: "placement"
 
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: Metrics.gapSection
-
-            Segmented {
-                id: placement
-                objectName: "placement"
-
-                anchors.verticalCenter: parent.verticalCenter
-                label: "Placement"
-                options: [
-                    {
-                        "value": "snapping",
-                        "text": "Snapping"
-                    },
-                    {
-                        "value": "tiling",
-                        "text": "Tiling"
-                    },
-                    {
-                        "value": "scrolling",
-                        "text": "Scrolling"
-                    },
-                    {
-                        "value": "off",
-                        "text": "Off"
-                    }
-                ]
-                value: root.mode
-                onPicked: value => {
-                    root.refusal = "";
-                    root.mode = value;
-                }
+        x: Math.round(root._oneLine ? (root.width - width) / 2 : (root.width - width - Metrics.gapSection - actionRows.width) / 2)
+        y: root.height - Metrics.pageMargin - height
+        label: "Placement"
+        options: [
+            {
+                "value": "snapping",
+                "text": "Snapping"
+            },
+            {
+                "value": "tiling",
+                "text": "Tiling"
+            },
+            {
+                "value": "scrolling",
+                "text": "Scrolling"
+            },
+            {
+                "value": "off",
+                "text": "Off"
             }
+        ]
+        value: root.mode
+        onPicked: value => {
+            root.refusal = "";
+            root.mode = value;
+        }
+    }
+
+    // As wide as the longest row of actions.
+    Item {
+        id: actionRows
+
+        x: placement.x + placement.width + Metrics.gapSection
+        y: placement.y
+        width: {
+            let widest = 0;
+            for (let at = 0; at < rows.count; ++at)
+                widest = Math.max(widest, rows.itemAt(at)?.implicitWidth ?? 0);
+            return widest;
+        }
+        height: placement.height
+
+        Repeater {
+            id: rows
+
+            model: Object.keys(root.actions)
 
             Row {
+                id: actionRow
+
+                required property string modelData
+
                 anchors.verticalCenter: parent.verticalCenter
-                visible: actionButtons.count > 0
+                // An item with `visible` false gets no width, so the row of a different mode is only transparent.
+                opacity: enabled ? 1 : 0
+                enabled: modelData === root.mode
                 spacing: Metrics.space4
 
                 Repeater {
-                    id: actionButtons
-
-                    model: root.actions[root.mode] ?? []
+                    model: root.actions[actionRow.modelData]
 
                     Button {
                         required property var modelData
@@ -524,6 +600,11 @@ Item {
                         flat: true
                         icon.name: modelData[0]
                         text: modelData[1]
+
+                        Accessible.ignored: !actionRow.enabled
+                        // The row of a different mode takes the place of this one.
+                        onActiveFocusChanged: if (!activeFocus && !actionRow.enabled)
+                            placement.forceActiveFocus(focusReason)
                     }
                 }
             }
@@ -533,9 +614,10 @@ Item {
     // The window that the user moves over a zone.
     DragCard {
         readonly property var zone: root.workspaces[root.current]?.zones?.[root.zoneAt] ?? null
+
         visible: zone !== null && root.draggingWindow !== ""
-        x: spaces.x + large.x + windows.x - row.contentX + ((zone?.[0] ?? 0) + (zone?.[2] ?? 0) / 2) * windows.width - width / 2
-        y: content.y + row.y + Metrics.space4 + windows.y + ((zone?.[1] ?? 0) + (zone?.[3] ?? 0) * 0.7) * windows.height
+        x: large.x + windows.x + ((zone?.[0] ?? 0) + (zone?.[2] ?? 0) / 2) * windows.width - width / 2
+        y: large.y + windows.y + ((zone?.[1] ?? 0) + (zone?.[3] ?? 0) * 0.7) * windows.height
     }
 
     ContextMenu {
@@ -543,128 +625,155 @@ Item {
 
         anchors.fill: parent
         boundsMargin: Metrics.space8
+        onClosed: windows.forceActiveFocus(Qt.OtherFocusReason)
         onTriggered: id => {
-            if (id.startsWith("zone") && id !== "zones")
+            if (id === "open")
+                root.opened(root.selected);
+            else if (id.startsWith("workspace") && id !== "workspaces")
+                root._moveTo(Number(id.slice(9)));
+            else if (id.startsWith("zone") && id !== "zones")
                 root._fill(Number(id.slice(4)));
         }
     }
 
-    // A workspace that is not selected: a small picture of its windows. A press selects it.
-    component SmallWorkspace: Item {
+    // A workspace of the column: a small picture of its windows, and its name or its number, as in the window map. A
+    // press selects it.
+    component SmallWorkspace: T.AbstractButton {
         id: small
 
         required property var modelData
         required property int index
-        readonly property bool asks: (modelData.windows ?? []).some(SamplePlacement.asks)
+        readonly property bool isCurrent: index === root.current
+        readonly property bool isTarget: root.dropTarget === index
+        readonly property bool asks: !isCurrent && root._windowsOf(index).some(SamplePlacement.asks)
 
-        // Some renderers do not clip the icons of a workspace that is out of view.
-        visible: index !== root.current && spaces.x + x + width > row.contentX && spaces.x + x < row.contentX + row.width
-        x: root._leftOf(index)
-        y: root._upright ? root._largeHeight + root._nameSpace + Metrics.gapLoose : Math.round((root._largeHeight - root._smallHeight) / 2)
+        objectName: "workspace"
+        x: root._upright ? index * column.step : 0
+        y: root._upright ? 0 : index * column.step
         width: root._small
         height: root._smallHeight
+        padding: Metrics.space6
+        // The keys go to each workspace, so Tab does not stop at ten of them.
+        focusPolicy: Qt.NoFocus
+        onClicked: root.picked(index)
 
-        Behavior on x {
-            enabled: root._ready
+        Accessible.name: root._nameOf(index) + ", " + (index + 1) + " of " + root.workspaces.length
+        Accessible.description: asks ? "A window needs attention" : ""
+        Accessible.selected: isCurrent
 
-            FlowSpring {}
-        }
+        contentItem: Item {
+            LayoutPreview {
+                id: picture
 
-        T.AbstractButton {
-            id: button
-
-            anchors.fill: parent
-            padding: Metrics.space6
-            scale: down ? Metrics.pressScale : 1
-            // The arrow keys go to each workspace, so Tab does not stop at ten of them.
-            focusPolicy: Qt.NoFocus
-            onClicked: root.picked(small.index)
-
-            Accessible.name: root._nameOf(small.index) + ", " + (small.index + 1) + " of " + root.workspaces.length
-            Accessible.description: small.asks ? "A window needs attention" : ""
-
-            Behavior on scale {
-                enabled: root._ready
-
-                SnapSpring {
-                    epsilon: 0.002
+                // The selected workspace shows its selected window.
+                readonly property var placed: {
+                    const all = SamplePlacement.place(small.modelData, small.isCurrent ? root.mode : root.modeOf(small.index), root._windowsOf(small.index).length > 2);
+                    const shown = all.map((window, index) => Object.assign(window, {
+                            "focused": small.isCurrent && index === root.selected
+                        })).filter(window => !window.floating);
+                    // The last one is on top.
+                    return shown.filter(window => !window.focused).concat(shown.filter(window => window.focused));
                 }
-            }
 
-            contentItem: LayoutPreview {
-                // One window has the focus, and it is on the selected workspace.
-                windows: SamplePlacement.place(small.modelData, small.modelData.mode ?? "tiling").filter(window => !window.floating).map(window => Object.assign(window, {
-                        "focused": false
+                width: parent.width
+                height: parent.height - Metrics.space4 - (field.visible ? field.height : Metrics.lineCaption)
+                windows: placed.map(window => Object.assign({}, window, {
+                        "icon": undefined
                     }))
-            }
 
-            background: Rectangle {
-                radius: Metrics.radiusCard
-                color: button.hovered ? Theme.hover : Theme.card
-                border.width: root.dropTarget === small.index ? Metrics.focusWidth : 0
-                border.color: root.draggingAsTab ? Theme.accent : Theme.target
+                // LayoutPreview shows no icon in a low window, such as one of five in a stack. This icon fits there.
+                Repeater {
+                    model: picture.placed
 
-                Behavior on color {
-                    Tint {}
+                    Icon {
+                        required property var modelData
+                        required property int index
+                        // A window that is on top of this one can hide its middle.
+                        readonly property bool hidden: picture.placed.slice(index + 1).some(top => Math.abs(top.x + top.w / 2 - modelData.x - modelData.w / 2) < top.w / 2 && Math.abs(top.y + top.h / 2 - modelData.y - modelData.h / 2) < top.h / 2)
+                        readonly property real down: small.y + small.topPadding + y - column.contentY
+                        readonly property real along: small.x + small.leftPadding + x - column.contentX
+
+                        x: Math.round((modelData.x + modelData.w / 2) * picture.width - width / 2)
+                        y: Math.round((modelData.y + modelData.h / 2) * picture.height - height / 2)
+                        // Some renderers do not clip an icon that is past the edge of the column.
+                        visible: !hidden && !(small.isTarget && root.draggingWindow !== "") && size >= 8 && down >= 0 && down + height <= column.height && along >= 0 && along + width <= column.width
+                        name: modelData.icon
+                        size: Math.floor(Math.min(Metrics.iconSmall, modelData.w * picture.width - Metrics.space8, modelData.h * picture.height - Metrics.space6))
+                        color: modelData.focused ? Theme.text : Theme.muted
+                    }
                 }
             }
+
+            Text {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                visible: !field.visible
+                horizontalAlignment: Text.AlignHCenter
+                text: small.modelData.name || small.index + 1
+                textFormat: Text.PlainText
+                elide: Text.ElideRight
+                color: small.isCurrent ? Theme.text : Theme.muted
+                font.family: Metrics.fontUi
+                font.pixelSize: Metrics.textCaption
+                font.weight: small.isCurrent ? Metrics.weightStrong : Metrics.weightBody
+            }
+
+            TextField {
+                id: field
+
+                anchors.bottom: parent.bottom
+                width: parent.width
+                implicitHeight: Metrics.controlHeight
+                visible: small.index === root.renamingWorkspace
+                text: small.modelData.name
+                placeholderText: "Name"
+                font.pixelSize: Metrics.textLabel
+                onVisibleChanged: _start()
+                Component.onCompleted: _start()
+                onActiveFocusChanged: if (!activeFocus && root.renamingWorkspace === small.index)
+                    root.renamingWorkspace = -1
+                Keys.onReturnPressed: root._rename(small.index, text)
+                Keys.onEnterPressed: root._rename(small.index, text)
+                Keys.onEscapePressed: root._endRename()
+
+                Accessible.name: "Workspace name"
+
+                function _start() {
+                    if (!visible)
+                        return;
+                    // The text of a rename that the user canceled goes away.
+                    text = small.modelData.name;
+                    selectAll();
+                    forceActiveFocus(Qt.OtherFocusReason);
+                }
+            }
+
+            DragCard {
+                anchors.centerIn: picture
+                visible: root.draggingWindow !== "" && small.isTarget
+                maximumWidth: parent.width
+            }
         }
 
-        DragCard {
-            anchors.centerIn: parent
-            visible: root.draggingWindow !== "" && root.dropTarget === small.index
-            maximumWidth: parent.width - Metrics.space16
+        background: Rectangle {
+            radius: Metrics.radiusCard
+            color: small.isCurrent ? Theme.selected : small.hovered ? Theme.hover : Theme.card
+            border.width: small.isTarget ? Metrics.focusWidth : 0
+            border.color: root.draggingAsTab ? Theme.accent : Theme.target
+
+            Behavior on color {
+                Tint {}
+            }
         }
 
-        // At the corner, as on an app in the dock.
+        // Above the picture, as in the window map.
         Badge {
             objectName: "workspaceDot"
+            z: 1
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: -Metrics.space2
+            anchors.margins: Metrics.space4
             visible: small.asks
-        }
-
-        NameLabel {
-            y: parent.height + Metrics.space6
-            width: parent.width
-            workspace: small.index
-        }
-    }
-
-    // The name that the user gave to a workspace, or the field for it.
-    component NameLabel: Item {
-        id: label
-
-        property int workspace: 0
-        readonly property string name: root.workspaces[workspace]?.name ?? ""
-        readonly property bool renaming: workspace === root.renamingWorkspace
-
-        height: Metrics.controlHeight
-
-        Text {
-            visible: !label.renaming
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            text: label.name
-            textFormat: Text.PlainText
-            elide: Text.ElideRight
-            color: label.workspace === root.current ? Theme.text : Theme.muted
-            font.family: Metrics.fontUi
-            font.pixelSize: Metrics.textLabel
-            font.weight: label.workspace === root.current ? Metrics.weightStrong : Metrics.weightBody
-        }
-
-        TextField {
-            anchors.horizontalCenter: parent.horizontalCenter
-            visible: label.renaming
-            width: Math.min(parent.width, 240)
-            implicitHeight: Metrics.controlHeight
-            text: label.name
-            placeholderText: "Name"
-            font.pixelSize: Metrics.textLabel
-
-            Accessible.name: "Workspace name"
         }
     }
 

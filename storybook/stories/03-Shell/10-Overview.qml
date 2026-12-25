@@ -41,7 +41,7 @@ Story {
             anchors.fill: parent
             onPicked: index => {
                 current = index;
-                mode = workspaces[index].mode ?? mode;
+                mode = modeOf(index);
             }
         }
 
@@ -97,6 +97,21 @@ Story {
         }
     ].concat(SamplePlacement.workspaces.slice(1))
 
+    // More cards than the row shows. The last one wants attention, so the arrow has the dot.
+    readonly property var crowded: snapped.map((workspace, at) => at > 0 ? workspace : Object.assign({}, workspace, {
+            "windows": workspace.windows.slice(0, 4).concat([
+                {
+                    "icon": "terminal",
+                    "title": "Afterglow"
+                },
+                {
+                    "icon": "tune",
+                    "title": "Sound",
+                    "app": "Settings"
+                }
+            ], workspace.windows.slice(4))
+        }))
+
     // A strip with a tab that wants attention, and a window off the screen that does.
     readonly property var strip: [
         {
@@ -141,11 +156,11 @@ Story {
             })).slice(1);
     }
 
-    // Ten workspaces. A window on the last one that is in use wants attention.
+    // Ten workspaces. A window on the first one wants attention.
     function many(): var {
         const all = SamplePlacement.sample(10);
-        all[8] = Object.assign({}, all[8], {
-            "windows": all[8].windows.map((window, first) => Object.assign({}, window, {
+        all[0] = Object.assign({}, all[0], {
+            "windows": all[0].windows.map((window, first) => Object.assign({}, window, {
                     "urgent": first === 0
                 }))
         });
@@ -153,7 +168,7 @@ Story {
     }
 
     Variant {
-        name: "Tiling: the selected workspace is large, and the others are beside it"
+        name: "Tiling: the selected workspace is large, and all workspaces are in the column beside it"
 
         Screen {}
     }
@@ -173,6 +188,16 @@ Story {
         Screen {
             mode: "snapping"
             workspaces: snapped
+        }
+    }
+
+    Variant {
+        name: "More cards than fit, with a card selected: the arrow has the dot of a card out of view"
+
+        Screen {
+            mode: "snapping"
+            workspaces: crowded
+            selected: 3
         }
     }
 
@@ -197,7 +222,7 @@ Story {
     }
 
     Variant {
-        name: "Ten workspaces: the row scrolls, and the dot on its bar is a workspace out of view"
+        name: "Ten workspaces: the column scrolls, and the dot on its bar is a workspace out of view"
 
         Screen {
             workspaces: many()
@@ -214,7 +239,7 @@ Story {
     }
 
     Variant {
-        name: "The user chose a mode that is off for the whole screen: the reason is above the choice"
+        name: "The user chose a mode that is off for the whole screen: the reason is beside the choice"
 
         Screen {
             mode: "snapping"
@@ -313,7 +338,7 @@ Story {
     }
 
     Variant {
-        name: "An upright monitor"
+        name: "An upright monitor: the workspaces are a row below the large one"
 
         Screen {
             width: 720
