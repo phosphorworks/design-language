@@ -99,7 +99,7 @@ Story {
             spacing: Metrics.gap
 
             Repeater {
-                model: ["Tiling is off in the settings", "Tiling is off for this screen", "Tiling is off for this activity", "A rule sets the mode", "Could not save the mode"]
+                model: ["Tiling is off in the settings", "Tiling is off for this screen", "Tiling is off for this activity", "A rule sets the mode", "No layout for this mode", "Could not save the mode"]
 
                 InlineMessage {
                     required property string modelData
