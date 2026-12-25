@@ -100,6 +100,32 @@ Story {
     }
 
     Variant {
+        name: "Scrolling: the red dot on the bar is a window out of view that needs the user"
+
+        Stage {
+            width: 900
+            height: 520
+            mode: "scrolling"
+            current: 2
+            attention: [4]
+            onPicked: index => current = index
+        }
+    }
+
+    Variant {
+        name: "Scrolling: the red dot on a tab is a window behind it that needs the user"
+
+        Stage {
+            width: 900
+            height: 520
+            mode: "scrolling"
+            tabbedIndex: 0
+            tabAttention: true
+            onPicked: index => current = index
+        }
+    }
+
+    Variant {
         name: "Snapping: a press on an empty zone puts the selected window there"
 
         Stage {

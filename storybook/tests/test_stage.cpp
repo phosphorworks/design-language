@@ -26,7 +26,7 @@ private Q_SLOTS:
     void theRingOfACardIsNotCut()
     {
         QmlScene scene;
-        QVERIFY(loadStage(scene));
+        QVERIFY(loadStage(scene, "mode: \"off\""));
         QQuickItem* const list = scene.item(QStringLiteral("cards"));
         QVERIFY(list);
         const int count = list->property("count").toInt();
@@ -53,7 +53,7 @@ private Q_SLOTS:
     void shiftTabGoesToTheLastCard()
     {
         QmlScene scene;
-        QVERIFY(loadStage(scene));
+        QVERIFY(loadStage(scene, "mode: \"off\""));
         QQuickItem* const list = scene.item(QStringLiteral("cards"));
         QVERIFY(list);
         const int count = list->property("count").toInt();
@@ -77,9 +77,29 @@ private Q_SLOTS:
         }
     }
 
+    // The bar has a dot for a window that wants attention, while the strip does not show the dot of the window.
+    void theBarTellsAWindowThatWantsAttention()
+    {
+        QmlScene scene;
+        QVERIFY(loadStage(scene, "mode: \"scrolling\"; attention: [4]"));
+        const auto marks = [&scene] {
+            return QmlScene::withProperty(scene.window()->contentItem(), "before");
+        };
+        QCOMPARE(marks().size(), 1);
+        const QQuickItem* const mark = marks().first();
+        const QQuickItem* const bar = mark->parentItem();
+        QVERIFY(mark->height() > bar->height());
+        // The fifth of six windows.
+        const double at = (mark->x() + mark->width() / 2) / bar->width();
+        QVERIFY2(at > 4.0 / 6 && at < 5.0 / 6, qPrintable(QString::number(at)));
+        scene.root()->setProperty("chosen", 4);
+        scene.settle();
+        QCOMPARE(marks().size(), 0);
+    }
+
 private:
-    // The stage with placement off, on workspace 2.
-    static bool loadStage(QmlScene& scene)
+    // The stage on workspace 2, with more properties. `chosen` is its selected window.
+    static bool loadStage(QmlScene& scene, const QByteArray& properties)
     {
         // The storybook gives this object. A still picture has no animations.
         scene.engine().rootContext()->setContextProperty(QStringLiteral("Session"),
@@ -92,13 +112,18 @@ private:
             import Phosphor.Storybook.Shell
 
             Window {
+                id: stageWindow
+
                 width: 900
                 height: 520
 
+                property int chosen: 0
+
                 Stage {
                     anchors.fill: parent
-                    mode: "off"
                     current: 2
+                    selected: stageWindow.chosen
+                    )" + properties + R"(
                 }
             }
         )");
