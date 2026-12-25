@@ -4,8 +4,8 @@
 import QtQuick
 import Phosphor.Design
 
-// The part in view of something that is wider than its place: the strip of a workspace, or the row of the
-// workspaces. A window that wants attention and that is not in view has a red dot at its place. The dot is higher
+// The part in view of something that is wider than its place: the strip of a workspace, or the workspaces
+// beside it. A window that wants attention and that is not in view has a red dot at its place. The dot is wider
 // than the bar, and a space around it cuts the bar. Thus it also shows to a user who does not see the color.
 Rectangle {
     id: root
@@ -14,18 +14,22 @@ Rectangle {
     property real end: 1
     // Each dot: { title, from, to }, the edges of its window as parts of the full width.
     property var marks: []
+    property bool vertical: false
     // The ground that shows around a dot.
     property color ground: Theme.desktop
 
-    implicitWidth: 200
-    implicitHeight: 4
-    radius: height / 2
+    readonly property real _length: vertical ? height : width
+
+    implicitWidth: vertical ? 4 : 200
+    implicitHeight: vertical ? 200 : 4
+    radius: Math.min(width, height) / 2
     color: Theme.track
 
     Rectangle {
-        x: root.width * root.start
-        width: root.width * (root.end - root.start)
-        height: root.height
+        x: root.vertical ? 0 : root.width * root.start
+        y: root.vertical ? root.height * root.start : 0
+        width: root.vertical ? root.width : root.width * (root.end - root.start)
+        height: root.vertical ? root.height * (root.end - root.start) : root.height
         radius: root.radius
         color: Theme.accent
     }
@@ -38,12 +42,12 @@ Rectangle {
 
             required property var modelData
             readonly property bool before: modelData.from < root.start - 0.001
-            readonly property real at: before ? modelData.from : modelData.to
+            readonly property real at: Math.max(0, Math.min(root._length - dot.width, root._length * (before ? modelData.from : modelData.to) - dot.width / 2)) - Metrics.space2
 
             objectName: "attention"
             // Not with `parent`, which has no value while the mark goes away.
-            y: (root.height - height) / 2
-            x: Math.max(0, Math.min(root.width - dot.width, root.width * at - dot.width / 2)) - Metrics.space2
+            x: root.vertical ? (root.width - width) / 2 : at
+            y: root.vertical ? at : (root.height - height) / 2
             width: dot.width + 2 * Metrics.space2
             height: width
             radius: width / 2

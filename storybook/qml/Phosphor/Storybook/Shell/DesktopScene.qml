@@ -182,6 +182,8 @@ Item {
         onDismissed: scene.panel = ""
         opacity: scene.panel === "overview" ? 1 : 0
         visible: opacity > 0
+        onVisibleChanged: if (visible)
+            forceActiveFocus()
 
         Behavior on opacity {
             Fade {}
