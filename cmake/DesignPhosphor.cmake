@@ -62,7 +62,7 @@ find_package(Qt6 ${PHOSPHOR_DESIGN_QT_MIN} REQUIRED COMPONENTS ShaderTools Quick
 # Phosphor.Widgets needs Phosphor.Theme, org.phosphor.animation and the window identity of
 # phosphor-identity. phosphor-paths comes first, because the storybook calls it in main(). The
 # animation library needs the six libraries after it. phosphor-dbus and phosphor-protocol supply
-# the D-Bus types that phosphor-shell-dashboard links.
+# the D-Bus types that phosphor-shell-dashboard links, and phosphor-ipc supplies its socket client.
 design_add_phosphor_libs(phosphor-libs
     phosphor-paths
     phosphor-fsloader
@@ -76,6 +76,7 @@ design_add_phosphor_libs(phosphor-libs
     phosphor-audio
     phosphor-dbus
     phosphor-protocol
+    phosphor-ipc
 )
 # The phosphor-shell-libs libraries install their QML packages with a helper of the repository root,
 # which this build does not add.
