@@ -90,6 +90,49 @@ private Q_SLOTS:
         }
     }
 
+    void windowsInNoZoneShowTheirIcons_data()
+    {
+        QTest::addColumn<int>("width");
+        QTest::addColumn<int>("height");
+        QTest::addColumn<int>("inZone");
+        QTest::addColumn<int>("loose");
+        QTest::addColumn<int>("icons");
+        QTest::addColumn<QString>("more");
+        QTest::newRow("no window") << 1280 << 720 << 0 << 0 << 0 << QString();
+        QTest::newRow("all in a row") << 1280 << 720 << 0 << 6 << 6 << QString();
+        QTest::newRow("closer together") << 1280 << 720 << 0 << 7 << 7 << QString();
+        QTest::newRow("too many") << 1280 << 720 << 0 << 9 << 6 << QStringLiteral("+3");
+        QTest::newRow("one in a zone") << 1280 << 720 << 1 << 5 << 0 << QString();
+        QTest::newRow("too many, upright") << 720 << 1280 << 0 << 6 << 3 << QStringLiteral("+3");
+    }
+
+    // A small workspace shows the icons of its windows in no zone only when no window has a frame.
+    void windowsInNoZoneShowTheirIcons()
+    {
+        QFETCH(int, width);
+        QFETCH(int, height);
+        QFETCH(int, inZone);
+        QFETCH(int, loose);
+        QFETCH(int, icons);
+        QFETCH(QString, more);
+        QByteArray windows;
+        for (int i = 0; i < inZone + loose; ++i) {
+            windows += i < inZone ? "{icon: 'edit', title: 'a', zone: 0}," : "{icon: 'globe', title: 'b'},";
+        }
+        QmlScene scene;
+        QVERIFY(load(scene,
+                     "mode: 'snapping'; workspaces: [{name: '', zones: [[0, 0, 1, 1]], windows: [" + windows + "]}]",
+                     width, height));
+        const QQuickItem* const row = scene.item(QStringLiteral("looseIcons"));
+        QCOMPARE(row->isVisible(), loose > 0 && inZone == 0);
+        QCOMPARE(row->property("shown").toInt(), icons);
+        const QQuickItem* const number = scene.item(QStringLiteral("moreIcons"));
+        QCOMPARE(number->isVisible() ? number->property("text").toString() : QString(), more);
+        if (row->isVisible()) {
+            QVERIFY(place(scene, "workspace").contains(place(scene, "looseIcons")));
+        }
+    }
+
     // The column has all workspaces in their order. The selected one is there too, and none changes its place.
     void theColumnKeepsItsOrder()
     {

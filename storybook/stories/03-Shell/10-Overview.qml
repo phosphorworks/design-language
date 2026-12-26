@@ -112,6 +112,14 @@ Story {
             ], workspace.windows.slice(4))
         }))
 
+    // Two workspaces with windows in no zone only. The second one has more windows than fit in a row.
+    readonly property var loose: snapped.map((workspace, at) => at !== 1 && at !== 2 ? workspace : {
+            "name": workspace.name,
+            "mode": "snapping",
+            "zones": snapped[0].zones,
+            "windows": SamplePlacement.workspaces[2].windows.concat(at === 1 ? [] : SamplePlacement.workspaces[0].windows)
+        })
+
     // A strip with a tab that wants attention, and a window off the screen that does.
     readonly property var strip: [
         {
@@ -218,6 +226,15 @@ Story {
             workspaces: SamplePlacement.sample(1)
             // Nothing runs on an empty workspace, so nothing plays.
             hasMedia: false
+        }
+    }
+
+    Variant {
+        name: "The windows of two workspaces are in no zone: each one shows their icons in a row, and a number for the rest"
+
+        Screen {
+            mode: "snapping"
+            workspaces: loose
         }
     }
 
@@ -343,6 +360,18 @@ Story {
         Screen {
             width: 720
             height: 1280
+        }
+    }
+
+    Variant {
+        name: "An upright monitor: fewer icons fit in a small workspace"
+
+        Screen {
+            width: 720
+            height: 1280
+            workspaces: loose
+            // The empty workspace is the large one, so its row of cards has no arrow.
+            current: 3
         }
     }
 

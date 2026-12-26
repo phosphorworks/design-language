@@ -18,6 +18,9 @@ import Phosphor.Design
 // The large workspace and the mode keep their places and their sizes. The place below the large workspace is for
 // the cards of the windows in no zone, or for the bar of the strip. It stays when it is empty.
 //
+// A small workspace shows a frame for each window that has a place. When its windows are all in no zone, it shows their
+// icons in a row, so that it does not look empty. A number tells how many icons do not fit.
+//
 // A window that wants attention has a red dot. Its workspace has the dot too, but not the selected one, which shows
 // the window. A workspace out of view has the dot on the bar of the column.
 //
@@ -752,9 +755,9 @@ FocusScope {
             LayoutPreview {
                 id: picture
 
+                readonly property var all: SamplePlacement.place(small.modelData, small.isCurrent ? root.mode : root.modeOf(small.index), root._windowsOf(small.index).length > 2)
                 // The selected workspace shows its selected window.
                 readonly property var placed: {
-                    const all = SamplePlacement.place(small.modelData, small.isCurrent ? root.mode : root.modeOf(small.index), root._windowsOf(small.index).length > 2);
                     const shown = all.map((window, index) => Object.assign(window, {
                             "focused": small.isCurrent && index === root.selected
                         })).filter(window => !window.floating);
@@ -788,6 +791,60 @@ FocusScope {
                         size: Math.floor(Math.min(Metrics.iconSmall, modelData.w * picture.width - Metrics.space8, modelData.h * picture.height - Metrics.space6))
                         color: modelData.focused ? Theme.text : Theme.muted
                     }
+                }
+            }
+
+            // The windows in no zone, when no window has a place. The number takes the place of one icon.
+            Row {
+                id: looseIcons
+
+                readonly property int count: picture.placed.length > 0 ? 0 : picture.all.length
+                readonly property bool isTight: count > _fitting(Metrics.space12)
+                readonly property int places: _fitting(spacing)
+                readonly property int shown: count > places ? Math.max(0, places - 1) : count
+
+                function _fitting(gap: int): int {
+                    return Math.floor((picture.width + gap) / (Metrics.iconLarge + gap));
+                }
+
+                objectName: "looseIcons"
+                anchors.centerIn: picture
+                spacing: isTight ? Metrics.space8 : Metrics.space12
+                visible: count > 0 && !(small.isTarget && root.draggingWindow !== "")
+
+                Repeater {
+                    model: looseIcons.shown
+
+                    Icon {
+                        required property int index
+                        readonly property real down: small.y + small.topPadding + looseIcons.y - column.contentY
+                        readonly property real along: small.x + small.leftPadding + looseIcons.x + x - column.contentX
+
+                        // Some renderers do not clip an icon that is past the edge of the column.
+                        opacity: down >= 0 && down + height <= column.height && along >= 0 && along + width <= column.width ? 1 : 0
+                        name: picture.all[index]?.icon ?? ""
+                        size: Metrics.iconLarge
+                        color: Theme.muted
+                    }
+                }
+
+                Text {
+                    readonly property real down: small.y + small.topPadding + looseIcons.y - column.contentY
+                    readonly property real along: small.x + small.leftPadding + looseIcons.x + x - column.contentX
+
+                    objectName: "moreIcons"
+                    opacity: down >= 0 && down + height <= column.height && along >= 0 && along + width <= column.width ? 1 : 0
+                    width: Metrics.iconLarge
+                    height: Metrics.iconLarge
+                    visible: looseIcons.count > looseIcons.shown
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    text: "+" + (looseIcons.count - looseIcons.shown)
+                    textFormat: Text.PlainText
+                    color: Theme.muted
+                    font.family: Metrics.fontUi
+                    font.pixelSize: Metrics.textLabel
+                    font.weight: Metrics.weightBody
                 }
             }
 
