@@ -149,7 +149,7 @@ Doc {
     }
 
     Para {
-        text: "The shell has a material: glass or solid. The shell body and each panel use Theme.shellSurface, which is the surface color with that material. With glass, a small part of the desktop shows through, and the compositor adds the blur. A window of an app is always solid."
+        text: "The shell has a material: glass or solid. The shell body and each panel use Theme.shellSurface, which is the surface color with that material. With glass, a small part of the desktop shows through, and the compositor adds the blur. The part is 7% in the dark mode and 1% in the light mode. With 7%, a dark wallpaper makes light glass gray, and a resting button is almost not visible. Glass that knows its wallpaper (Theme.backdropLuminance) has 7% in the two modes. A window of an app is always solid."
     }
 
     Heading {
