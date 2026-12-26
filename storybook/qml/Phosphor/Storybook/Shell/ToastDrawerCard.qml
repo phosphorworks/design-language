@@ -28,7 +28,13 @@ Item {
     property real timeoutProgress: -1
     property bool paused: false
 
+    // The message has more text than the drawer shows. A popup of an app does not tell this.
+    readonly property bool _hasMore: fromSystem && !hidePreview && card.textCut
+
     signal openInboxRequested
+    // The user wants the rest of a message of the system. The drawer opens the notification center with this
+    // message open.
+    signal fullMessageRequested
     signal dismissRequested
     signal actionTriggered(string name)
 
@@ -55,6 +61,7 @@ Item {
             flat: true
             expanded: root.actions.length > 0 && !root.hidePreview
             bodyLines: root.fromSystem ? 3 : 1
+            showsActions: expanded || root._hasMore
             icon: root._icon
             tone: root.tone
             title: root.title
@@ -63,6 +70,12 @@ Item {
             time: root.time
             onPressed: root.openInboxRequested()
             onDismissed: root.dismissRequested()
+
+            Button {
+                visible: root._hasMore
+                text: "Read full message"
+                onClicked: root.fullMessageRequested()
+            }
 
             Repeater {
                 model: root.hidePreview ? [] : root.actions
