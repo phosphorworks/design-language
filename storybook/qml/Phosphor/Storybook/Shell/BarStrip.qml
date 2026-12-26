@@ -31,6 +31,8 @@ Item {
     property int workspace: 0
     // The placement of the current workspace. The bar shows it as a picture.
     property string layoutMode: "tiling" // snapping, tiling, scrolling, off
+    // A window on the current workspace wants attention. The picture then has a dot.
+    property bool layoutAlert: false
     // Optional live Phosphor compositor indicators in the left part of the bar.
     property list<string> tags
     property int tabGroups: 0
@@ -239,6 +241,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     windows: root.workspaces[root.workspace].windows
                     mode: root.layoutMode
+                    alert: root.layoutAlert
                 }
 
                 // Live Phosphor indicators: active tags, tab groups and portals.

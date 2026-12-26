@@ -9,6 +9,50 @@ import Phosphor.Storybook.Shell
 // The bar in the states that the desktop scene does not show. The bar is at the bottom edge. It
 // has a chip for the app that has the focus. It is not wide. It has more widgets than it holds.
 Story {
+    id: story
+
+    // Windows that float, each with its position as a part of the screen. The first one has the focus.
+    readonly property var _floating: [
+        {
+            "title": "Calculator",
+            "focused": true,
+            "x": 0.04,
+            "y": 0.06,
+            "w": 0.3,
+            "h": 0.55
+        },
+        {
+            "title": "Files",
+            "x": 0.15,
+            "y": 0.24,
+            "w": 0.32,
+            "h": 0.55
+        },
+        {
+            "title": "Settings",
+            "x": 0.62,
+            "y": 0.34,
+            "w": 0.3,
+            "h": 0.5
+        }
+    ]
+
+    // A workspace with `tiles` windows in the layout and `floats` windows over them.
+    function _workspace(tiles: int, floats: int): var {
+        return [
+            {
+                "name": "",
+                "windows": SamplePlacement.focusAt(SamplePlacement.workspaces[0].windows, -1).slice(0, tiles).concat(_floating.slice(0, floats).map(window => Object.assign({
+                        "floating": true
+                    }, window)))
+            },
+            {
+                "name": "",
+                "windows": []
+            }
+        ];
+    }
+
     Variant {
         name: "At the bottom edge: a panel opens above the bar"
 
@@ -145,6 +189,45 @@ Story {
             tags: ["#code", "#review"]
             tabGroups: 2
             portals: 1
+        }
+    }
+
+    Variant {
+        name: "The window map with 1, 2 and 3 windows that float over the layout. A dot shows that a window wants attention."
+
+        Column {
+            spacing: Metrics.gap
+
+            Repeater {
+                model: [1, 2, 3]
+
+                BarStrip {
+                    required property int modelData
+
+                    workspaces: story._workspace(3, modelData)
+                    layoutAlert: modelData === 3
+                }
+            }
+        }
+    }
+
+    Variant {
+        name: "The window map when each window floats: the windows are inside the outline of the screen"
+
+        Column {
+            spacing: Metrics.gap
+
+            Repeater {
+                model: [1, 2, 3]
+
+                BarStrip {
+                    required property int modelData
+
+                    layoutMode: "off"
+                    workspaces: story._workspace(0, modelData)
+                    layoutAlert: modelData === 3
+                }
+            }
         }
     }
 
