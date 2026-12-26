@@ -14,7 +14,7 @@ Doc {
     readonly property string _unfocusedTitlePct: Math.round(Chrome.ChromeSpec.unfocusedTitleOpacity * 100) + "%"
 
     Para {
-        text: "Phosphor server-side window chrome shares every surface ground, radius, stroke and glass rule with the Lambent shell. Focus stays clear through border weight, elevation and title contrast."
+        text: "Phosphor server-side window chrome shares every surface ground, radius and stroke with the Lambent shell. A glass title bar has the same opacity in the two modes. Focus stays clear through border weight, elevation and title contrast."
     }
 
     Heading {

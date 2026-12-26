@@ -81,18 +81,22 @@ QtObject {
         return Theme.line;
     }
 
-    // Glass titlebars match Lambent translucent depth. Solid titlebars use elevated card ground.
+    // The opacity of a glass title bar, the same in the two modes. The panels of the shell have
+    // Theme.glassOpacity.
+    readonly property real glassOpacity: 0.93
+
+    // A glass title bar has its own opacity. A solid title bar has the color of a card.
     function headerFill(focused: bool, glass: bool, urgent: bool): color {
         const base = focused ? Theme.card : Theme.surface;
         if (urgent)
-            return glass ? Theme.tint(base, Theme.glassOpacity) : base;
+            return glass ? Theme.tint(base, glassOpacity) : base;
         if (glass)
-            return Theme.tint(base, focused ? Theme.glassOpacity : Math.max(0.84, Theme.glassOpacity - 0.05));
+            return Theme.tint(base, focused ? glassOpacity : Math.max(0.84, glassOpacity - 0.05));
         return base;
     }
 
     function bodyFill(glass: bool): color {
-        return glass ? Theme.tint(Theme.surface, Math.min(0.98, Theme.glassOpacity + 0.04)) : Theme.surface;
+        return glass ? Theme.tint(Theme.surface, Math.min(0.98, glassOpacity + 0.04)) : Theme.surface;
     }
 
     function innerRimColor(focused: bool, glass: bool): color {

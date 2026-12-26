@@ -27,7 +27,7 @@ Item {
             "title": "Theme.qml",
             "icon": "palette",
             "urgent": false,
-            "lines": ["readonly property real glassOpacity: 0.93", "readonly property color shellSurface: tint(surface, glassOpacity)", "readonly property color card: _role(\"surface\", _now.card)", "readonly property color accent: _role(\"primary\", blue)"]
+            "lines": ["property real glassOpacity: dark ? 0.93 : 0.99", "readonly property color shellSurface: tint(surface, glassOpacity)", "readonly property color card: _role(\"surface\", _now.card)", "readonly property color accent: _role(\"primary\", blue)"]
         },
         {
             "title": "SPEC.md",
