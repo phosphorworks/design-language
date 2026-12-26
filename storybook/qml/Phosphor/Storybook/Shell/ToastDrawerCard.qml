@@ -19,6 +19,9 @@ Item {
     property string time: "now"
     property url picture // a picture that the notification carries: a screenshot, a cover
     property bool hidePreview: false
+    // The message is from the shell itself. The text then has up to three lines, because no app has
+    // the rest of it. A popup of an app has one line.
+    property bool fromSystem: false
     // Action labels shown inside the card, for example ["Reply", "Mark read"].
     property list<string> actions
     // Remaining timeout from 0 to 1. A value below 0 hides the bar.
@@ -51,6 +54,7 @@ Item {
             width: parent.width
             flat: true
             expanded: root.actions.length > 0 && !root.hidePreview
+            bodyLines: root.fromSystem ? 3 : 1
             icon: root._icon
             tone: root.tone
             title: root.title
