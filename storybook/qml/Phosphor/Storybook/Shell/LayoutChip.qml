@@ -22,9 +22,16 @@ BarChip {
             "scrolling": "Scrolling",
             "off": "Off"
         })
-    readonly property var _placed: windows.filter(window => window.floating !== true)
+    // With the placement off, each window floats.
+    readonly property var _windows: {
+        const boxes = mode === "off" ? SamplePlacement.arrange(windows, mode) : [];
+        return windows.map((window, index) => mode !== "off" || window.floating === true ? window : Object.assign({}, boxes[index], {
+                "floating": true
+            }));
+    }
+    readonly property var _placed: _windows.filter(window => window.floating !== true)
     readonly property var _loose: {
-        const loose = windows.filter(window => window.floating === true);
+        const loose = _windows.filter(window => window.floating === true);
         return loose.filter(window => window.focused !== true).concat(loose.filter(window => window.focused === true));
     }
 
