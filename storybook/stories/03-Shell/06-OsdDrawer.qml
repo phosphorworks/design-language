@@ -189,6 +189,49 @@ Story {
     }
 
     Variant {
+        name: "Toast drawer card: a message of the system has up to three lines of text, and a popup of an app has one"
+
+        Grid {
+            columns: 2
+            spacing: Metrics.gapSection
+
+            Repeater {
+                model: [
+                    {
+                        "body": "bar.json: the file is empty.",
+                        "fromSystem": true
+                    },
+                    {
+                        "icon": "chat",
+                        "title": "Maya",
+                        "body": "The drawer layout matches the bar edge now. I also moved the clock and the two buttons beside it."
+                    },
+                    {
+                        "body": "appearance.json: edge must be one of: top, bottom. 2 more mistakes. Keeping the current values.",
+                        "fromSystem": true
+                    },
+                    {
+                        "body": "appearance.json, line 4: a comma is missing after the value. The settings from before stay in use until the file is correct. The file also has two values that are not known: cornerSize in line 9 and barColor in line 12.",
+                        "fromSystem": true
+                    }
+                ]
+
+                PanelFrame {
+                    required property var modelData
+
+                    ToastDrawerCard {
+                        icon: modelData.icon ?? "bell"
+                        title: modelData.title ?? "Mistake in a settings file"
+                        body: modelData.body
+                        fromSystem: modelData.fromSystem === true
+                        timeoutProgress: 0.68
+                    }
+                }
+            }
+        }
+    }
+
+    Variant {
         name: "Toast drawer card: critical alert with action buttons"
 
         PanelFrame {

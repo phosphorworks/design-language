@@ -83,6 +83,19 @@ Story {
     }
 
     Variant {
+        name: "Closed, with up to three lines of text"
+        surface: true
+
+        NotificationCard {
+            icon: "edit"
+            title: "Mistake in a settings file"
+            body: "appearance.json, line 4: a comma is missing after the value. The settings from before stay in use until the file is correct. The file also has two values that are not known: cornerSize in line 9 and barColor in line 12."
+            time: "now"
+            bodyLines: 3
+        }
+    }
+
+    Variant {
         name: "Toast"
         surface: true
 
