@@ -189,7 +189,7 @@ Story {
     }
 
     Variant {
-        name: "Toast drawer card: a message of the system has up to three lines of text, and a popup of an app has one"
+        name: "Toast drawer card: a message of the system has up to three lines of text, and a button when the text is longer. A popup of an app has one line"
 
         Grid {
             columns: 2
@@ -198,7 +198,7 @@ Story {
             Repeater {
                 model: [
                     {
-                        "body": "bar.json: the file is empty.",
+                        "body": "idle.json: the file is empty. Keeping the current settings.",
                         "fromSystem": true
                     },
                     {
@@ -207,11 +207,11 @@ Story {
                         "body": "The drawer layout matches the bar edge now. I also moved the clock and the two buttons beside it."
                     },
                     {
-                        "body": "appearance.json: edge must be one of: top, bottom. 2 more mistakes. Keeping the current values.",
+                        "body": "config.json: in the key binding \"Super+Foo\", combo is not a key combination. Leaving it out.",
                         "fromSystem": true
                     },
                     {
-                        "body": "appearance.json, line 4: a comma is missing after the value. The settings from before stay in use until the file is correct. The file also has two values that are not known: cornerSize in line 9 and barColor in line 12.",
+                        "body": "appearance.json: trayOrder must be a list of different tray icons, such as \"id:Example\", 256 at most. A name has at most 512 characters. Keeping the current value.",
                         "fromSystem": true
                     }
                 ]
