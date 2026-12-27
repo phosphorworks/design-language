@@ -400,4 +400,50 @@ Story {
             }
         }
     }
+
+    // The host refused a tile, and the reason shows at the end where the panel grows. So nothing moves.
+    component RefusedControlCenter: ControlCenter {
+        provider: mockTileProvider
+        tileIds: ["network", "bluetooth", "audio", "brightness"]
+        nightLightAvailable: true
+        darkModeEnabled: !Appearance.light
+        batteryAvailable: true
+        batterySummary: "84%"
+        batteryTime: "6 h 10 min"
+        powerProfile: "balanced"
+        mediaPlayer: mockPlayer
+        wallpaperSummary: "Obsidian Horizon"
+    }
+
+    Variant {
+        name: "ControlCenter: a tile that cannot change, with the bar at the top"
+
+        Row {
+            spacing: Tokens.spacing_xl
+
+            RefusedControlCenter {
+                growsUp: false
+                refusal: "Could not turn on the night light. nightlight.json has a mistake."
+            }
+
+            RefusedControlCenter {
+                growsUp: false
+                refusal: (Appearance.light ? "Could not turn on dark mode." : "Could not turn off dark mode.") + " appearance.json has a mistake."
+            }
+
+            RefusedControlCenter {
+                growsUp: false
+                refusal: "Could not turn on airplane mode. The system refused it."
+            }
+        }
+    }
+
+    Variant {
+        name: "ControlCenter: a tile that cannot change, with the bar at the bottom"
+
+        RefusedControlCenter {
+            growsUp: true
+            refusal: "Could not turn on the night light. nightlight.json has a mistake."
+        }
+    }
 }
