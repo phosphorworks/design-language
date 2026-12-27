@@ -37,7 +37,7 @@ Item {
             "id": "awake",
             "icon": "cup",
             "title": "Keep awake",
-            "description": "The screen does not lock or turn off",
+            "description": "The screen stays on",
             "condition": "When on",
             "visibility": "auto"
         },
