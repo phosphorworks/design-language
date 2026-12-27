@@ -49,13 +49,14 @@ The tests:
 | `text-weight` | Each text has weight 500 or 600. The check comes from phosphor-components (`check_text_weight.cpp`), and `text-weight_selftest` tests it |
 | `prose` | The text has no error from the checker of `dl-write` |
 | `quick-panel` | The tiles and the rows of the quick settings do what they show (`storybook/tests/test_quick_panel.cpp`) |
+| `session-hold` | The dialog when an app holds a logout or a restart has the right text, and the keyboard alone reaches it and leaves it (`storybook/tests/test_session_hold.cpp`) |
 | `window-map` | Each state of the window map has its mark, and the controls work (`storybook/tests/test_window_map.cpp`) |
 
 Each preset sets `BUILD_TESTING=ON`. Without a preset, the default is `OFF`, and CTest then finds no tests.
 
 Run the `dev` preset and the `local` preset through `../workspace/tools/run-slot`. It waits for a build slot and
 caps memory at 15 GB. Without that cap, systemd-oomd can stop the user's session when a build fills memory. The
-`standalone` preset compiles six files and needs no cap.
+`standalone` preset compiles only a few files and needs no cap.
 
 The files in `storybook/*.cpp` must compile with zero warnings. A warning from a phosphor library belongs to that
 library. Report a warning that shows a real defect. Do not edit the checkout.

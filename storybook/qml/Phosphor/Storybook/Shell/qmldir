@@ -33,6 +33,7 @@ OverviewWindows 1.0 OverviewWindows.qml
 PanelFrame 1.0 PanelFrame.qml
 PowerPanel 1.0 PowerPanel.qml
 QuickPanel 1.0 QuickPanel.qml
+SessionHold 1.0 SessionHold.qml
 SideBar 1.0 SideBar.qml
 ShortcutsSheet 1.0 ShortcutsSheet.qml
 StatsChip 1.0 StatsChip.qml
