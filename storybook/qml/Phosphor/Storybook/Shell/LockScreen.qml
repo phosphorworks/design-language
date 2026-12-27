@@ -23,6 +23,9 @@ Item {
     property string phase: "idle" // idle, checking, error, open
     // The power menu is open. It has no Lock and no Log out.
     property bool power: false
+    // What holds a restart from the power menu: "app", "apps" or "program". "failed" is a restart that did not start. The message shows no name, because anybody can
+    // read the lock screen. Past a program, the system needs a password, and its question cannot show here.
+    property string hold: ""
     property string layout: "centered" // centered, split
     property int notifications: 3
     // The senders to show: { icon, tone, title }. Empty shows only the number.
@@ -361,6 +364,30 @@ Item {
 
         PowerPanel {
             without: ["Lock", "Log out"]
+        }
+    }
+    // The message takes the place of the menu.
+    Loader {
+        anchors.right: parent.right
+        anchors.rightMargin: Metrics.pageMargin
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Metrics.pageMargin + Metrics.controlHeight + Metrics.space8
+        active: root.hold !== ""
+
+        sourceComponent: SessionHold {
+            width: 300
+            action: "Restart"
+            title: root.hold === "failed" ? "Could not restart" : root.hold === "apps" ? "2 apps have unsaved work" : root.hold === "program" ? "A program is blocking the restart" : "An app has unsaved work"
+            text: root.hold === "failed" ? "The system refused it." : ""
+            rejectText: root.hold === "failed" ? "Close" : "Cancel"
+            holders: [
+                {
+                    "system": root.hold === "program"
+                }
+            ]
+            acceptText: root.hold === "program" || root.hold === "failed" ? "" : "Restart anyway"
+            onAccepted: root.hold = ""
+            onRejected: root.hold = ""
         }
     }
 }
