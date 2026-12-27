@@ -61,7 +61,7 @@ Item {
             "id": "battery",
             "icon": "battery",
             "title": "Battery",
-            "description": "Remaining charge and charging state",
+            "description": "Charge and charging state",
             // A computer with no battery shows no icon.
             "condition": "When present",
             "visibility": "auto"
@@ -86,7 +86,7 @@ Item {
             "id": "power",
             "icon": "bolt",
             "title": "Power profile",
-            "description": "Balanced, Power saver or Performance",
+            "description": "Power saver or Performance",
             "condition": "When changed",
             "visibility": "auto"
         },
