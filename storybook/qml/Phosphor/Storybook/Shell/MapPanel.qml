@@ -30,6 +30,10 @@ import Phosphor.Design
 // and dim. The place that gets the window has the frame of a zone in the accent color. In the
 // snapping mode, each zone shows its number then, and the windows are dim, so that it is easy to read.
 //
+// The pen gives the current workspace a new name, in a field on its picture. Enter saves the name, and Escape
+// keeps the old one. While the compositor has not answered, the field is read-only and has a spinner. In the shell,
+// the spinner comes only after 300 ms. A refusal keeps the field, and its reason is below the workspaces.
+//
 // The other button of the chip opens the page of the layouts and the actions (`page` is "menu").
 Item {
     id: root
@@ -61,6 +65,16 @@ Item {
     readonly property bool _numbered: mode === "snapping" && dragged >= 0 && dropAt >= 0
     property var layoutNames: ["Main and stack", "Columns", "Grid"]
     property string layoutName: "Main and stack"
+    // The user edits the name of the current workspace, and `renameWaits` when the answer is not there.
+    property bool renaming: false
+    property bool renameWaits: false
+    property string renamedText: _workspace.name
+    // The pen gives the focus to the field.
+    property bool _focusesName: false
+    // The part of a picture that the field and its distance to the windows take.
+    readonly property real _nameOverlap: Metrics.controlHeight + 2 * Metrics.space4 - (Metrics.space6 + Metrics.lineCaption + Metrics.space4)
+    // Why the workspace does not get the new name.
+    property string renameFault: ""
     // Why the shell cannot give the workspace the mode that the user chose. The mode stays.
     property string refusal: ""
     // The scrolling mode has no layouts, and neither has a workspace with no mode.
@@ -313,6 +327,17 @@ Item {
                 onPicked: value => {
                     root.refusal = "";
                     root.mode = value;
+                }
+            }
+
+            IconButton {
+                anchors.verticalCenter: parent.verticalCenter
+                iconName: "edit"
+                text: "Rename the workspace"
+                onClicked: {
+                    root.renamedText = root._workspace.name;
+                    root._focusesName = true;
+                    root.renaming = true;
                 }
             }
 
@@ -793,15 +818,21 @@ Item {
                     contentItem: Column {
                         spacing: Metrics.space4
 
-                        LayoutPreview {
+                        Item {
                             width: parent.width
                             height: 56
-                            windows: root._pictureOf(space.index)
 
-                            DragCard {
-                                objectName: "workspaceCard"
-                                anchors.centerIn: parent
-                                visible: space.isTarget
+                            LayoutPreview {
+                                width: parent.width
+                                // The windows end above the field, and the workspace keeps its height.
+                                height: parent.height - (nameEditor.active ? root._nameOverlap : 0)
+                                windows: root._pictureOf(space.index)
+
+                                DragCard {
+                                    objectName: "workspaceCard"
+                                    anchors.centerIn: parent
+                                    visible: space.isTarget
+                                }
                             }
                         }
 
@@ -849,8 +880,82 @@ Item {
                         anchors.margins: Metrics.space4
                         visible: space.urgent
                     }
+
+                    // The field for the name, on the lower edge of the picture.
+                    Loader {
+                        id: nameEditor
+
+                        z: 1
+                        active: root.renaming && space.isCurrent
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        anchors.margins: Metrics.space4
+                        sourceComponent: InputField {
+                            objectName: "nameField"
+                            implicitHeight: Metrics.controlHeight
+                            leftPadding: Metrics.space8
+                            rightPadding: Metrics.space8 + (root.renameWaits ? wait.width + Metrics.space4 : 0)
+                            font.pixelSize: Metrics.textLabel
+                            text: root.renamedText
+                            placeholderText: "Name"
+                            readOnly: root.renameWaits
+                            Accessible.name: "Workspace name"
+                            Accessible.description: root.renameWaits ? "Saving the name" : root.renameFault
+                            onTextEdited: root.renameFault = ""
+                            onAccepted: root.renaming = false
+                            Keys.onEscapePressed: root.renaming = false
+                            persistentSelection: true
+                            Component.onCompleted: {
+                                if (root._focusesName)
+                                    forceActiveFocus();
+                                if (text === root._workspace.name)
+                                    selectAll();
+                                else
+                                    cursorPosition = length;
+                            }
+
+                            // In the shell the field has the focus. A window has one focus, so the story draws it.
+                            Rectangle {
+                                anchors.fill: parent
+                                visible: !parent.activeFocus
+                                radius: parent.background.radius
+                                color: "transparent"
+                                border.width: 1.5
+                                border.color: Theme.focus
+
+                                Rectangle {
+                                    visible: !root.renameWaits
+                                    x: parent.parent.cursorRectangle.x
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 2
+                                    height: parent.parent.cursorRectangle.height
+                                    radius: 1
+                                    color: Theme.focus
+                                }
+                            }
+
+                            Spinner {
+                                id: wait
+
+                                objectName: "nameWait"
+                                anchors.right: parent.right
+                                anchors.rightMargin: Metrics.space8
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: root.renameWaits
+                            }
+                        }
+                    }
                 }
             }
+        }
+
+        InlineMessage {
+            objectName: "renameFault"
+            width: root._inner
+            visible: root.renameFault !== ""
+            kind: "error"
+            text: root.renameFault
         }
     }
 }

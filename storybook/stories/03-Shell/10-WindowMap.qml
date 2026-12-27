@@ -311,6 +311,40 @@ Story {
     }
 
     Variant {
+        name: "A new name for the workspace: Enter saves it, and Escape keeps the old one"
+
+        PanelFrame {
+            MapPanel {
+                renaming: true
+            }
+        }
+    }
+
+    Variant {
+        name: "The compositor has not answered: the spinner comes after 300 ms, and the field is read-only"
+
+        PanelFrame {
+            MapPanel {
+                renaming: true
+                renameWaits: true
+                renamedText: "Reviews"
+            }
+        }
+    }
+
+    Variant {
+        name: "The compositor refuses the name: the text stays, and the reason is below the workspaces"
+
+        PanelFrame {
+            MapPanel {
+                renaming: true
+                renamedText: "7"
+                renameFault: "A name cannot be only a number."
+            }
+        }
+    }
+
+    Variant {
         name: "Placement off: the page has no layouts and no actions"
 
         PanelFrame {
