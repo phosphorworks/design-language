@@ -26,6 +26,232 @@ Story {
     }
 
     Variant {
+        name: "An app has unsaved work"
+
+        Grid {
+            columns: 2
+            spacing: Metrics.gapLoose
+
+            SessionHold {
+                action: "Log out"
+                holders: [
+                    {
+                        "name": "Text Editor"
+                    }
+                ]
+            }
+
+            SessionHold {
+                action: "Restart"
+                holders: [
+                    {
+                        "name": "Text Editor"
+                    }
+                ]
+            }
+
+            SessionHold {
+                action: "Shut down"
+                holders: [
+                    {
+                        "name": "Text Editor"
+                    }
+                ]
+            }
+        }
+    }
+
+    Variant {
+        name: "A program gives a reason, and the title tells what it blocks"
+
+        Grid {
+            columns: 2
+            spacing: Metrics.gapLoose
+
+            SessionHold {
+                action: "Log out"
+                holders: [
+                    {
+                        "name": "Disc Burner",
+                        "reason": "Writes a disc"
+                    }
+                ]
+            }
+
+            SessionHold {
+                action: "Restart"
+                holders: [
+                    {
+                        "name": "Package Updater",
+                        "reason": "Installs updates of the system",
+                        "system": true
+                    }
+                ]
+            }
+
+            SessionHold {
+                action: "Shut down"
+                holders: [
+                    {
+                        "name": "Package Updater",
+                        "reason": "Installs updates of the system",
+                        "system": true
+                    }
+                ]
+            }
+        }
+    }
+
+    Variant {
+        name: "Several hold the action: a program of the system comes first"
+
+        Grid {
+            columns: 2
+            spacing: Metrics.gapLoose
+
+            SessionHold {
+                action: "Log out"
+                holders: [
+                    {
+                        "name": "Text Editor"
+                    },
+                    {
+                        "name": "Image Editor"
+                    },
+                    {
+                        "name": "Notes"
+                    }
+                ]
+            }
+
+            SessionHold {
+                action: "Restart"
+                holders: [
+                    {
+                        "name": "Package Updater",
+                        "reason": "Installs updates of the system",
+                        "system": true
+                    },
+                    {
+                        "name": "Text Editor"
+                    },
+                    {
+                        "name": "Notes"
+                    }
+                ]
+            }
+
+            SessionHold {
+                action: "Shut down"
+                holders: [
+                    {
+                        "name": "Package Updater",
+                        "reason": "Installs updates of the system",
+                        "system": true
+                    },
+                    {
+                        "name": "Backup",
+                        "system": true
+                    },
+                    {
+                        "name": "Text Editor"
+                    }
+                ]
+            }
+        }
+    }
+
+    Variant {
+        name: "One more holder, and a program of the system that gives no reason"
+
+        Grid {
+            columns: 2
+            spacing: Metrics.gapLoose
+
+            SessionHold {
+                action: "Log out"
+                holders: [
+                    {
+                        "name": "Disc Burner",
+                        "reason": "Writes a disc"
+                    },
+                    {
+                        "name": "Text Editor"
+                    }
+                ]
+            }
+
+            SessionHold {
+                action: "Restart"
+                holders: [
+                    {
+                        "name": "Package Updater",
+                        "reason": "Installs updates of the system",
+                        "system": true
+                    },
+                    {
+                        "name": "Backup",
+                        "system": true
+                    }
+                ]
+            }
+
+            SessionHold {
+                action: "Shut down"
+                holders: [
+                    {
+                        "name": "Backup",
+                        "system": true
+                    }
+                ]
+            }
+        }
+    }
+
+    Variant {
+        name: "Without a name, and the longest text"
+
+        Grid {
+            columns: 2
+            spacing: Metrics.gapLoose
+
+            SessionHold {
+                action: "Log out"
+                holders: [
+                    {}
+                ]
+            }
+
+            SessionHold {
+                action: "Restart"
+                holders: [
+                    {
+                        "system": true
+                    }
+                ]
+            }
+
+            SessionHold {
+                action: "Shut down"
+                holders: [
+                    {
+                        "name": "Remote Desktop Connection to the Computer in the Office on the Second Floor",
+                        "reason": "Copies 1,204 files from the computer in the office to the folder Documents. A stop now leaves some of the files incomplete, and the next copy then starts again from the first file. It has 12 minutes left",
+                        "system": true
+                    },
+                    {
+                        "name": "Backup",
+                        "system": true
+                    },
+                    {
+                        "name": "Text Editor"
+                    }
+                ]
+            }
+        }
+    }
+
+    Variant {
         name: "Volume key"
 
         PanelFrame {

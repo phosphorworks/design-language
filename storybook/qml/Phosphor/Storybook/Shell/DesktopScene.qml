@@ -30,7 +30,7 @@ Item {
     readonly property var _windows: overview.workspaces[overview.current].windows
     readonly property var _focused: _windows.find(window => window.focused === true) ?? null
     property date now: new Date()
-    // A surface that does not open from the bar: "shortcuts", "password" or "lock".
+    // A surface that does not open from the bar: "shortcuts", "password", "hold" or "lock".
     property string overlay
 
     readonly property var _hosts: ({
@@ -336,6 +336,8 @@ Item {
                 BarChip {
                     id: powerChip
 
+                    objectName: "powerChip"
+
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Power"
                     icons: ["power"]
@@ -466,6 +468,10 @@ Item {
                     scene.panel = "";
                     if (name === "Lock")
                         scene.overlay = "lock";
+                    if (["Log out", "Restart", "Shut down"].includes(name)) {
+                        hold.action = name;
+                        scene.overlay = "hold";
+                    }
                 }
             }
         }
@@ -555,7 +561,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: Theme.shade
-        opacity: scene.overlay === "shortcuts" || scene.overlay === "password" ? 1 : 0
+        opacity: ["shortcuts", "password", "hold"].includes(scene.overlay) ? 1 : 0
         visible: opacity > 0
 
         Behavior on opacity {
@@ -626,6 +632,39 @@ Item {
                     scene.overlay = "";
                 }
             }
+        }
+    }
+
+    SessionHold {
+        id: hold
+
+        readonly property bool shown: scene.overlay === "hold"
+
+        anchors.centerIn: parent
+        scale: shown ? 1 : 0.94
+        opacity: shown ? 1 : 0
+        // Visible from the first moment, so that no key gets lost before the first frame of the fade.
+        visible: shown || opacity > 0
+        holders: [
+            {
+                "name": "Text Editor"
+            }
+        ]
+        // An item that is not visible cannot take the keyboard, and it can still be visible from the last time.
+        onVisibleChanged: if (shown && visible)
+            forceActiveFocus()
+        // The dialog keeps the keyboard when it hides, so give it back to the chip that opened the panel.
+        onShownChanged: (shown ? hold : powerChip).forceActiveFocus()
+        onAccepted: scene.overlay = ""
+        onRejected: scene.overlay = ""
+
+        Behavior on scale {
+            FlowSpring {
+                epsilon: 0.002
+            }
+        }
+        Behavior on opacity {
+            Fade {}
         }
     }
 
