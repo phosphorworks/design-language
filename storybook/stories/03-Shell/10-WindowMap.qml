@@ -6,7 +6,7 @@ import Phosphor.Design
 import Phosphor.Storybook
 import Phosphor.Storybook.Shell
 
-// The panel that the layout chip of the bar opens. The stage and the overview fill the screen. This
+// The panel that the layout chip of the bar opens. The overview fills the screen. This
 // panel is for one quick step: go to a window, or change the placement.
 Story {
     id: story

@@ -6,7 +6,7 @@ import QtQuick
 
 // Sample workspaces, and a sample of what the placement engine does. The real shell gets the
 // positions of the windows from the engine. This object gives each mode a different look, so that
-// the overview and the stage have real pictures to show.
+// the overview has real pictures to show.
 QtObject {
     // The workspaces are dynamic. A workspace that has no window goes away, and one empty workspace
     // is always at the end, for the next window. `name` is the name that the user gave. An empty

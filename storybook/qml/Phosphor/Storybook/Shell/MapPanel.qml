@@ -484,7 +484,7 @@ Item {
                                 Accessible.selected: chosen
 
                                 contentItem: Item {
-                                    // The window that the user drags is small and dim, as in the stage.
+                                    // The window that the user drags is small and dim.
                                     Item {
                                         anchors.fill: parent
                                         visible: !tile.empty
@@ -766,7 +766,7 @@ Item {
             color: Theme.line
         }
 
-        // The workspaces. The current one has the selected color, as in the stage.
+        // The workspaces. The current one has the selected color.
         Row {
             spacing: Metrics.gap
 

@@ -35,7 +35,6 @@ PowerPanel 1.0 PowerPanel.qml
 QuickPanel 1.0 QuickPanel.qml
 SideBar 1.0 SideBar.qml
 ShortcutsSheet 1.0 ShortcutsSheet.qml
-Stage 1.0 Stage.qml
 StatsChip 1.0 StatsChip.qml
 StatsPanel 1.0 StatsPanel.qml
 StatusIconsPanel 1.0 StatusIconsPanel.qml
