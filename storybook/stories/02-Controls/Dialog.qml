@@ -109,4 +109,52 @@ Story {
             }
         }
     }
+
+    Variant {
+        name: "Buttons that do not fit side by side go below each other, with the safe answer last"
+
+        Row {
+            spacing: Metrics.gapLoose
+
+            DialogCard {
+                width: 300
+                title: "Eine App hat ungesicherte Arbeit"
+                defaultAnswer: "reject"
+                rejectText: "Abbrechen"
+                acceptText: "Trotzdem herunterfahren"
+            }
+
+            DialogCard {
+                width: 320
+                title: "Darf nvim die Zwischenablage lesen?"
+                defaultAnswer: "reject"
+                rejectText: "Ablehnen"
+                acceptText: "Einmal zulassen"
+                extraText: "Immer zulassen"
+            }
+        }
+    }
+
+    Variant {
+        name: "The text size of the user: 90, 100 and 115 percent"
+
+        Row {
+            spacing: Metrics.gapLoose
+
+            Repeater {
+                model: [0.9, 1, 1.15]
+
+                DialogCard {
+                    required property real modelData
+
+                    width: 340
+                    textScale: modelData
+                    title: "Package Updater is blocking the restart"
+                    text: "It installs updates of the system."
+                    defaultAnswer: "reject"
+                    acceptText: "Restart anyway"
+                }
+            }
+        }
+    }
 }
