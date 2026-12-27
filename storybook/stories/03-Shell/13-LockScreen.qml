@@ -84,6 +84,50 @@ Story {
     }
 
     Variant {
+        name: "An app holds a restart from the power menu. The message does not name it."
+
+        LockScreen {
+            width: 760
+            height: 470
+            now: new Date(2026, 8, 12, 10, 24)
+            hold: "app"
+        }
+    }
+
+    Variant {
+        name: "Two apps hold the restart"
+
+        LockScreen {
+            width: 760
+            height: 470
+            now: new Date(2026, 8, 12, 10, 24)
+            hold: "apps"
+        }
+    }
+
+    Variant {
+        name: "The restart did not start"
+
+        LockScreen {
+            width: 760
+            height: 470
+            now: new Date(2026, 8, 12, 10, 24)
+            hold: "failed"
+        }
+    }
+
+    Variant {
+        name: "A program of the system blocks the restart. The user can only cancel."
+
+        LockScreen {
+            width: 760
+            height: 470
+            now: new Date(2026, 8, 12, 10, 24)
+            hold: "program"
+        }
+    }
+
+    Variant {
         name: "The password is correct, and the screen opens"
 
         LockScreen {
