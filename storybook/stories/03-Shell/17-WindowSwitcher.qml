@@ -54,7 +54,7 @@ Story {
 
         WindowSwitcher {
             windows: [story.many[0], Object.assign({}, story.many[1], {
-                    "title": "Notes of the design review: the window switcher, the overview and the stage"
+                    "title": "Notes of the design review: the window switcher, the overview and the window map"
                 })]
         }
     }
