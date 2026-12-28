@@ -191,6 +191,20 @@ private Q_SLOTS:
         QCOMPARE(selected(scene), QStringList{QStringLiteral("Projects")});
         press(scene, icon(scene, "Trash"));
         QCOMPARE(selected(scene), QStringList{QStringLiteral("Trash")});
+        // A right press beside it opens the menu of the icon there.
+        press(scene, icon(scene, "Trash"), Qt::RightButton);
+        QVERIFY(!menuEntry(scene, "empty").isEmpty());
+        press(scene, icon(scene, "Projects"), Qt::RightButton);
+        QVERIFY(menuShown(scene));
+        QCOMPARE(selected(scene), QStringList{QStringLiteral("Projects")});
+        QVERIFY(menuEntry(scene, "empty").isEmpty());
+        scene.key(Qt::Key_Escape);
+        press(scene, icon(scene, "Trash"));
+        // A drag beside it draws no selection frame.
+        scene.key(Qt::Key_Menu);
+        drag(scene, Empty, QPoint(60, 60));
+        QVERIFY(!menuShown(scene));
+        QCOMPARE(selected(scene), QStringList{QStringLiteral("Trash")});
         scene.key(Qt::Key_Menu);
         QVERIFY(menuShown(scene));
         press(scene, Empty);
@@ -216,6 +230,77 @@ private Q_SLOTS:
         QCOMPARE(desk(scene)->property("cut").toStringList(), QStringList{QStringLiteral("Notes.txt")});
     }
 
+    // With no folder to show, the menu makes no file that the user cannot see.
+    void aDesktopWithNoFolderHasOnlyTheMenu()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene));
+        desk(scene)->setProperty("problem", QStringLiteral("denied"));
+        QCOMPARE(icon(scene, "Projects"), nullptr);
+        press(scene, Empty, Qt::RightButton);
+        QVERIFY(menuShown(scene));
+        QCOMPARE(menuEntry(scene, "new").value(QStringLiteral("enabled")), QVariant(false));
+        QCOMPARE(menuEntry(scene, "undo").value(QStringLiteral("enabled")), QVariant(false));
+        QCOMPARE(menuEntry(scene, "selectAll").value(QStringLiteral("enabled")), QVariant(false));
+        QCOMPARE(menuEntry(scene, "paste").value(QStringLiteral("enabled")), QVariant(false));
+        QVERIFY(!menuEntry(scene, "displays").isEmpty());
+        scene.key(Qt::Key_Escape);
+        // The message is not the empty desktop.
+        press(scene, QPoint(60, 36), Qt::RightButton);
+        QVERIFY(!menuShown(scene));
+    }
+
+    // A file and the link of an app go to the trash together. The trash itself cannot.
+    void aMixedSelectionCanGoToTheTrash()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene));
+        press(scene, icon(scene, "Notes.txt"));
+        press(scene, icon(scene, "Browser"), Qt::LeftButton, Qt::ControlModifier);
+        scene.key(Qt::Key_Menu);
+        QVERIFY(!menuEntry(scene, "trash").isEmpty());
+        QVERIFY(menuEntry(scene, "cut").isEmpty());
+        scene.key(Qt::Key_Escape);
+        press(scene, icon(scene, "Trash"), Qt::LeftButton, Qt::ControlModifier);
+        scene.key(Qt::Key_Menu);
+        QVERIFY(menuShown(scene));
+        QVERIFY(menuEntry(scene, "trash").isEmpty());
+    }
+
+    // The field keeps the keyboard, and the keys select in the list.
+    void theKeysPickAnApp()
+    {
+        QmlScene scene;
+        QVERIFY(load(scene));
+        QQuickItem* const picker = item(scene, "picker");
+        picker->setVisible(true);
+        picker->forceActiveFocus();
+        scene.key(Qt::Key_Down);
+        scene.key(Qt::Key_Return);
+        QCOMPARE(scene.value("app").toString(), QStringLiteral("Browser"));
+        // Shift+Tab leaves the dialog, also when the card itself could take the focus.
+        const QQuickItem* const field = scene.window()->activeFocusItem();
+        scene.key(Qt::Key_Backtab, Qt::ShiftModifier);
+        QVERIFY(scene.window()->activeFocusItem() != field);
+        picker->forceActiveFocus();
+        scene.key(Qt::Key_M);
+        scene.key(Qt::Key_U);
+        scene.key(Qt::Key_Return);
+        QCOMPARE(scene.value("app").toString(), QStringLiteral("Music"));
+        // Nothing to take, and Escape clears the field before it closes the dialog.
+        scene.key(Qt::Key_Z);
+        scene.root()->setProperty("app", QString());
+        scene.key(Qt::Key_Down);
+        scene.key(Qt::Key_Return);
+        QCOMPARE(scene.value("app").toString(), QString());
+        scene.key(Qt::Key_Escape);
+        QVERIFY(!scene.value("canceled").toBool());
+        scene.key(Qt::Key_Return);
+        QCOMPARE(scene.value("app").toString(), QStringLiteral("Afterglow"));
+        scene.key(Qt::Key_Escape);
+        QVERIFY(scene.value("canceled").toBool());
+    }
+
 private:
     static constexpr QPoint Empty{500, 400};
     static constexpr QPoint InBar{600, 60};
@@ -234,6 +319,8 @@ private:
 
             Window {
                 property var names: []
+                property string app
+                property bool canceled: false
 
                 width: 800
                 height: 500
@@ -254,6 +341,13 @@ private:
                         width: 400
                         height: 40
                     }
+                }
+
+                DesktopAppPicker {
+                    objectName: "picker"
+                    visible: false
+                    onPicked: name => app = name
+                    onRejected: canceled = true
                 }
             }
         )")) {
@@ -294,6 +388,18 @@ private:
             return menu->property("shown").toBool();
         });
     }
+    static QVariantMap menuEntry(const QmlScene& scene, const char* id)
+    {
+        for (QQuickItem* const menu : QmlScene::withProperty(desk(scene), "openSubmenuIndex")) {
+            const QVariantList entries = menu->property("items").toList();
+            for (const QVariant& entry : entries) {
+                if (entry.toMap().value(QStringLiteral("id")).toString() == QString::fromLatin1(id)) {
+                    return entry.toMap();
+                }
+            }
+        }
+        return {};
+    }
     static QQuickItem* icon(const QmlScene& scene, const char* name)
     {
         scene.settle();
@@ -310,11 +416,10 @@ private:
                       Qt::KeyboardModifiers modifiers = {})
     {
         scene.settle();
-        // Two steps, as with a real button: the events between them can end the guard of a menu too early.
+        // Two steps, as with a real button: the events between them close a menu.
         QTest::mousePress(scene.window(), button, modifiers, at);
         QCoreApplication::processEvents();
         QTest::mouseRelease(scene.window(), button, modifiers, at);
-        // The end of a press beside a menu comes with the next events.
         QCoreApplication::processEvents();
     }
     static void press(const QmlScene& scene, QQuickItem* target, Qt::MouseButton button = Qt::LeftButton,

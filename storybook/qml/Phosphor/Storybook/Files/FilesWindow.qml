@@ -701,70 +701,21 @@ WindowFrame {
                     rejectText: "Keep the two"
                     extraText: "Skip"
 
-                    // The two files, with the facts that are different.
-                    Row {
+                    FileConflict {
                         width: parent.width
-                        spacing: Metrics.space8
-
-                        Repeater {
-                            model: [["Projects", "640 B", "2026-12-10 08:31", false], ["Backup", "702 B", "2026-12-10 09:15", true]]
-
-                            Rectangle {
-                                id: card
-
-                                required property var modelData
-
-                                width: (parent.width - Metrics.space8) / 2
-                                height: facts.height + 2 * Metrics.space12
-                                radius: Metrics.radiusCard
-                                color: Theme.card
-
-                                Column {
-                                    id: facts
-
-                                    x: Metrics.space12
-                                    y: Metrics.space12
-                                    width: parent.width - 2 * Metrics.space12
-                                    spacing: Metrics.space6
-
-                                    Item {
-                                        width: parent.width
-                                        height: Metrics.space20
-
-                                        Text {
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            text: card.modelData[0]
-                                            color: Theme.text
-                                            font.family: Metrics.fontUi
-                                            font.pixelSize: Metrics.textBody
-                                            font.weight: Metrics.weightStrong
-                                        }
-
-                                        Chip {
-                                            anchors.right: parent.right
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            visible: card.modelData[3]
-                                            text: "Newer"
-                                            tone: "accent"
-                                        }
-                                    }
-
-                                    Repeater {
-                                        model: [card.modelData[1], card.modelData[2]]
-
-                                        Text {
-                                            required property string modelData
-
-                                            text: modelData
-                                            color: Theme.muted
-                                            font.family: Metrics.fontMono
-                                            font.pixelSize: Metrics.textLabel
-                                            font.weight: Metrics.weightBody
-                                        }
-                                    }
-                                }
+                        files: [
+                            {
+                                "place": "Projects",
+                                "size": "640 B",
+                                "time": "2026-12-10 08:31"
+                            },
+                            {
+                                "place": "Backup",
+                                "size": "702 B",
+                                "time": "2026-12-10 09:15",
+                                "newer": true
                             }
-                        }
+                        ]
                     }
 
                     SettingGroup {
