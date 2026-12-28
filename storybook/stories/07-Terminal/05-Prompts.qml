@@ -2,14 +2,28 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
 import QtQuick
-import Phosphor.Design
 import Phosphor.Storybook
 import Phosphor.Storybook.Apps
 
 // The questions that the terminal asks. Each one is the dialog of the suite: a title that is the
 // question, one sentence, and two buttons. The button with the accent is the safe answer or the
-// answer that the user asked for.
+// answer that the user asked for. Close confirmations separate closing one pane from closing a
+// whole multi-pane tab.
 Story {
+    id: story
+
+    readonly property var splitTabs: [
+        {
+            "text": "build",
+            "chip": "3 panes",
+            "chipTone": "accent",
+            "status": "working"
+        },
+        {
+            "text": "logs"
+        }
+    ]
+
     Variant {
         name: "A tab that runs a program closes"
 
@@ -18,6 +32,38 @@ Story {
             implicitHeight: 444
             focused: true
             overlay: "confirm"
+        }
+    }
+
+    Variant {
+        name: "Scoped close confirmation for one pane while sibling panes stay open"
+
+        TerminalWindow {
+            implicitWidth: 900
+            implicitHeight: 460
+            focused: true
+            panes: "three"
+            pane: 1
+            paneHeaders: true
+            tabs: story.splitTabs
+            overlay: "confirm"
+            overlayVariant: "pane"
+        }
+    }
+
+    Variant {
+        name: "Scoped close confirmation for a three-pane tab listing active commands across panes"
+
+        TerminalWindow {
+            implicitWidth: 900
+            implicitHeight: 480
+            focused: true
+            panes: "three"
+            pane: 1
+            paneHeaders: true
+            tabs: story.splitTabs
+            overlay: "confirm"
+            overlayVariant: "tab"
         }
     }
 

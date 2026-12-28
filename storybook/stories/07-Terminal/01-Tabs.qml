@@ -10,7 +10,8 @@ import Phosphor.Storybook.Apps
 // runs with a chip. The tab has no number and no separator.
 //
 // The desktop draws the title bar, so the tabs are a row of the window below it. The right end of
-// the row has the button for a new tab and the button for the list of commands.
+// the row has the button for a new tab and the button for the list of commands. Flush top-edge
+// tabs hide the title bar for top-edge pointer targeting.
 Story {
     id: story
 
@@ -63,6 +64,18 @@ Story {
 
         TerminalWindow {
             tabs: ["shell-design"]
+        }
+    }
+
+    Variant {
+        name: "Flush top-edge tabs with hidden title bar for top-edge pointer targeting"
+
+        TerminalWindow {
+            implicitWidth: 760
+            focused: true
+            flushTabs: true
+            tabs: story.tabs
+            onTabPicked: index => tab = index
         }
     }
 
