@@ -33,10 +33,9 @@ FocusScope {
     property bool _keysBeforeMenu: false
     // The window lost the focus, and not the icons in it.
     property bool _windowLeft: false
-    // A press beside the menu closes it. True until its release, because the same press must not go to
-    // the part below.
-    property bool _menuCloses: false
     property string dropOn
+    // The state of the desktop folder: "missing", "denied" or "".
+    property string problem
     property var drag: null
     property string openMenu
     property string openSubmenu
@@ -52,8 +51,10 @@ FocusScope {
 
     // The names of the entries to open.
     signal opened(var names)
+    signal folderRequested
 
-    readonly property var _shown: settings.show ? entries.filter(entry => settings.trash || entry.kind !== "trash") : []
+    readonly property bool _available: settings.available && problem === ""
+    readonly property var _shown: settings.show && _available ? entries.filter(entry => settings.trash || entry.kind !== "trash") : []
     readonly property var _picked: _shown.filter(entry => selected.includes(entry.name))
     readonly property var _menu: menuLoader.item
 
@@ -106,7 +107,9 @@ FocusScope {
         _keysBeforeMenu = keys;
         menuLoader.active = true;
         _menu.accessibleName = _picked.length > 1 ? "Selected icons" : _picked.length === 1 ? _picked[0].name : "Desktop";
-        _menu.open(x, y, _picked.length > 0 ? DesktopSamples.menuFor(_picked) : DesktopSamples.desktop(settings, true, "Undo rename"));
+        _menu.open(x, y, _picked.length > 0 ? DesktopSamples.menuFor(_picked) : DesktopSamples.desktop(Object.assign({}, settings, {
+            "available": _available
+        }), true, "Undo rename"));
     }
 
     function _keyMenu() {
@@ -147,11 +150,6 @@ FocusScope {
         _focusIcons(true);
     }
 
-    function _endMenuPress() {
-        if (!pointer.active)
-            _menuCloses = false;
-    }
-
     // Gives the focus to the icons, and ends a rename. The ring shows only when the user works with the
     // keys.
     function _focusIcons(byKeys: bool) {
@@ -160,10 +158,10 @@ FocusScope {
         keys = byKeys;
     }
 
-    // No icon, bar or window is at `at`. A handler of the wallpaper also gets the presses on the items
+    // No icon, message, bar or window is at `at`. A handler of the wallpaper also gets the presses on the items
     // above it.
     function _empty(at: point): bool {
-        return above.childAt(at.x, at.y) === null && !_shown.some((entry, index) => {
+        return above.childAt(at.x, at.y) === null && !(plate.visible && plate.contains(plate.mapFromItem(root, at))) && !_shown.some((entry, index) => {
             const icon = icons.itemAt(index);
             return icon !== null && icon.contains(icon.mapFromItem(root, at));
         });
@@ -177,11 +175,8 @@ FocusScope {
             return;
         _showMenu(menuAt.x, menuAt.y);
         const index = _menu.items.findIndex(entry => entry.id === openSubmenu);
-        if (index >= 0) {
-            _menu.currentIndex = index;
-            // ContextMenu has no public function that opens a submenu.
-            _menu._openSubmenu(index, false);
-        }
+        if (index >= 0)
+            _menu.openSubmenu(index);
     }
 
     WallpaperPicture {
@@ -191,7 +186,7 @@ FocusScope {
 
         TapHandler {
             onTapped: eventPoint => {
-                if (root._menuCloses || !root._empty(eventPoint.position))
+                if (!root._empty(eventPoint.position))
                     return;
                 root.selected = [];
                 root._focusIcons(false);
@@ -230,7 +225,7 @@ FocusScope {
                 }).map(entry => entry.name);
             }
             onActiveChanged: {
-                drawing = active && !root._menuCloses && root._empty(from);
+                drawing = active && root._empty(from);
                 if (drawing)
                     root._focusIcons(false);
                 if (!active)
@@ -339,8 +334,6 @@ FocusScope {
                 dropTarget: root.dropOn === modelData.name
                 renameError: renaming ? root._renameError : ""
                 onPressed: modifiers => {
-                    if (root._menuCloses)
-                        return;
                     root._focusIcons(false);
                     root.current = index;
                     if (modifiers & Qt.ControlModifier)
@@ -371,6 +364,33 @@ FocusScope {
                     when: root.hot === icon.modelData.name
                     value: true
                 }
+            }
+        }
+    }
+
+    // The desktop folder has a problem. The message has a plate, as each part on the wallpaper.
+    Rectangle {
+        id: plate
+
+        x: root.inset
+        y: root.topInset
+        width: Math.min(440, root.width - 2 * root.inset)
+        height: message.implicitHeight
+        visible: root.problem !== ""
+        radius: Metrics.radiusCard
+        color: Theme.shellSurface
+
+        InlineMessage {
+            id: message
+
+            width: parent.width
+            kind: "warning"
+            text: root.problem === "missing" ? "The desktop folder does not exist." : "You do not have permission to read the desktop folder."
+
+            PushButton {
+                visible: root.problem === "missing"
+                text: "Create the folder"
+                onClicked: root.folderRequested()
             }
         }
     }
@@ -455,25 +475,7 @@ FocusScope {
         sourceComponent: ContextMenu {
             boundsMargin: Metrics.space8
             onTriggered: id => root._run(id)
-            onClosed: {
-                root._menuCloses = true;
-                Qt.callLater(root._endMenuPress);
-                root._focusIcons(root._keysBeforeMenu);
-            }
-        }
-    }
-
-    // In front of all parts. A handler sees no press that a part in front of it took, and a press beside
-    // the menu can be on an icon.
-    Item {
-        anchors.fill: parent
-
-        PointHandler {
-            id: pointer
-
-            acceptedButtons: Qt.AllButtons
-            onActiveChanged: if (!active)
-                Qt.callLater(root._endMenuPress)
+            onClosed: root._focusIcons(root._keysBeforeMenu)
         }
     }
 }

@@ -83,6 +83,17 @@ Story {
     }
 
     Variant {
+        name: "View, when the desktop folder is the home folder. The desktop shows no icons."
+
+        Desk {
+            openSubmenu: "view"
+            settings: Object.assign({}, DesktopSamples.settings, {
+                "available": false
+            })
+        }
+    }
+
+    Variant {
         name: "Sort by"
 
         Desk {
@@ -125,6 +136,15 @@ Story {
         IconDesk {
             height: 560
             entries: DesktopSamples.entries.slice(0, 3)
+        }
+    }
+
+    Variant {
+        name: "A file and an app"
+
+        IconDesk {
+            height: 260
+            entries: [DesktopSamples.entries[1], DesktopSamples.entries[3]]
         }
     }
 

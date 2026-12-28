@@ -14,9 +14,12 @@ AuthDialog 1.0 AuthDialog.qml
 BarStrip 1.0 BarStrip.qml
 CalendarPanel 1.0 CalendarPanel.qml
 CompositorViews 1.0 CompositorViews.qml
+DesktopAppPicker 1.0 DesktopAppPicker.qml
 DesktopIcon 1.0 DesktopIcon.qml
 DesktopIcons 1.0 DesktopIcons.qml
+DesktopProperties 1.0 DesktopProperties.qml
 DesktopScene 1.0 DesktopScene.qml
+DesktopTasks 1.0 DesktopTasks.qml
 InboxPanel 1.0 InboxPanel.qml
 LauncherEmojiPanel 1.0 LauncherEmojiPanel.qml
 LauncherFilters 1.0 LauncherFilters.qml

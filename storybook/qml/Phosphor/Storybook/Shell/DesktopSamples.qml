@@ -14,12 +14,6 @@ import Phosphor.Design
 QtObject {
     id: root
 
-    // The scissors of "Cut". The set of Phosphor.Design does not have them.
-    Component.onCompleted: Icons.register("cut", {
-        "d": "M3 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12",
-        "fill": false
-    })
-
     // One dark picture and one light picture, so that a story can show the names on each.
     readonly property var darkLook: ({
             "kind": "night",
@@ -73,7 +67,35 @@ QtObject {
         }
     ]
 
-    // The settings of the icons, with their defaults.
+    readonly property var apps: [
+        {
+            "name": "Afterglow",
+            "app": "terminal"
+        },
+        {
+            "name": "Browser",
+            "app": "browser"
+        },
+        {
+            "name": "Files",
+            "app": "files"
+        },
+        {
+            "name": "Messages",
+            "app": "chat"
+        },
+        {
+            "name": "Music",
+            "app": "music"
+        },
+        {
+            "name": "Text editor",
+            "app": "editor"
+        }
+    ]
+
+    // The settings of the icons, with their defaults. `available` is not a setting. It is false
+    // when the desktop has no folder to show, for example because its folder is the home folder.
     readonly property var settings: ({
             "size": "medium",
             "align": true,
@@ -82,6 +104,7 @@ QtObject {
             "previews": true,
             "trash": true,
             "show": true,
+            "available": true,
             "sort": "name",
             "reverse": false,
             "foldersFirst": true
@@ -121,14 +144,18 @@ QtObject {
     }
 
     // The menu of the empty desktop. `undo` is the last action, for example "Undo rename".
+    // With no icons to show, "New", "Paste", "Undo" and "Select all" are off.
     function desktop(state: var, canPaste: bool, undo: string): var {
         return [_entry("new", "New", "plus", "", {
-                "submenu": newItems()
+                "submenu": newItems(),
+                "enabled": state.available
             }), _entry("paste", "Paste", "paste", "Ctrl+V", {
-                "enabled": canPaste
+                "enabled": canPaste && state.available
             }), _entry("undo", undo === "" ? "Undo" : undo, "undo", "Ctrl+Z", {
-                "enabled": undo !== ""
-            }), _entry("selectAll", "Select all", "selectAll", "Ctrl+A"), _line, _entry("view", "View", "viewIcons", "", {
+                "enabled": undo !== "" && state.available
+            }), _entry("selectAll", "Select all", "selectAll", "Ctrl+A", {
+                "enabled": state.available
+            }), _line, _entry("view", "View", "viewIcons", "", {
                 "submenu": viewItems(state)
             }), _entry("sort", "Sort by", "swapVertical", "", {
                 "submenu": sortItems(state)
@@ -147,7 +174,9 @@ QtObject {
         };
         return [_heading("Icon size"), _check("small", "Small", state.size === "small"), _check("medium", "Medium", state.size === "medium"), _check("large", "Large", state.size === "large"), _line, _check("arrange", "Arrange automatically", state.arrange), _check("align", "Align to grid", state.align, free), _check("lock", "Lock places", state.lock, free), _entry("cleanUp", "Clean up", "", "", {
                 "enabled": !state.arrange && !state.lock
-            }), _line, _check("previews", "Previews", state.previews), _check("trash", "Trash", state.trash), _check("show", "Desktop icons", state.show)];
+            }), _line, _check("previews", "Previews", state.previews), _check("trash", "Trash", state.trash), _check("show", "Desktop icons", state.show && state.available, {
+                "enabled": state.available
+            })];
     }
 
     // After the user moves an icon, no key has the check.
@@ -198,7 +227,8 @@ QtObject {
     }
 
     // The menu of several icons has only the entries that apply to all of them. The trash can only open,
-    // and a file action does not apply to the link of an app.
+    // and only the files can be cut or copied. "Move to the trash" also takes the link of an app, and the
+    // app stays.
     function several(picked: var): var {
         const has = kind => picked.some(entry => entry.kind === kind);
         const list = [_heading(picked.length + " selected"), _entry("open", "Open all", "external", "Enter", {
@@ -208,6 +238,8 @@ QtObject {
             list.push(_entry("cut", "Cut", "cut", "Ctrl+X"), _entry("copy", "Copy", "copy", "Ctrl+C"), _entry("copyPath", "Copy the paths", "text", "Ctrl+Shift+C"), _entry("duplicate", "Duplicate", "layers", "Ctrl+D"), _line, _entry("group", "Move to a new folder", "folder", ""), _entry("rename", "Rename", "edit", "F2"), _entry("pack", "Pack into an archive", "package", ""), _entry("trash", "Move to the trash", "trash", "Del"), _line);
         else if (picked.every(entry => entry.kind === "app"))
             list.push(_entry("remove", "Remove from desktop", "close", "Del"), _line);
+        else if (!has("trash"))
+            list.push(_entry("trash", "Move to the trash", "trash", "Del"), _line);
         list.push(_entry("properties", "Properties", "info", "Alt+Enter"));
         return list;
     }
