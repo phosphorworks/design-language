@@ -17,6 +17,9 @@ Rectangle {
     id: root
 
     property var entries: []
+    // An entry without an icon keeps the space of the icon.
+    property bool iconSpace: true
+    property real minimumWidth: 290
 
     width: column.width + 2 * Metrics.space6
     height: column.height + 2 * Metrics.space6
@@ -32,18 +35,23 @@ Rectangle {
 
         x: Metrics.space6
         y: Metrics.space6
-        // The longest entry has room at each text size.
+        // The longest entry has room at each text size. A story can load its rows after the menu, and itemAt()
+        // has no change signal. The width thus follows the number of the rows that are ready.
         width: {
-            let widest = 290;
+            const ready = rowsReady;
+            let widest = root.minimumWidth;
             for (let i = 0; i < rows.count; ++i)
                 widest = Math.max(widest, rows.itemAt(i)?.wanted ?? 0);
             return widest;
         }
 
+        property int rowsReady: 0
+
         Repeater {
             id: rows
 
             model: root.entries
+            onItemAdded: ++column.rowsReady
 
             Column {
                 id: entry
@@ -66,7 +74,7 @@ Rectangle {
                     enabled: entry.modelData.off !== true
                     text: entry.modelData.text ?? ""
                     iconName: entry.modelData.icon ?? ""
-                    iconSpace: true
+                    iconSpace: root.iconSpace
                     keys: entry.modelData.keys ?? []
                     checkable: entry.modelData.checked !== undefined
                     checked: entry.modelData.checked === true
