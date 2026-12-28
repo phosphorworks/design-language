@@ -46,7 +46,7 @@ if(BUILD_TESTING)
     # The presses on a story part, the keys of the overview, and the marks of the window map. They use the test
     # window of phosphor-components.
     find_package(Qt6 ${PHOSPHOR_DESIGN_QT_MIN} REQUIRED COMPONENTS Test QuickTest)
-    foreach(name overview quick_panel session_hold window_map)
+    foreach(name desktop_icons overview quick_panel session_hold window_map)
         set(target test_${name})
         qt_add_executable(${target} tests/${target}.cpp)
         target_include_directories(${target} PRIVATE
