@@ -122,7 +122,8 @@ Item {
     Column {
         id: clock
 
-        x: root._split ? root.width * 0.12 : (root.width - width) / 2
+        // A large text on a narrow screen moves to the left, so that the time never covers the account.
+        x: root._split ? Math.max(Metrics.space24, Math.min(root.width * 0.12, account.x - width - Metrics.space16)) : (root.width - width) / 2
         y: root._split ? (root.height - height) / 2 : root.height / 2 - height - Metrics.space16
         spacing: Metrics.space8
 

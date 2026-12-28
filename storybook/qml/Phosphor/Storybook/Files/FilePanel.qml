@@ -70,9 +70,20 @@ Rectangle {
 
     readonly property var shown: entries.filter(entry => (showHidden || entry.hidden !== true) && (filter === "" || entry.kind === "up" || entry.name.toLowerCase().includes(filter.toLowerCase())))
     readonly property bool wide: width >= 470
+    // The room for the date at the right of the size. The date has room at each text size.
+    readonly property real dateColumn: wide ? Math.max(128, Math.ceil(dateMetrics.advanceWidth) + Metrics.space12) : 0
     readonly property var views: [["details", "viewDetails", "Details"], ["list", "viewList", "List"], ["icons", "viewIcons", "Icons"], ["thumbnails", "viewThumbnails", "Thumbnails"], ["columns", "equalize", "Columns"]]
     // The view is a view of a folder, and not a state of the panel.
     readonly property bool folder: views.some(entry => entry[0] === view)
+
+    TextMetrics {
+        id: dateMetrics
+
+        font.family: Metrics.fontMono
+        font.pixelSize: Metrics.textLabel
+        font.weight: Metrics.weightBody
+        text: "2026-12-10 09:29"
+    }
     readonly property bool flat: folder && view !== "columns"
     readonly property int count: shown.filter(entry => entry.kind !== "up").length
     readonly property Item placeItem: bar.placeItem
@@ -295,7 +306,7 @@ Rectangle {
 
         Text {
             anchors.right: parent.right
-            anchors.rightMargin: (root.wide ? 128 : 0) + Metrics.space8
+            anchors.rightMargin: root.dateColumn + Metrics.space8
             anchors.verticalCenter: parent.verticalCenter
             text: "Size"
             color: Theme.muted
@@ -388,7 +399,7 @@ Rectangle {
                             id: size
 
                             anchors.right: parent.right
-                            anchors.rightMargin: (root.wide ? 128 : 0) + Metrics.space8
+                            anchors.rightMargin: root.dateColumn + Metrics.space8
                             anchors.verticalCenter: parent.verticalCenter
                             text: row.modelData.size ?? ""
                             color: row.mark ? Theme.accent : Theme.muted

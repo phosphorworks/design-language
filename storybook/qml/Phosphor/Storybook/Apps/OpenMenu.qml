@@ -32,15 +32,24 @@ Rectangle {
 
         x: Metrics.space6
         y: Metrics.space6
-        width: 290
+        // The longest entry has room at each text size.
+        width: {
+            let widest = 290;
+            for (let i = 0; i < rows.count; ++i)
+                widest = Math.max(widest, rows.itemAt(i)?.wanted ?? 0);
+            return widest;
+        }
 
         Repeater {
+            id: rows
+
             model: root.entries
 
             Column {
                 id: entry
 
                 required property var modelData
+                readonly property real wanted: item.visible ? Math.ceil(item.implicitWidth) : 0
 
                 width: parent.width
 
@@ -50,6 +59,8 @@ Rectangle {
                 }
 
                 MenuItem {
+                    id: item
+
                     width: parent.width
                     visible: entry.modelData.line !== true
                     enabled: entry.modelData.off !== true

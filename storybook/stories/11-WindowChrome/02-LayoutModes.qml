@@ -330,7 +330,7 @@ Item {
                             text: "$ ctest --preset standalone"
                             color: Theme.accent
                             font.family: Metrics.fontMono
-                            font.pixelSize: Metrics.textLabel
+                            font.pixelSize: Metrics.textSize("textLabel", 1)
                             font.weight: Metrics.weightBody
                         }
                         Text {
@@ -339,7 +339,7 @@ Item {
                             text: "4/4 tests passed (0 warnings)"
                             color: Theme.success
                             font.family: Metrics.fontMono
-                            font.pixelSize: Metrics.textLabel
+                            font.pixelSize: Metrics.textSize("textLabel", 1)
                             font.weight: Metrics.weightBody
                         }
                         Text {
@@ -449,7 +449,7 @@ Item {
                                 text: "ninja: 0 warnings"
                                 color: Theme.success
                                 font.family: Metrics.fontMono
-                                font.pixelSize: Metrics.textCaption
+                                font.pixelSize: Metrics.textSize("textCaption", 1)
                                 font.weight: Metrics.weightBody
                             }
                             Rectangle {

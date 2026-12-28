@@ -50,7 +50,7 @@ build-standalone/storybook/phosphor-storybook
 ```
 
 When you save a file, the storybook loads the QML again and keeps the current story. The toolbar changes the
-scheme, the accent, the corner radius, the density, the material and the speed of motion.
+scheme, the accent, the corner radius, the density, the text size, the material and the speed of motion.
 
 To change a component and see it at once, build the `components` preset and edit the files of
 `../phosphor-components`:

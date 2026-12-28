@@ -455,7 +455,7 @@ Story {
                         text: modelData
                         color: index === 0 || index === 3 ? Theme.text : Theme.muted
                         font.family: Metrics.fontMono
-                        font.pixelSize: Metrics.textBody
+                        font.pixelSize: Metrics.textSize("textBody", 1)
                         font.weight: Metrics.weightBody
                     }
                 }
