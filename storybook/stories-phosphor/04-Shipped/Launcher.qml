@@ -647,7 +647,7 @@ Story {
                             width: parent.width
                             height: visible ? implicitHeight : 0
                             current: stackedRow.index === 0
-                            catalog: mockCatalog
+                            onMenuRequested: story.lastAction = "Asked for the menu of " + stackedRow.title
                             onClicked: mockResults.activate(stackedRow.index, false)
                         }
                     }
