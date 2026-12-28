@@ -47,6 +47,7 @@ QVariantMap defaultGlobals()
         {QStringLiteral("accent"), QStringLiteral("blue")},
         {QStringLiteral("corners"), 16},
         {QStringLiteral("density"), QStringLiteral("comfortable")},
+        {QStringLiteral("textScale"), 100},
         {QStringLiteral("motion"), QStringLiteral("fluid")},
         {QStringLiteral("slow"), 1},
         {QStringLiteral("glow"), true},

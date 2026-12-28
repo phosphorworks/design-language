@@ -44,6 +44,7 @@ defaults, so two captures with the same arguments give the same picture.
 | `accent` | `blue`, `cyan`, `purple`, `rose` | `blue` |
 | `corners` | 0 to 24 | 16 |
 | `density` | `comfortable`, `compact` | `comfortable` |
+| `textScale` | 90 to 115, in percent | 100 |
 | `motion` | `calm`, `fluid`, `lively` | `fluid` |
 | `slow` | 1, 4 | 1 |
 | `glow` | `true`, `false` | `true` |
@@ -58,6 +59,7 @@ a larger height for a long guide page, for example `--size 1360x1700`.
 | A component | Its story with `scheme=dark` and with `scheme=light`. A color that is not a token shows when the scheme changes |
 | An item with a radius | `corners=0` and `corners=24`. An inner radius that does not use `Metrics` shows at the limits |
 | An item with a height or a padding | `density=compact` |
+| An item with a text | `textScale=115` |
 | A token | Each story that reads the token. Use the script below |
 
 ```sh

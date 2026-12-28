@@ -27,6 +27,10 @@ Rectangle {
     property string chipTone: "neutral"
     property bool hints: false
 
+    // The terminal has a font setting of its own. Thus its text does not follow the text size of the interface.
+    readonly property int textHeight: Metrics.textSize("textBody", 1)
+    readonly property int lineHeight: Metrics.textSize("lineBody", 1)
+
     color: Theme.surface
     clip: true
 
@@ -46,7 +50,7 @@ Rectangle {
 
                 // A positioner does not place an item with a width of 0, so an empty line has a width.
                 width: Math.max(1, implicitWidth)
-                height: Metrics.lineBody
+                height: root.lineHeight
 
                 Repeater {
                     model: line.modelData
@@ -57,7 +61,7 @@ Rectangle {
                         text: modelData[1]
                         color: Theme[modelData[0]] ?? Theme.text
                         font.family: Metrics.fontMono
-                        font.pixelSize: Metrics.textBody
+                        font.pixelSize: root.textHeight
                         // No weight: the user sets the font of the grid, and its default is 400.
                         font.underline: (root.hints && modelData[2] !== undefined) || modelData[3] === "link"
 
@@ -84,7 +88,7 @@ Rectangle {
                 Rectangle {
                     visible: line.index === root.lines.length - 1
                     width: Metrics.space8
-                    height: Metrics.lineBody - Metrics.space2
+                    height: root.lineHeight - Metrics.space2
                     radius: 1
                     color: Theme.focus
                     opacity: root.active ? 1 : 0.4

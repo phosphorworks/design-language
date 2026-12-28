@@ -310,7 +310,7 @@ Item {
                         textFormat: Text.PlainText
                         color: Theme.text
                         font.family: Metrics.fontMono
-                        font.pixelSize: Metrics.textLabel
+                        font.pixelSize: Metrics.textSize("textLabel", 1)
                         font.weight: Metrics.weightStrongMono
                     }
 
@@ -321,7 +321,7 @@ Item {
                         textFormat: Text.PlainText
                         color: Theme.muted
                         font.family: Metrics.fontMono
-                        font.pixelSize: Metrics.textLabel
+                        font.pixelSize: Metrics.textSize("textLabel", 1)
                         font.weight: Metrics.weightBody
                     }
 
@@ -332,7 +332,7 @@ Item {
                         textFormat: Text.PlainText
                         color: Theme.success
                         font.family: Metrics.fontMono
-                        font.pixelSize: Metrics.textLabel
+                        font.pixelSize: Metrics.textSize("textLabel", 1)
                         font.weight: Metrics.weightBody
                     }
 
@@ -343,7 +343,7 @@ Item {
                         textFormat: Text.PlainText
                         color: Theme.success
                         font.family: Metrics.fontMono
-                        font.pixelSize: Metrics.textLabel
+                        font.pixelSize: Metrics.textSize("textLabel", 1)
                         font.weight: Metrics.weightBody
                     }
 
@@ -354,7 +354,7 @@ Item {
                         textFormat: Text.PlainText
                         color: Theme.success
                         font.family: Metrics.fontMono
-                        font.pixelSize: Metrics.textLabel
+                        font.pixelSize: Metrics.textSize("textLabel", 1)
                         font.weight: Metrics.weightBody
                     }
 
@@ -365,7 +365,7 @@ Item {
                         textFormat: Text.PlainText
                         color: Theme.success
                         font.family: Metrics.fontMono
-                        font.pixelSize: Metrics.textLabel
+                        font.pixelSize: Metrics.textSize("textLabel", 1)
                         font.weight: Metrics.weightBody
                     }
                 }
@@ -389,7 +389,7 @@ Item {
                         textFormat: Text.PlainText
                         color: Theme.text
                         font.family: Metrics.fontMono
-                        font.pixelSize: Metrics.textLabel
+                        font.pixelSize: Metrics.textSize("textLabel", 1)
                         font.weight: Metrics.weightBody
                     }
 

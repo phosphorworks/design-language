@@ -66,6 +66,28 @@ WindowFrame {
         }
     ]
     readonly property var _links: [[["rose", "❯ "], ["text", "gh pr list"]], [["muted", "#32  "], ["cyan", "github.com/phosphorworks/phosphor-components/pull/32", "A"]], [["muted", "#41  "], ["cyan", "github.com/phosphorworks/phosphor-shell-libs/pull/41", "S"]], [["muted", "docs "], ["cyan", "phosphor-works.org/afterglow", "D"]], [], [["rose", "❯ "]]]
+    // The commands of a script. Its author can tell what a command does: the list shows that for the
+    // current command, on a line below the list.
+    readonly property var _scriptCommands: [
+        {
+            "text": "Deploy to staging",
+            "description": "Builds this branch and sends it to the staging server",
+            "icon": "script",
+            "detail": "Script"
+        },
+        {
+            "text": "Follow the deploy log",
+            "description": "Opens a split below this pane, connects to each server of the group and shows the log until you close the split",
+            "icon": "script",
+            "detail": "Script"
+        },
+        {
+            "text": "Cancel the deploy",
+            "icon": "script",
+            "detail": "Script"
+        }
+    ]
+    readonly property int _described: ["described", "describedLong", "describedNone"].indexOf(overlayVariant)
     // The commands in their groups. The list shows the groups while its field is empty.
     readonly property var commands: [
         {
@@ -513,8 +535,8 @@ WindowFrame {
                 height: implicitHeight
                 rows: 6
                 placeholderText: root.overlay === "select" ? "Session" : "Command"
-                query: root.overlayVariant === "search" ? "split" : root.overlayVariant === "none" ? "zed" : root.overlayVariant === "update" ? "new" : ""
-                current: root.overlayVariant === "search" || root.overlayVariant === "update" ? 1 : 0
+                query: root._described >= 0 ? "deploy" : root.overlayVariant === "search" ? "split" : root.overlayVariant === "none" ? "zed" : root.overlayVariant === "update" ? "new" : ""
+                current: root._described >= 0 ? root._described : root.overlayVariant === "search" || root.overlayVariant === "update" ? 1 : 0
                 model: root.overlay === "select" ? [
                     {
                         "text": "prod-db",
@@ -530,7 +552,7 @@ WindowFrame {
                         "text": "local",
                         "icon": "terminal"
                     }
-                ] : root.commands.filter(command => command.text.toLowerCase().includes(query.toLowerCase()))
+                ] : (root._described >= 0 ? root._scriptCommands : root.commands).filter(command => command.text.toLowerCase().includes(query.toLowerCase()))
             }
         }
 
@@ -599,7 +621,7 @@ WindowFrame {
         TerminalTransferDialog {
             anchors.horizontalCenter: parent.horizontalCenter
             // The command that asks stays in view above the question.
-            y: Metrics.space8 + 2 * (Metrics.lineBody + Metrics.space2) + Metrics.space12
+            y: Metrics.space8 + 2 * (Metrics.textSize("lineBody", 1) + Metrics.space2) + Metrics.space12
             visible: root._asks
             width: Math.min(root.overlay === "write" || root.overlay === "read" ? 520 : 460, parent.width - 2 * Metrics.space16)
             kind: root._asks ? root.overlay : "download"

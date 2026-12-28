@@ -114,6 +114,9 @@ Doc {
     Para {
         text: "The second number is the line height. Set a paragraph on its line height. Then two lines of body text are " + 2 * Metrics.lineBody + " px high, and a paragraph aligns with the spacing ramp."
     }
+    Para {
+        text: "The user can select a text size. The numbers in this list are the sizes at the text size of the toolbar, and 100 percent is the size of the design."
+    }
 
     Heading {
         text: "Weight"

@@ -107,7 +107,7 @@ Rectangle {
                     text: "ctest --test-dir build --output-on-failure"
                     color: Theme.text
                     font.family: Metrics.fontMono
-                    font.pixelSize: Metrics.textBody
+                    font.pixelSize: Metrics.textSize("textBody", 1)
                     font.weight: Metrics.weightBody
                 }
 
@@ -125,7 +125,7 @@ Rectangle {
                         text: "1/4 test_phase14_workspaces"
                         color: Theme.text
                         font.family: Metrics.fontMono
-                        font.pixelSize: Metrics.textLabel
+                        font.pixelSize: Metrics.textSize("textLabel", 1)
                         font.weight: Metrics.weightBody
                     }
                 }
@@ -144,7 +144,7 @@ Rectangle {
                         text: "2/4 test_phase13d_scripting"
                         color: Theme.text
                         font.family: Metrics.fontMono
-                        font.pixelSize: Metrics.textLabel
+                        font.pixelSize: Metrics.textSize("textLabel", 1)
                         font.weight: Metrics.weightBody
                     }
                 }
@@ -285,7 +285,7 @@ Rectangle {
                     text: "[39/42] Linking lambent"
                     color: Theme.muted
                     font.family: Metrics.fontMono
-                    font.pixelSize: Metrics.textCaption
+                    font.pixelSize: Metrics.textSize("textCaption", 1)
                     font.weight: Metrics.weightBody
                 }
             }
@@ -517,7 +517,7 @@ Rectangle {
                     text: "git status --short"
                     color: Theme.text
                     font.family: Metrics.fontMono
-                    font.pixelSize: Metrics.textLabel
+                    font.pixelSize: Metrics.textSize("textLabel", 1)
                     font.weight: Metrics.weightBody
                 }
 
@@ -525,7 +525,7 @@ Rectangle {
                     text: "M src/core/Compositor.cpp"
                     color: Theme.muted
                     font.family: Metrics.fontMono
-                    font.pixelSize: Metrics.textCaption
+                    font.pixelSize: Metrics.textSize("textCaption", 1)
                     font.weight: Metrics.weightBody
                 }
             }

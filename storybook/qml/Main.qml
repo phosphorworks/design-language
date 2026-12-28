@@ -101,6 +101,11 @@ Rectangle {
         value: Session.globals.density
     }
     Binding {
+        target: Metrics
+        property: "textScale"
+        value: Session.globals.textScale / 100
+    }
+    Binding {
         target: Motion
         property: "preset"
         value: Session.globals.motion
@@ -282,6 +287,31 @@ Rectangle {
             ]
             value: Session.globals.density
             onPicked: value => Session.setGlobal("density", value)
+        }
+
+        Slider {
+            // The limits of the setting of the shell.
+            width: 150
+            height: Metrics.controlHeight
+            from: 90
+            to: 115
+            stepSize: 5
+            suffix: "%"
+            value: Session.globals.textScale
+            // The text size moves the items of the toolbar, and also this slider. Thus a drag sets its value at
+            // the release. The wheel and a screen reader do not press the slider.
+            onMoved: {
+                if (!pressed)
+                    Session.setGlobal("textScale", value);
+            }
+            onPressedChanged: {
+                if (!pressed)
+                    Session.setGlobal("textScale", value);
+            }
+
+            Accessible.name: "Text size"
+            ToolTip.visible: hovered
+            ToolTip.text: "Text size " + value
         }
 
         ComboBox {

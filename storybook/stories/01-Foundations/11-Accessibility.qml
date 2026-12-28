@@ -103,4 +103,7 @@ Doc {
     Para {
         text: "If text in a control is too long, it ends with an ellipsis. Text does not stop in the middle of a letter. A row becomes taller before its text overlaps its control. The smallest text is " + Metrics.textCaption + " px. Use it for a time stamp or a count. Do not use it for text that the user must read to do a task."
     }
+    Para {
+        text: "The user can select a text size from 90 to 115 percent. Metrics.textScale has the value, and each text size and line height follows it. The text of a terminal does not follow it, because a terminal has its own font setting. The heights of the controls stay the same. Thus each control must have room for its text at 115 percent."
+    }
 }
