@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 
 module Phosphor.Storybook.Shell
+singleton DesktopSamples 1.0 DesktopSamples.qml
 singleton SamplePlacement 1.0 SamplePlacement.qml
 AppIconSample 1.0 AppIconSample.qml
 AppOverflowPanel 1.0 AppOverflowPanel.qml
@@ -13,6 +14,8 @@ AuthDialog 1.0 AuthDialog.qml
 BarStrip 1.0 BarStrip.qml
 CalendarPanel 1.0 CalendarPanel.qml
 CompositorViews 1.0 CompositorViews.qml
+DesktopIcon 1.0 DesktopIcon.qml
+DesktopIcons 1.0 DesktopIcons.qml
 DesktopScene 1.0 DesktopScene.qml
 InboxPanel 1.0 InboxPanel.qml
 LauncherEmojiPanel 1.0 LauncherEmojiPanel.qml
