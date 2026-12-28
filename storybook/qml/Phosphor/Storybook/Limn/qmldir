@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Phosphor Works Team
+# SPDX-License-Identifier: LGPL-2.1-or-later
+
+module Phosphor.Storybook.Limn
+singleton LimnSamples 1.0 LimnSamples.qml
+LimnCodePane 1.0 LimnCodePane.qml
+LimnPreviewPane 1.0 LimnPreviewPane.qml
+LimnSidebar 1.0 LimnSidebar.qml
+LimnDiffPane 1.0 LimnDiffPane.qml
+LimnBottomDrawer 1.0 LimnBottomDrawer.qml
+LimnOverlays 1.0 LimnOverlays.qml
+LimnWindow 1.0 LimnWindow.qml
