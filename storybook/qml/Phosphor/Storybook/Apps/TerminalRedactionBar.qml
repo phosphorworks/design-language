@@ -3,6 +3,7 @@
 
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Templates as T
 import Phosphor.Design
 
 // The slim in-window Redaction bar of Afterglow. It provides temporary screen-sharing controls
@@ -96,30 +97,100 @@ Rectangle {
 
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Metrics.space8
+                spacing: Metrics.space6
 
-                Switch {
+                T.AbstractButton {
+                    id: togglePill
+
+                    readonly property real _pillHeight: Math.max(Metrics.controlHeight - Metrics.space4, toggleContent.implicitHeight + 2 * Metrics.space4)
+                    readonly property real _inset: Math.max(0, (Metrics.targetMin - _pillHeight) / 2)
+                    readonly property color _ink: checked ? Theme.ink : enabled && hovered ? Theme.text : Theme.muted
+
                     anchors.verticalCenter: parent.verticalCenter
+                    implicitWidth: Math.max(Metrics.targetMin, toggleContent.implicitWidth + 2 * Metrics.space10)
+                    implicitHeight: Math.max(Metrics.targetMin, _pillHeight)
+                    padding: 0
+                    topInset: _inset
+                    bottomInset: _inset
+                    checkable: true
                     checked: root.active
-                    Accessible.name: "Redaction"
+                    hoverEnabled: true
+                    scale: down ? Metrics.pressScale : 1
+                    opacity: Theme.disabledOpacity(togglePill)
                     onToggled: root.toggled(checked)
-                }
 
-                Icon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    name: "eyeOff"
-                    size: Metrics.iconSmall
-                    color: root.active ? Theme.accent : Theme.muted
-                }
+                    Accessible.role: Accessible.CheckBox
+                    Accessible.name: "Redaction"
 
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "Redaction"
-                    textFormat: Text.PlainText
-                    color: root.active ? Theme.text : Theme.muted
-                    font.family: Metrics.fontUi
-                    font.pixelSize: Metrics.textLabel
-                    font.weight: Metrics.weightStrong
+                    Behavior on scale {
+                        SnapSpring {
+                            epsilon: 0.002
+                        }
+                    }
+
+                    contentItem: Item {
+                        Row {
+                            id: toggleContent
+
+                            anchors.centerIn: parent
+                            spacing: Metrics.space6
+
+                            Icon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: "eyeOff"
+                                size: Metrics.iconSmall
+                                color: togglePill._ink
+
+                                Behavior on color {
+                                    Tint {}
+                                }
+                            }
+
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "Redaction"
+                                textFormat: Text.PlainText
+                                color: togglePill._ink
+                                font.family: Metrics.fontUi
+                                font.pixelSize: Metrics.textLabel
+                                font.weight: Metrics.weightStrong
+
+                                Behavior on color {
+                                    Tint {}
+                                }
+                            }
+                        }
+                    }
+
+                    background: Rectangle {
+                        radius: height / 2
+                        color: togglePill.checked ? Theme.accent : togglePill.enabled && togglePill.hovered ? Theme.track : Theme.field
+                        border.width: Metrics.lineWidth
+                        border.color: togglePill.checked ? Theme.accent : Theme.line
+
+                        Behavior on color {
+                            Tint {}
+                        }
+
+                        Behavior on border.color {
+                            Tint {}
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: parent.radius
+                            color: togglePill.checked && togglePill.enabled && togglePill.hovered ? Theme.hover : "transparent"
+
+                            Behavior on color {
+                                Tint {}
+                            }
+                        }
+
+                        FocusRing {
+                            target: togglePill
+                            around: parent.radius
+                        }
+                    }
                 }
 
                 Chip {
@@ -262,38 +333,81 @@ Rectangle {
                         required property int index
                         required property string modelData
 
-                        implicitWidth: chipRow.implicitWidth + Metrics.space10 + Metrics.space2
-                        implicitHeight: Math.max(Metrics.targetMin, chipRow.implicitHeight) + 2 * Metrics.lineWidth
+                        implicitWidth: Metrics.space8 + chipText.implicitWidth + Metrics.space4 + Metrics.space16 + Metrics.space4
+                        implicitHeight: Math.max(Metrics.lineCaption + 2 * Metrics.space4, chipText.implicitHeight + 2 * Metrics.space2)
                         radius: height / 2
                         color: Theme.track
                         border.width: Metrics.lineWidth
                         border.color: Theme.line
 
-                        Row {
-                            id: chipRow
+                        Text {
+                            id: chipText
 
-                            x: Metrics.space10
+                            x: Metrics.space8
                             anchors.verticalCenter: parent.verticalCenter
-                            spacing: Metrics.space2
+                            text: chipPill.modelData
+                            textFormat: Text.PlainText
+                            color: Theme.text
+                            font.family: Metrics.fontMono
+                            font.pixelSize: Metrics.textCaption
+                            font.weight: Metrics.weightBody
+                        }
 
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: chipPill.modelData
-                                textFormat: Text.PlainText
-                                color: Theme.text
-                                font.family: Metrics.fontMono
-                                font.pixelSize: Metrics.textCaption
-                                font.weight: Metrics.weightBody
+                        T.AbstractButton {
+                            id: chipRemove
+
+                            readonly property real _plate: Metrics.space16
+                            readonly property real _inset: Math.max(0, (Metrics.targetMin - _plate) / 2)
+
+                            anchors.right: parent.right
+                            anchors.rightMargin: Metrics.space4 - _inset
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Metrics.targetMin
+                            height: Metrics.targetMin
+                            padding: 0
+                            topInset: _inset
+                            bottomInset: _inset
+                            leftInset: _inset
+                            rightInset: _inset
+                            hoverEnabled: true
+                            scale: down ? Metrics.pressScaleSmall : 1
+                            opacity: Theme.disabledOpacity(chipRemove)
+                            onClicked: root.patternRemoved(chipPill.index)
+
+                            Accessible.role: Accessible.Button
+                            Accessible.name: "Remove temporary pattern " + chipPill.modelData
+
+                            Behavior on scale {
+                                SnapSpring {
+                                    epsilon: 0.002
+                                }
                             }
 
-                            IconButton {
-                                id: chipRemove
+                            contentItem: Item {
+                                Icon {
+                                    anchors.centerIn: parent
+                                    name: "close"
+                                    size: Metrics.space12
+                                    color: (chipRemove.enabled && chipRemove.hovered) || chipRemove.down ? Theme.text : Theme.muted
 
-                                anchors.verticalCenter: parent.verticalCenter
-                                iconName: "close"
-                                iconSize: Metrics.space12
-                                text: "Remove temporary pattern " + chipPill.modelData
-                                onClicked: root.patternRemoved(chipPill.index)
+                                    Behavior on color {
+                                        Tint {}
+                                    }
+                                }
+                            }
+
+                            background: Rectangle {
+                                radius: height / 2
+                                color: chipRemove.enabled && chipRemove.hovered ? Theme.hover : "transparent"
+
+                                Behavior on color {
+                                    Tint {}
+                                }
+
+                                FocusRing {
+                                    target: chipRemove
+                                    around: parent.radius
+                                }
                             }
                         }
                     }
