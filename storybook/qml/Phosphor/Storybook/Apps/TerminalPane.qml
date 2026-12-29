@@ -18,8 +18,8 @@ Rectangle {
     id: root
 
     // Each line is a list of [color name, text]. An empty line is a gap. A third value is the
-    // label of a link for `hints`. A fourth value is "link" for a link below the pointer, or
-    // "selected" for text that the user selected.
+    // label of a link for `hints`. A fourth value is "link" for a link below the pointer,
+    // "selected" for text that the user selected, or "redacted" for a hidden span.
     property var lines: []
     property bool active: true
     property bool framed: false
@@ -228,7 +228,7 @@ Rectangle {
 
                             text: modelData[1]
                             textFormat: Text.PlainText
-                            color: Theme[modelData[0]] ?? Theme.text
+                            color: modelData[3] === "redacted" ? "transparent" : (Theme[modelData[0]] ?? Theme.text)
                             font.family: Metrics.fontMono
                             font.pixelSize: root.textHeight
                             // No weight: the user sets the font of the grid, and its default is 400.
@@ -240,6 +240,16 @@ Rectangle {
                                 z: -1
                                 visible: parent.modelData[3] === "selected"
                                 color: Theme.selected
+                            }
+
+                            // Solid redaction bar over matched sensitive cells.
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.topMargin: Metrics.space2
+                                anchors.bottomMargin: Metrics.space2
+                                visible: parent.modelData[3] === "redacted"
+                                radius: Metrics.space2
+                                color: Theme.muted
                             }
 
                             // The label of a link. The user types its letters to open the link.

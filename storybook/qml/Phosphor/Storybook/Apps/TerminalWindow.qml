@@ -50,6 +50,13 @@ Rectangle {
     property bool paneMaximized: false
     property bool tabBarVisible: true
     property bool unseenUpdate: false
+    property bool redactionActive: false
+    property bool redactionBar: false
+    property int redactionPresetCount: 5
+    property int redactionSavedCount: 3
+    property list<string> redactionTemporaryPatterns: []
+    property string redactionDraft: ""
+    property string redactionError: ""
     property string dropZone: ""
     property int dropPane: 0
     property string dropLabel: ""
@@ -523,10 +530,19 @@ Rectangle {
                 onPicked: index => root.tabPicked(index)
             }
 
-            tools: IconButton {
-                iconName: "commands"
-                text: "Commands"
-            }
+            tools: [
+                Chip {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: root.redactionActive && !root.redactionBar
+                    iconName: "eyeOff"
+                    text: "Redaction"
+                    tone: "accent"
+                },
+                IconButton {
+                    iconName: "commands"
+                    text: "Commands"
+                }
+            ]
         }
 
         // Flush top-edge Fitts-friendly tab strip with zero top inset when the title bar hides.
@@ -672,12 +688,22 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Metrics.space2
 
+                Chip {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: root.redactionActive && !root.redactionBar
+                    iconName: "eyeOff"
+                    text: "Redaction"
+                    tone: "accent"
+                }
+
                 IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
                     iconName: "plus"
                     text: "New tab"
                 }
 
                 IconButton {
+                    anchors.verticalCenter: parent.verticalCenter
                     iconName: "commands"
                     text: "Commands"
                 }
@@ -692,10 +718,27 @@ Rectangle {
             }
         }
 
+        // Slim docked Redaction bar for temporary screen-sharing rules. It sits above the panes
+        // so terminal output stays visible without floating chrome covering the top lines.
+        TerminalRedactionBar {
+            id: redactionStrip
+
+            y: stripRow.visible ? stripRow.height : flushTabBar.visible ? flushTabBar.height : 0
+            width: parent.width
+            visible: root.redactionBar
+            docked: true
+            active: root.redactionActive
+            presetCount: root.redactionPresetCount
+            savedCount: root.redactionSavedCount
+            temporaryPatterns: root.redactionTemporaryPatterns
+            draft: root.redactionDraft
+            errorText: root.redactionError
+        }
+
         Item {
             id: area
 
-            y: stripRow.visible ? stripRow.height : flushTabBar.visible ? flushTabBar.height : 0
+            y: (stripRow.visible ? stripRow.height : flushTabBar.visible ? flushTabBar.height : 0) + (redactionStrip.visible ? redactionStrip.height : 0)
             width: parent.width
             height: Math.max(0, parent.height - y)
 

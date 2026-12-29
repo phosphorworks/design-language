@@ -15,6 +15,7 @@ QtObject {
             "terminal-behavior": _behavior(),
             "terminal-mouse": _mouse(),
             "terminal-permissions": _permissions(),
+            "terminal-privacy": _privacy(),
             "terminal-effects": _effects(),
             "terminal-sessions": _sessions(),
             "terminal-quick": _quick(),
@@ -459,25 +460,6 @@ QtObject {
         p.toggle("Agents can join sessions", false, {
             "id": "A:Control.allowAdopt"
         });
-        p.section("Redact private text", {
-            "toggle": false,
-            "id": "A:Privacy.enabled"
-        });
-        p.choice("Style", ["Block", "Blur", "Mask"], "Block", {
-            "id": "A:Privacy.mode A:Privacy.maskChar"
-        });
-        p.chips("Text types", ["User name", "Home", "Email", "IP", "Tokens"], {
-            "id": "A:Privacy.presets"
-        });
-        p.buttons("Custom patterns", ["Add"], {
-            "id": "A:Privacy.patterns"
-        });
-        p.toggle("Redact titles and tabs", true, {
-            "id": "A:Privacy.redactTitles"
-        });
-        p.toggle("Redact script docks", true, {
-            "id": "A:Privacy.redactChrome"
-        });
         p.section("Scripts", {
             "toggle": true,
             "id": "A:Scripts.enabled"
@@ -496,6 +478,50 @@ QtObject {
         });
         p.buttons("Package sources", ["Edit"], {
             "id": "A:Scripts.packageIndexes"
+        });
+        return p.sections;
+    }
+
+    // Persistent privacy redaction settings for Afterglow. FcPrivacyPage puts a live style preview
+    // above these rows and the custom regular expression list (Privacy.patterns, up to 256) below them.
+    function _privacy(): var {
+        const p = SettingsSpec.page();
+        p.section("Redaction");
+        p.toggle("Start windows with redaction", false, {
+            "id": "A:Privacy.enabled",
+            "changed": true,
+            "changedFor": "mask"
+        });
+        p.choice("Style", ["Block", "Blur", "Mask"], "Block", {
+            "id": "A:Privacy.mode",
+            "changed": "Mask",
+            "changedFor": "mask"
+        });
+        p.field("Mask character", "•", "•", {
+            "id": "A:Privacy.maskChar",
+            "width": 64,
+            "mono": true,
+            "needs": "mask",
+            "changed": "*",
+            "changedFor": "mask"
+        });
+        p.section("Built-in rules", {
+            "id": "A:Privacy.presets"
+        });
+        p.toggle("User name", true);
+        p.toggle("Home folder", true);
+        p.toggle("Email addresses", true);
+        p.toggle("IP addresses", true);
+        p.toggle("Tokens and keys", true);
+        p.section("Scope");
+        p.toggle("Window titles and tabs", true, {
+            "id": "A:Privacy.redactTitles"
+        });
+        p.toggle("Script docks", true, {
+            "id": "A:Privacy.redactChrome"
+        });
+        p.section("Custom patterns", {
+            "id": "A:Privacy.patterns"
         });
         return p.sections;
     }
