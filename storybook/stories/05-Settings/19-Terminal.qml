@@ -62,6 +62,15 @@ Story {
     }
 
     Variant {
+        name: "Privacy"
+
+        FacetSettings {
+            page: "terminal-privacy"
+            whole: true
+        }
+    }
+
+    Variant {
         name: "Effects"
 
         FacetSettings {

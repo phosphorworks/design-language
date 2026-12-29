@@ -929,7 +929,9 @@ Column {
             TextField {
                 height: Metrics.controlHeight
                 anchors.verticalCenter: parent.verticalCenter
-                width: 230
+                width: field.spec.width ?? 230
+                horizontalAlignment: field.spec.width !== undefined && field.spec.width <= 80 ? Text.AlignHCenter : Text.AlignLeft
+                font.family: field.spec.mono === true ? Metrics.fontMono : Metrics.fontUi
                 text: field.spec.value ?? ""
                 placeholderText: field.spec.placeholder ?? ""
                 Accessible.name: field.label

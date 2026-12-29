@@ -394,6 +394,11 @@ QtObject {
                     "icon": "shield"
                 },
                 {
+                    "id": "terminal-privacy",
+                    "text": "Privacy",
+                    "icon": "eyeOff"
+                },
+                {
                     "id": "terminal-effects",
                     "text": "Effects",
                     "icon": "play"
@@ -486,6 +491,7 @@ QtObject {
             "dock": "FcDockPage.qml",
             "shortcuts/Shortcuts": "PzShortcutsPage.qml",
             "gestures/Screen edges": "FcGesturesPage.qml",
+            "terminal-privacy": "FcPrivacyPage.qml",
             "about": "PzAboutPage.qml"
         })
 
