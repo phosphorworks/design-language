@@ -10,7 +10,7 @@ import Phosphor.Design
 //
 // The field has the keyboard. The Up and Down keys move the current app, and Return takes it.
 // `always` is the text of the switch that keeps the app for the kind of the file. With no text, the
-// switch is absent.
+// switch is absent. With no app to take, the button is dim.
 DialogCard {
     id: root
 
@@ -35,6 +35,7 @@ DialogCard {
     color: Theme.shellSurface
     // The field takes the focus of the card, so with the card as a Tab stop, Shift+Tab could not leave the field.
     activeFocusOnTab: false
+    acceptEnabled: _found.length > 0
     onAccepted: _take()
     onActiveFocusChanged: if (activeFocus)
         field.forceActiveFocus()

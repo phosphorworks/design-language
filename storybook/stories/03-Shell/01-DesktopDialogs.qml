@@ -49,7 +49,14 @@ Story {
         defaultAnswer: "reject"
     }
 
-    // Escape is "Skip" and Return is "Keep both". The two change no file that is on the desktop.
+    component Note: DialogCard {
+        width: 420
+        color: Theme.shellSurface
+        acceptText: "Close"
+        rejectText: ""
+    }
+
+    // Escape is "Skip" and Return is "Keep both". The two change no file that is there.
     component Conflict: DialogCard {
         id: conflict
 
@@ -166,6 +173,54 @@ Story {
     }
 
     Variant {
+        name: "A folder and a link, in another folder than the desktop"
+
+        Board {
+            Conflict {
+                title: "Notes.txt is already in Work"
+                files: [
+                    {
+                        "place": "Work",
+                        "size": "Folder",
+                        "time": "2026-12-10 08:31"
+                    },
+                    {
+                        "place": "Documents",
+                        "size": "Link",
+                        "time": "2026-12-10 09:15",
+                        "newer": true
+                    }
+                ]
+                next: "The same for the next file"
+            }
+        }
+    }
+
+    Variant {
+        name: "Only one file, on a disk where nothing can replace it"
+
+        Board {
+            Conflict {
+                extraText: ""
+                title: "Notes.txt is already on the desktop"
+                files: [
+                    {
+                        "place": "Desktop",
+                        "size": "640 B",
+                        "time": "2026-12-10 08:31"
+                    },
+                    {
+                        "place": "Documents",
+                        "size": "2.4 MB",
+                        "time": "2026-12-10 09:15",
+                        "newer": true
+                    }
+                ]
+            }
+        }
+    }
+
+    Variant {
         name: "Replace, on a disk that has no trash"
 
         Board {
@@ -178,16 +233,58 @@ Story {
     }
 
     Variant {
+        name: "Replace a folder, on a disk that has no trash"
+
+        Board {
+            Question {
+                title: "Delete the old Projects?"
+                text: "This disk has no trash, so the old folder cannot come back."
+                acceptText: "Delete and replace"
+            }
+        }
+    }
+
+    Variant {
+        name: "One item in the trash, and its size is not known"
+
+        Board {
+            Question {
+                title: "Empty the trash?"
+                text: "This deletes 1 item. You cannot undo this."
+                acceptText: "Empty the trash"
+            }
+        }
+    }
+
+    Variant {
         name: "Move to the trash, on a disk that has no trash. The file stays."
 
         Board {
-            DialogCard {
-                width: 420
-                color: Theme.shellSurface
+            Note {
                 title: "Notes.txt cannot go to the trash"
                 text: "This disk has no trash. The file is still on the desktop."
-                acceptText: "Close"
-                rejectText: ""
+            }
+        }
+    }
+
+    Variant {
+        name: "The same for a folder"
+
+        Board {
+            Note {
+                title: "Projects cannot go to the trash"
+                text: "This disk has no trash. The folder is still on the desktop."
+            }
+        }
+    }
+
+    Variant {
+        name: "The same for several icons"
+
+        Board {
+            Note {
+                title: "3 items cannot go to the trash"
+                text: "This disk has no trash. The items are still on the desktop."
             }
         }
     }
@@ -206,9 +303,9 @@ Story {
                     },
                     {
                         "icon": "copy",
-                        "text": "Copy Recordings to the desktop",
+                        "text": "Copy 9 items to the desktop",
                         "status": "failed",
-                        "detail": "The disk is full. 4 of 9 files are on the desktop.",
+                        "detail": "The disk is full. 4 of 9 items are on the desktop.",
                         "action": "Try again"
                     }
                 ]
@@ -257,7 +354,7 @@ Story {
         Board {
             Question {
                 width: 460
-                title: "Allow New game to start?"
+                title: "Allow \"New game\" to start?"
                 text: "This file can run a command on your computer. Allow it only if you trust its source."
                 acceptText: "Allow and start"
 
@@ -305,6 +402,30 @@ Story {
                 query: "e"
                 current: 1
                 always: "Always use this app for text files"
+            }
+        }
+    }
+
+    Variant {
+        name: "Open with, for a file of another type"
+
+        Board {
+            DesktopAppPicker {
+                title: "Open Plan.pdf with"
+                acceptText: "Open"
+                always: "Always use this app for the type \"PDF document\""
+            }
+        }
+    }
+
+    Variant {
+        name: "A file of an unknown type, and no app is there. The button is dim."
+
+        Board {
+            DesktopAppPicker {
+                title: "Open Notes with"
+                acceptText: "Open"
+                apps: []
             }
         }
     }

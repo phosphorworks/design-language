@@ -1,0 +1,262 @@
+// SPDX-FileCopyrightText: 2026 Phosphor Works Team
+// SPDX-License-Identifier: LGPL-2.1-or-later
+
+import QtQuick
+import Phosphor.Design
+import Phosphor.Storybook
+import Phosphor.Storybook.Shell
+import Phosphor.Storybook.Wallpaper
+
+// A copy or a move that needs the user after its end. "Try again" is there only for an error that can go away, and
+// never for an entry whose copy is complete. A good end shows nothing. A stop by the user shows only what stays behind.
+Story {
+    component Board: WallpaperPicture {
+        property alias tasks: card.tasks
+
+        width: 520
+        height: card.height + 2 * Metrics.space32
+        radius: Metrics.radiusSurface
+        look: Theme.dark ? DesktopSamples.darkLook : DesktopSamples.lightLook
+
+        DesktopTasks {
+            id: card
+
+            x: Math.round((parent.width - width) / 2)
+            y: Metrics.space32
+        }
+    }
+    component Ended: Variant {
+        id: ended
+
+        property string task
+        property string detail
+        property string icon: "copy"
+        property string action
+
+        Board {
+            tasks: [
+                {
+                    "icon": ended.icon,
+                    "text": ended.task,
+                    "status": "failed",
+                    "detail": ended.detail,
+                    "action": ended.action
+                }
+            ]
+        }
+    }
+
+    Ended {
+        name: "A copy of several files and folders"
+        icon: "copy"
+        task: "Copy 9 items to the desktop"
+        detail: "The disk is full. 4 of 9 items are on the desktop."
+        action: "Try again"
+    }
+
+    Ended {
+        name: "A copy of one folder. All of it or nothing."
+        icon: "copy"
+        task: "Copy Projects to the desktop"
+        detail: "The disk is full. Projects is not copied."
+        action: "Try again"
+    }
+
+    Ended {
+        name: "The same, and the incomplete copy could not be removed"
+        icon: "copy"
+        task: "Copy Projects to the desktop"
+        detail: "The disk is full. Projects is not copied. A hidden part of it stays on the desktop."
+        action: "Try again"
+    }
+
+    Ended {
+        name: "A move from another disk that failed before the copy was complete"
+        icon: "folder"
+        task: "Move Projects to the desktop"
+        detail: "The disk is full. Projects is not moved."
+        action: "Try again"
+    }
+
+    Ended {
+        name: "A move from another disk. The complete original stays."
+        icon: "folder"
+        task: "Move Projects to the desktop"
+        detail: "Projects is on the desktop. The original was not deleted."
+    }
+
+    Ended {
+        name: "A move from another disk. A part of the original stays."
+        icon: "folder"
+        task: "Move Projects to the desktop"
+        detail: "The original Projects has only a part of its files. The complete one is on the desktop."
+    }
+
+    Ended {
+        name: "A move from another disk. The original has files that are not in the copy."
+        icon: "folder"
+        task: "Move Projects to the desktop"
+        detail: "Projects is on the desktop. The original still has files that are not in the copy."
+    }
+
+    Ended {
+        name: "A move from another disk. A part of the original has a hidden name."
+        icon: "folder"
+        task: "Move Projects to the desktop"
+        detail: "Projects is on the desktop. The original was not deleted. A part of it has a hidden name now."
+    }
+
+    Ended {
+        name: "The user stopped a move after the copy was complete"
+        icon: "folder"
+        task: "Move Projects to the desktop"
+        detail: "Projects is on the desktop. The original was not deleted."
+    }
+
+    Ended {
+        name: "The user stopped a copy, and the incomplete copy could not be removed"
+        icon: "copy"
+        task: "Copy Projects to the desktop"
+        detail: "Projects is not copied. A hidden part of it stays on the desktop."
+    }
+
+    Ended {
+        name: "A copy to another folder than the desktop"
+        icon: "copy"
+        task: "Copy Projects to Work"
+        detail: "The disk is full. Projects is not copied. A hidden part of it stays in Work."
+        action: "Try again"
+    }
+
+    Ended {
+        name: "A copy of several items with a hidden part"
+        icon: "copy"
+        task: "Copy 9 items to the desktop"
+        detail: "The disk is full. 1 of 9 items is on the desktop. A hidden part of Photos stays on the desktop."
+        action: "Try again"
+    }
+
+    Ended {
+        name: "A move of several items that failed, and an original that stays"
+        icon: "folder"
+        task: "Move 4 items to the desktop"
+        detail: "The disk is full. 3 of 4 items are on the desktop. Photos is on the desktop. The original was not deleted."
+        action: "Try again"
+    }
+
+    Ended {
+        name: "A move of several items. The card names the first three originals and counts the others."
+        icon: "folder"
+        task: "Move 6 items to the desktop"
+        detail: "Photos is on the desktop. The original still has files that are not in the copy. The original Projects has only a part of its files. The complete one is on the desktop. Plan.txt is on the desktop. The original was not deleted. 2 more originals are still there."
+    }
+
+    Variant {
+        name: "Causes with which the user can try again"
+
+        Board {
+            tasks: [
+                {
+                    "icon": "copy",
+                    "text": "Copy Projects to the desktop",
+                    "status": "failed",
+                    "detail": "The disk is read-only. Projects is not copied.",
+                    "action": "Try again"
+                },
+                {
+                    "icon": "copy",
+                    "text": "Copy Projects to the desktop",
+                    "status": "failed",
+                    "detail": "You do not have permission. Projects is not copied.",
+                    "action": "Try again"
+                },
+                {
+                    "icon": "copy",
+                    "text": "Copy Projects to the desktop",
+                    "status": "failed",
+                    "detail": "Another program changed the files. Projects is not copied.",
+                    "action": "Try again"
+                },
+                {
+                    "icon": "copy",
+                    "text": "Copy Projects to the desktop",
+                    "status": "failed",
+                    "detail": "The folder is not available. Projects is not copied.",
+                    "action": "Try again"
+                },
+                {
+                    "icon": "copy",
+                    "text": "Copy Projects to the desktop",
+                    "status": "failed",
+                    "detail": "An error occurred. Projects is not copied.",
+                    "action": "Try again"
+                }
+            ]
+        }
+    }
+
+    Variant {
+        name: "Causes with which a second try does not help"
+
+        Board {
+            tasks: [
+                {
+                    "icon": "copy",
+                    "text": "Copy Projects to the desktop",
+                    "status": "failed",
+                    "detail": "The original does not exist. Projects is not copied.",
+                    "action": ""
+                },
+                {
+                    "icon": "copy",
+                    "text": "Copy Projects to the desktop",
+                    "status": "failed",
+                    "detail": "A folder cannot go into itself. Projects is not copied.",
+                    "action": ""
+                },
+                {
+                    "icon": "copy",
+                    "text": "Copy Projects to the desktop",
+                    "status": "failed",
+                    "detail": "A file cannot replace the folder that it is in. Projects is not copied.",
+                    "action": ""
+                },
+                {
+                    "icon": "copy",
+                    "text": "Copy Projects to the desktop",
+                    "status": "failed",
+                    "detail": "A pipe, a socket or a device cannot be copied. Projects is not copied.",
+                    "action": ""
+                },
+                {
+                    "icon": "copy",
+                    "text": "Copy Projects to the desktop",
+                    "status": "failed",
+                    "detail": "Another disk is mounted in the folder. Projects is not copied.",
+                    "action": ""
+                },
+                {
+                    "icon": "copy",
+                    "text": "Copy Projects to the desktop",
+                    "status": "failed",
+                    "detail": "The file is too large for the disk. Projects is not copied.",
+                    "action": ""
+                },
+                {
+                    "icon": "copy",
+                    "text": "Copy Projects to the desktop",
+                    "status": "failed",
+                    "detail": "The disk does not accept the name. Projects is not copied.",
+                    "action": ""
+                },
+                {
+                    "icon": "copy",
+                    "text": "Copy Projects to the desktop",
+                    "status": "failed",
+                    "detail": "The disk has no safe way to do this. Projects is not copied.",
+                    "action": ""
+                }
+            ]
+        }
+    }
+}
