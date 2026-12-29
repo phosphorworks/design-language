@@ -93,17 +93,17 @@ Story {
     }
 
     Ended {
-        name: "A move from another disk. The original has files that are not in the copy."
+        name: "A move from another disk. It is not sure that the copy is complete."
         icon: "folder"
         task: "Move Projects to the desktop"
-        detail: "Projects is on the desktop. The original still has files that are not in the copy."
+        detail: "The original Projects has only a part of its files. Check the copy before you delete the original."
     }
 
     Ended {
         name: "A move from another disk. A part of the original has a hidden name."
         icon: "folder"
         task: "Move Projects to the desktop"
-        detail: "Projects is on the desktop. The original was not deleted. A part of it has a hidden name now."
+        detail: "Projects is on the desktop. The original was not deleted. A part of the original has a hidden name now."
     }
 
     Ended {
@@ -148,7 +148,7 @@ Story {
         name: "A move of several items. The card names the first three originals and counts the others."
         icon: "folder"
         task: "Move 6 items to the desktop"
-        detail: "Photos is on the desktop. The original still has files that are not in the copy. The original Projects has only a part of its files. The complete one is on the desktop. Plan.txt is on the desktop. The original was not deleted. 2 more originals are still there."
+        detail: "The original Photos has only a part of its files. Check the copy before you delete the original. The original Projects has only a part of its files. The complete one is on the desktop. Plan.txt is on the desktop. The original was not deleted. 2 more originals are still there."
     }
 
     Variant {
