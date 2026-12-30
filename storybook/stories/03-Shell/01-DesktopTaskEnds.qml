@@ -9,6 +9,7 @@ import Phosphor.Storybook.Wallpaper
 
 // A copy or a move that needs the user after its end. "Try again" is there only for an error that can go away, and
 // never for an entry whose copy is complete. A good end shows nothing. A stop by the user shows only what stays behind.
+// When the original is gone, the new one is the only one, so the card tells that too.
 // A new link shows only when it is not made. Its dialog stays open, so the user tries again there.
 Story {
     component Board: WallpaperPicture {
@@ -150,6 +151,27 @@ Story {
         icon: "folder"
         task: "Move 6 items to the desktop"
         detail: "The original Photos has only a part of its files. Check the copy before you delete the original. The original Projects has only a part of its files. The complete one is on the desktop. Plan.txt is on the desktop. The original was not deleted. 2 more originals are still there."
+    }
+
+    Ended {
+        name: "Another program deleted the original after the copy was complete"
+        icon: "folder"
+        task: "Move Projects to the desktop"
+        detail: "Projects is on the desktop. The original does not exist any more."
+    }
+
+    Ended {
+        name: "The same, and the disk refused each name for the copy"
+        icon: "copy"
+        task: "Copy Projects to the desktop"
+        detail: "The original Projects does not exist any more. A complete copy with a hidden name is on the desktop."
+    }
+
+    Ended {
+        name: "A move of several items. The card counts the originals that are gone and those that stay, each on their own."
+        icon: "folder"
+        task: "Move 10 items to the desktop"
+        detail: "Projects is on the desktop. The original does not exist any more. Photos is on the desktop. The original does not exist any more. Plan.txt is on the desktop. The original does not exist any more. 2 more originals do not exist any more. Reports is on the desktop. The original was not deleted. Letters is on the desktop. The original was not deleted. Budget.ods is on the desktop. The original was not deleted. 2 more originals are still there."
     }
 
     Ended {
