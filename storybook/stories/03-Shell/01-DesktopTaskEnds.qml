@@ -10,6 +10,8 @@ import Phosphor.Storybook.Wallpaper
 // A copy or a move that needs the user after its end. "Try again" is there only for an error that can go away, and
 // never for an entry whose copy is complete. A good end shows nothing. A stop by the user shows only what stays behind.
 // When the original is gone, the new one is the only one, so the card tells that too.
+// A target folder that was moved took the new ones with it. One that was deleted or is not found is not available. The
+// card names the folder one time, and what is in it follows. "Try again" is there only for one that is not found.
 // A new link shows only when it is not made. Its dialog stays open, so the user tries again there.
 Story {
     component Board: WallpaperPicture {
@@ -172,6 +174,190 @@ Story {
         icon: "folder"
         task: "Move 10 items to the desktop"
         detail: "Projects is on the desktop. The original does not exist any more. Photos is on the desktop. The original does not exist any more. Plan.txt is on the desktop. The original does not exist any more. 2 more originals do not exist any more. Reports is on the desktop. The original was not deleted. Letters is on the desktop. The original was not deleted. Budget.ods is on the desktop. The original was not deleted. 2 more originals are still there."
+    }
+
+    Ended {
+        name: "A move from another disk. A part of the original stays, and the new one has another name."
+        icon: "folder"
+        task: "Move Projects to the desktop"
+        detail: "The original Projects has only a part of its files. The complete one is Projects 2 on the desktop."
+    }
+
+    Ended {
+        name: "The same, and it is not sure that the copy is complete"
+        icon: "folder"
+        task: "Move Projects to the desktop"
+        detail: "The original Projects has only a part of its files. Check Projects 2 before you delete the original."
+    }
+
+    Ended {
+        name: "The disk refused each name for five copies, and another program deleted the originals. The card names three."
+        icon: "copy"
+        task: "Copy 5 items to the desktop"
+        detail: "The disk does not accept the name. 0 of 5 items are on the desktop. The original Projects does not exist any more. A complete copy with a hidden name is on the desktop. The original Photos does not exist any more. A complete copy with a hidden name is on the desktop. The original Plan.txt does not exist any more. A complete copy with a hidden name is on the desktop. 2 more originals do not exist any more. " + "2 more complete copies with a hidden name are on the desktop."
+    }
+
+    Ended {
+        name: "The target folder was moved during a copy of several items"
+        icon: "copy"
+        task: "Copy 9 items to Work"
+        detail: "The folder Work was moved. 3 of 9 items are in it."
+    }
+
+    Ended {
+        name: "The same with the folder of the desktop"
+        icon: "copy"
+        task: "Copy 9 items to the desktop"
+        detail: "The desktop folder was moved. 3 of 9 items are in it."
+    }
+
+    Ended {
+        name: "The target folder was moved, and the original stays"
+        icon: "folder"
+        task: "Move Projects to Work"
+        detail: "The folder Work was moved. The copy of Projects is in it. The original was not deleted."
+    }
+
+    Ended {
+        name: "The target folder was moved, and the original is gone"
+        icon: "folder"
+        task: "Move Projects to Work"
+        detail: "The original Projects does not exist any more. The folder Work was moved. The copy is in it."
+    }
+
+    Ended {
+        name: "The same, and the copy has only a hidden name"
+        icon: "copy"
+        task: "Copy Projects to Work"
+        detail: "The original Projects does not exist any more. The folder Work was moved. A complete copy with a hidden name is in it."
+    }
+
+    Ended {
+        name: "The target folder is not found. Its disk can come back, so the user can try again."
+        icon: "copy"
+        task: "Copy 9 items to Work"
+        detail: "The folder Work is not available. 3 of 9 items were in it."
+        action: "Try again"
+    }
+
+    Ended {
+        name: "The same after a move, and the original is gone"
+        icon: "folder"
+        task: "Move Projects to Work"
+        detail: "The original Projects does not exist any more. The folder Work is not available. The copy was in it."
+    }
+
+    Ended {
+        name: "The target folder is not available, and the copy had only a hidden name"
+        icon: "copy"
+        task: "Copy Projects to Work"
+        detail: "The original Projects does not exist any more. The folder Work is not available. A complete copy with a hidden name was in it."
+    }
+
+    Ended {
+        name: "The target folder is not available, and the original stays"
+        icon: "folder"
+        task: "Move Projects to Work"
+        detail: "The folder Work is not available. The copy of Projects was in it. The original was not deleted."
+    }
+
+    Ended {
+        name: "The desktop folder is not found after a copy of several items"
+        icon: "copy"
+        task: "Copy 9 items to the desktop"
+        detail: "The desktop folder is not available. 3 of 9 items were in it."
+        action: "Try again"
+    }
+
+    Ended {
+        name: "The target folder was deleted during a copy of several items"
+        icon: "copy"
+        task: "Copy 9 items to Work"
+        detail: "The folder Work is not available. 3 of 9 items were in it."
+    }
+
+    Ended {
+        name: "The target folder was moved, and the new one has another name"
+        icon: "folder"
+        task: "Move Projects to Work"
+        detail: "The folder Work was moved. The copy of Projects is in it, with the name Projects 2. The original was not deleted."
+    }
+
+    Ended {
+        name: "The same, and the original is gone"
+        icon: "folder"
+        task: "Move Projects to Work"
+        detail: "The original Projects does not exist any more. The folder Work was moved. The copy Projects 2 is in it."
+    }
+
+    Ended {
+        name: "The target folder was moved, and a part of the original stays"
+        icon: "folder"
+        task: "Move Projects to Work"
+        detail: "The original Projects has only a part of its files. The folder Work was moved. The complete one is in it."
+    }
+
+    Ended {
+        name: "The same, and the new one has another name"
+        icon: "folder"
+        task: "Move Projects to Work"
+        detail: "The original Projects has only a part of its files. The folder Work was moved. The complete one is in it, with the name Projects 2."
+    }
+
+    Ended {
+        name: "The target folder was moved, and it is not sure that the copy is complete"
+        icon: "folder"
+        task: "Move Projects to Work"
+        detail: "The original Projects has only a part of its files. The folder Work was moved. Check the copy in it before you delete the original."
+    }
+
+    Ended {
+        name: "The target folder is not available, and a part of the original stays"
+        icon: "folder"
+        task: "Move Projects to Work"
+        detail: "The original Projects has only a part of its files. The folder Work is not available. The complete one was in it."
+    }
+
+    Ended {
+        name: "The same, and it is not sure that the copy is complete"
+        icon: "folder"
+        task: "Move Projects to Work"
+        detail: "The original Projects has only a part of its files. The folder Work is not available. The copy was in it."
+    }
+
+    Ended {
+        name: "The target folder was moved before the copy was complete"
+        icon: "copy"
+        task: "Copy Projects to Work"
+        detail: "The folder Work was moved. Projects is not copied."
+    }
+
+    Ended {
+        name: "The same, and the incomplete copy could not be removed"
+        icon: "copy"
+        task: "Copy Projects to Work"
+        detail: "The folder Work was moved. Projects is not copied. A hidden part of Projects stays in it."
+    }
+
+    Ended {
+        name: "The target folder was deleted, and the incomplete copy could not be removed"
+        icon: "copy"
+        task: "Copy Projects to Work"
+        detail: "The folder Work is not available. Projects is not copied. A hidden part of Projects was in it."
+    }
+
+    Ended {
+        name: "The target folder was deleted after five copies with a hidden name, and the originals are gone"
+        icon: "copy"
+        task: "Copy 5 items to Work"
+        detail: "The folder Work is not available. 0 of 5 items were in it. The original Projects does not exist any more. A complete copy with a hidden name was in it. The original Photos does not exist any more. A complete copy with a hidden name was in it. The original Plan.txt does not exist any more. A complete copy with a hidden name was in it. 2 more originals do not exist any more. " + "2 more complete copies with a hidden name were in it."
+    }
+
+    Ended {
+        name: "The target folder was moved during a move of several items. The warning comes last."
+        icon: "folder"
+        task: "Move 9 items to Work"
+        detail: "The folder Work was moved. 4 of 9 items are in it. The copy of Letters is in it. The original was not deleted. The original Photos has only a part of its files. Check the copy before you delete the original."
     }
 
     Ended {
