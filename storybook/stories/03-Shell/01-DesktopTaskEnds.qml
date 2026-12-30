@@ -9,6 +9,7 @@ import Phosphor.Storybook.Wallpaper
 
 // A copy or a move that needs the user after its end. "Try again" is there only for an error that can go away, and
 // never for an entry whose copy is complete. A good end shows nothing. A stop by the user shows only what stays behind.
+// A new link shows only when it is not made. Its dialog stays open, so the user tries again there.
 Story {
     component Board: WallpaperPicture {
         property alias tasks: card.tasks
@@ -149,6 +150,18 @@ Story {
         icon: "folder"
         task: "Move 6 items to the desktop"
         detail: "The original Photos has only a part of its files. Check the copy before you delete the original. The original Projects has only a part of its files. The complete one is on the desktop. Plan.txt is on the desktop. The original was not deleted. 2 more originals are still there."
+    }
+
+    Ended {
+        name: "A new link to a location that is not made"
+        task: "Link to a location"
+        detail: "The disk is full. The link to Studio server is not made."
+    }
+
+    Ended {
+        name: "A new link to an app that is not made"
+        task: "Link to an app"
+        detail: "You do not have permission. The link to Browser is not made."
     }
 
     Variant {
