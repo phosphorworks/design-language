@@ -221,30 +221,6 @@ Story {
     }
 
     Variant {
-        name: "Replace, on a disk that has no trash"
-
-        Board {
-            Question {
-                title: "Delete the old Notes.txt?"
-                text: "This disk has no trash, so the old file cannot come back."
-                acceptText: "Delete and replace"
-            }
-        }
-    }
-
-    Variant {
-        name: "Replace a folder, on a disk that has no trash"
-
-        Board {
-            Question {
-                title: "Delete the old Projects?"
-                text: "This disk has no trash, so the old folder cannot come back."
-                acceptText: "Delete and replace"
-            }
-        }
-    }
-
-    Variant {
         name: "One item in the trash, and its size is not known"
 
         Board {
