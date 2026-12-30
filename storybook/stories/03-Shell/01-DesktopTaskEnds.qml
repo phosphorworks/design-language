@@ -13,6 +13,8 @@ import Phosphor.Storybook.Wallpaper
 // A target folder that was moved took the new ones with it. One that was deleted or is not found is not available. The
 // card names the folder one time, and what is in it follows. "Try again" is there only for one that is not found.
 // A new link shows only when it is not made. Its dialog stays open, so the user tries again there.
+// An undo shows only when it failed. It has no "Try again", because its step is gone. The card names the trash only when
+// the file was seen there, or can be there and nobody can see it.
 Story {
     component Board: WallpaperPicture {
         property alias tasks: card.tasks
@@ -370,6 +372,90 @@ Story {
         name: "A new link to an app that is not made"
         task: "Link to an app"
         detail: "You do not have permission. The link to Browser is not made."
+    }
+
+    Ended {
+        name: "An undo of a rename that failed"
+        task: "Undo rename"
+        detail: "Another program changed the files. The rename of notes.txt is not undone."
+    }
+
+    Ended {
+        name: "An undo of a move that failed"
+        task: "Undo move"
+        detail: "Another program changed the files. The move of notes.txt is not undone."
+    }
+
+    Ended {
+        name: "The same with another cause"
+        task: "Undo move"
+        detail: "The disk is full. The move of notes.txt is not undone."
+    }
+
+    Ended {
+        name: "An undo of a move to the trash, and the file was seen there"
+        task: "Undo move to the trash"
+        detail: "Another program changed the files. notes.txt is still in the trash."
+    }
+
+    Ended {
+        name: "The same, and the file was not seen there"
+        task: "Undo move to the trash"
+        detail: "Another program changed the files. The move of notes.txt to the trash is not undone."
+    }
+
+    Ended {
+        name: "An undo of a copy that failed"
+        task: "Undo copy"
+        detail: "Another program changed the files. The copy of notes.txt is not undone."
+    }
+
+    Ended {
+        name: "The same, and nobody can see if the copy is in the trash"
+        task: "Undo copy"
+        detail: "An error occurred. The copy of notes.txt can be in the trash."
+    }
+
+    Ended {
+        name: "An undo of a new file that failed"
+        task: "Undo new file"
+        detail: "Another program changed the files. The new file notes.txt is not removed."
+    }
+
+    Ended {
+        name: "The same, and nobody can see if the file is in the trash"
+        task: "Undo new file"
+        detail: "An error occurred. The new file notes.txt can be in the trash."
+    }
+
+    Ended {
+        name: "An undo of a new folder that failed"
+        task: "Undo new folder"
+        detail: "Another program changed the files. The new folder Projects is not removed."
+    }
+
+    Ended {
+        name: "An undo of a new link that failed"
+        task: "Undo new link"
+        detail: "Another program changed the files. The new link Studio server is not removed."
+    }
+
+    Ended {
+        name: "An undo of several files that failed: none is changed back"
+        task: "Undo rename"
+        detail: "Another program changed the files. 0 of 3 items are changed back."
+    }
+
+    Ended {
+        name: "The same, and one file is changed back"
+        task: "Undo rename"
+        detail: "Another program changed the files. 1 of 3 items is changed back."
+    }
+
+    Ended {
+        name: "The same, and two files are changed back"
+        task: "Undo rename"
+        detail: "Another program changed the files. 2 of 3 items are changed back."
     }
 
     Variant {
