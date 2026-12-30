@@ -14,8 +14,9 @@ import Phosphor.Storybook.Wallpaper
 // card names the folder one time, and what is in it follows. "Try again" is there only for one that is not found.
 // A new link shows only when it is not made. Its dialog stays open, so the user tries again there.
 // A rename of several items shows only when at least one of them has no new name. It has no "Try again".
-// An undo shows only when it failed. It has no "Try again", because its step is gone. The card names the trash only when
-// the file was seen there, or can be there and nobody can see it.
+// An undo shows only when it failed, or when it brought an item back with only a part of its files. It has no "Try
+// again", because its step is gone. The card names the trash only when the file was seen there, or can be there and
+// nobody can see it.
 Story {
     component Board: WallpaperPicture {
         property alias tasks: card.tasks
@@ -430,6 +431,18 @@ Story {
         name: "The same, and the file was not seen there"
         task: "Undo move to the trash"
         detail: "Another program changed the files. The move of notes.txt to the trash is not undone."
+    }
+
+    Ended {
+        name: "An undo of a move to the trash that brought a folder back, and a part of its files is gone"
+        task: "Undo move to the trash"
+        detail: "The trash was emptied in part. Projects has only a part of its files."
+    }
+
+    Ended {
+        name: "The same for several items, and the disk is full. The card names three of them."
+        task: "Undo move to the trash"
+        detail: "The disk is full. 5 of 6 items are changed back. The trash was emptied in part. Projects has only a part of its files. Photos has only a part of its files. Music has only a part of its files. 2 more items have only a part of their files."
     }
 
     Ended {
