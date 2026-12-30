@@ -322,10 +322,31 @@ Story {
     }
 
     Ended {
-        name: "The same, and it is not sure that the copy is complete"
+        name: "The same, and the new one has another name"
+        icon: "folder"
+        task: "Move Projects to Work"
+        detail: "The original Projects has only a part of its files. The folder Work is not available. The complete one was in it, with the name Projects 2."
+    }
+
+    Ended {
+        name: "The target folder is not available, and it is not sure that the copy is complete"
         icon: "folder"
         task: "Move Projects to Work"
         detail: "The original Projects has only a part of its files. The folder Work is not available. The copy was in it."
+    }
+
+    Ended {
+        name: "The target folder was moved, and a part of two originals stays. The card names each new one."
+        icon: "folder"
+        task: "Move 2 items to Work"
+        detail: "The original Photos has only a part of its files. The folder Work was moved. The complete Photos is in it. The original Projects has only a part of its files. The complete Projects is in it, with the name Projects 2."
+    }
+
+    Ended {
+        name: "The target folder is not available, and it is not sure that the two copies are complete"
+        icon: "folder"
+        task: "Move 2 items to Work"
+        detail: "The original Photos has only a part of its files. The folder Work is not available. The copy of Photos was in it. The original Projects has only a part of its files. The copy of Projects was in it."
     }
 
     Ended {
