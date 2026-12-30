@@ -13,6 +13,7 @@ import Phosphor.Storybook.Wallpaper
 // A target folder that was moved took the new ones with it. One that was deleted or is not found is not available. The
 // card names the folder one time, and what is in it follows. "Try again" is there only for one that is not found.
 // A new link shows only when it is not made. Its dialog stays open, so the user tries again there.
+// A rename of several items shows only when at least one of them has no new name. It has no "Try again".
 // An undo shows only when it failed. It has no "Try again", because its step is gone. The card names the trash only when
 // the file was seen there, or can be there and nobody can see it.
 Story {
@@ -372,6 +373,12 @@ Story {
         name: "A new link to an app that is not made"
         task: "Link to an app"
         detail: "You do not have permission. The link to Browser is not made."
+    }
+
+    Ended {
+        name: "A rename of several items, and one of them keeps its old name"
+        task: "Rename 3 items"
+        detail: "Another program changed the files. 2 of 3 items have a new name."
     }
 
     Ended {
