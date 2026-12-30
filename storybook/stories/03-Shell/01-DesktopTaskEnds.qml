@@ -14,9 +14,10 @@ import Phosphor.Storybook.Wallpaper
 // card names the folder one time, and what is in it follows. "Try again" is there only for one that is not found.
 // A new link shows only when it is not made. Its dialog stays open, so the user tries again there.
 // A rename of several items shows only when at least one of them has no new name. It has no "Try again".
-// An undo shows only when it failed, or when it brought an item back with only a part of its files. It has no "Try
-// again", because its step is gone. The card names the trash only when the file was seen there, or can be there and
-// nobody can see it.
+// An undo shows only when it failed, or when an item is back and not all is as it was. It has no "Try again", because
+// its step is gone. After the undo of a move, the card tells where the item is, and what is left of the other one when
+// that is news. The card says that a file is in the trash only when the file was seen there. When nobody can see it, the
+// card says that it can be there.
 Story {
     component Board: WallpaperPicture {
         property alias tasks: card.tasks
@@ -461,6 +462,84 @@ Story {
         name: "The same with another cause"
         task: "Undo move"
         detail: "The disk is full. The move of notes.txt is not undone."
+    }
+
+    Ended {
+        name: "An undo of a move. Another program deleted the other one after the copy, and took the old name."
+        task: "Undo move"
+        detail: "Projects is back in Work, with the name Projects 2."
+    }
+
+    Ended {
+        name: "An undo of a move that could not delete the other one"
+        task: "Undo move"
+        detail: "Projects is back on the desktop. The one in Work was not deleted."
+    }
+
+    Ended {
+        name: "The same, but a part of the other one is deleted"
+        task: "Undo move"
+        detail: "Projects is back on the desktop. The one in Work has only a part of its files."
+    }
+
+    Ended {
+        name: "The same, and a part of the other one has a hidden name"
+        task: "Undo move"
+        detail: "Projects is back on the desktop. The one in Work has only a part of its files. A part of the one in Work has a hidden name now."
+    }
+
+    Ended {
+        name: "An undo of a move, and the disk does not show if the other one is gone"
+        task: "Undo move"
+        detail: "Projects is back on the desktop. The one in Work can still be there."
+    }
+
+    Ended {
+        name: "An undo of a move, and another program deleted the other one during the copy"
+        task: "Undo move"
+        detail: "Projects is back on the desktop, but it can be incomplete. The one in Work does not exist any more."
+    }
+
+    Ended {
+        name: "The same, but the copy is complete, and the disk refused each name for it"
+        task: "Undo move"
+        detail: "The one in Work does not exist any more. A complete copy with a hidden name is on the desktop."
+    }
+
+    Ended {
+        name: "An undo of a move, and another program deleted the item that was back while the undo deleted the other one"
+        task: "Undo move"
+        detail: "An error occurred. The move of Projects is not undone. The one in Work has only a part of its files."
+    }
+
+    Ended {
+        name: "An undo of a move that failed, and the incomplete copy could not be removed"
+        task: "Undo move"
+        detail: "The disk is full. The move of Projects is not undone. A hidden part of Projects stays on the desktop."
+    }
+
+    Ended {
+        name: "An undo of a move, and the old folder was moved"
+        task: "Undo move"
+        detail: "The folder Work was moved. Projects is in it. The one on the desktop was not deleted."
+    }
+
+    Ended {
+        name: "The same, but the old folder is not found after the copy"
+        task: "Undo move"
+        detail: "The folder Work is not available. Projects was in it. The one on the desktop was not deleted."
+    }
+
+    Ended {
+        name: "An undo of a move, and the disk reported an error at the last write"
+        task: "Undo move"
+        detail: "Projects is back on the desktop. The one in Work was not deleted. The disk reported an error. Check Projects."
+    }
+
+    Ended {
+        name: "An undo of a move of five items. The card names three of them."
+        task: "Undo move"
+        detail: "The disk is full. 4 of 5 items are changed back. Projects is back on the desktop, but it can be incomplete. The one in Work does not exist any more. Photos is back on the desktop. The one in Work has only a part of its files. Music is back on the desktop. The one in Work was not deleted. Check 1 more item."
     }
 
     Ended {
