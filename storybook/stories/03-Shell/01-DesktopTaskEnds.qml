@@ -287,7 +287,7 @@ Story {
     }
 
     Ended {
-        name: "The same after a move, and the original is gone"
+        name: "The target folder is not found after a move, and the original is gone"
         icon: "folder"
         task: "Move Projects to Work"
         detail: "The original Projects does not exist any more. The folder Work is not available. The copy was in it."
@@ -470,7 +470,7 @@ Story {
     }
 
     Ended {
-        name: "The same, and the file was not seen there"
+        name: "The same, but the file was not seen there"
         task: "Undo move to the trash"
         detail: "Another program changed the files. The move of notes.txt to the trash is not undone."
     }
@@ -524,7 +524,7 @@ Story {
     }
 
     Ended {
-        name: "An undo of several files that failed: none is changed back"
+        name: "An undo of several files that failed, and none is changed back"
         task: "Undo rename"
         detail: "Another program changed the files. 0 of 3 items are changed back."
     }
@@ -536,7 +536,7 @@ Story {
     }
 
     Ended {
-        name: "The same, and two files are changed back"
+        name: "The same, but two files are changed back"
         task: "Undo rename"
         detail: "Another program changed the files. 2 of 3 items are changed back."
     }
