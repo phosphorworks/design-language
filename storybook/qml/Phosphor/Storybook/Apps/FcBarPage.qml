@@ -159,7 +159,10 @@ Column {
                 }
             ]
             value: root.part
-            onPicked: value => root.part = value
+            onPicked: value => {
+                menu.shown = false;
+                root.part = value;
+            }
         }
 
         Button {
@@ -168,9 +171,78 @@ Column {
         }
     }
 
-    ReorderList {
+    // Each widget has a button that moves it to another part and one that removes it, as in the shell. The widgets of the
+    // story do not change.
+    Item {
         width: Math.min(parent.width, Metrics.pageWidth)
-        model: root.widgets[root.part]
+        height: Math.max(list.implicitHeight, menu.shown ? menu.anchorY + menu.items.length * (Metrics.controlHeight + Metrics.space6) + 2 * Metrics.space6 : 0)
+
+        ReorderList {
+            id: list
+
+            width: parent.width - buttons.width - Metrics.space8
+            model: root.widgets[root.part]
+            // The move replaced the binding.
+            onMoved: model = Qt.binding(() => root.widgets[root.part])
+        }
+
+        Column {
+            id: buttons
+
+            anchors.right: parent.right
+
+            Repeater {
+                model: root.widgets[root.part]
+
+                Row {
+                    id: action
+
+                    required property var modelData
+
+                    height: Metrics.listRowHeight
+
+                    IconButton {
+                        id: moveButton
+
+                        anchors.verticalCenter: parent.verticalCenter
+                        iconName: "more"
+                        text: "Move " + action.modelData.text + " to another part"
+                        onClicked: {
+                            menu.accessibleName = text;
+                            menu.opener = moveButton;
+                            menu.open(buttons.x, action.y + action.height, [["left", "Left"], ["center", "Center"], ["right", "Right"]].filter(part => part[0] !== root.part).map(part => ({
+                                        "id": part[0],
+                                        "label": "Move to: " + part[1],
+                                        "icon": "bar"
+                                    })));
+                            menu.currentIndex = 0;
+                        }
+                    }
+
+                    IconButton {
+                        anchors.verticalCenter: parent.verticalCenter
+                        iconName: "close"
+                        text: "Remove " + action.modelData.text + " from the bar"
+                    }
+                }
+            }
+        }
+
+        ContextMenu {
+            id: menu
+
+            // The button that opened the menu, while it is still there.
+            property Item opener: null
+
+            anchors.fill: parent
+            z: 1
+            onActiveFocusChanged: if (!activeFocus)
+                shown = false
+            onClosed: Qt.callLater(() => {
+                if (opener)
+                    opener.forceActiveFocus(Qt.OtherFocusReason);
+            })
+        }
     }
 
     SettingsPage {
