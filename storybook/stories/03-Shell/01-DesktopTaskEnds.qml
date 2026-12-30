@@ -174,6 +174,41 @@ Story {
     }
 
     Ended {
+        name: "Another program deleted the original during the move, so it is not sure that the copy is complete"
+        icon: "folder"
+        task: "Move Projects to the desktop"
+        detail: "Projects is on the desktop, but it can be incomplete. The original does not exist any more."
+    }
+
+    Ended {
+        name: "The same, and the copy has only a hidden name"
+        icon: "folder"
+        task: "Move Projects to the desktop"
+        detail: "The original Projects does not exist any more. A copy with a hidden name is on the desktop, but it can be incomplete."
+    }
+
+    Ended {
+        name: "The disk reported an error at the last write of the copy"
+        icon: "folder"
+        task: "Move Projects to the desktop"
+        detail: "Projects is on the desktop. The original was not deleted. The disk reported an error. Check Projects."
+    }
+
+    Ended {
+        name: "The same, but the original is gone, the new one has another name, and it can be incomplete"
+        icon: "folder"
+        task: "Move Projects to the desktop"
+        detail: "Projects 2 is on the desktop, but it can be incomplete. The original does not exist any more. The disk reported an error. Check Projects 2."
+    }
+
+    Ended {
+        name: "The disk reported an error for five items. The card names three of them."
+        icon: "folder"
+        task: "Move 5 items to the desktop"
+        detail: "Projects is on the desktop. The original was not deleted. Photos is on the desktop. The original was not deleted. Music is on the desktop. The original was not deleted. 2 more originals are still there. The disk reported an error. Check Projects. Check Photos. Check Music. Check 2 more items."
+    }
+
+    Ended {
         name: "A move of several items. The card counts the originals that are gone and those that stay, each on their own."
         icon: "folder"
         task: "Move 10 items to the desktop"
@@ -234,6 +269,13 @@ Story {
         icon: "copy"
         task: "Copy Projects to Work"
         detail: "The original Projects does not exist any more. The folder Work was moved. A complete copy with a hidden name is in it."
+    }
+
+    Ended {
+        name: "The target folder was moved, the original is gone, and it is not sure that the copy is complete"
+        icon: "folder"
+        task: "Move Projects to Work"
+        detail: "The original Projects does not exist any more. The folder Work was moved. The copy is in it, but it can be incomplete."
     }
 
     Ended {
