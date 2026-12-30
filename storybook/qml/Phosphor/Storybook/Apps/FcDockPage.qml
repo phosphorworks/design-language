@@ -19,6 +19,76 @@ Column {
     property var modules: ["placement", "plasmazones"]
     property var modes: ["snapping", "tiling", "scrolling"]
 
+    readonly property var pinnedApps: [
+        {
+            "id": "afterglow",
+            "text": "Afterglow",
+            "icon": "terminal"
+        },
+        {
+            "id": "firefox",
+            "text": "Firefox",
+            "icon": "globe"
+        },
+        {
+            "id": "files",
+            "text": "Files",
+            "icon": "folder"
+        },
+        {
+            "id": "messages",
+            "text": "Messages",
+            "icon": "chat"
+        },
+        {
+            "id": "paint",
+            "text": "Paint (not installed)",
+            "icon": "window"
+        }
+    ]
+    readonly property var otherApps: [
+        {
+            "id": "calculator",
+            "text": "Calculator",
+            "icon": "window"
+        },
+        {
+            "id": "calendar",
+            "text": "Calendar",
+            "icon": "window"
+        },
+        {
+            "id": "mail",
+            "text": "Mail",
+            "icon": "chat"
+        },
+        {
+            "id": "music",
+            "text": "Music",
+            "icon": "music"
+        },
+        {
+            "id": "notes",
+            "text": "Notes",
+            "icon": "edit"
+        },
+        {
+            "id": "photos",
+            "text": "Photos",
+            "icon": "window"
+        },
+        {
+            "id": "settings",
+            "text": "Settings",
+            "icon": "settings"
+        },
+        {
+            "id": "videos",
+            "text": "Videos",
+            "icon": "window"
+        }
+    ]
+
     spacing: Metrics.gapSection
 
     SettingsPage {
@@ -35,33 +105,73 @@ Column {
         text: "Pinned apps"
 
         trailing: Button {
+            id: pin
+
             text: "Pin app"
+            onClicked: {
+                menu.open(content.width, 0, root.otherApps.map(app => ({
+                            "id": app.id,
+                            "label": app.text,
+                            "icon": app.icon
+                        })));
+                menu.currentIndex = 0;
+            }
         }
 
-        ReorderList {
+        // Each app has a button that removes it, as a widget of the bar has. An app that is no longer installed keeps its
+        // row. The apps of the story do not change.
+        Item {
+            id: content
+
             width: parent.width
-            model: [
-                {
-                    "id": "afterglow",
-                    "text": "Afterglow",
-                    "icon": "terminal"
-                },
-                {
-                    "id": "firefox",
-                    "text": "Firefox",
-                    "icon": "globe"
-                },
-                {
-                    "id": "files",
-                    "text": "Files",
-                    "icon": "folder"
-                },
-                {
-                    "id": "messages",
-                    "text": "Messages",
-                    "icon": "chat"
+            height: Math.max(list.implicitHeight, menu.shown ? Math.min(menu.maxHeight, menu.items.length * (Metrics.controlHeight + Metrics.space6) + 2 * Metrics.space6) : 0)
+
+            ReorderList {
+                id: list
+
+                width: parent.width - buttons.width - Metrics.space8
+                model: root.pinnedApps
+            }
+
+            Column {
+                id: buttons
+
+                anchors.right: parent.right
+
+                Repeater {
+                    model: list.model
+
+                    Item {
+                        id: action
+
+                        required property var modelData
+
+                        width: remove.width
+                        height: Metrics.listRowHeight
+
+                        IconButton {
+                            id: remove
+
+                            anchors.verticalCenter: parent.verticalCenter
+                            iconName: "close"
+                            text: "Remove " + action.modelData.text + " from the pinned apps"
+                        }
+                    }
                 }
-            ]
+            }
+
+            // The installed apps that are not pinned, in the order of their names. A longer list scrolls.
+            ContextMenu {
+                id: menu
+
+                anchors.fill: parent
+                z: 1
+                accessibleName: pin.text
+                maxHeight: 10 * (Metrics.controlHeight + Metrics.space6) + 2 * Metrics.space6
+                onActiveFocusChanged: if (!activeFocus)
+                    shown = false
+                onClosed: Qt.callLater(() => pin.forceActiveFocus(Qt.OtherFocusReason))
+            }
         }
     }
 }
