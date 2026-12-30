@@ -103,4 +103,64 @@ Story {
             }
         }
     }
+
+    Variant {
+        name: "A planned section"
+
+        SettingSection {
+            width: 560
+            text: "Color profiles"
+            planned: true
+
+            SettingGroup {
+                width: parent.width
+
+                SettingRow {
+                    text: "ICC profile"
+
+                    ComboBox {
+                        model: ["sRGB", "Display P3"]
+                        Accessible.name: "ICC profile"
+                    }
+                }
+
+                SettingRow {
+                    text: "Wide color gamut"
+
+                    Switch {
+                        Accessible.name: "Wide color gamut"
+                    }
+                }
+            }
+        }
+    }
+
+    Variant {
+        name: "A planned section with a source and a switch"
+
+        SettingSection {
+            width: 560
+            text: "Per-app shaders"
+            source: "PlasmaZones"
+            planned: true
+
+            trailing: Switch {
+                checked: true
+                Accessible.name: "Per-app shaders"
+            }
+
+            SettingGroup {
+                width: parent.width
+
+                SettingRow {
+                    text: "Shader pack"
+
+                    ComboBox {
+                        model: ["Aurora", "Ember"]
+                        Accessible.name: "Shader pack"
+                    }
+                }
+            }
+        }
+    }
 }
