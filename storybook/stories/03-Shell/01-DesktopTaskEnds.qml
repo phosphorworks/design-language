@@ -18,6 +18,8 @@ import Phosphor.Storybook.Wallpaper
 // its step is gone. After the undo of a move, the card tells where the item is, and what is left of the other one when
 // that is news. The card says that a file is in the trash only when the file was seen there. When nobody can see it, the
 // card says that it can be there.
+// After "Empty the trash" with an error, the card tells how many items are still in the trash or can still be there. It
+// names at most three items that the user must check. It has no "Try again", because a new try needs a new question.
 Story {
     component Board: WallpaperPicture {
         property alias tasks: card.tasks
@@ -618,6 +620,48 @@ Story {
         name: "The same, but two files are changed back"
         task: "Undo rename"
         detail: "Another program changed the files. 2 of 3 items are changed back."
+    }
+
+    Ended {
+        name: "A trash that is not empty: one item, and it is not certain that it belongs in the trash"
+        task: "Empty the trash"
+        detail: "notes.txt is still in the trash. It is not certain that you deleted it. Open the trash to check it."
+    }
+
+    Ended {
+        name: "One item, and a right is missing"
+        task: "Empty the trash"
+        detail: "You do not have permission. notes.txt is still in the trash."
+    }
+
+    Ended {
+        name: "Several items, and a right is missing"
+        task: "Empty the trash"
+        detail: "You do not have permission. 3 of 12 items are still in the trash."
+    }
+
+    Ended {
+        name: "The same, and one of them is not certain"
+        task: "Empty the trash"
+        detail: "You do not have permission. 3 of 12 items are still in the trash. It is not certain that you deleted notes.txt. Open the trash to check it."
+    }
+
+    Ended {
+        name: "The same, and several of them are not certain"
+        task: "Empty the trash"
+        detail: "You do not have permission. 5 of 12 items are still in the trash. It is not certain that you deleted some of them. Check Photos. Check notes.txt. Check Music. Check 1 more item."
+    }
+
+    Ended {
+        name: "Only items that are not certain"
+        task: "Empty the trash"
+        detail: "2 of 12 items are still in the trash. It is not certain that you deleted them. Open the trash to check them."
+    }
+
+    Ended {
+        name: "One item, and nobody saw it in the trash after the error"
+        task: "Empty the trash"
+        detail: "Another program changed the files. notes.txt can still be in the trash."
     }
 
     Variant {
