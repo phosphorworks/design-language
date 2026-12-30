@@ -13,9 +13,10 @@ import Phosphor.Storybook.Wallpaper
 // selection, and the Menu key or Shift+F10 opens the menu. The pointer selects with a click, with
 // Ctrl and a click, and with a frame.
 //
-// `drag` is { count, x, y, text }: files that the user holds above `dropOn`. `openMenu` shows a menu at
-// the start: "desktop" or "icon", the menu of the selected icons. `openSubmenu` is the id of an entry,
-// and its submenu then shows too.
+// `drag` is { count, x, y, text }: files that the user holds above `dropOn`. An empty text shows only
+// the stack, for a release that copies or moves nothing. `openMenu` shows a menu at the start:
+// "desktop" or "icon", the menu of the selected icons. `openSubmenu` is the id of an entry, and its
+// submenu then shows too.
 FocusScope {
     id: root
 
@@ -435,6 +436,7 @@ FocusScope {
         }
 
         Rectangle {
+            visible: dragText.text !== ""
             x: Metrics.space48 + Metrics.space4
             y: Metrics.space12
             width: dragText.implicitWidth + 2 * Metrics.space10

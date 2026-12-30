@@ -86,6 +86,12 @@ Story {
         renaming: "Rename.txt"
     }
 
+    // Files that the user drags. The text tells what a release does.
+    component Dragged: Strip {
+        width: 660
+        entries: DesktopSamples.entries.slice(1, 4).concat([DesktopSamples.entries[0]])
+    }
+
     component Content: Strip {
         width: DesktopSamples.entries.length * 100 + 2 * inset
     }
@@ -156,15 +162,82 @@ Story {
     Variant {
         name: "Drop target: a release moves the files into the folder"
 
-        Strip {
-            width: 660
-            entries: DesktopSamples.entries.slice(1, 4).concat([DesktopSamples.entries[0]])
+        Dragged {
             dropOn: "Projects"
             drag: ({
                     "count": 3,
                     "x": 386,
                     "y": 52,
                     "text": "Move 3 items to Projects"
+                })
+        }
+    }
+
+    Variant {
+        name: "One file: the text has its name"
+
+        Dragged {
+            dropOn: "Projects"
+            drag: ({
+                    "count": 1,
+                    "x": 386,
+                    "y": 52,
+                    "text": "Move Notes.txt to Projects"
+                })
+        }
+    }
+
+    Variant {
+        name: "Files from a different window, or with Ctrl: a release copies them into the folder"
+
+        Dragged {
+            dropOn: "Projects"
+            drag: ({
+                    "count": 3,
+                    "x": 386,
+                    "y": 52,
+                    "text": "Copy 3 items to Projects"
+                })
+        }
+    }
+
+    Variant {
+        name: "Files from a different window above a free place. That window gives the picture at the pointer."
+
+        Dragged {
+            drag: ({
+                    "count": 3,
+                    "x": 420,
+                    "y": 52,
+                    "text": "Copy 3 items to the desktop"
+                })
+        }
+    }
+
+    Variant {
+        name: "Above the trash: a release moves the files to the trash"
+
+        Dragged {
+            entries: DesktopSamples.entries.slice(1, 3).concat([DesktopSamples.entries[0], DesktopSamples.entries[5]])
+            dropOn: "Trash"
+            drag: ({
+                    "count": 2,
+                    "x": 386,
+                    "y": 52,
+                    "text": "Move 2 items to the trash"
+                })
+        }
+    }
+
+    Variant {
+        name: "No text: a release copies or moves nothing, and only changes the place of the icons"
+
+        Dragged {
+            drag: ({
+                    "count": 3,
+                    "x": 420,
+                    "y": 52,
+                    "text": ""
                 })
         }
     }
