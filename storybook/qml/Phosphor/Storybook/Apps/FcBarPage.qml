@@ -175,7 +175,7 @@ Column {
     // story do not change.
     Item {
         width: Math.min(parent.width, Metrics.pageWidth)
-        height: Math.max(list.implicitHeight, menu.shown ? menu.anchorY + menu.items.length * (Metrics.controlHeight + Metrics.space6) + 2 * Metrics.space6 : 0)
+        height: Math.max(list.implicitHeight, menu.visible ? menu.anchorY + menu.items.length * (Metrics.controlHeight + Metrics.space6) + 2 * Metrics.space6 : 0)
 
         ReorderList {
             id: list

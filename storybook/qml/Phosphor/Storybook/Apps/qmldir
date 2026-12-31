@@ -14,6 +14,7 @@ singleton SettingsNav 1.0 SettingsNav.qml
 singleton SettingsSpec 1.0 SettingsSpec.qml
 singleton SystemRows 1.0 SystemRows.qml
 FacetSettings 1.0 FacetSettings.qml
+SettingsPage 1.0 SettingsPage.qml
 SettingsTree 1.0 SettingsTree.qml
 SettingsWindow 1.0 SettingsWindow.qml
 OpenMenu 1.0 OpenMenu.qml

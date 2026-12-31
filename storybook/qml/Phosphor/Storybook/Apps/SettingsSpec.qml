@@ -21,6 +21,7 @@ import QtQuick
 //   variant      the state of the page that shows the row, or a list of states
 //   unless       the state of the page that hides the row
 //   action       the text of a button after the control
+//   menu         what the button of a row of buttons opens: `text` is the name of the menu, and `entries` has each { id, label, icon }
 //   missing      true for a value that is not installed
 //   off          the text for the lowest value of a slider, for example "Off"
 //   zero         the text for 0 on a slider that starts below 0, for example "Off" after "Automatic"
@@ -202,12 +203,13 @@ QtObject {
                     "action": action ?? ""
                 };
             },
-            // What the last section shows when its list has no items.
-            "empty": (icon, text, action) => {
+            // What the last section shows when its list has no items. `menu` is as for a row.
+            "empty": (icon, text, action, menu) => {
                 sections[sections.length - 1].empty = {
                     "icon": icon,
                     "text": text,
-                    "action": action ?? ""
+                    "action": action ?? "",
+                    "menu": menu
                 };
             }
         });

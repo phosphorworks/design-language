@@ -172,6 +172,15 @@ QtObject {
 
     function _notifications(): var {
         const p = SettingsSpec.page();
+        // The installed apps that have no rule, in the order of their names.
+        const menu = {
+            "text": "Add rule",
+            "entries": [["afterglow", "Afterglow", "terminal"], ["files", "Files", "folder"], ["firefox", "Firefox", "globe"], ["mail", "Mail", "chat"], ["messages", "Messages", "chat"], ["music", "Music", "music"], ["photos", "Photos", "window"]].map(app => ({
+                        "id": app[0],
+                        "label": app[1],
+                        "icon": app[2]
+                    }))
+        };
         p.section("Notifications");
         p.choice("Sort by", ["App", "Time"], "App", {
             "id": "L:notificationGrouping"
@@ -189,11 +198,13 @@ QtObject {
         p.list("Calendar", ["App default", "5 s", "10 s", "Until dismissed", "Hidden"], 3, {
             "action": "Remove"
         });
-        p.buttons("Add rule", ["Add"]);
+        p.buttons("Add rule", ["Add"], {
+            "menu": menu
+        });
         p.section("App notifications", {
             "variant": "empty"
         });
-        p.empty("bell", "No app rules", "Add");
+        p.empty("bell", "No app rules", "Add", menu);
         return p.sections;
     }
 

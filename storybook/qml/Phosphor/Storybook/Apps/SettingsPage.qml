@@ -51,6 +51,15 @@ Column {
         return SettingsSpec.shows(part, modules, modes, variant);
     }
 
+    // Opens the menu of a button in its section. Most buttons have none.
+    function _openMenu(button: Item, menu: var): void {
+        let section = button.parent;
+        while (section && section.openMenu === undefined)
+            section = section.parent;
+        if (menu)
+            section?.openMenu(button, menu.text, menu.entries);
+    }
+
     // The rows that show now. A group with no line goes away, and a group with one line becomes that line.
     function _rows(rows: var): var {
         const out = [];
@@ -184,47 +193,80 @@ Column {
         }
     }
 
-    component SectionBody: Column {
+    component SectionBody: Item {
         id: body
 
         property var spec
 
+        // The entries of a menu, each one an app, open over the rows. The rows of the story do not change.
+        function openMenu(button: Item, name: string, entries: var): void {
+            const place = button.mapToItem(body, button.width, button.height);
+            menu.opener = button;
+            menu.accessibleName = name;
+            menu.open(place.x, place.y, entries);
+            menu.currentIndex = 0;
+        }
+
         width: parent ? parent.width : 0
-        spacing: Metrics.gapLoose
+        implicitHeight: Math.max(column.implicitHeight, menu.visible ? menu.anchorY + Math.min(menu.maxHeight, menu.items.length * (Metrics.controlHeight + Metrics.space6) + 2 * Metrics.space6) : 0)
 
-        Loader {
+        Column {
+            id: column
+
             width: parent.width
-            active: body.spec.note !== undefined
-            visible: active
-            sourceComponent: Note {
-                note: body.spec.note
-            }
-        }
+            spacing: Metrics.gapLoose
 
-        SettingGroup {
-            width: parent.width
-            visible: body.spec.rows.length > 0
-
-            Repeater {
-                model: body.spec.rows
-
-                delegate: RowOrGroup {}
-            }
-        }
-
-        Loader {
-            width: parent.width
-            active: body.spec.empty !== undefined && body.spec.rows.length === 0
-            visible: active
-            sourceComponent: EmptyState {
-                iconName: body.spec.empty.icon
-                text: body.spec.empty.text
-
-                Button {
-                    visible: text !== ""
-                    text: body.spec.empty.action
+            Loader {
+                width: parent.width
+                active: body.spec.note !== undefined
+                visible: active
+                sourceComponent: Note {
+                    note: body.spec.note
                 }
             }
+
+            SettingGroup {
+                width: parent.width
+                visible: body.spec.rows.length > 0
+
+                Repeater {
+                    model: body.spec.rows
+
+                    delegate: RowOrGroup {}
+                }
+            }
+
+            Loader {
+                width: parent.width
+                active: body.spec.empty !== undefined && body.spec.rows.length === 0
+                visible: active
+                sourceComponent: EmptyState {
+                    iconName: body.spec.empty.icon
+                    text: body.spec.empty.text
+
+                    Button {
+                        id: emptyAction
+
+                        visible: text !== ""
+                        text: body.spec.empty.action
+                        Accessible.name: body.spec.empty.menu ? body.spec.empty.menu.text + ", " + text : text
+                        onClicked: root._openMenu(emptyAction, body.spec.empty.menu)
+                    }
+                }
+            }
+        }
+
+        ContextMenu {
+            id: menu
+
+            property Item opener: null
+
+            anchors.fill: parent
+            z: 1
+            maxHeight: 10 * (Metrics.controlHeight + Metrics.space6) + 2 * Metrics.space6
+            onActiveFocusChanged: if (!activeFocus)
+                shown = false
+            onClosed: Qt.callLater(() => menu.opener.forceActiveFocus(Qt.OtherFocusReason))
         }
     }
 
@@ -714,10 +756,13 @@ Column {
                 model: buttons.spec.actions
 
                 Button {
+                    id: oneButton
+
                     required property string modelData
 
                     text: modelData
                     Accessible.name: buttons.label + ", " + modelData
+                    onClicked: root._openMenu(oneButton, buttons.spec.menu)
                 }
             }
         }
