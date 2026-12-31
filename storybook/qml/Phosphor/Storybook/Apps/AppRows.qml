@@ -459,10 +459,10 @@ QtObject {
             "id": "A:Terminal.allowScreenReadback"
         });
         p.section("Images");
-        p.toggle("Inline images", true, {
+        p.toggle("Media socket", true, {
             "id": "A:Media.enabled"
         });
-        p.toggle("Images over SSH", true, {
+        p.toggle("Media socket over SSH", true, {
             "id": "A:Media.sshForward"
         });
         p.toggle("Images from files", true, {
@@ -655,7 +655,7 @@ QtObject {
         p.slider("Height", 10, 100, 1, 40, "%", {
             "id": "A:QuickTerminal.height"
         });
-        p.list("Screen", ["Primary screen", "Screen with pointer", "DP-1", "DP-2", "HDMI-A-1"], 0, {
+        p.list("Screen", ["Primary screen", "Current screen", "DP-1", "DP-2", "HDMI-A-1"], 0, {
             "id": "A:QuickTerminal.screen"
         });
         p.list("Profile", ["None", "Work", "Demo"], 0, {
