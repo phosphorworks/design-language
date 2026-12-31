@@ -124,7 +124,7 @@ Column {
             id: content
 
             width: parent.width
-            height: Math.max(list.implicitHeight, menu.shown ? Math.min(menu.maxHeight, menu.items.length * (Metrics.controlHeight + Metrics.space6) + 2 * Metrics.space6) : 0)
+            height: Math.max(list.implicitHeight, menu.visible ? Math.min(menu.maxHeight, menu.items.length * (Metrics.controlHeight + Metrics.space6) + 2 * Metrics.space6) : 0)
 
             ReorderList {
                 id: list
