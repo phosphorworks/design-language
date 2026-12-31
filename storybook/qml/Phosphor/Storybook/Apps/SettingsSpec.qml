@@ -17,9 +17,9 @@ import QtQuick
 //   turns        the placement mode that the switch of the row turns on
 //   disabled     true for a row that does not apply now
 //   changed      the value that the "changed" state shows
-//   changedFor   the state that shows the changed value, in place of "changed"
+//   changedFor   the state that shows the changed value, in place of "changed", or a list of states
 //   variant      the state of the page that shows the row, or a list of states
-//   unless       the state of the page that hides the row
+//   unless       the state of the page that hides the row, or a list of states
 //   action       the text of a button after the control
 //   menu         what the button of a row of buttons opens: `text` is the name of the menu, and `entries` has each { id, label, icon }
 //   missing      true for a value that is not installed
@@ -27,6 +27,8 @@ import QtQuick
 //   zero         the text for 0 on a slider that starts below 0, for example "Off" after "Automatic"
 //   last         the text for the highest value of a slider, for example "Never"
 //   needs        the state of the page that enables the row, because it needs a different setting. Not for a row with rows
+//   wraps        true for a row of chips that goes on below when it is too wide
+//   adding       the text in the open field of a row of chips. `problem` is the message below the field
 //   sorted       true for a row that the user moves in its list
 // A section can have:
 //   toggle   the state of the switch in its heading. `id` has its key
@@ -36,7 +38,7 @@ import QtQuick
 //   source   the name of the app or the page that the section comes from
 //   planned  true for a section that no app has now
 //   variant  the state of the page that shows the section
-//   unless   the state of the page that hides the section
+//   unless   the state of the page that hides the section, or a list of states
 QtObject {
     // The placement modes. A new mode is one more entry here, and one more column on each page where it has a value.
     // Monocle is the example of a mode from a package of its own.
@@ -61,7 +63,7 @@ QtObject {
 
     // True when a window with these modules, modes and state has the row or the section.
     function shows(part: var, apps: var, active: var, state: string): bool {
-        return (part.module === undefined || apps.includes(part.module)) && (part.variant === undefined || [].concat(part.variant).includes(state)) && part.unless !== state && (part.mode === undefined || [].concat(part.mode).some(mode => active.includes(mode)));
+        return (part.module === undefined || apps.includes(part.module)) && (part.variant === undefined || [].concat(part.variant).includes(state)) && (part.unless === undefined || ![].concat(part.unless).includes(state)) && (part.mode === undefined || [].concat(part.mode).some(mode => active.includes(mode)));
     }
 
     // The functions that add rows to `rows`.

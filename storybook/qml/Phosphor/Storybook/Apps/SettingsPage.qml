@@ -98,12 +98,13 @@ Column {
 
     // The state "changed" shows each changed value, and the state of `changedFor` shows only its own.
     function _isChanged(spec: var): bool {
-        return spec.changed !== undefined && (spec.changedFor === undefined ? variant === "changed" : variant === spec.changedFor);
+        return spec.changed !== undefined && [].concat(spec.changedFor ?? "changed").includes(variant);
     }
 
     function _changed(spec: var): var {
         return Object.assign({}, spec, {
             "value": spec.changed,
+            "values": spec.changed,
             "index": spec.changed,
             "on": spec.changed
         });
@@ -780,38 +781,76 @@ Column {
     Component {
         id: chipsControl
 
-        Row {
+        // With `wraps`, the layout of ChipList of Phosphor.Settings: a long list goes on below, and the field stays with
+        // its buttons. Without it, the chips stay on one line.
+        Item {
             id: chips
 
             readonly property var spec: parent.spec
+            readonly property SettingRow row: {
+                let item = parent;
+                while (item && !(item instanceof SettingRow))
+                    item = item.parent;
+                return item;
+            }
 
-            spacing: Metrics.space4
+            implicitWidth: flow.implicitWidth
+            implicitHeight: flow.implicitHeight
 
-            Repeater {
-                model: chips.spec.values
+            Flow {
+                id: flow
+
+                width: chips.spec.wraps === true ? (chips.row?.width ?? Metrics.pageWidth) * 0.6 : 2 * Metrics.pageWidth
+                spacing: chips.spec.wraps === true ? Metrics.space6 : Metrics.space4
+
+                Repeater {
+                    model: chips.spec.values
+
+                    Row {
+                        id: preset
+
+                        required property string modelData
+
+                        height: chips.spec.wraps === true ? Metrics.controlHeight : implicitHeight
+
+                        Chip {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: preset.modelData
+                        }
+
+                        IconButton {
+                            anchors.verticalCenter: parent.verticalCenter
+                            iconName: "close"
+                            text: "Remove " + preset.modelData + " from " + chips.spec.text
+                        }
+                    }
+                }
 
                 Row {
-                    id: preset
+                    spacing: Metrics.space6
 
-                    required property string modelData
-
-                    Chip {
+                    InputField {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: preset.modelData
+                        width: 150
+                        visible: chips.spec.adding !== undefined
+                        text: chips.spec.adding ?? ""
+                        errorText: chips.spec.problem ?? ""
+                        Accessible.name: "Add to " + chips.spec.text
                     }
 
                     IconButton {
                         anchors.verticalCenter: parent.verticalCenter
+                        visible: chips.spec.adding !== undefined
                         iconName: "close"
-                        text: "Remove " + preset.modelData + " from " + chips.spec.text
+                        text: "Cancel"
+                    }
+
+                    Button {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Add"
+                        Accessible.name: "Add to " + chips.spec.text
                     }
                 }
-            }
-
-            Button {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Add"
-                Accessible.name: "Add to " + chips.spec.text
             }
         }
     }
