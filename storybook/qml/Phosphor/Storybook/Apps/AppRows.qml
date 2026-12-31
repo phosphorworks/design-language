@@ -38,8 +38,37 @@ QtObject {
             "id": "A:Font.size",
             "changed": 12
         });
+        // The two codes of the switch are in its list too. Without the switch, the row stays only for other codes.
         p.toggle("Ligatures", true, {
-            "id": "A:Font.features"
+            "id": "A:Font.features",
+            "changed": false,
+            "changedFor": ["ligatures-off", "feature-left"]
+        });
+        p.chips("Font features", ["calt", "liga"], {
+            "id": "A:Font.features",
+            "wraps": true,
+            "unless": ["ligatures-off", "features", "feature-left", "feature-problem"]
+        });
+        p.chips("Font features", ["calt", "liga"], {
+            "id": "A:Font.features",
+            "wraps": true,
+            "variant": "features",
+            "changed": ["calt", "liga", "ss01", "cv01=2"],
+            "changedFor": "features"
+        });
+        p.chips("Font features", ["calt", "liga"], {
+            "id": "A:Font.features",
+            "wraps": true,
+            "variant": "feature-left",
+            "changed": ["ss01"],
+            "changedFor": "feature-left"
+        });
+        p.chips("Font features", ["calt", "liga"], {
+            "id": "A:Font.features",
+            "wraps": true,
+            "variant": "feature-problem",
+            "adding": "stylistic",
+            "problem": "Use a code such as ss01 or cv01=2"
         });
         p.more("Weight and shape", g => {
             g.slider("Text weight", 100, 900, 100, 400, "", {
