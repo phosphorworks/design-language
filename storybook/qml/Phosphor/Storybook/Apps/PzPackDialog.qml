@@ -81,11 +81,14 @@ DialogCard {
             SettingGroup {
                 width: parent.width
 
+                // Each row keeps the place of the reset button, so its name does not move or get shorter after a change.
                 ParamRow {
                     text: "Strength"
+                    modified: true
+                    reservesReset: true
 
                     Slider {
-                        implicitWidth: 190
+                        implicitWidth: 130 + leftInset + rightInset
                         from: 0
                         to: 1
                         stepSize: 0.01
@@ -98,6 +101,7 @@ DialogCard {
                 ParamRow {
                     text: "Lines"
                     locked: true
+                    reservesReset: true
 
                     SpinBox {
                         from: 2
@@ -109,6 +113,7 @@ DialogCard {
 
                 ParamRow {
                     text: "Edge color"
+                    reservesReset: true
 
                     ColorButton {
                         color: Theme.accent
