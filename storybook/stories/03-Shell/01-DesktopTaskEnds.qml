@@ -14,6 +14,7 @@ import Phosphor.Storybook.Wallpaper
 // card names the folder one time, and what is in it follows. "Try again" is there only for one that is not found.
 // A new link shows only when it is not made. Its dialog stays open, so the user tries again there.
 // A rename of several items shows only when at least one of them has no new name. It has no "Try again".
+// An archive is made with all items or not at all. "Try again" is there only when the cause can go away.
 // An undo shows only when it failed, or when an item is back and not all is as it was. It has no "Try again", because
 // its step is gone. After the undo of a move, the card tells where the item is, and what is left of the other one when
 // that is news. The card says that a file is in the trash only when the file was seen there. When nobody can see it, the
@@ -449,6 +450,28 @@ Story {
     }
 
     Ended {
+        name: "An archive of several items. All of it or nothing."
+        icon: "package"
+        task: "Pack 3 items into Archive.zip"
+        detail: "The disk is full. Archive.zip is not made."
+        action: "Try again"
+    }
+
+    Ended {
+        name: "An archive, and one of the items cannot be in it"
+        icon: "package"
+        task: "Pack 3 items into Archive.zip"
+        detail: "A pipe, a socket or a device cannot be packed. Archive.zip is not made."
+    }
+
+    Ended {
+        name: "An archive, and one of the names cannot be in it"
+        icon: "package"
+        task: "Pack 3 items into Archive.zip"
+        detail: "An archive cannot hold the name back\\slash.txt. Archive.zip is not made."
+    }
+
+    Ended {
         name: "An undo of a rename that failed"
         task: "Undo rename"
         detail: "Another program changed the files. The rename of notes.txt is not undone."
@@ -602,6 +625,18 @@ Story {
         name: "An undo of a new link that failed"
         task: "Undo new link"
         detail: "Another program changed the files. The new link Studio server is not removed."
+    }
+
+    Ended {
+        name: "An undo of a new archive that failed"
+        task: "Undo new archive"
+        detail: "Another program changed the files. The new archive Archive.zip is not removed."
+    }
+
+    Ended {
+        name: "The same, and the disk does not show if it is in the trash"
+        task: "Undo new archive"
+        detail: "An error occurred. The new archive Archive.zip can be in the trash."
     }
 
     Ended {

@@ -8,8 +8,8 @@ import Phosphor.Storybook.Wallpaper
 
 // One icon of the desktop: a picture, and the name below it.
 //
-// `entry` is { name, kind, app, look, link, blocked }. `kind` is "folder", "text", "picture", "app",
-// "location" or "trash". `app` is a kind of AppIconSample. `look` is the content of a picture file.
+// `entry` is { name, kind, app, look, link, blocked }. `kind` is "folder", "text", "picture", "archive",
+// "app", "location" or "trash". `app` is a kind of AppIconSample. `look` is the content of a picture file.
 // `link` is an entry that points to a different place. `blocked` is an app that the user did not
 // allow to start.
 //
