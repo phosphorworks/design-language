@@ -28,7 +28,7 @@ WindowFrame {
     // The state that a page shows: "", or a name that the page knows, for example "empty".
     property string variant
     property bool dirty: false
-    // The dialog on top of the page: "curve", "pack", "picker", "confirm" or "new", or no text for no dialog. `dialogVariant` goes to it.
+    // The dialog on top of the page: "curve", "pack", "picker", "confirm", "new" or "terminal", or no text for no dialog. `dialogVariant` goes to it.
     property string dialog
     property string dialogVariant
     property var modules: ["placement", "plasmazones", "afterglow", "mullion"]
@@ -396,7 +396,8 @@ WindowFrame {
                     "pack": "PzPackDialog.qml",
                     "picker": "PzPickerDialogs.qml",
                     "confirm": "PzConfirmDialogs.qml",
-                    "new": "PzNewDialogs.qml"
+                    "new": "PzNewDialogs.qml",
+                    "terminal": "TerminalSettingsDialogs.qml"
                 })[root.dialog] ?? ""
             onLoaded: {
                 if (root.dialogVariant !== "")
