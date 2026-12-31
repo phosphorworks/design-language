@@ -273,7 +273,7 @@ QtObject {
     function _behavior(): var {
         const p = SettingsSpec.page();
         p.section("Shell");
-        p.list("Program", ["Account default", "bash", "fish", "zsh", "Command…"], 0, {
+        p.list("Program", ["Account default", "bash", "fish", "zsh", "Other program…"], 0, {
             "id": "A:Terminal.shell"
         });
         p.numbers("Scrollback", [["Lines", 0, 1000000, 1000, 10000, "lines"]], {
