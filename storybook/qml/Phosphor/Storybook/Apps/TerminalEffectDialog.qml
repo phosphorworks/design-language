@@ -200,7 +200,8 @@ DialogCard {
                 return;
             const top = focusItem.mapToItem(group, 0, 0).y;
             const low = top + focusItem.height + Metrics.space8 - height;
-            contentY = Math.max(0, low, Math.min(contentY, top - Metrics.space8));
+            const wanted = Math.max(low, Math.min(contentY, top - Metrics.space8));
+            contentY = Math.max(0, Math.min(contentHeight - height, wanted));
         }
 
         ScrollBar.vertical: ScrollBar {
