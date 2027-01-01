@@ -44,9 +44,10 @@ if(BUILD_TESTING)
     endforeach()
 
     # The presses on a story part, the width of a drawn menu, the keys of the overview, and the marks of the window
-    # map. One more test checks the heading of the calendar. All of them use the test window of phosphor-components.
+    # map. Two more tests check the heading of the calendar and the list in the dialog of the effect parameters. All of
+    # them use the test window of phosphor-components.
     find_package(Qt6 ${PHOSPHOR_DESIGN_QT_MIN} REQUIRED COMPONENTS Test QuickTest)
-    foreach(name calendar desktop_icons open_menu overview quick_panel session_hold window_map)
+    foreach(name calendar desktop_icons effect_dialog open_menu overview quick_panel session_hold window_map)
         set(target test_${name})
         qt_add_executable(${target} tests/${target}.cpp)
         target_include_directories(${target} PRIVATE

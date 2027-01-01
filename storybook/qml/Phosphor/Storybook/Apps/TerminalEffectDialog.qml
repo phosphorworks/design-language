@@ -7,11 +7,13 @@ import Phosphor.Design
 
 // The parameters of the effects that Afterglow uses. Each effect with parameters is one part of the list, and its reset
 // button shows after a change. The names, ranges and units come from the effect.
-// `variant` "tabs" opens the part of the tab transition, and "empty" is for effects that have no parameters.
+// `variant` "tabs" opens the part of the tab transition, and "list" also opens the list of its style. "empty" is for
+// effects that have no parameters.
 DialogCard {
     id: root
 
     property string variant
+    readonly property bool showsTabs: variant === "tabs" || variant === "list"
 
     // One effect for each part. `place` names where Afterglow uses the effect.
     readonly property var effects: variant === "empty" ? [] : [
@@ -52,10 +54,9 @@ DialogCard {
             "rows": [
                 {
                     "id": "tabs.style",
-                    "text": "Style (0 slide, 1 fade)",
-                    "kind": "whole",
-                    "from": 0,
-                    "to": 1,
+                    "text": "Style",
+                    "kind": "list",
+                    "options": ["Slide", "Fade"],
                     "standard": 0
                 },
                 {
@@ -144,7 +145,7 @@ DialogCard {
         }
     ]
     // The values that are not the default, by the ID of the row.
-    property var changes: variant === "tabs" ? {
+    property var changes: showsTabs ? {
         "tabs.stop0": "#34d399"
     } : {
         "bloom.radius": 10,
@@ -224,7 +225,7 @@ DialogCard {
                     readonly property bool isChanged: modelData.rows.some(row => row.id in root.changes)
 
                     text: modelData.name
-                    expanded: index === (root.variant === "tabs" ? 1 : 0)
+                    expanded: index === (root.showsTabs ? 1 : 0)
 
                     trailing: Row {
                         spacing: Metrics.space8
@@ -254,10 +255,10 @@ DialogCard {
                             id: param
 
                             required property var modelData
-                            readonly property string fullName: effect.modelData.name + ", " + modelData.text
                             readonly property var value: root.changes[modelData.id] ?? modelData.standard
 
                             text: modelData.text
+                            accessibleName: effect.modelData.name + ", " + modelData.text
                             // The lock belongs to random values, which this dialog does not have.
                             lockable: false
                             modified: modelData.id in root.changes
@@ -267,7 +268,7 @@ DialogCard {
                                 sourceComponent: ({
                                         "switch": switchField,
                                         "color": colorField,
-                                        "whole": wholeField
+                                        "list": listField
                                     })[param.modelData.kind] ?? sliderField
                             }
 
@@ -282,21 +283,26 @@ DialogCard {
                                     decimals: param.modelData.decimals
                                     suffix: param.modelData.suffix ?? ""
                                     value: param.value
-                                    Accessible.name: param.fullName
+                                    Accessible.name: param.accessibleName
                                     // A drag gives values between the steps.
                                     onMoved: root.change(param.modelData, Number(value.toFixed(param.modelData.decimals)))
                                 }
                             }
 
                             Component {
-                                id: wholeField
+                                id: listField
 
-                                SpinBox {
-                                    from: param.modelData.from
-                                    to: param.modelData.to
-                                    value: param.value
-                                    Accessible.name: param.fullName
-                                    onValueModified: root.change(param.modelData, value)
+                                // A whole number whose values have names. The value is the place in the list.
+                                ComboBox {
+                                    model: param.modelData.options
+                                    currentIndex: param.value
+                                    Accessible.name: param.accessibleName
+                                    onActivated: index => root.change(param.modelData, index)
+                                    // Only for a dialog that starts with this variant.
+                                    Component.onCompleted: {
+                                        if (root.variant === "list")
+                                            popup.open();
+                                    }
                                 }
                             }
 
@@ -305,7 +311,7 @@ DialogCard {
 
                                 Switch {
                                     checked: param.value
-                                    Accessible.name: param.fullName
+                                    Accessible.name: param.accessibleName
                                     onToggled: root.change(param.modelData, checked)
                                 }
                             }
@@ -314,7 +320,7 @@ DialogCard {
                                 id: colorField
 
                                 ColorButton {
-                                    text: param.fullName
+                                    text: param.accessibleName
                                     color: param.value
                                     onEdited: {
                                         root.change(param.modelData, color.toString());

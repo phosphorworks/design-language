@@ -18,6 +18,7 @@ SettingsPage 1.0 SettingsPage.qml
 SettingsTree 1.0 SettingsTree.qml
 SettingsWindow 1.0 SettingsWindow.qml
 OpenMenu 1.0 OpenMenu.qml
+TerminalEffectDialog 1.0 TerminalEffectDialog.qml
 TerminalPane 1.0 TerminalPane.qml
 TerminalRedactionBar 1.0 TerminalRedactionBar.qml
 TerminalTransferDialog 1.0 TerminalTransferDialog.qml
