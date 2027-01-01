@@ -48,6 +48,7 @@ The tests:
 | `stories-render-dark`, `stories-render-light`, `stories-render-system` | Each story loads and prints no warning (`storybook/tests/render_stories.py`) |
 | `text-weight` | Each text has weight 500 or 600. The check comes from phosphor-components (`check_text_weight.cpp`), and `text-weight_selftest` tests it |
 | `prose` | The text has no error from the checker of `dl-write` |
+| `calendar` | The heading has the form of the month without a day in English, German and Polish (`storybook/tests/test_calendar.cpp`) |
 | `quick-panel` | The tiles and the rows of the quick settings do what they show (`storybook/tests/test_quick_panel.cpp`) |
 | `session-hold` | The dialog when an app holds a logout or a restart has the right text, and the keyboard alone reaches it and leaves it (`storybook/tests/test_session_hold.cpp`) |
 | `window-map` | Each state of the window map has its mark, and the controls work (`storybook/tests/test_window_map.cpp`) |

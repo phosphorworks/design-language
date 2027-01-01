@@ -36,7 +36,8 @@ Column {
     PanelHeader {
         width: root.width - 2 * Metrics.pad
         canGoBack: false
-        text: new Date(root.year, root.month, 1).toLocaleDateString(Qt.locale(), "MMMM yyyy")
+        // Some languages have a different form of the month when no day is with it.
+        text: Qt.locale().standaloneMonthName(root.month) + " " + new Date(root.year, root.month, 1).toLocaleDateString(Qt.locale(), "yyyy")
 
         Button {
             flat: true
