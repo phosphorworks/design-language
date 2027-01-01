@@ -918,43 +918,12 @@ Column {
     Component {
         id: areaControl
 
-        Rectangle {
-            id: tablet
-
+        AreaEditor {
             readonly property var part: parent.spec.part
 
-            width: 152
-            height: 98
-            radius: Metrics.radiusControl
-            color: Theme.field
-            Accessible.role: Accessible.Grouping
-            Accessible.name: parent.label + ", " + part.map(value => value + "%").join(", ")
-
-            Rectangle {
-                x: parent.width * tablet.part[0] / 100
-                y: parent.height * tablet.part[1] / 100
-                width: parent.width * tablet.part[2] / 100
-                height: parent.height * tablet.part[3] / 100
-                radius: Metrics.radiusInner
-                color: Theme.selected
-                border.width: Metrics.focusWidth
-                border.color: Theme.accent
-
-                Repeater {
-                    model: [[0, 0], [1, 0], [0, 1], [1, 1]]
-
-                    Rectangle {
-                        required property var modelData
-
-                        x: modelData[0] * parent.width - width / 2
-                        y: modelData[1] * parent.height - height / 2
-                        width: 10
-                        height: 10
-                        radius: 5
-                        color: Theme.accent
-                    }
-                }
-            }
+            label: parent.label
+            area: Qt.rect(part[0] / 100, part[1] / 100, part[2] / 100, part[3] / 100)
+            onEdited: next => area = next
         }
     }
 
