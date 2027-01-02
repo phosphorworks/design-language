@@ -61,6 +61,22 @@ Rectangle {
             "elastic": true
         }
     ]
+    readonly property var userPresets: spring ? [
+        {
+            "text": "Slow landing",
+            "speed": 6,
+            "damping": 0.9
+        }
+    ] : [
+        {
+            "text": "Slow start",
+            "points": [0.7, 0, 0.84, 0]
+        },
+        {
+            "text": "Late overshoot",
+            "points": [0.68, -0.2, 0.27, 1.4]
+        }
+    ]
     readonly property int currentPreset: spring ? 2 : elastic ? 6 : 5
 
     function springAt(speed, damping, time) {
@@ -175,23 +191,34 @@ Rectangle {
             }
         }
 
-        PickerStrip {
+        // The included presets, and below them the curves that the user saved.
+        PresetStrip {
+            id: includedStrip
+
             label: "Preset"
             current: root.currentPreset
             model: root.presets
+            onPicked: userStrip.current = -1
+        }
 
-            delegate: CurveEditor {
-                width: root.spring ? 96 : 62
-                height: 40
-                plain: true
-                low: -0.3
-                high: 1.4
-                color: parent.selected ? Theme.accent : Theme.muted
-                x1: parent.modelData.points?.[0] ?? 0
-                y1: parent.modelData.points?.[1] ?? 0
-                x2: parent.modelData.points?.[2] ?? 1
-                y2: parent.modelData.points?.[3] ?? 1
-                samples: parent.modelData.speed !== undefined ? time => root.springAt(parent.modelData.speed, parent.modelData.damping, time) : parent.modelData.elastic === true ? time => root.elasticAt(1.4, 0.3, time) : null
+        Column {
+            width: parent.width
+            spacing: Metrics.space8
+
+            Text {
+                text: "Mine"
+                color: Theme.muted
+                font.family: Metrics.fontUi
+                font.pixelSize: Metrics.textLabel
+                font.weight: Metrics.weightBody
+            }
+
+            PresetStrip {
+                id: userStrip
+
+                label: "Mine"
+                model: root.userPresets
+                onPicked: includedStrip.current = -1
             }
         }
 
@@ -326,6 +353,22 @@ Rectangle {
                     text: "Apply"
                 }
             }
+        }
+    }
+
+    component PresetStrip: PickerStrip {
+        delegate: CurveEditor {
+            width: root.spring ? 96 : 62
+            height: 40
+            plain: true
+            low: -0.3
+            high: 1.4
+            color: parent.selected ? Theme.accent : Theme.muted
+            x1: parent.modelData.points?.[0] ?? 0
+            y1: parent.modelData.points?.[1] ?? 0
+            x2: parent.modelData.points?.[2] ?? 1
+            y2: parent.modelData.points?.[3] ?? 1
+            samples: parent.modelData.speed !== undefined ? time => root.springAt(parent.modelData.speed, parent.modelData.damping, time) : parent.modelData.elastic === true ? time => root.elasticAt(1.4, 0.3, time) : null
         }
     }
 }

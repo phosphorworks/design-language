@@ -14,7 +14,8 @@ Item {
     property string variant
     property string tab
 
-    implicitHeight: curves ? curveColumn.implicitHeight : 0
+    implicitHeight: curves ? curveColumn.implicitHeight : sets ? setColumn.implicitHeight : 0
+    onTabChanged: setMenu.shown = false
     readonly property bool curves: tab === "Curves"
     readonly property bool sets: tab === "Sets"
     readonly property bool packs: !curves && !sets
@@ -419,9 +420,44 @@ Item {
         }
     }
 
+    // The actions of a set that the user needs less often than "Use".
+    ContextMenu {
+        id: setMenu
+
+        // The button that opened the menu.
+        property Item opener: null
+
+        function openAt(button: Item): void {
+            const place = button.mapToItem(setMenu, 0, button.height + Metrics.space4);
+            opener = button;
+            accessibleName = button.text;
+            open(place.x, place.y, [
+                {
+                    "id": "rename",
+                    "label": "Rename",
+                    "icon": "edit"
+                },
+                {
+                    "id": "export",
+                    "label": "Export",
+                    "icon": "upload"
+                }
+            ]);
+        }
+
+        anchors.fill: parent
+        z: 1
+        onClosed: Qt.callLater(() => {
+            if (opener)
+                opener.forceActiveFocus(Qt.OtherFocusReason);
+        })
+    }
+
     // A set has the values of many pages. The user saves the state of the app as a set and
     // applies it again later.
     Column {
+        id: setColumn
+
         width: Math.min(parent.width, Metrics.pageWidth)
         visible: root.sets
         spacing: Metrics.gapSection
@@ -475,6 +511,7 @@ Item {
                     id: setRow
 
                     required property var modelData
+                    required property int index
 
                     text: modelData.text
 
@@ -502,6 +539,22 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: !setRow.modelData.active
                             text: "Use"
+                        }
+
+                        IconButton {
+                            id: moreButton
+
+                            // The page gets its variant after it loads.
+                            readonly property bool _opens: root.variant === "menu" && setRow.index === 1
+
+                            anchors.verticalCenter: parent.verticalCenter
+                            iconName: "more"
+                            text: "More actions for " + setRow.modelData.text
+                            onClicked: setMenu.openAt(moreButton)
+                            on_OpensChanged: Qt.callLater(() => {
+                                if (_opens)
+                                    setMenu.openAt(moreButton);
+                            })
                         }
 
                         IconButton {
