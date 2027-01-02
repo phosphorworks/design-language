@@ -100,6 +100,16 @@ Story {
     }
 
     Variant {
+        name: "The filter is below the field when the two do not fit side by side"
+
+        ReleaseNotes {
+            width: 340
+            height: 300
+            releases: story.releases
+        }
+    }
+
+    Variant {
         name: "Narrow, with no filter. A highlight with no kind has no word at its left."
 
         ReleaseNotes {
