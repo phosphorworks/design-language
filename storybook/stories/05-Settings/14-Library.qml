@@ -62,6 +62,16 @@ Story {
     }
 
     Variant {
+        name: "The menu of a set"
+
+        FacetSettings {
+            page: "library"
+            tab: "Sets"
+            variant: "menu"
+        }
+    }
+
+    Variant {
         name: "The decorations"
 
         FacetSettings {

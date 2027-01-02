@@ -32,6 +32,7 @@ Story {
             page: "animations-transitions"
             dialog: "curve"
             dialogVariant: "elastic"
+            height: 860
         }
     }
 }
